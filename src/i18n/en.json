@@ -122,6 +122,15 @@
     "company": "Company",
     "super_admin": "Super Admin"
   },
+  "teachers": {
+    "promote": "Grant teacher role",
+    "promoted": "Teacher role granted",
+    "assignedCourses": "Assigned courses",
+    "assign": "Assign course",
+    "assignTo": "Assign course to {{name}}",
+    "assigned": "Course assigned",
+    "unassigned": "Assignment removed"
+  },
   "empty": {
     "title": "This page is under construction",
     "body": "This module will be activated in a later phase of the roadmap."
