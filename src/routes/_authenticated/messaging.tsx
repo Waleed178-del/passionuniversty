@@ -1,18 +1,385 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 import { PageHeader } from "@/components/common/PageHeader";
 import { EmptyState } from "@/components/common/EmptyState";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { toast } from "sonner";
+import { Plus, Send } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/messaging")({
   component: MessagingPage,
 });
 
+type Conversation = {
+  id: string;
+  title: string | null;
+  is_group: boolean;
+  created_by: string;
+  updated_at: string;
+};
+
+type Participant = { conversation_id: string; user_id: string };
+
+type Message = {
+  id: string;
+  conversation_id: string;
+  sender_id: string;
+  body: string;
+  created_at: string;
+};
+
+type Profile = {
+  id: string;
+  full_name_ar: string | null;
+  full_name_en: string | null;
+  email: string | null;
+};
+
 function MessagingPage() {
   const { t } = useTranslation();
+  const { user } = useAuth();
+  const [activeId, setActiveId] = useState<string | null>(null);
+
+  const { data: participations = [] } = useQuery({
+    queryKey: ["my-conversations", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("conversation_participants")
+        .select("conversation_id")
+        .eq("user_id", user!.id);
+      if (error) throw error;
+      return data as { conversation_id: string }[];
+    },
+  });
+
+  const convIds = participations.map((p) => p.conversation_id);
+
+  const { data: conversations = [] } = useQuery({
+    queryKey: ["conversations", convIds.sort().join(",")],
+    enabled: convIds.length > 0,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("conversations")
+        .select("*")
+        .in("id", convIds)
+        .order("updated_at", { ascending: false });
+      if (error) throw error;
+      return data as Conversation[];
+    },
+  });
+
+  const { data: allParticipants = [] } = useQuery({
+    queryKey: ["all-participants", convIds.sort().join(",")],
+    enabled: convIds.length > 0,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("conversation_participants")
+        .select("conversation_id, user_id")
+        .in("conversation_id", convIds);
+      if (error) throw error;
+      return data as Participant[];
+    },
+  });
+
+  const otherIds = useMemo(
+    () =>
+      Array.from(
+        new Set(allParticipants.filter((p) => p.user_id !== user?.id).map((p) => p.user_id)),
+      ),
+    [allParticipants, user],
+  );
+
+  const { data: profiles = [] } = useQuery({
+    queryKey: ["chat-profiles", otherIds.sort().join(",")],
+    enabled: otherIds.length > 0,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("id, full_name_ar, full_name_en, email")
+        .in("id", otherIds);
+      if (error) throw error;
+      return data as Profile[];
+    },
+  });
+
+  const nameOf = (uid: string) => {
+    const p = profiles.find((x) => x.id === uid);
+    return p?.full_name_ar || p?.full_name_en || p?.email || uid.slice(0, 8);
+  };
+
+  const convLabel = (c: Conversation) => {
+    if (c.title) return c.title;
+    const others = allParticipants
+      .filter((p) => p.conversation_id === c.id && p.user_id !== user?.id)
+      .map((p) => nameOf(p.user_id));
+    return others.join(", ") || t("messaging.direct");
+  };
+
+  useEffect(() => {
+    if (!activeId && conversations.length > 0) setActiveId(conversations[0].id);
+  }, [conversations, activeId]);
+
   return (
     <>
-      <PageHeader title={t("nav.messaging")} />
-      <EmptyState phase={5} />
+      <PageHeader
+        title={t("messaging.conversations")}
+        actions={<NewConversationDialog onCreated={setActiveId} />}
+      />
+      <div className="grid gap-4 md:grid-cols-[280px_1fr]">
+        <Card>
+          <CardContent className="p-0">
+            {conversations.length === 0 ? (
+              <div className="p-6 text-center text-sm text-muted-foreground">
+                {t("messaging.noConversations")}
+              </div>
+            ) : (
+              <ul className="divide-y divide-border">
+                {conversations.map((c) => (
+                  <li key={c.id}>
+                    <button
+                      onClick={() => setActiveId(c.id)}
+                      className={cn(
+                        "w-full px-3 py-3 text-start text-sm hover:bg-accent",
+                        activeId === c.id && "bg-accent",
+                      )}
+                    >
+                      <div className="font-medium text-foreground">{convLabel(c)}</div>
+                      <div className="text-xs text-muted-foreground">
+                        {new Date(c.updated_at).toLocaleString()}
+                      </div>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card className="min-h-[60vh]">
+          <CardContent className="flex h-full flex-col p-0">
+            {activeId ? (
+              <ChatPanel conversationId={activeId} nameOf={nameOf} />
+            ) : (
+              <div className="flex flex-1 items-center justify-center text-sm text-muted-foreground">
+                {t("messaging.selectConversation")}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
     </>
+  );
+}
+
+function ChatPanel({
+  conversationId,
+  nameOf,
+}: {
+  conversationId: string;
+  nameOf: (uid: string) => string;
+}) {
+  const { t } = useTranslation();
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  const [body, setBody] = useState("");
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  const { data: messages = [] } = useQuery({
+    queryKey: ["messages", conversationId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("messages")
+        .select("*")
+        .eq("conversation_id", conversationId)
+        .order("created_at", { ascending: true })
+        .limit(500);
+      if (error) throw error;
+      return data as Message[];
+    },
+  });
+
+  useEffect(() => {
+    const channel = supabase
+      .channel(`messages:${conversationId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "messages",
+          filter: `conversation_id=eq.${conversationId}`,
+        },
+        () => qc.invalidateQueries({ queryKey: ["messages", conversationId] }),
+      )
+      .subscribe();
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [conversationId, qc]);
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
+  }, [messages]);
+
+  const send = useMutation({
+    mutationFn: async () => {
+      const text = body.trim();
+      if (!text) return;
+      const { error } = await supabase.from("messages").insert({
+        conversation_id: conversationId,
+        sender_id: user!.id,
+        body: text,
+      });
+      if (error) throw error;
+      await supabase
+        .from("conversations")
+        .update({ updated_at: new Date().toISOString() })
+        .eq("id", conversationId);
+    },
+    onSuccess: () => {
+      setBody("");
+      qc.invalidateQueries({ queryKey: ["messages", conversationId] });
+      qc.invalidateQueries({ queryKey: ["conversations"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  return (
+    <>
+      <div ref={scrollRef} className="flex-1 space-y-2 overflow-y-auto p-4">
+        {messages.length === 0 ? (
+          <EmptyState title={t("messaging.noMessages")} description="" />
+        ) : (
+          messages.map((m) => {
+            const mine = m.sender_id === user?.id;
+            return (
+              <div
+                key={m.id}
+                className={cn("flex flex-col", mine ? "items-end" : "items-start")}
+              >
+                <div
+                  className={cn(
+                    "max-w-[75%] rounded-lg px-3 py-2 text-sm",
+                    mine
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-muted text-foreground",
+                  )}
+                >
+                  {!mine && (
+                    <div className="mb-0.5 text-xs opacity-80">{nameOf(m.sender_id)}</div>
+                  )}
+                  <div className="whitespace-pre-wrap">{m.body}</div>
+                </div>
+                <span className="mt-0.5 text-[10px] text-muted-foreground">
+                  {new Date(m.created_at).toLocaleTimeString()}
+                </span>
+              </div>
+            );
+          })
+        )}
+      </div>
+      <div className="flex gap-2 border-t border-border p-3">
+        <Input
+          value={body}
+          placeholder={t("messaging.typeMessage")}
+          onChange={(e) => setBody(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              send.mutate();
+            }
+          }}
+        />
+        <Button onClick={() => send.mutate()} disabled={!body.trim() || send.isPending}>
+          <Send className="h-4 w-4" />
+        </Button>
+      </div>
+    </>
+  );
+}
+
+function NewConversationDialog({ onCreated }: { onCreated: (id: string) => void }) {
+  const { t } = useTranslation();
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [email, setEmail] = useState("");
+
+  const create = useMutation({
+    mutationFn: async () => {
+      const { data: prof, error: pe } = await supabase
+        .from("profiles")
+        .select("id")
+        .eq("email", email)
+        .maybeSingle();
+      if (pe) throw pe;
+      if (!prof) throw new Error(t("messaging.notFound"));
+      if (prof.id === user!.id) throw new Error(t("messaging.notFound"));
+
+      const { data: conv, error: ce } = await supabase
+        .from("conversations")
+        .insert({ created_by: user!.id, is_group: false })
+        .select("id")
+        .single();
+      if (ce) throw ce;
+
+      const { error: pe2 } = await supabase.from("conversation_participants").insert([
+        { conversation_id: conv.id, user_id: user!.id },
+        { conversation_id: conv.id, user_id: prof.id },
+      ]);
+      if (pe2) throw pe2;
+      return conv.id as string;
+    },
+    onSuccess: (id) => {
+      toast.success(t("messaging.started"));
+      qc.invalidateQueries({ queryKey: ["my-conversations"] });
+      qc.invalidateQueries({ queryKey: ["conversations"] });
+      onCreated(id);
+      setOpen(false);
+      setEmail("");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button size="sm">
+          <Plus className="me-2 h-4 w-4" />
+          {t("messaging.new")}
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{t("messaging.startWith")}</DialogTitle>
+        </DialogHeader>
+        <div>
+          <Label>{t("messaging.userEmail")}</Label>
+          <Input value={email} onChange={(e) => setEmail(e.target.value)} />
+        </div>
+        <DialogFooter>
+          <Button onClick={() => create.mutate()} disabled={!email || create.isPending}>
+            {t("messaging.send")}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
