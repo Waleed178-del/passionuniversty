@@ -523,5 +523,139 @@
       "totalRequests": "Requests",
       "openRequests": "Open requests"
     }
+  },
+  "piu": {
+    "nav": {
+      "faqs": "FAQs",
+      "accreditations": "Accreditations",
+      "news": "News"
+    },
+    "about": {
+      "eyebrow": "About us",
+      "title": "Passion International University — Syria & Gulf",
+      "sub": "A blended learning model that combines in-person and online study, delivered to global academic standards.",
+      "visionTitle": "Vision",
+      "visionBody": "To be a leading global model in blended higher education, both electronic and traditional.",
+      "missionTitle": "Mission",
+      "missionIntro": "The university is committed to six core missions:",
+      "missionList": [
+        "Develop human and cognitive resources to global standards.",
+        "Empower personal development tied to local and regional economic needs.",
+        "Scientifically plan resource allocation.",
+        "Provide optimal working conditions for staff.",
+        "Strengthen communication between learners, staff, and stakeholders through modern tech.",
+        "Comply with local regulations and support government, private, and non-profit sectors."
+      ],
+      "goalsTitle": "University Goals",
+      "goalsList": [
+        "Develop human resources in science and technology for local and Arab-region needs.",
+        "Transfer scientific and practical expertise to the Arab region.",
+        "Provide postgraduate services for continuous professional development.",
+        "Engage with business and community to identify training needs.",
+        "Contribute to the community's knowledge and cultural development.",
+        "Continuously develop educational and administrative staff.",
+        "Adhere to ISO quality standards."
+      ]
+    },
+    "programs": {
+      "title": "Seven colleges — dozens of specializations",
+      "sub": "Integrated programs across three tracks: Preliminary Diploma, Bachelor's, and PostGraduate.",
+      "colleges": [
+        { "name": "Computing & Artificial Intelligence", "count": 13 },
+        { "name": "Media & Communication Technologies", "count": 4 },
+        { "name": "Developmental Islamic Studies", "count": 9 },
+        { "name": "Educational & Psychological Sciences", "count": 8 },
+        { "name": "International Business & Administration", "count": 14 },
+        { "name": "Humanities & Social Sciences", "count": 9 },
+        { "name": "Tourism & Hospitality Management", "count": 6 }
+      ],
+      "specializationsLabel": "tracks",
+      "degreeMatrixTitle": "Academic tracks",
+      "matrix": [
+        { "name": "Preliminary Diploma", "credits": "15 credit hours", "duration": "1 semester", "note": "For students without a matching high-school credential (age 17+)" },
+        { "name": "Bachelor's", "credits": "120 credit hours", "duration": "2–4 years (age-based)", "note": "High-school Baccalaureate, or 2-year institute (60 transferable credits)" },
+        { "name": "Master of Engineering", "credits": "36 hrs + graduation project", "duration": "1–2 years", "note": "Professional qualification" },
+        { "name": "Master of Science", "credits": "42 hrs + thesis", "duration": "1–2 years", "note": "Academic / research" },
+        { "name": "Doctorate of Engineering", "credits": "36 hrs + applied dissertation", "duration": "1–2 years", "note": "Professional leadership" },
+        { "name": "Doctorate of Science", "credits": "42 hrs + research thesis", "duration": "1–2 years", "note": "Original scientific research" },
+        { "name": "Honorary Doctorate (PUHD)", "credits": "—", "duration": "—", "note": "Awarded for exceptional professional or humanitarian achievement" }
+      ]
+    },
+    "admissions": {
+      "title": "Your path to PIU",
+      "sub": "Three simple steps to join the university.",
+      "steps": [
+        { "title": "Choose your specialty", "body": "Pick the program you want and register via the comparison link on the website." },
+        { "title": "Submit data & registration fee", "body": "Fill and submit the data form together with a $100 USD registration fee." },
+        { "title": "Pay program fees", "body": "Once your file is accepted, pay the program fees to the central administration or a branch." }
+      ],
+      "tracksTitle": "Age-based Bachelor tracks",
+      "tracksIntro": "A flexible track system that adapts to your age and prior credentials:",
+      "tracks": [
+        { "age": "18", "duration": "4 years" },
+        { "age": "19", "duration": "3 years" },
+        { "age": "20+", "duration": "2 years" },
+        { "age": "20–21 (technical-institute grad)", "duration": "Accelerated path" }
+      ],
+      "cycleTitle": "Admission cycles",
+      "cycleBody": "Bachelor cycle FA25 and PostGraduate cycle FAL25 are open for 2025. Registration officially opened on February 17, 2025.",
+      "scholarshipTitle": "Scholarships",
+      "scholarshipBody": "Full 100% scholarship for averages of 95%+, and a 50% partial scholarship for Syrian students. Admission is based on an entrance exam regardless of grade average or certificate date."
+    },
+    "faqs": {
+      "title": "Frequently asked questions",
+      "sub": "Answers to the most common questions about admission and study.",
+      "expandedQuestion": "How do I start the registration process and pay the fees?",
+      "expandedAnswer": "Three steps: (1) choose your specialty and register via the comparison link on the website. (2) Fill and submit the data form together with a $100 USD registration fee. (3) Once your file is accepted, pay the program fees to the central administration or a branch.",
+      "othersTitle": "Other questions",
+      "others": [
+        "Fees and payment methods",
+        "Detailed registration steps",
+        "Type of education system",
+        "General admission conditions",
+        "Exam locations",
+        "Installment payment options",
+        "How to apply",
+        "Study duration",
+        "Available academic degrees"
+      ]
+    },
+    "accreditations": {
+      "title": "Accreditations & memberships",
+      "sub": "International recognition of our academic quality and institutional governance.",
+      "items": [
+        { "name": "ASIC (United Kingdom)", "date": "June 2021", "body": "Accreditation Service for International Schools, Colleges and Universities." },
+        { "name": "CHEA (United States)", "date": "Recognized", "body": "Council for Higher Education Accreditation." },
+        { "name": "INQAAHE (UNESCO partner)", "date": "Member", "body": "International Network for Quality Assurance Agencies in Higher Education." },
+        { "name": "Association of Afro-Asian Universities (AAU)", "date": "June 2021", "body": "Membership in the Association of Afro-Asian Universities." }
+      ],
+      "valueTitle": "Why these credentials matter",
+      "valueBody": "Accreditations ensure program quality, international recognition of certificates, opportunities for academic collaboration, and trust with students and families."
+    },
+    "news": {
+      "title": "News",
+      "sub": "Latest announcements and activities.",
+      "readMore": "Read more"
+    },
+    "contact": {
+      "departmentsTitle": "Administrative departments",
+      "departments": [
+        { "name": "General Management", "email": "generalmgmt@piu-syr.education", "phone": "+963952800018" },
+        { "name": "Human Resources", "email": "hr@piu-syr.education", "phone": "+963952800015" },
+        { "name": "Student Affairs", "email": "students@piu-syr.education", "phone": "+963952800013" },
+        { "name": "Public Relations", "email": "info@piu-syr.education", "phone": "+963952800014" },
+        { "name": "Technical Support", "email": "technical@piu-syr.education", "phone": "+963952800021" }
+      ],
+      "agentsTitle": "Regional agents",
+      "agents": [
+        { "city": "Hama", "phone": "+963952800016" },
+        { "city": "Homs", "phone": "+963952800017" },
+        { "city": "Homs", "phone": "+963952800019" },
+        { "city": "Daraa", "phone": "+963952800020" },
+        { "city": "Damascus", "phone": "+963952800022" },
+        { "city": "Damascus", "phone": "+963952800023" }
+      ],
+      "address": "Damascus, Syrian Arab Republic"
+    }
   }
 }
