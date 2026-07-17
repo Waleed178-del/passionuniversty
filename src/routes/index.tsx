@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { LanguageToggle } from "@/components/layout/LanguageToggle";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
+import piusadLogo from "@/assets/piusad-logo.jpg.asset.json";
 
 export const Route = createFileRoute("/")({
   component: Landing,
@@ -14,9 +15,11 @@ function Landing() {
     <div className="min-h-screen bg-background text-foreground">
       <header className="flex items-center justify-between border-b border-border px-6 py-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-md bg-primary text-primary-foreground font-bold">
-            PIU
-          </div>
+          <img
+            src={piusadLogo.url}
+            alt="PIUSAD"
+            className="h-12 w-12 rounded-md object-contain bg-white"
+          />
           <div className="leading-tight">
             <div className="text-sm font-semibold">{t("app.shortName")}</div>
             <div className="text-xs text-muted-foreground">{t("app.name")}</div>
@@ -32,6 +35,11 @@ function Landing() {
       </header>
 
       <main className="mx-auto flex max-w-5xl flex-col items-center px-6 py-24 text-center">
+        <img
+          src={piusadLogo.url}
+          alt="PIUSAD"
+          className="mb-8 h-32 w-32 rounded-full object-contain bg-white shadow-lg"
+        />
         <div className="rounded-full border border-border bg-card px-4 py-1 text-xs font-medium text-muted-foreground">
           {t("app.tagline")}
         </div>
