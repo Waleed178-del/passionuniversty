@@ -1,18 +1,172 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 import { PageHeader } from "@/components/common/PageHeader";
 import { EmptyState } from "@/components/common/EmptyState";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { toast } from "sonner";
+import { FileText, Film, Paperclip, Plus, Trash2 } from "lucide-react";
+import { useLocaleName } from "@/lib/sis";
+import { useAccessibleCourses } from "@/lib/lms";
+import type { Database } from "@/integrations/supabase/types";
 
-export const Route = createFileRoute("/_authenticated/learning")({
-  component: LearningPage,
-});
+export const Route = createFileRoute("/_authenticated/learning")({ component: LearningPage });
+
+type ContentType = Database["public"]["Enums"]["content_type"];
+type Content = {
+  id: string; course_id: string; type: ContentType;
+  title_ar: string; title_en: string | null; body: string | null;
+  file_url: string | null; video_url: string | null; order: number;
+};
 
 function LearningPage() {
   const { t } = useTranslation();
+  const { user, hasAnyRole } = useAuth();
+  const canManage = hasAnyRole(["teacher", "staff", "super_admin"]);
+  const qc = useQueryClient();
+  const pick = useLocaleName();
+  const [courseId, setCourseId] = useState<string>("");
+  const [open, setOpen] = useState(false);
+
+  const { data: courses = [], isLoading: coursesLoading } = useAccessibleCourses();
+
+  const { data: content = [], isLoading } = useQuery({
+    queryKey: ["course-content", courseId],
+    enabled: !!courseId,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("course_content").select("*").eq("course_id", courseId).order("order");
+      if (error) throw error;
+      return data as Content[];
+    },
+  });
+
+  const create = useMutation({
+    mutationFn: async (row: Omit<Content, "id">) => {
+      const { error } = await supabase.from("course_content").insert({ ...row, created_by: user?.id ?? null });
+      if (error) throw error;
+    },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["course-content", courseId] }); setOpen(false); toast.success(t("common.save")); },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const del = useMutation({
+    mutationFn: async (id: string) => { const { error } = await supabase.from("course_content").delete().eq("id", id); if (error) throw error; },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["course-content", courseId] }),
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  if (coursesLoading) return <div className="p-4 text-muted-foreground">{t("common.loading")}</div>;
+  if (courses.length === 0) return (<><PageHeader title={t("nav.learning")} /><EmptyState title={t("lms.noCourses")} /></>);
+
   return (
     <>
-      <PageHeader title={t("nav.learning")} />
-      <EmptyState phase={3} />
+      <PageHeader title={t("nav.learning")} description={t("lms.myCourses")} actions={
+        <div className="flex items-center gap-2">
+          <Select value={courseId} onValueChange={setCourseId}>
+            <SelectTrigger className="w-64"><SelectValue placeholder={t("lms.selectCourse")} /></SelectTrigger>
+            <SelectContent>
+              {courses.map((c) => <SelectItem key={c.id} value={c.id}>{c.code} — {pick(c)}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          {canManage && courseId && (
+            <Dialog open={open} onOpenChange={setOpen}>
+              <DialogTrigger asChild><Button size="sm"><Plus className="h-4 w-4 me-1" />{t("lms.addContent")}</Button></DialogTrigger>
+              <ContentDialog courseId={courseId} nextOrder={(content.at(-1)?.order ?? 0) + 1} onSubmit={(r) => create.mutate(r)} pending={create.isPending} />
+            </Dialog>
+          )}
+        </div>
+      } />
+
+      {!courseId ? (
+        <EmptyState title={t("lms.selectCourse")} />
+      ) : isLoading ? (
+        <div className="p-4 text-muted-foreground">{t("common.loading")}</div>
+      ) : content.length === 0 ? (
+        <EmptyState title={t("lms.noContent")} />
+      ) : (
+        <div className="mt-4 space-y-3">
+          {content.map((c) => <ContentCard key={c.id} item={c} canManage={canManage} onDelete={() => { if (confirm(t("sis.confirmDelete"))) del.mutate(c.id); }} />)}
+        </div>
+      )}
     </>
+  );
+}
+
+function ContentCard({ item, canManage, onDelete }: { item: Content; canManage: boolean; onDelete: () => void }) {
+  const { t } = useTranslation();
+  const pick = useLocaleName();
+  const Icon = item.type === "video" ? Film : item.type === "file" ? Paperclip : FileText;
+  return (
+    <div className="rounded-lg border border-border bg-card p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-start gap-3">
+          <div className="rounded-md bg-primary/10 p-2 text-primary"><Icon className="h-5 w-5" /></div>
+          <div>
+            <div className="text-xs text-muted-foreground">{t(`contentType.${item.type}`)} · #{item.order}</div>
+            <h3 className="font-semibold">{pick(item)}</h3>
+          </div>
+        </div>
+        {canManage && <Button size="icon" variant="ghost" onClick={onDelete}><Trash2 className="h-4 w-4" /></Button>}
+      </div>
+      {item.body && <p className="mt-3 whitespace-pre-wrap text-sm text-foreground/90">{item.body}</p>}
+      <div className="mt-3 flex gap-2">
+        {item.video_url && <a href={item.video_url} target="_blank" rel="noreferrer" className="text-sm text-primary underline">{t("lms.watchVideo")}</a>}
+        {item.file_url && <a href={item.file_url} target="_blank" rel="noreferrer" className="text-sm text-primary underline">{t("lms.downloadFile")}</a>}
+      </div>
+    </div>
+  );
+}
+
+function ContentDialog({ courseId, nextOrder, onSubmit, pending }: { courseId: string; nextOrder: number; onSubmit: (r: Omit<Content, "id">) => void; pending: boolean }) {
+  const { t } = useTranslation();
+  const [type, setType] = useState<ContentType>("text");
+  const [titleAr, setTitleAr] = useState("");
+  const [titleEn, setTitleEn] = useState("");
+  const [body, setBody] = useState("");
+  const [fileUrl, setFileUrl] = useState("");
+  const [videoUrl, setVideoUrl] = useState("");
+  const [order, setOrder] = useState(String(nextOrder));
+  return (
+    <DialogContent>
+      <DialogHeader><DialogTitle>{t("lms.addContent")}</DialogTitle></DialogHeader>
+      <div className="space-y-3">
+        <div className="grid grid-cols-2 gap-3">
+          <div><Label>{t("lms.contentType")}</Label>
+            <Select value={type} onValueChange={(v) => setType(v as ContentType)}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {(["text", "file", "video", "mixed"] as ContentType[]).map((tp) => <SelectItem key={tp} value={tp}>{t(`contentType.${tp}`)}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+          <div><Label>{t("lms.order")}</Label><Input type="number" value={order} onChange={(e) => setOrder(e.target.value)} /></div>
+        </div>
+        <div><Label>{t("sis.titleAr")}</Label><Input value={titleAr} onChange={(e) => setTitleAr(e.target.value)} /></div>
+        <div><Label>{t("sis.titleEn")}</Label><Input value={titleEn} onChange={(e) => setTitleEn(e.target.value)} /></div>
+        {(type === "text" || type === "mixed") && (
+          <div><Label>{t("lms.body")}</Label><Textarea rows={4} value={body} onChange={(e) => setBody(e.target.value)} /></div>
+        )}
+        {(type === "file" || type === "mixed") && (
+          <div><Label>{t("lms.fileUrl")}</Label><Input value={fileUrl} onChange={(e) => setFileUrl(e.target.value)} placeholder="https://..." /></div>
+        )}
+        {(type === "video" || type === "mixed") && (
+          <div><Label>{t("lms.videoUrl")}</Label><Input value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} placeholder="https://..." /></div>
+        )}
+      </div>
+      <DialogFooter>
+        <Button disabled={pending || !titleAr} onClick={() => onSubmit({
+          course_id: courseId, type, title_ar: titleAr, title_en: titleEn || null,
+          body: body || null, file_url: fileUrl || null, video_url: videoUrl || null, order: Number(order) || nextOrder,
+        })}>{t("common.save")}</Button>
+      </DialogFooter>
+    </DialogContent>
   );
 }
