@@ -15,6 +15,7 @@ if (!i18n.isInitialized) {
     .use(initReactI18next)
     .init({
       resources: { ar: { translation: ar }, en: { translation: en } },
+      lng: typeof window === "undefined" ? DEFAULT_LOCALE : undefined,
       fallbackLng: DEFAULT_LOCALE,
       supportedLngs: SUPPORTED_LOCALES as unknown as string[],
       interpolation: { escapeValue: false },
@@ -25,6 +26,7 @@ if (!i18n.isInitialized) {
       },
     });
 }
+
 
 export function isRtl(locale: string) {
   return locale.startsWith("ar");

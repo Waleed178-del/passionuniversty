@@ -14,22 +14,21 @@ export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
       { title: "Contact — PIU Syria & Gulf" },
-      {
-        name: "description",
-        content: "Contact Passion International University Syria & Gulf — locations, phone, and email.",
-      },
+      { name: "description", content: "Contact PIU Syria & Gulf — administrative departments, regional agents, and address in Damascus." },
       { property: "og:title", content: "Contact PIU Syria & Gulf" },
-      {
-        property: "og:description",
-        content: "Reach admissions, student services, and campus offices at PIU Syria & Gulf.",
-      },
+      { property: "og:description", content: "Reach the university's administrative departments and regional agents." },
     ],
   }),
 });
 
+type Dept = { name: string; email: string; phone: string };
+type Agent = { city: string; phone: string };
+
 function ContactPage() {
   const { t } = useTranslation();
   const [sending, setSending] = useState(false);
+  const departments = t("piu.contact.departments", { returnObjects: true }) as Dept[];
+  const agents = t("piu.contact.agents", { returnObjects: true }) as Agent[];
 
   const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -43,26 +42,52 @@ function ContactPage() {
 
   return (
     <PublicShell>
-      <PublicHero
-        eyebrow={t("publicNav.contact")}
-        title={t("contact.title")}
-        subtitle={t("contact.sub")}
-      />
+      <PublicHero eyebrow={t("publicNav.contact")} title={t("contact.title")} subtitle={t("contact.sub")} />
 
       <section className="bg-white py-20 text-[#0b1226] md:py-28">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-12 px-6 lg:grid-cols-5">
-          <div className="lg:col-span-2 space-y-6">
-            <InfoRow icon={<Mail className="h-5 w-5" />} label={t("contact.emailLabel")} value="info@piu.edu" />
-            <InfoRow icon={<Phone className="h-5 w-5" />} label={t("contact.phoneLabel")} value="+963 11 000 0000" />
-            <InfoRow icon={<MapPin className="h-5 w-5" />} label={t("contact.addrLabel")} value={t("contact.addrValue")} />
-
-            <div className="mt-6 rounded-2xl bg-[#f6f4ef] p-6">
-              <h3 className="font-bold">{t("contact.hoursTitle")}</h3>
-              <p className="mt-2 text-sm text-[#0b1226]/70">{t("contact.hoursBody")}</p>
-            </div>
+        <div className="mx-auto max-w-6xl px-6">
+          <h2 className="text-2xl font-bold md:text-3xl">{t("piu.contact.departmentsTitle")}</h2>
+          <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {departments.map((d) => (
+              <div key={d.email} className="rounded-2xl bg-[#f6f4ef] p-5 ring-1 ring-black/5">
+                <div className="text-sm font-bold">{d.name}</div>
+                <a href={`mailto:${d.email}`} className="mt-3 flex items-center gap-2 text-sm text-[#003366] hover:underline">
+                  <Mail className="h-4 w-4" /> {d.email}
+                </a>
+                <a href={`tel:${d.phone}`} dir="ltr" className="mt-1 flex items-center gap-2 text-sm text-[#0b1226]/80 hover:underline">
+                  <Phone className="h-4 w-4" /> {d.phone}
+                </a>
+              </div>
+            ))}
           </div>
 
-          <form onSubmit={onSubmit} className="lg:col-span-3 space-y-4 rounded-2xl bg-[#f6f4ef] p-8 ring-1 ring-black/5">
+          <div className="mt-10 flex items-start gap-4 rounded-2xl bg-[#0b1226] p-6 text-white">
+            <MapPin className="mt-1 h-5 w-5 text-[#c9a84c]" />
+            <div>
+              <div className="text-xs font-semibold uppercase tracking-wider text-white/60">{t("contact.addrLabel")}</div>
+              <div className="mt-1 text-base font-medium">{t("piu.contact.address")}</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-[#f6f4ef] py-20 text-[#0b1226] md:py-24">
+        <div className="mx-auto max-w-6xl px-6">
+          <h2 className="text-2xl font-bold md:text-3xl">{t("piu.contact.agentsTitle")}</h2>
+          <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
+            {agents.map((a, i) => (
+              <div key={`${a.city}-${i}`} className="rounded-xl bg-white p-4 text-center ring-1 ring-black/5">
+                <div className="text-sm font-bold">{a.city}</div>
+                <a href={`tel:${a.phone}`} dir="ltr" className="mt-1 block text-xs text-[#003366] hover:underline">{a.phone}</a>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-white py-20 text-[#0b1226] md:py-28">
+        <div className="mx-auto max-w-3xl px-6">
+          <form onSubmit={onSubmit} className="space-y-4 rounded-2xl bg-[#f6f4ef] p-8 ring-1 ring-black/5">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="name">{t("contact.name")}</Label>
@@ -81,30 +106,12 @@ function ContactPage() {
               <Label htmlFor="message">{t("contact.message")}</Label>
               <Textarea id="message" rows={6} required />
             </div>
-            <Button
-              type="submit"
-              disabled={sending}
-              className="w-full rounded-full bg-[#003366] text-white hover:bg-[#002244]"
-            >
+            <Button type="submit" disabled={sending} className="w-full rounded-full bg-[#003366] text-white hover:bg-[#002244]">
               {sending ? t("common.loading") : t("contact.send")}
             </Button>
           </form>
         </div>
       </section>
     </PublicShell>
-  );
-}
-
-function InfoRow({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
-  return (
-    <div className="flex items-start gap-4">
-      <div className="mt-1 flex h-10 w-10 items-center justify-center rounded-full bg-[#003366] text-white">
-        {icon}
-      </div>
-      <div>
-        <div className="text-xs font-semibold uppercase tracking-wider text-[#0b1226]/60">{label}</div>
-        <div className="mt-1 text-base font-medium">{value}</div>
-      </div>
-    </div>
   );
 }

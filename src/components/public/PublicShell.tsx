@@ -27,8 +27,12 @@ export function PublicTopBar() {
     { to: "/about", label: t("publicNav.about") },
     { to: "/programs-info", label: t("publicNav.programs") },
     { to: "/admissions-info", label: t("publicNav.admissions") },
+    { to: "/faqs", label: t("piu.nav.faqs") },
+    { to: "/accreditations", label: t("piu.nav.accreditations") },
+    { to: "/news", label: t("piu.nav.news") },
     { to: "/contact", label: t("publicNav.contact") },
   ] as const;
+
 
   return (
     <>

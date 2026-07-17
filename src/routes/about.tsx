@@ -1,65 +1,69 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+import { CheckCircle2, Target, Compass } from "lucide-react";
 import { PublicShell, PublicHero } from "@/components/public/PublicShell";
-import leadershipImg from "@/assets/leadership.jpg";
-import communityImg from "@/assets/community.jpg";
-import researchImg from "@/assets/research.jpg";
 
 export const Route = createFileRoute("/about")({
   component: AboutPage,
   head: () => ({
     meta: [
-      { title: "About PIU Syria & Gulf — Mission, Vision, Values" },
-      {
-        name: "description",
-        content:
-          "Learn about Passion International University Syria & Gulf: our mission, vision, values, and academic leadership.",
-      },
+      { title: "About PIU Syria & Gulf — Vision, Mission, Goals" },
+      { name: "description", content: "Passion International University Syria & Gulf: vision, mission, and seven strategic goals." },
       { property: "og:title", content: "About PIU Syria & Gulf" },
-      {
-        property: "og:description",
-        content: "Mission, vision, values and leadership of PIU Syria & Gulf.",
-      },
+      { property: "og:description", content: "Vision, mission, and strategic goals of PIU Syria & Gulf." },
     ],
   }),
 });
 
 function AboutPage() {
   const { t } = useTranslation();
+  const missionList = t("piu.about.missionList", { returnObjects: true }) as string[];
+  const goalsList = t("piu.about.goalsList", { returnObjects: true }) as string[];
+
   return (
     <PublicShell>
-      <PublicHero
-        eyebrow={t("publicNav.about")}
-        title={t("about.title")}
-        subtitle={t("about.sub")}
-      />
+      <PublicHero eyebrow={t("piu.about.eyebrow")} title={t("piu.about.title")} subtitle={t("piu.about.sub")} />
 
       <section className="bg-white py-20 text-[#0b1226] md:py-28">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-12 px-6 lg:grid-cols-3">
-          <Card img={leadershipImg} title={t("about.missionTitle")} body={t("about.missionBody")} />
-          <Card img={communityImg} title={t("about.visionTitle")} body={t("about.visionBody")} />
-          <Card img={researchImg} title={t("about.valuesTitle")} body={t("about.valuesBody")} />
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-6 lg:grid-cols-2">
+          <div className="rounded-2xl bg-[#f6f4ef] p-8 ring-1 ring-black/5">
+            <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#003366] text-white">
+              <Compass className="h-6 w-6" />
+            </div>
+            <h2 className="text-2xl font-bold">{t("piu.about.visionTitle")}</h2>
+            <p className="mt-3 leading-relaxed text-[#0b1226]/75">{t("piu.about.visionBody")}</p>
+          </div>
+          <div className="rounded-2xl bg-[#f6f4ef] p-8 ring-1 ring-black/5">
+            <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#CC0000] text-white">
+              <Target className="h-6 w-6" />
+            </div>
+            <h2 className="text-2xl font-bold">{t("piu.about.missionTitle")}</h2>
+            <p className="mt-3 text-[#0b1226]/75">{t("piu.about.missionIntro")}</p>
+            <ul className="mt-4 space-y-2">
+              {missionList.map((m) => (
+                <li key={m} className="flex items-start gap-3 text-sm text-[#0b1226]/80">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#CC0000]" />
+                  <span>{m}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </section>
 
       <section className="bg-[#f6f4ef] py-20 text-[#0b1226] md:py-28">
-        <div className="mx-auto max-w-5xl px-6">
-          <h2 className="text-3xl font-bold md:text-4xl">{t("about.historyTitle")}</h2>
-          <p className="mt-6 text-lg leading-relaxed text-[#0b1226]/80">{t("about.historyBody")}</p>
+        <div className="mx-auto max-w-6xl px-6">
+          <h2 className="text-3xl font-bold md:text-4xl">{t("piu.about.goalsTitle")}</h2>
+          <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
+            {goalsList.map((g, i) => (
+              <div key={g} className="flex items-start gap-4 rounded-xl bg-white p-5 ring-1 ring-black/5">
+                <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-[#003366] font-bold text-white">{i + 1}</div>
+                <p className="text-sm leading-relaxed text-[#0b1226]/80">{g}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
     </PublicShell>
-  );
-}
-
-function Card({ img, title, body }: { img: string; title: string; body: string }) {
-  return (
-    <div className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
-      <img src={img} alt="" loading="lazy" className="h-48 w-full object-cover" />
-      <div className="p-6">
-        <h3 className="text-xl font-bold">{title}</h3>
-        <p className="mt-3 text-sm leading-relaxed text-[#0b1226]/70">{body}</p>
-      </div>
-    </div>
   );
 }
