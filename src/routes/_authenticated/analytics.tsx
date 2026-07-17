@@ -76,9 +76,9 @@ function AnalyticsPage() {
       // Enrollments by faculty
       const facMap = new Map((faculties.data ?? []).map((f) => [f.id, f]));
       const facCount: Record<string, number> = {};
-      type EnrollRow = { courses: { faculty_id: string | null } | null };
+      type EnrollRow = { courses: { programs: { faculty_id: string | null } | null } | null };
       (enrollmentsAll.data as EnrollRow[] | null ?? []).forEach((r) => {
-        const fid = r.courses?.faculty_id;
+        const fid = r.courses?.programs?.faculty_id;
         if (!fid) return;
         facCount[fid] = (facCount[fid] ?? 0) + 1;
       });
