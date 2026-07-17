@@ -222,7 +222,7 @@ function NewRequestDialog({ onClose }: { onClose: () => void }) {
         current_stage: "submitted",
         title,
         description: description || null,
-        metadata,
+        metadata: metadata as never,
       });
       if (error) throw error;
     },
