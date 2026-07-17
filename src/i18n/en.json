@@ -336,5 +336,60 @@
     "error": "Something went wrong. Please try again.",
     "rateLimited": "Too many requests. Try again in a moment.",
     "creditsExhausted": "AI credits exhausted. Contact administration."
+  },
+  "analytics": {
+    "title": "Analytics",
+    "subtitle": "Live overview of admissions, learning, and assessment",
+    "kpi": {
+      "students": "Students",
+      "activeAdmissions": "Pending admissions",
+      "courses": "Courses",
+      "enrollments": "Enrollments",
+      "assignments": "Assignments",
+      "submissions": "Submissions",
+      "exams": "Published exams",
+      "attempts": "Exam attempts",
+      "openRequests": "Open requests",
+      "avgScore": "Average exam score"
+    },
+    "charts": {
+      "admissionsByStatus": "Admissions by status",
+      "enrollmentsByFaculty": "Enrollments by faculty",
+      "submissionsOverTime": "Submissions (last 30 days)",
+      "requestsByType": "Requests by type",
+      "examScoreDistribution": "Exam score distribution",
+      "usersByRole": "Users by role"
+    },
+    "noData": "No data yet",
+    "restricted": "Restricted to staff and administrators."
+  },
+  "reports": {
+    "title": "Reports",
+    "subtitle": "Printable summaries across modules",
+    "print": "Print",
+    "generatedAt": "Generated at",
+    "metric": "Metric",
+    "value": "Value",
+    "sections": {
+      "population": "Population",
+      "academic": "Academic activity",
+      "services": "Services & requests"
+    },
+    "rows": {
+      "totalUsers": "Total users",
+      "totalStudents": "Total students",
+      "totalTeachers": "Total teachers",
+      "totalFaculties": "Faculties",
+      "totalPrograms": "Programs",
+      "totalCourses": "Courses",
+      "totalEnrollments": "Enrollments",
+      "totalAssignments": "Assignments",
+      "totalSubmissions": "Submissions",
+      "gradedSubmissions": "Graded submissions",
+      "totalExams": "Exams",
+      "totalAttempts": "Exam attempts",
+      "totalRequests": "Requests",
+      "openRequests": "Open requests"
+    }
   }
 }
