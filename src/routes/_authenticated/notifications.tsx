@@ -186,7 +186,7 @@ function ComposeDialog({ isAdmin }: { isAdmin: boolean }) {
         title,
         message,
         link: link || null,
-        source_system: "cms" as const,
+        source_system: "system" as const,
       }));
       const { error } = await supabase.from("notifications").insert(rows);
       if (error) throw error;
