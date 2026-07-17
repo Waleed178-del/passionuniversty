@@ -241,6 +241,13 @@ function Landing() {
 
 function TopBar() {
   const { t } = useTranslation();
+  const navLinks = [
+    { to: "/" as const, label: t("publicNav.home") },
+    { to: "/about" as const, label: t("publicNav.about") },
+    { to: "/programs-info" as const, label: t("publicNav.programs") },
+    { to: "/admissions-info" as const, label: t("publicNav.admissions") },
+    { to: "/contact" as const, label: t("publicNav.contact") },
+  ];
   return (
     <>
       <div className="hidden items-center justify-between border-b border-white/10 bg-[#070d1c] px-6 py-4 lg:flex">
@@ -252,11 +259,17 @@ function TopBar() {
           </div>
         </Link>
         <nav className="flex items-center gap-6 text-sm text-white/80">
-          <a href="#" className="hover:text-white">Support</a>
-          <a href="#" className="hover:text-white">Library</a>
-          <a href="#" className="hover:text-white">Catalog</a>
-          <a href="#" className="hover:text-white">News</a>
-          <a href="#" className="hover:text-white">Contact</a>
+          {navLinks.map((l) => (
+            <Link
+              key={l.to}
+              to={l.to}
+              className="hover:text-white"
+              activeProps={{ className: "text-white font-semibold" }}
+              activeOptions={{ exact: l.to === "/" }}
+            >
+              {l.label}
+            </Link>
+          ))}
         </nav>
         <div className="flex items-center gap-2">
           <LanguageToggle />
@@ -267,20 +280,13 @@ function TopBar() {
         </div>
       </div>
 
-      {/* Secondary nav bar */}
+      {/* Secondary bar — visitor banner */}
       <div className="hidden items-center justify-between border-b border-white/10 bg-[#101a36] px-6 py-3 text-sm lg:flex">
         <div className="text-white/60">
-          <span className="text-[10px] uppercase tracking-[0.2em] text-white/40">Locations</span>
+          <span className="text-[10px] uppercase tracking-[0.2em] text-white/40">{t("publicNav.locations")}</span>
           <span className="ms-3 font-medium text-white/90">Syria · Gulf</span>
         </div>
-        <nav className="flex items-center gap-8 text-white/80">
-          <a href="#" className="hover:text-white">Home</a>
-          <a href="#" className="hover:text-white">About PIU</a>
-          <a href="#" className="hover:text-white">Programs</a>
-          <a href="#" className="hover:text-white">Admissions</a>
-          <a href="#" className="hover:text-white">Accreditation</a>
-          <a href="#" className="hover:text-white">Student Services</a>
-        </nav>
+        <div className="text-xs text-white/60">{t("publicNav.visitorBanner")}</div>
         <button className="rounded-full p-2 text-white/60 hover:bg-white/10 hover:text-white" aria-label="Search">
           <Search className="h-4 w-4" />
         </button>
@@ -299,6 +305,19 @@ function TopBar() {
           </Button>
         </div>
       </div>
+      <nav className="flex overflow-x-auto border-b border-white/10 bg-[#101a36] px-4 py-2 text-sm lg:hidden">
+        {navLinks.map((l) => (
+          <Link
+            key={l.to}
+            to={l.to}
+            className="whitespace-nowrap px-3 py-1 text-white/70 hover:text-white"
+            activeProps={{ className: "text-white font-semibold" }}
+            activeOptions={{ exact: l.to === "/" }}
+          >
+            {l.label}
+          </Link>
+        ))}
+      </nav>
     </>
   );
 }
