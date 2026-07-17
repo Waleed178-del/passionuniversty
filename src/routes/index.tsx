@@ -1,24 +1,68 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
+import { Button } from "@/components/ui/button";
+import { LanguageToggle } from "@/components/layout/LanguageToggle";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  component: Landing,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+function Landing() {
+  const { t } = useTranslation();
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="min-h-screen bg-background text-foreground">
+      <header className="flex items-center justify-between border-b border-border px-6 py-4">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-md bg-primary text-primary-foreground font-bold">
+            PIU
+          </div>
+          <div className="leading-tight">
+            <div className="text-sm font-semibold">{t("app.shortName")}</div>
+            <div className="text-xs text-muted-foreground">{t("app.name")}</div>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <LanguageToggle />
+          <ThemeToggle />
+          <Button asChild variant="default" size="sm">
+            <Link to="/auth">{t("common.signIn")}</Link>
+          </Button>
+        </div>
+      </header>
+
+      <main className="mx-auto flex max-w-5xl flex-col items-center px-6 py-24 text-center">
+        <div className="rounded-full border border-border bg-card px-4 py-1 text-xs font-medium text-muted-foreground">
+          {t("app.tagline")}
+        </div>
+        <h1 className="mt-6 text-4xl font-bold tracking-tight md:text-6xl">
+          {t("landing.hero")}
+        </h1>
+        <p className="mt-6 max-w-2xl text-base text-muted-foreground md:text-lg">
+          {t("landing.sub")}
+        </p>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <Button asChild size="lg">
+            <Link to="/auth">{t("landing.cta")}</Link>
+          </Button>
+          <Button asChild variant="outline" size="lg">
+            <a href="#about">{t("landing.learnMore")}</a>
+          </Button>
+        </div>
+
+        <div id="about" className="mt-24 grid w-full grid-cols-1 gap-4 md:grid-cols-3">
+          {["academic", "learning", "services"].map((key) => (
+            <div key={key} className="rounded-lg border border-border bg-card p-6 text-start">
+              <div className="text-sm font-semibold text-primary">{t(`sidebar.${key}`)}</div>
+              <div className="mt-2 text-xs text-muted-foreground">{t("app.tagline")}</div>
+            </div>
+          ))}
+        </div>
+      </main>
+
+      <footer className="border-t border-border px-6 py-6 text-center text-xs text-muted-foreground">
+        © {new Date().getFullYear()} {t("app.name")}
+      </footer>
     </div>
   );
 }
