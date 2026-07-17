@@ -1,18 +1,212 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 import { PageHeader } from "@/components/common/PageHeader";
-import { EmptyState } from "@/components/common/EmptyState";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { toast } from "sonner";
+import { useLocaleName } from "@/lib/sis";
 
-export const Route = createFileRoute("/_authenticated/admissions")({
-  component: AdmissionsPage,
-});
+export const Route = createFileRoute("/_authenticated/admissions")({ component: AdmissionsPage });
+
+type AdmissionStatus = "submitted" | "under_review" | "conditional_accept" | "final_accept" | "rejected";
+type Program = { id: string; name_ar: string; name_en: string };
+type Student = { id: string; user_id: string; student_number: string; program_id: string | null; admission_status: AdmissionStatus; nationality: string | null };
+type Admission = { id: string; student_id: string; status: AdmissionStatus; notes: string | null; created_at: string; decision_date: string | null };
+
+function statusVariant(s: AdmissionStatus): "default" | "secondary" | "destructive" | "outline" {
+  if (s === "final_accept") return "default";
+  if (s === "rejected") return "destructive";
+  if (s === "conditional_accept") return "secondary";
+  return "outline";
+}
 
 function AdmissionsPage() {
   const { t } = useTranslation();
+  const { user, hasAnyRole } = useAuth();
+  const isStaff = hasAnyRole(["super_admin", "staff"]);
+
+  if (isStaff) return <StaffReview />;
+  return <StudentApply userId={user!.id} />;
+}
+
+function StudentApply({ userId }: { userId: string }) {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const pick = useLocaleName();
+
+  const { data: student, isLoading } = useQuery({
+    queryKey: ["my-student", userId],
+    queryFn: async () => {
+      const { data } = await supabase.from("students").select("*").eq("user_id", userId).maybeSingle();
+      return data as Student | null;
+    },
+  });
+
+  const { data: programs = [] } = useQuery({
+    queryKey: ["programs-lite"],
+    queryFn: async () => (await supabase.from("programs").select("id,name_ar,name_en").order("name_en")).data as Program[],
+  });
+
+  const { data: admission } = useQuery({
+    queryKey: ["my-admission", student?.id],
+    enabled: !!student?.id,
+    queryFn: async () => {
+      const { data } = await supabase.from("admissions").select("*").eq("student_id", student!.id).order("created_at", { ascending: false }).limit(1).maybeSingle();
+      return data as Admission | null;
+    },
+  });
+
+  const [programId, setProgramId] = useState("");
+  const [nationality, setNationality] = useState("");
+  const [notes, setNotes] = useState("");
+
+  const apply = useMutation({
+    mutationFn: async () => {
+      const studentNumber = `APP-${Date.now().toString().slice(-8)}`;
+      const { data: sRow, error: sErr } = await supabase.from("students").insert({
+        user_id: userId,
+        student_number: studentNumber,
+        program_id: programId || null,
+        admission_status: "submitted" as const,
+        nationality: nationality || null,
+      }).select().single();
+      if (sErr) throw sErr;
+      const { error: aErr } = await supabase.from("admissions").insert({
+        student_id: (sRow as Student).id,
+        status: "submitted" as const,
+        notes: notes || null,
+      });
+      if (aErr) throw aErr;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["my-student"] });
+      toast.success(t("sis.applicationSubmitted"));
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  if (isLoading) return <PageHeader title={t("nav.admissions")} />;
+
+  if (student) {
+    return (
+      <>
+        <PageHeader title={t("sis.yourApplication")} description={t("sis.applicationStatus")} />
+        <Card>
+          <CardHeader><CardTitle className="flex items-center gap-2">
+            {t("sis.studentNumber")}: <span className="font-mono">{student.student_number}</span>
+            <Badge variant={statusVariant(student.admission_status)}>{t(`admissionStatus.${student.admission_status}`)}</Badge>
+          </CardTitle></CardHeader>
+          <CardContent className="space-y-2 text-sm">
+            <div>{t("sis.program")}: {student.program_id ? (programs.find((p) => p.id === student.program_id) ? pick(programs.find((p) => p.id === student.program_id)!) : "—") : "—"}</div>
+            {student.nationality && <div>{t("sis.nationality")}: {student.nationality}</div>}
+            {admission?.notes && <div>{t("sis.notes")}: {admission.notes}</div>}
+          </CardContent>
+        </Card>
+      </>
+    );
+  }
+
   return (
     <>
-      <PageHeader title={t("nav.admissions")} />
-      <EmptyState phase={2} />
+      <PageHeader title={t("sis.applyTitle")} description={t("sis.applyIntro")} />
+      <Card>
+        <CardContent className="space-y-4 pt-6">
+          <div><Label>{t("sis.program")}</Label>
+            <Select value={programId} onValueChange={setProgramId}>
+              <SelectTrigger><SelectValue placeholder="—" /></SelectTrigger>
+              <SelectContent>{programs.map((p) => <SelectItem key={p.id} value={p.id}>{pick(p)}</SelectItem>)}</SelectContent>
+            </Select>
+          </div>
+          <div><Label>{t("sis.nationality")}</Label><Input value={nationality} onChange={(e) => setNationality(e.target.value)} /></div>
+          <div><Label>{t("sis.notes")}</Label><Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={4} /></div>
+          <Button onClick={() => apply.mutate()} disabled={apply.isPending}>{t("sis.apply")}</Button>
+        </CardContent>
+      </Card>
+    </>
+  );
+}
+
+function StaffReview() {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const [filter, setFilter] = useState<AdmissionStatus | "all">("submitted");
+
+  const { data = [], isLoading } = useQuery({
+    queryKey: ["admissions", filter],
+    queryFn: async () => {
+      let q = supabase.from("admissions").select("*, students!inner(id,student_number,nationality,program_id,user_id)").order("created_at", { ascending: false });
+      if (filter !== "all") q = q.eq("status", filter);
+      const { data, error } = await q;
+      if (error) throw error;
+      return data as (Admission & { students: Student })[];
+    },
+  });
+
+  const decide = useMutation({
+    mutationFn: async ({ id, studentId, status }: { id: string; studentId: string; status: AdmissionStatus }) => {
+      const { error: e1 } = await supabase.from("admissions").update({ status, decision_date: new Date().toISOString() }).eq("id", id);
+      if (e1) throw e1;
+      const { error: e2 } = await supabase.from("students").update({ admission_status: status, enrolled_at: status === "final_accept" ? new Date().toISOString().slice(0, 10) : null }).eq("id", studentId);
+      if (e2) throw e2;
+    },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["admissions"] }); toast.success(t("common.save")); },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  return (
+    <>
+      <PageHeader title={t("nav.admissions")} actions={
+        <Select value={filter} onValueChange={(v) => setFilter(v as AdmissionStatus | "all")}>
+          <SelectTrigger className="w-48"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">{t("sis.status")}</SelectItem>
+            {(["submitted", "under_review", "conditional_accept", "final_accept", "rejected"] as const).map((s) => (
+              <SelectItem key={s} value={s}>{t(`admissionStatus.${s}`)}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      } />
+      <div className="rounded-lg border border-border">
+        <Table>
+          <TableHeader><TableRow>
+            <TableHead>{t("sis.studentNumber")}</TableHead>
+            <TableHead>{t("sis.status")}</TableHead>
+            <TableHead>{t("sis.nationality")}</TableHead>
+            <TableHead>{t("sis.created")}</TableHead>
+            <TableHead>{t("sis.actions")}</TableHead>
+          </TableRow></TableHeader>
+          <TableBody>
+            {isLoading ? <TableRow><TableCell colSpan={5}>{t("common.loading")}</TableCell></TableRow>
+              : data.length === 0 ? <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground">{t("sis.noResults")}</TableCell></TableRow>
+              : data.map((a) => (
+                <TableRow key={a.id}>
+                  <TableCell className="font-mono text-sm">{a.students.student_number}</TableCell>
+                  <TableCell><Badge variant={statusVariant(a.status)}>{t(`admissionStatus.${a.status}`)}</Badge></TableCell>
+                  <TableCell>{a.students.nationality ?? "—"}</TableCell>
+                  <TableCell className="text-xs text-muted-foreground">{new Date(a.created_at).toLocaleDateString()}</TableCell>
+                  <TableCell>
+                    <div className="flex flex-wrap gap-1">
+                      <Button size="sm" variant="outline" onClick={() => decide.mutate({ id: a.id, studentId: a.student_id, status: "under_review" })}>{t("sis.review")}</Button>
+                      <Button size="sm" onClick={() => decide.mutate({ id: a.id, studentId: a.student_id, status: "final_accept" })}>{t("sis.approve")}</Button>
+                      <Button size="sm" variant="secondary" onClick={() => decide.mutate({ id: a.id, studentId: a.student_id, status: "conditional_accept" })}>{t("sis.conditionalAccept")}</Button>
+                      <Button size="sm" variant="destructive" onClick={() => decide.mutate({ id: a.id, studentId: a.student_id, status: "rejected" })}>{t("sis.reject")}</Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+          </TableBody>
+        </Table>
+      </div>
     </>
   );
 }
