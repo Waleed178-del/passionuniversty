@@ -34,6 +34,7 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { useAuth, type AppRole } from "@/contexts/AuthContext";
+import piusadLogo from "@/assets/piusad-logo.jpg.asset.json";
 
 type NavItem = {
   to: string;
