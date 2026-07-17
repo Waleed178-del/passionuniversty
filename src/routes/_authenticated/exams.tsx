@@ -540,7 +540,7 @@ function StudentExamSection({ exam, isOpen, notOpenYet, closedNow }: {
         : (
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild><Button size="sm">{t("exams.startExam")}</Button></DialogTrigger>
-            {open && <TakeExamDialog exam={exam} studentId={studentId} existingAttempt={attempt} onDone={() => setOpen(false)} />}
+            {open && <TakeExamDialog exam={exam} studentId={studentId} existingAttempt={attempt ?? null} onDone={() => setOpen(false)} />}
           </Dialog>
         )}
     </div>
