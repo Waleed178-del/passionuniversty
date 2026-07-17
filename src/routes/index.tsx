@@ -212,8 +212,8 @@ function Landing() {
       <section className="bg-[#0b1226] py-20 text-white md:py-24">
         <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-6 lg:grid-cols-3">
           <div className="lg:col-span-1">
-            <div className="text-6xl font-bold text-[#c9a84c]">Top 4%</div>
-            <div className="mt-2 text-sm text-white/60">of emerging universities</div>
+            <div className="text-6xl font-bold text-[#c9a84c]">ASIC</div>
+            <div className="mt-2 text-sm text-white/60">UK · June 2021</div>
           </div>
           <div className="lg:col-span-2">
             <h2 className="text-2xl font-bold md:text-3xl">{t("landing.accredTitle")}</h2>
@@ -223,7 +223,7 @@ function Landing() {
               variant="outline"
               className="mt-6 rounded-full border-white/30 bg-transparent text-white hover:bg-white hover:text-[#0b1226]"
             >
-              <a href="#">{t("landing.accredCta")}</a>
+              <Link to="/accreditations">{t("landing.accredCta")}</Link>
             </Button>
           </div>
         </div>
