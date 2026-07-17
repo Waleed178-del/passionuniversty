@@ -365,7 +365,7 @@ function ProgramTier({
   body,
   cta,
 }: {
-  icon: React.ReactNode;
+  icon: ReactNode;
   title: string;
   body: string;
   cta: string;
