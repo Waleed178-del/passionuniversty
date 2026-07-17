@@ -1,0 +1,27 @@
+
+INSERT INTO public.knowledge_base (topic, content_ar, content_en, tags) VALUES
+('Admissions Process',
+ 'للتقديم على القبول: سجّل حسابًا، ثم افتح صفحة "القبول" وأنشئ طلبًا جديدًا. اختر البرنامج والفصل الدراسي، أرفق المستندات المطلوبة (الهوية، الشهادات، صورة شخصية)، ثم قدّم الطلب. تراجع لجنة القبول الطلب وتُحدَّث الحالة إلى قيد المراجعة/مقبول/مرفوض.',
+ 'To apply for admission: create an account, open the Admissions page, and start a new application. Choose the program and academic term, attach required documents (ID, certificates, photo), then submit. The admissions committee reviews the application and the status updates to In Review / Accepted / Rejected.',
+ ARRAY['admissions','application','enrollment']),
+('Course Enrollment',
+ 'بعد قبولك تُنشأ سجلات الطالب تلقائيًا. يمكنك متابعة تسجيل المقررات من لوحة الطالب حسب الفصل الدراسي المفتوح. راجع مرشدك الأكاديمي لأي استبدال أو استثناء.',
+ 'Once accepted, your student record is created automatically. Course enrollment is available from the student dashboard during the open academic term. Contact your academic advisor for substitutions or exceptions.',
+ ARRAY['enrollment','courses','student']),
+('Exams and Proctoring',
+ 'الامتحانات الإلكترونية تتم عبر صفحة الامتحانات ضمن نافذة زمنية محددة، مع مؤقت مباشر وإرسال تلقائي عند انتهاء الوقت. قد يُطلب تفعيل المصادقة الثنائية قبل بدء الامتحان. الأسئلة الموضوعية تُصحَّح آليًا والمقالية يصححها المدرّس.',
+ 'Online exams are taken from the Exams page within a scheduled window, with a live timer and automatic submission at timeout. Multi-factor authentication may be required before starting. Objective questions are auto-graded; essay questions are graded by the instructor.',
+ ARRAY['exams','proctoring','grading']),
+('Student Requests',
+ 'يمكن للطالب تقديم طلبات إدارية (وثائق، اعتراض على درجة، تظلم، منح دراسية، أخرى) من صفحة الطلبات. تتم متابعة الحالة والسجل الكامل داخل نفس الطلب.',
+ 'Students can submit administrative requests (documents, grade objections, grievances, scholarships, other) from the Requests page. Status and full history are tracked inside each request.',
+ ARRAY['requests','services','support']),
+('Grading and Transcripts',
+ 'تظهر الدرجات في صفحة المقرر بعد اعتمادها من المدرّس. يمكن طلب كشف الدرجات الرسمي عبر صفحة الطلبات باختيار "طلب وثيقة".',
+ 'Grades appear in the course page after the instructor finalizes them. Official transcripts can be requested via Requests → Document Request.',
+ ARRAY['grades','transcripts','records']),
+('Language and Accessibility',
+ 'المنصة تدعم العربية والإنجليزية مع تخطيط RTL/LTR تلقائي. يمكن تبديل اللغة من أعلى الصفحة في أي وقت.',
+ 'The platform supports Arabic and English with automatic RTL/LTR layout. You can switch language at any time from the top bar.',
+ ARRAY['language','i18n','accessibility'])
+ON CONFLICT DO NOTHING;
