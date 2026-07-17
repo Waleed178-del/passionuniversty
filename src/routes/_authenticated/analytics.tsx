@@ -57,7 +57,7 @@ function AnalyticsPage() {
         supabase.from("exam_results").select("score, max_score"),
         supabase.from("user_roles").select("role"),
         supabase.from("faculties").select("id,name_ar,name_en"),
-        supabase.from("enrollments").select("course_id, courses(faculty_id)"),
+        supabase.from("enrollments").select("course_id, courses(programs(faculty_id))"),
         supabase.from("assignment_submissions").select("submitted_at").gte("submitted_at", new Date(Date.now() - 30 * 86400000).toISOString()),
       ]);
 
@@ -76,9 +76,9 @@ function AnalyticsPage() {
       // Enrollments by faculty
       const facMap = new Map((faculties.data ?? []).map((f) => [f.id, f]));
       const facCount: Record<string, number> = {};
-      type EnrollRow = { courses: { faculty_id: string | null } | null };
+      type EnrollRow = { courses: { programs: { faculty_id: string | null } | null } | null };
       (enrollmentsAll.data as EnrollRow[] | null ?? []).forEach((r) => {
-        const fid = r.courses?.faculty_id;
+        const fid = r.courses?.programs?.faculty_id;
         if (!fid) return;
         facCount[fid] = (facCount[fid] ?? 0) + 1;
       });
