@@ -94,7 +94,7 @@ function QuestionBankTab({ courseId }: { courseId: string }) {
 
   const create = useMutation({
     mutationFn: async (row: Omit<Question, "id">) => {
-      const { error } = await supabase.from("question_bank").insert({ ...row, created_by: user?.id ?? null });
+      const { error } = await supabase.from("question_bank").insert({ ...row, correct_answer: row.correct_answer as never, created_by: user?.id ?? null });
       if (error) throw error;
     },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["question-bank", courseId] }); setOpen(false); toast.success(t("common.save")); },
