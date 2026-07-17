@@ -322,5 +322,19 @@
     "direct": "Direct",
     "group": "Group",
     "you": "You"
+  },
+  "ai": {
+    "title": "AI Assistant",
+    "subtitle": "Ask about admissions, courses, exams, and student services.",
+    "placeholder": "Type your question…",
+    "send": "Send",
+    "thinking": "Thinking…",
+    "empty": "How can I help you today?",
+    "sources": "Sources",
+    "clear": "New chat",
+    "disclaimer": "Grounded in the PIU knowledge base. Verify critical decisions with the relevant office.",
+    "error": "Something went wrong. Please try again.",
+    "rateLimited": "Too many requests. Try again in a moment.",
+    "creditsExhausted": "AI credits exhausted. Contact administration."
   }
 }
