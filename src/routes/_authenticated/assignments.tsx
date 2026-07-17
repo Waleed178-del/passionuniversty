@@ -235,3 +235,32 @@ function SubmissionRow({ sub, maxScore, onGrade }: { sub: Submission; maxScore: 
     </div>
   );
 }
+
+function AssignmentDialog({ courseId, onSubmit, pending }: { courseId: string; onSubmit: (r: Omit<Assignment, "id" | "created_by">) => void; pending: boolean }) {
+  const { t } = useTranslation();
+  const [titleAr, setTitleAr] = useState("");
+  const [titleEn, setTitleEn] = useState("");
+  const [description, setDescription] = useState("");
+  const [dueDate, setDueDate] = useState("");
+  const [maxScore, setMaxScore] = useState("100");
+  return (
+    <DialogContent>
+      <DialogHeader><DialogTitle>{t("lms.addAssignment")}</DialogTitle></DialogHeader>
+      <div className="space-y-3">
+        <div><Label>{t("sis.titleAr")}</Label><Input value={titleAr} onChange={(e) => setTitleAr(e.target.value)} /></div>
+        <div><Label>{t("sis.titleEn")}</Label><Input value={titleEn} onChange={(e) => setTitleEn(e.target.value)} /></div>
+        <div><Label>{t("lms.description")}</Label><Textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} /></div>
+        <div className="grid grid-cols-2 gap-3">
+          <div><Label>{t("lms.dueDate")}</Label><Input type="datetime-local" value={dueDate} onChange={(e) => setDueDate(e.target.value)} /></div>
+          <div><Label>{t("lms.maxScore")}</Label><Input type="number" min={1} value={maxScore} onChange={(e) => setMaxScore(e.target.value)} /></div>
+        </div>
+      </div>
+      <DialogFooter>
+        <Button disabled={pending || !titleAr || !dueDate} onClick={() => onSubmit({
+          course_id: courseId, title_ar: titleAr, title_en: titleEn || null, description: description || null,
+          due_date: new Date(dueDate).toISOString(), max_score: Number(maxScore),
+        })}>{t("common.save")}</Button>
+      </DialogFooter>
+    </DialogContent>
+  );
+}
