@@ -10,9 +10,12 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as ProgramsInfoRouteImport } from './routes/programs-info'
+import { Route as NewsRouteImport } from './routes/news'
+import { Route as FaqsRouteImport } from './routes/faqs'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AdmissionsInfoRouteImport } from './routes/admissions-info'
+import { Route as AccreditationsRouteImport } from './routes/accreditations'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
@@ -42,6 +45,16 @@ const ProgramsInfoRoute = ProgramsInfoRouteImport.update({
   path: '/programs-info',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NewsRoute = NewsRouteImport.update({
+  id: '/news',
+  path: '/news',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaqsRoute = FaqsRouteImport.update({
+  id: '/faqs',
+  path: '/faqs',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
@@ -55,6 +68,11 @@ const AuthRoute = AuthRouteImport.update({
 const AdmissionsInfoRoute = AdmissionsInfoRouteImport.update({
   id: '/admissions-info',
   path: '/admissions-info',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccreditationsRoute = AccreditationsRouteImport.update({
+  id: '/accreditations',
+  path: '/accreditations',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -178,9 +196,12 @@ const AuthenticatedAdministrationRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/accreditations': typeof AccreditationsRoute
   '/admissions-info': typeof AdmissionsInfoRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
+  '/faqs': typeof FaqsRoute
+  '/news': typeof NewsRoute
   '/programs-info': typeof ProgramsInfoRoute
   '/administration': typeof AuthenticatedAdministrationRoute
   '/admissions': typeof AuthenticatedAdmissionsRoute
@@ -206,9 +227,12 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/accreditations': typeof AccreditationsRoute
   '/admissions-info': typeof AdmissionsInfoRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
+  '/faqs': typeof FaqsRoute
+  '/news': typeof NewsRoute
   '/programs-info': typeof ProgramsInfoRoute
   '/administration': typeof AuthenticatedAdministrationRoute
   '/admissions': typeof AuthenticatedAdmissionsRoute
@@ -236,9 +260,12 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/about': typeof AboutRoute
+  '/accreditations': typeof AccreditationsRoute
   '/admissions-info': typeof AdmissionsInfoRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
+  '/faqs': typeof FaqsRoute
+  '/news': typeof NewsRoute
   '/programs-info': typeof ProgramsInfoRoute
   '/_authenticated/administration': typeof AuthenticatedAdministrationRoute
   '/_authenticated/admissions': typeof AuthenticatedAdmissionsRoute
@@ -266,9 +293,12 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/accreditations'
     | '/admissions-info'
     | '/auth'
     | '/contact'
+    | '/faqs'
+    | '/news'
     | '/programs-info'
     | '/administration'
     | '/admissions'
@@ -294,9 +324,12 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/accreditations'
     | '/admissions-info'
     | '/auth'
     | '/contact'
+    | '/faqs'
+    | '/news'
     | '/programs-info'
     | '/administration'
     | '/admissions'
@@ -323,9 +356,12 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/about'
+    | '/accreditations'
     | '/admissions-info'
     | '/auth'
     | '/contact'
+    | '/faqs'
+    | '/news'
     | '/programs-info'
     | '/_authenticated/administration'
     | '/_authenticated/admissions'
@@ -353,9 +389,12 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
+  AccreditationsRoute: typeof AccreditationsRoute
   AdmissionsInfoRoute: typeof AdmissionsInfoRoute
   AuthRoute: typeof AuthRoute
   ContactRoute: typeof ContactRoute
+  FaqsRoute: typeof FaqsRoute
+  NewsRoute: typeof NewsRoute
   ProgramsInfoRoute: typeof ProgramsInfoRoute
 }
 
@@ -366,6 +405,20 @@ declare module '@tanstack/react-router' {
       path: '/programs-info'
       fullPath: '/programs-info'
       preLoaderRoute: typeof ProgramsInfoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/news': {
+      id: '/news'
+      path: '/news'
+      fullPath: '/news'
+      preLoaderRoute: typeof NewsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faqs': {
+      id: '/faqs'
+      path: '/faqs'
+      fullPath: '/faqs'
+      preLoaderRoute: typeof FaqsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -387,6 +440,13 @@ declare module '@tanstack/react-router' {
       path: '/admissions-info'
       fullPath: '/admissions-info'
       preLoaderRoute: typeof AdmissionsInfoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accreditations': {
+      id: '/accreditations'
+      path: '/accreditations'
+      fullPath: '/accreditations'
+      preLoaderRoute: typeof AccreditationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about': {
@@ -606,9 +666,12 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AboutRoute: AboutRoute,
+  AccreditationsRoute: AccreditationsRoute,
   AdmissionsInfoRoute: AdmissionsInfoRoute,
   AuthRoute: AuthRoute,
   ContactRoute: ContactRoute,
+  FaqsRoute: FaqsRoute,
+  NewsRoute: NewsRoute,
   ProgramsInfoRoute: ProgramsInfoRoute,
 }
 export const routeTree = rootRouteImport
