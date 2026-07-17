@@ -74,5 +74,12 @@
   "empty": {
     "title": "This page is under construction",
     "body": "This module will be activated in a later phase of the roadmap."
+  },
+  "sidebar": {
+    "overview": "Overview",
+    "academic": "Academic",
+    "learning": "Learning",
+    "services": "Services",
+    "admin": "Administration"
   }
 }
