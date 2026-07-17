@@ -617,7 +617,7 @@ function TakeExamDialog({ exam, studentId, existingAttempt, onDone }: {
       const totalMax = questions.reduce((s, q) => s + Number(q.points), 0);
 
       const { error: uErr } = await supabase.from("exam_attempts").update({
-        submitted_at: new Date().toISOString(), answers, locked: true,
+        submitted_at: new Date().toISOString(), answers: answers as never, locked: true,
       }).eq("id", attempt.id);
       if (uErr) throw uErr;
 
