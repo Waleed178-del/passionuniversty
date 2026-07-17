@@ -40,7 +40,7 @@ function ReportsPage() {
         count("enrollments"),
         count("assignments"),
         count("assignment_submissions"),
-        supabase.from("assignment_submissions").select("*", { count: "exact", head: true }).not("grade", "is", null).then(r => r.count ?? 0),
+        supabase.from("assignment_submissions").select("*", { count: "exact", head: true }).not("score", "is", null).then(r => r.count ?? 0),
         count("exams"),
         count("exam_attempts"),
         count("requests"),
