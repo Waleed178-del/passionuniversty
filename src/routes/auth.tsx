@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { LanguageToggle } from "@/components/layout/LanguageToggle";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
+import piusadLogo from "@/assets/piusad-logo.jpg.asset.json";
 
 export const Route = createFileRoute("/auth")({
   component: AuthPage,
