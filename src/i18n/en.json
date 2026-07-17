@@ -59,59 +59,59 @@
   },
   "landing": {
     "welcome": "Welcome to",
-    "hero": "American-standard global education",
-    "sub": "Explore a world where education meets excellence. Join us on a journey of discovery, innovation, and success.",
+    "hero": "Blended global education — American academic standards",
+    "sub": "Passion International University — Syria & Gulf branch. Seven colleges, three degree tracks, ASIC-accredited (UK, 2021) and internationally recognized.",
     "cta": "Explore our programs",
     "learnMore": "Learn more",
     "applyNow": "Apply now",
-    "scheduleConsult": "Schedule a consultation",
+    "scheduleConsult": "Talk to admissions",
     "diffTitle": "The PIU Difference",
-    "communityTitle": "Community and Fellowship",
-    "communityBody": "Our university is a hub of community and fellowship, where support, collaboration, and shared experiences create a strong sense of belonging.",
-    "communityCta": "Be part of our community",
-    "diversityTitle": "Diversity and Culture",
-    "diversityBody": "At PIU, diversity sits at the heart of our vibrant cultural tapestry — a global community that values exchange, understanding, and mutual respect.",
-    "diversityCta": "Join our global learners",
-    "leadershipTitle": "Leadership and Development",
-    "leadershipBody": "We cultivate the leaders of tomorrow — honing critical thinking, ethical decision-making, and effective communication through practical experiences.",
-    "leadershipCta": "Join our leaders",
-    "researchTitle": "Research and Innovation",
-    "researchBody": "Research at PIU propels innovation and discovery across disciplines — students work alongside expert faculty on impactful projects.",
-    "researchCta": "Start your journey",
-    "pathsTitle": "Discover your path at PIU",
-    "pathsSub": "Join thousands of alumni who found their path at PIU. Start with a program that's right for you.",
-    "undergrad": "Undergraduate Programs",
-    "undergradBody": "Kickstart your academic journey with our diverse undergraduate programs — a strong foundation for your future.",
-    "master": "Master's Programs",
-    "masterBody": "Elevate your expertise with in-depth knowledge and practical skills to advance your career.",
-    "doctorate": "Doctorate Programs",
-    "doctorateBody": "Push the boundaries of knowledge with groundbreaking research and become an expert in your field.",
-    "certificates": "Professional Certificates",
-    "certificatesBody": "Enhance your professional skills and stay ahead in your career with specialized programs.",
+    "communityTitle": "Blended learning model",
+    "communityBody": "A flexible mix of in-person and online study, delivered to global academic standards across Syria and the Gulf.",
+    "communityCta": "About the university",
+    "diversityTitle": "Seven specialized colleges",
+    "diversityBody": "Computing & AI, Media, Islamic Studies, Educational Sciences, International Business, Humanities, and Tourism & Hospitality.",
+    "diversityCta": "Browse colleges",
+    "leadershipTitle": "Age-based Bachelor tracks",
+    "leadershipBody": "120 credit hours over 2 to 4 years depending on age and prior credentials, plus accelerated paths for technical-institute graduates.",
+    "leadershipCta": "See admission tracks",
+    "researchTitle": "Master's & Doctorate",
+    "researchBody": "Professional and research tracks — Master of Engineering / Science and Doctorate of Engineering / Science, plus an honorary PUHD.",
+    "researchCta": "View postgraduate tracks",
+    "pathsTitle": "Choose your academic track",
+    "pathsSub": "Preliminary Diploma, Bachelor's, or PostGraduate — pick the path that matches your credentials and goals.",
+    "undergrad": "Preliminary Diploma",
+    "undergradBody": "15 credit hours, 1 semester — for students without a matching high-school credential (age 17+).",
+    "master": "Bachelor's",
+    "masterBody": "120 credit hours over 2–4 years, based on age and prior credentials.",
+    "doctorate": "Master's",
+    "doctorateBody": "Master of Engineering (36 hrs + project) or Master of Science (42 hrs + thesis).",
+    "certificates": "Doctorate",
+    "certificatesBody": "Doctorate of Engineering or Science, plus the honorary PUHD for exceptional achievement.",
     "seePrograms": "See programs",
-    "stat1Value": "88%",
-    "stat1Label": "Graduate employment rate",
-    "stat1Body": "Our graduates excel in the job market, securing employment or further study within six months of graduation.",
-    "stat2Value": "40+",
-    "stat2Label": "Academic programs",
-    "stat2Body": "Explore over 40 diverse academic programs designed to fit a wide range of passions and career paths.",
-    "stat3Value": "10K+",
-    "stat3Label": "Alumni worldwide",
-    "stat3Body": "Join a global network of PIU alumni making their mark in various industries around the world.",
-    "campusEyebrow": "Campus Life",
-    "campusTitle": "An environment where academic pursuits meet a vibrant social scene.",
-    "campusBody": "Engage in diverse activities, clubs, and events that enrich your PIU journey. Join a community where every day offers new experiences and lifelong friendships.",
-    "schoolsTitle": "Our Schools",
-    "schoolBusiness": "School of Business",
-    "schoolBusinessBody": "Cutting-edge business strategies that develop savvy leaders for a global market.",
-    "schoolLaw": "School of Law",
-    "schoolLawBody": "Programs that blend theory with practice, preparing you for success across legal careers.",
-    "viewSchool": "View school",
-    "accredTitle": "Accreditation and Recognition",
-    "accredBody": "PIU maintains commitments to educational excellence and international standards. Our recognitions reflect a dedication to high-quality education and global academic connections.",
-    "accredCta": "View accreditation",
+    "stat1Value": "7",
+    "stat1Label": "Specialized colleges",
+    "stat1Body": "From Computing & AI to Tourism & Hospitality — seven colleges covering the full academic spectrum.",
+    "stat2Value": "60+",
+    "stat2Label": "Specializations",
+    "stat2Body": "Sixty-plus specialty tracks across Diploma, Bachelor's, Master's, and Doctorate degrees.",
+    "stat3Value": "100%",
+    "stat3Label": "Scholarships available",
+    "stat3Body": "Full scholarships for averages of 95%+ and 50% partial scholarships for Syrian students.",
+    "campusEyebrow": "Admission cycles",
+    "campusTitle": "FA25 Bachelor and FAL25 PostGraduate cycles are open.",
+    "campusBody": "Registration for the 2025 cycles officially opened on February 17, 2025. Admission is based on an entrance exam regardless of grade average or certificate date.",
+    "schoolsTitle": "Featured colleges",
+    "schoolBusiness": "International Business & Administration",
+    "schoolBusinessBody": "Fourteen specializations preparing leaders for regional and global markets.",
+    "schoolLaw": "Computing & Artificial Intelligence",
+    "schoolLawBody": "Thirteen specializations in software, data, AI, and modern computing careers.",
+    "viewSchool": "View college",
+    "accredTitle": "ASIC-accredited (UK, June 2021)",
+    "accredBody": "PIU is accredited by ASIC (UK) and recognized by CHEA (US), INQAAHE (UNESCO partner), and the Association of Afro-Asian Universities.",
+    "accredCta": "View accreditations",
     "storiesTitle": "Student Stories",
-    "storiesSub": "See what our students have to say about their experience at PIU and how it helped them grow academically and professionally.",
+    "storiesSub": "See what our students have to say about their experience at PIU.",
     "footerRights": "All rights reserved"
   },
   "publicNav": {
@@ -138,10 +138,29 @@
   "programsInfo": {
     "title": "Programs designed for real-world impact",
     "sub": "Choose from undergraduate degrees, master's tracks, doctoral research, and professional certificates.",
-    "undergradList": ["Business Administration", "Computer Science", "Law", "Engineering"],
-    "masterList": ["MBA", "Data Science", "Public Policy", "International Law"],
-    "doctorateList": ["PhD in Management", "PhD in Computer Science", "PhD in Law"],
-    "certificatesList": ["Digital Marketing", "Project Management", "Cybersecurity", "Arabic for Business"],
+    "undergradList": [
+      "Business Administration",
+      "Computer Science",
+      "Law",
+      "Engineering"
+    ],
+    "masterList": [
+      "MBA",
+      "Data Science",
+      "Public Policy",
+      "International Law"
+    ],
+    "doctorateList": [
+      "PhD in Management",
+      "PhD in Computer Science",
+      "PhD in Law"
+    ],
+    "certificatesList": [
+      "Digital Marketing",
+      "Project Management",
+      "Cybersecurity",
+      "Arabic for Business"
+    ],
     "ctaTitle": "Ready to explore your program?",
     "ctaBody": "Talk to our admissions team or start your application today."
   },
@@ -150,10 +169,22 @@
     "sub": "A clear four-step admissions process for undergraduate and graduate applicants.",
     "stepsTitle": "How to apply",
     "steps": [
-      { "title": "Create your account", "body": "Set up a free applicant account to save your progress." },
-      { "title": "Submit application", "body": "Complete the online form and upload your documents." },
-      { "title": "Review & interview", "body": "Our admissions committee reviews your file and may invite you for an interview." },
-      { "title": "Enroll", "body": "Receive your offer, confirm your seat, and register for courses." }
+      {
+        "title": "Create your account",
+        "body": "Set up a free applicant account to save your progress."
+      },
+      {
+        "title": "Submit application",
+        "body": "Complete the online form and upload your documents."
+      },
+      {
+        "title": "Review & interview",
+        "body": "Our admissions committee reviews your file and may invite you for an interview."
+      },
+      {
+        "title": "Enroll",
+        "body": "Receive your offer, confirm your seat, and register for courses."
+      }
     ],
     "reqTitle": "Requirements",
     "requirements": [
@@ -561,41 +592,118 @@
       "title": "Seven colleges — dozens of specializations",
       "sub": "Integrated programs across three tracks: Preliminary Diploma, Bachelor's, and PostGraduate.",
       "colleges": [
-        { "name": "Computing & Artificial Intelligence", "count": 13 },
-        { "name": "Media & Communication Technologies", "count": 4 },
-        { "name": "Developmental Islamic Studies", "count": 9 },
-        { "name": "Educational & Psychological Sciences", "count": 8 },
-        { "name": "International Business & Administration", "count": 14 },
-        { "name": "Humanities & Social Sciences", "count": 9 },
-        { "name": "Tourism & Hospitality Management", "count": 6 }
+        {
+          "name": "Computing & Artificial Intelligence",
+          "count": 13
+        },
+        {
+          "name": "Media & Communication Technologies",
+          "count": 4
+        },
+        {
+          "name": "Developmental Islamic Studies",
+          "count": 9
+        },
+        {
+          "name": "Educational & Psychological Sciences",
+          "count": 8
+        },
+        {
+          "name": "International Business & Administration",
+          "count": 14
+        },
+        {
+          "name": "Humanities & Social Sciences",
+          "count": 9
+        },
+        {
+          "name": "Tourism & Hospitality Management",
+          "count": 6
+        }
       ],
       "specializationsLabel": "tracks",
       "degreeMatrixTitle": "Academic tracks",
       "matrix": [
-        { "name": "Preliminary Diploma", "credits": "15 credit hours", "duration": "1 semester", "note": "For students without a matching high-school credential (age 17+)" },
-        { "name": "Bachelor's", "credits": "120 credit hours", "duration": "2–4 years (age-based)", "note": "High-school Baccalaureate, or 2-year institute (60 transferable credits)" },
-        { "name": "Master of Engineering", "credits": "36 hrs + graduation project", "duration": "1–2 years", "note": "Professional qualification" },
-        { "name": "Master of Science", "credits": "42 hrs + thesis", "duration": "1–2 years", "note": "Academic / research" },
-        { "name": "Doctorate of Engineering", "credits": "36 hrs + applied dissertation", "duration": "1–2 years", "note": "Professional leadership" },
-        { "name": "Doctorate of Science", "credits": "42 hrs + research thesis", "duration": "1–2 years", "note": "Original scientific research" },
-        { "name": "Honorary Doctorate (PUHD)", "credits": "—", "duration": "—", "note": "Awarded for exceptional professional or humanitarian achievement" }
+        {
+          "name": "Preliminary Diploma",
+          "credits": "15 credit hours",
+          "duration": "1 semester",
+          "note": "For students without a matching high-school credential (age 17+)"
+        },
+        {
+          "name": "Bachelor's",
+          "credits": "120 credit hours",
+          "duration": "2–4 years (age-based)",
+          "note": "High-school Baccalaureate, or 2-year institute (60 transferable credits)"
+        },
+        {
+          "name": "Master of Engineering",
+          "credits": "36 hrs + graduation project",
+          "duration": "1–2 years",
+          "note": "Professional qualification"
+        },
+        {
+          "name": "Master of Science",
+          "credits": "42 hrs + thesis",
+          "duration": "1–2 years",
+          "note": "Academic / research"
+        },
+        {
+          "name": "Doctorate of Engineering",
+          "credits": "36 hrs + applied dissertation",
+          "duration": "1–2 years",
+          "note": "Professional leadership"
+        },
+        {
+          "name": "Doctorate of Science",
+          "credits": "42 hrs + research thesis",
+          "duration": "1–2 years",
+          "note": "Original scientific research"
+        },
+        {
+          "name": "Honorary Doctorate (PUHD)",
+          "credits": "—",
+          "duration": "—",
+          "note": "Awarded for exceptional professional or humanitarian achievement"
+        }
       ]
     },
     "admissions": {
       "title": "Your path to PIU",
       "sub": "Three simple steps to join the university.",
       "steps": [
-        { "title": "Choose your specialty", "body": "Pick the program you want and register via the comparison link on the website." },
-        { "title": "Submit data & registration fee", "body": "Fill and submit the data form together with a $100 USD registration fee." },
-        { "title": "Pay program fees", "body": "Once your file is accepted, pay the program fees to the central administration or a branch." }
+        {
+          "title": "Choose your specialty",
+          "body": "Pick the program you want and register via the comparison link on the website."
+        },
+        {
+          "title": "Submit data & registration fee",
+          "body": "Fill and submit the data form together with a $100 USD registration fee."
+        },
+        {
+          "title": "Pay program fees",
+          "body": "Once your file is accepted, pay the program fees to the central administration or a branch."
+        }
       ],
       "tracksTitle": "Age-based Bachelor tracks",
       "tracksIntro": "A flexible track system that adapts to your age and prior credentials:",
       "tracks": [
-        { "age": "18", "duration": "4 years" },
-        { "age": "19", "duration": "3 years" },
-        { "age": "20+", "duration": "2 years" },
-        { "age": "20–21 (technical-institute grad)", "duration": "Accelerated path" }
+        {
+          "age": "18",
+          "duration": "4 years"
+        },
+        {
+          "age": "19",
+          "duration": "3 years"
+        },
+        {
+          "age": "20+",
+          "duration": "2 years"
+        },
+        {
+          "age": "20–21 (technical-institute grad)",
+          "duration": "Accelerated path"
+        }
       ],
       "cycleTitle": "Admission cycles",
       "cycleBody": "Bachelor cycle FA25 and PostGraduate cycle FAL25 are open for 2025. Registration officially opened on February 17, 2025.",
@@ -624,10 +732,26 @@
       "title": "Accreditations & memberships",
       "sub": "International recognition of our academic quality and institutional governance.",
       "items": [
-        { "name": "ASIC (United Kingdom)", "date": "June 2021", "body": "Accreditation Service for International Schools, Colleges and Universities." },
-        { "name": "CHEA (United States)", "date": "Recognized", "body": "Council for Higher Education Accreditation." },
-        { "name": "INQAAHE (UNESCO partner)", "date": "Member", "body": "International Network for Quality Assurance Agencies in Higher Education." },
-        { "name": "Association of Afro-Asian Universities (AAU)", "date": "June 2021", "body": "Membership in the Association of Afro-Asian Universities." }
+        {
+          "name": "ASIC (United Kingdom)",
+          "date": "June 2021",
+          "body": "Accreditation Service for International Schools, Colleges and Universities."
+        },
+        {
+          "name": "CHEA (United States)",
+          "date": "Recognized",
+          "body": "Council for Higher Education Accreditation."
+        },
+        {
+          "name": "INQAAHE (UNESCO partner)",
+          "date": "Member",
+          "body": "International Network for Quality Assurance Agencies in Higher Education."
+        },
+        {
+          "name": "Association of Afro-Asian Universities (AAU)",
+          "date": "June 2021",
+          "body": "Membership in the Association of Afro-Asian Universities."
+        }
       ],
       "valueTitle": "Why these credentials matter",
       "valueBody": "Accreditations ensure program quality, international recognition of certificates, opportunities for academic collaboration, and trust with students and families."
@@ -640,20 +764,58 @@
     "contact": {
       "departmentsTitle": "Administrative departments",
       "departments": [
-        { "name": "General Management", "email": "generalmgmt@piu-syr.education", "phone": "+963952800018" },
-        { "name": "Human Resources", "email": "hr@piu-syr.education", "phone": "+963952800015" },
-        { "name": "Student Affairs", "email": "students@piu-syr.education", "phone": "+963952800013" },
-        { "name": "Public Relations", "email": "info@piu-syr.education", "phone": "+963952800014" },
-        { "name": "Technical Support", "email": "technical@piu-syr.education", "phone": "+963952800021" }
+        {
+          "name": "General Management",
+          "email": "generalmgmt@piu-syr.education",
+          "phone": "+963952800018"
+        },
+        {
+          "name": "Human Resources",
+          "email": "hr@piu-syr.education",
+          "phone": "+963952800015"
+        },
+        {
+          "name": "Student Affairs",
+          "email": "students@piu-syr.education",
+          "phone": "+963952800013"
+        },
+        {
+          "name": "Public Relations",
+          "email": "info@piu-syr.education",
+          "phone": "+963952800014"
+        },
+        {
+          "name": "Technical Support",
+          "email": "technical@piu-syr.education",
+          "phone": "+963952800021"
+        }
       ],
       "agentsTitle": "Regional agents",
       "agents": [
-        { "city": "Hama", "phone": "+963952800016" },
-        { "city": "Homs", "phone": "+963952800017" },
-        { "city": "Homs", "phone": "+963952800019" },
-        { "city": "Daraa", "phone": "+963952800020" },
-        { "city": "Damascus", "phone": "+963952800022" },
-        { "city": "Damascus", "phone": "+963952800023" }
+        {
+          "city": "Hama",
+          "phone": "+963952800016"
+        },
+        {
+          "city": "Homs",
+          "phone": "+963952800017"
+        },
+        {
+          "city": "Homs",
+          "phone": "+963952800019"
+        },
+        {
+          "city": "Daraa",
+          "phone": "+963952800020"
+        },
+        {
+          "city": "Damascus",
+          "phone": "+963952800022"
+        },
+        {
+          "city": "Damascus",
+          "phone": "+963952800023"
+        }
       ],
       "address": "Damascus, Syrian Arab Republic"
     }
