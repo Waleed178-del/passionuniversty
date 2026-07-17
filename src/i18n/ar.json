@@ -227,5 +227,48 @@
     "easy": "سهل",
     "medium": "متوسط",
     "hard": "صعب"
+  },
+  "requests": {
+    "myRequests": "طلباتي",
+    "queue": "قائمة الطلبات",
+    "new": "طلب جديد",
+    "type": "نوع الطلب",
+    "title": "العنوان",
+    "description": "الوصف",
+    "relatedCourse": "المقرر المرتبط (اختياري)",
+    "attachmentUrl": "رابط مرفق (اختياري)",
+    "status": "الحالة",
+    "stage": "المرحلة",
+    "submit": "إرسال الطلب",
+    "submitted": "تم إرسال الطلب",
+    "history": "سجل الطلب",
+    "addNote": "إضافة ملاحظة",
+    "note": "ملاحظة",
+    "log": "تسجيل تحديث",
+    "logged": "تم تسجيل التحديث",
+    "review": "بدء المراجعة",
+    "approve": "موافقة",
+    "reject": "رفض",
+    "close": "إغلاق",
+    "changeStatus": "تغيير الحالة",
+    "statusUpdated": "تم تحديث الحالة",
+    "noRequests": "لا توجد طلبات بعد",
+    "createdAt": "تاريخ الإنشاء",
+    "requester": "مقدم الطلب",
+    "openDetails": "فتح"
+  },
+  "requestType": {
+    "document": "طلب وثيقة",
+    "grade_objection": "اعتراض على درجة",
+    "grievance": "تظلّم",
+    "scholarship": "منحة دراسية",
+    "other": "أخرى"
+  },
+  "requestStatus": {
+    "open": "مفتوح",
+    "in_review": "قيد المراجعة",
+    "approved": "مقبول",
+    "rejected": "مرفوض",
+    "closed": "مغلق"
   }
 }
