@@ -227,5 +227,48 @@
     "easy": "Easy",
     "medium": "Medium",
     "hard": "Hard"
+  },
+  "requests": {
+    "myRequests": "My requests",
+    "queue": "Requests queue",
+    "new": "New request",
+    "type": "Request type",
+    "title": "Title",
+    "description": "Description",
+    "relatedCourse": "Related course (optional)",
+    "attachmentUrl": "Attachment URL (optional)",
+    "status": "Status",
+    "stage": "Stage",
+    "submit": "Submit request",
+    "submitted": "Request submitted",
+    "history": "History",
+    "addNote": "Add note",
+    "note": "Note",
+    "log": "Log update",
+    "logged": "Update logged",
+    "review": "Start review",
+    "approve": "Approve",
+    "reject": "Reject",
+    "close": "Close",
+    "changeStatus": "Change status",
+    "statusUpdated": "Status updated",
+    "noRequests": "No requests yet",
+    "createdAt": "Created",
+    "requester": "Requester",
+    "openDetails": "Open"
+  },
+  "requestType": {
+    "document": "Document request",
+    "grade_objection": "Grade objection",
+    "grievance": "Grievance",
+    "scholarship": "Scholarship",
+    "other": "Other"
+  },
+  "requestStatus": {
+    "open": "Open",
+    "in_review": "In review",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "closed": "Closed"
   }
 }
