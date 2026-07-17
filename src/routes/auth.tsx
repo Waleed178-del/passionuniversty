@@ -66,9 +66,7 @@ function AuthPage() {
       </div>
       <div className="w-full max-w-sm rounded-lg border border-border bg-card p-6 shadow-sm">
         <Link to="/" className="mb-6 flex items-center justify-center gap-2">
-          <div className="flex h-10 w-10 items-center justify-center rounded-md bg-primary text-primary-foreground font-bold">
-            PIU
-          </div>
+          <img src={piusadLogo.url} alt="PIUSAD" className="h-12 w-12 rounded-md object-contain bg-white" />
           <div className="text-sm font-semibold">{t("app.shortName")}</div>
         </Link>
         <h1 className="mb-1 text-center text-xl font-semibold">
