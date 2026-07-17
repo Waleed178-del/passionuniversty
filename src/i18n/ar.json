@@ -336,5 +336,60 @@
     "error": "حدث خطأ. يرجى المحاولة مجددًا.",
     "rateLimited": "طلبات كثيرة. حاول بعد قليل.",
     "creditsExhausted": "نفدت رصيد الذكاء الاصطناعي. تواصل مع الإدارة."
+  },
+  "analytics": {
+    "title": "التحليلات",
+    "subtitle": "نظرة حيّة على القبول والتعلّم والتقييم",
+    "kpi": {
+      "students": "الطلاب",
+      "activeAdmissions": "طلبات قبول قيد المعالجة",
+      "courses": "المقررات",
+      "enrollments": "التسجيلات",
+      "assignments": "الواجبات",
+      "submissions": "التسليمات",
+      "exams": "الامتحانات المنشورة",
+      "attempts": "محاولات الامتحانات",
+      "openRequests": "الطلبات المفتوحة",
+      "avgScore": "متوسط درجات الامتحانات"
+    },
+    "charts": {
+      "admissionsByStatus": "طلبات القبول حسب الحالة",
+      "enrollmentsByFaculty": "التسجيلات حسب الكلية",
+      "submissionsOverTime": "التسليمات (آخر 30 يومًا)",
+      "requestsByType": "الطلبات حسب النوع",
+      "examScoreDistribution": "توزيع درجات الامتحانات",
+      "usersByRole": "المستخدمون حسب الدور"
+    },
+    "noData": "لا توجد بيانات بعد",
+    "restricted": "متاح للموظفين والمسؤولين فقط."
+  },
+  "reports": {
+    "title": "التقارير",
+    "subtitle": "ملخّصات قابلة للطباعة لكل الوحدات",
+    "print": "طباعة",
+    "generatedAt": "أُنشئ في",
+    "metric": "المؤشّر",
+    "value": "القيمة",
+    "sections": {
+      "population": "المستخدمون",
+      "academic": "النشاط الأكاديمي",
+      "services": "الخدمات والطلبات"
+    },
+    "rows": {
+      "totalUsers": "إجمالي المستخدمين",
+      "totalStudents": "إجمالي الطلاب",
+      "totalTeachers": "إجمالي الأساتذة",
+      "totalFaculties": "الكليات",
+      "totalPrograms": "البرامج",
+      "totalCourses": "المقررات",
+      "totalEnrollments": "التسجيلات",
+      "totalAssignments": "الواجبات",
+      "totalSubmissions": "التسليمات",
+      "gradedSubmissions": "التسليمات المصحّحة",
+      "totalExams": "الامتحانات",
+      "totalAttempts": "محاولات الامتحانات",
+      "totalRequests": "الطلبات",
+      "openRequests": "الطلبات المفتوحة"
+    }
   }
 }
