@@ -1,0 +1,78 @@
+{
+  "app": {
+    "name": "Passion International University",
+    "shortName": "PIU Syria & Gulf",
+    "tagline": "Digital portal for students, faculty, and administration"
+  },
+  "common": {
+    "loading": "Loading…",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "signUp": "Sign up",
+    "email": "Email",
+    "password": "Password",
+    "fullName": "Full name",
+    "language": "Language",
+    "arabic": "العربية",
+    "english": "English",
+    "theme": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "cancel": "Cancel",
+    "save": "Save",
+    "back": "Back",
+    "comingSoon": "Coming soon",
+    "phase": "In development — Phase {{n}}"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "admissions": "Admissions",
+    "students": "Students",
+    "teachers": "Teachers",
+    "courses": "Courses",
+    "programs": "Programs",
+    "faculties": "Faculties",
+    "learning": "Learning",
+    "assignments": "Assignments",
+    "exams": "Exams",
+    "requests": "Requests",
+    "documents": "Documents",
+    "notifications": "Notifications",
+    "messaging": "Messaging",
+    "ai": "AI Assistant",
+    "cms": "CMS",
+    "reports": "Reports",
+    "analytics": "Analytics",
+    "administration": "Administration",
+    "settings": "Settings",
+    "profile": "Profile"
+  },
+  "auth": {
+    "title": "Sign in to your account",
+    "signUpTitle": "Create a new account",
+    "toggleToSignUp": "No account? Sign up",
+    "toggleToSignIn": "Already have an account? Sign in",
+    "submit": "Continue",
+    "error": "Something went wrong",
+    "signedIn": "Signed in successfully",
+    "created": "Account created. Please sign in."
+  },
+  "landing": {
+    "hero": "American-standard global education",
+    "sub": "A unified digital portal for students, faculty, and administration — covering admissions, courses, exams, and requests.",
+    "cta": "Get started",
+    "learnMore": "Learn more"
+  },
+  "roles": {
+    "student": "Student",
+    "teacher": "Teacher",
+    "staff": "Staff",
+    "trainer": "Trainer",
+    "company": "Company",
+    "super_admin": "Super Admin"
+  },
+  "empty": {
+    "title": "This page is under construction",
+    "body": "This module will be activated in a later phase of the roadmap."
+  }
+}
