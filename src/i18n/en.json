@@ -114,6 +114,78 @@
     "storiesSub": "See what our students have to say about their experience at PIU and how it helped them grow academically and professionally.",
     "footerRights": "All rights reserved"
   },
+  "publicNav": {
+    "home": "Home",
+    "about": "About",
+    "programs": "Programs",
+    "admissions": "Admissions",
+    "contact": "Contact",
+    "locations": "Locations",
+    "visitorBanner": "Browse freely — no account required"
+  },
+  "about": {
+    "title": "A university built for a globally connected generation",
+    "sub": "Passion International University Syria & Gulf combines American academic standards with a bilingual, culturally rich learning environment.",
+    "missionTitle": "Our Mission",
+    "missionBody": "Deliver internationally accredited programs that empower students to lead, innovate, and serve their communities.",
+    "visionTitle": "Our Vision",
+    "visionBody": "Be the leading bilingual university across Syria and the Gulf — recognized for academic excellence and graduate impact.",
+    "valuesTitle": "Our Values",
+    "valuesBody": "Integrity, excellence, inclusion, and lifelong learning guide every classroom, lab, and student service we offer.",
+    "historyTitle": "Our story",
+    "historyBody": "Founded to bridge the best of American higher education with the needs of the Syrian and Gulf regions, PIU has grown into a multi-campus community serving thousands of learners across undergraduate, graduate, and professional programs."
+  },
+  "programsInfo": {
+    "title": "Programs designed for real-world impact",
+    "sub": "Choose from undergraduate degrees, master's tracks, doctoral research, and professional certificates.",
+    "undergradList": ["Business Administration", "Computer Science", "Law", "Engineering"],
+    "masterList": ["MBA", "Data Science", "Public Policy", "International Law"],
+    "doctorateList": ["PhD in Management", "PhD in Computer Science", "PhD in Law"],
+    "certificatesList": ["Digital Marketing", "Project Management", "Cybersecurity", "Arabic for Business"],
+    "ctaTitle": "Ready to explore your program?",
+    "ctaBody": "Talk to our admissions team or start your application today."
+  },
+  "admissionsInfo": {
+    "title": "Your path to PIU starts here",
+    "sub": "A clear four-step admissions process for undergraduate and graduate applicants.",
+    "stepsTitle": "How to apply",
+    "steps": [
+      { "title": "Create your account", "body": "Set up a free applicant account to save your progress." },
+      { "title": "Submit application", "body": "Complete the online form and upload your documents." },
+      { "title": "Review & interview", "body": "Our admissions committee reviews your file and may invite you for an interview." },
+      { "title": "Enroll", "body": "Receive your offer, confirm your seat, and register for courses." }
+    ],
+    "reqTitle": "Requirements",
+    "requirements": [
+      "High school diploma or recognized equivalent",
+      "Official transcripts (translated to English or Arabic)",
+      "Copy of national ID or passport",
+      "Personal statement (300–500 words)",
+      "English proficiency for English-track programs"
+    ],
+    "tuitionTitle": "Tuition & financial aid",
+    "tuitionBody": "Competitive tuition with scholarships, need-based aid, and installment plans available for qualifying students.",
+    "deadlinesTitle": "Application deadlines",
+    "deadlinesBody": "Fall term — August 15  ·  Spring term — January 10  ·  Summer term — May 20",
+    "startApp": "Start your application",
+    "accountNote": "Creating an applicant account is free and takes under a minute."
+  },
+  "contact": {
+    "title": "Get in touch",
+    "sub": "We're happy to answer questions about programs, admissions, or campus life.",
+    "emailLabel": "Email",
+    "phoneLabel": "Phone",
+    "addrLabel": "Address",
+    "addrValue": "Main Campus — Syria & Gulf regional offices",
+    "hoursTitle": "Office hours",
+    "hoursBody": "Sunday – Thursday · 9:00 AM – 5:00 PM",
+    "name": "Full name",
+    "email": "Email address",
+    "subject": "Subject",
+    "message": "Message",
+    "send": "Send message",
+    "sent": "Thanks — we'll get back to you shortly."
+  },
   "roles": {
     "student": "Student",
     "teacher": "Teacher",

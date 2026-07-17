@@ -9,7 +9,11 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as ProgramsInfoRouteImport } from './routes/programs-info'
+import { Route as ContactRouteImport } from './routes/contact'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AdmissionsInfoRouteImport } from './routes/admissions-info'
+import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedTeachersRouteImport } from './routes/_authenticated/teachers'
@@ -33,9 +37,29 @@ import { Route as AuthenticatedAiRouteImport } from './routes/_authenticated/ai'
 import { Route as AuthenticatedAdmissionsRouteImport } from './routes/_authenticated/admissions'
 import { Route as AuthenticatedAdministrationRouteImport } from './routes/_authenticated/administration'
 
+const ProgramsInfoRoute = ProgramsInfoRouteImport.update({
+  id: '/programs-info',
+  path: '/programs-info',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdmissionsInfoRoute = AdmissionsInfoRouteImport.update({
+  id: '/admissions-info',
+  path: '/admissions-info',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
@@ -153,7 +177,11 @@ const AuthenticatedAdministrationRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/admissions-info': typeof AdmissionsInfoRoute
   '/auth': typeof AuthRoute
+  '/contact': typeof ContactRoute
+  '/programs-info': typeof ProgramsInfoRoute
   '/administration': typeof AuthenticatedAdministrationRoute
   '/admissions': typeof AuthenticatedAdmissionsRoute
   '/ai': typeof AuthenticatedAiRoute
@@ -177,7 +205,11 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/admissions-info': typeof AdmissionsInfoRoute
   '/auth': typeof AuthRoute
+  '/contact': typeof ContactRoute
+  '/programs-info': typeof ProgramsInfoRoute
   '/administration': typeof AuthenticatedAdministrationRoute
   '/admissions': typeof AuthenticatedAdmissionsRoute
   '/ai': typeof AuthenticatedAiRoute
@@ -203,7 +235,11 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/about': typeof AboutRoute
+  '/admissions-info': typeof AdmissionsInfoRoute
   '/auth': typeof AuthRoute
+  '/contact': typeof ContactRoute
+  '/programs-info': typeof ProgramsInfoRoute
   '/_authenticated/administration': typeof AuthenticatedAdministrationRoute
   '/_authenticated/admissions': typeof AuthenticatedAdmissionsRoute
   '/_authenticated/ai': typeof AuthenticatedAiRoute
@@ -229,7 +265,11 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/about'
+    | '/admissions-info'
     | '/auth'
+    | '/contact'
+    | '/programs-info'
     | '/administration'
     | '/admissions'
     | '/ai'
@@ -253,7 +293,11 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/about'
+    | '/admissions-info'
     | '/auth'
+    | '/contact'
+    | '/programs-info'
     | '/administration'
     | '/admissions'
     | '/ai'
@@ -278,7 +322,11 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/about'
+    | '/admissions-info'
     | '/auth'
+    | '/contact'
+    | '/programs-info'
     | '/_authenticated/administration'
     | '/_authenticated/admissions'
     | '/_authenticated/ai'
@@ -304,16 +352,48 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AboutRoute: typeof AboutRoute
+  AdmissionsInfoRoute: typeof AdmissionsInfoRoute
   AuthRoute: typeof AuthRoute
+  ContactRoute: typeof ContactRoute
+  ProgramsInfoRoute: typeof ProgramsInfoRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/programs-info': {
+      id: '/programs-info'
+      path: '/programs-info'
+      fullPath: '/programs-info'
+      preLoaderRoute: typeof ProgramsInfoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth': {
       id: '/auth'
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admissions-info': {
+      id: '/admissions-info'
+      path: '/admissions-info'
+      fullPath: '/admissions-info'
+      preLoaderRoute: typeof AdmissionsInfoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -525,18 +605,12 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AboutRoute: AboutRoute,
+  AdmissionsInfoRoute: AdmissionsInfoRoute,
   AuthRoute: AuthRoute,
+  ContactRoute: ContactRoute,
+  ProgramsInfoRoute: ProgramsInfoRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
