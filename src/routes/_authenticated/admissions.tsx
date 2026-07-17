@@ -31,7 +31,6 @@ function statusVariant(s: AdmissionStatus): "default" | "secondary" | "destructi
 }
 
 function AdmissionsPage() {
-  const { t } = useTranslation();
   const { user, hasAnyRole } = useAuth();
   const isStaff = hasAnyRole(["super_admin", "staff"]);
 
