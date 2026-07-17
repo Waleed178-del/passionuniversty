@@ -138,7 +138,7 @@ export function AppSidebar() {
           if (!visible.length) return null;
           return (
             <SidebarGroup key={group.section}>
-              <SidebarGroupLabel>{t(`nav.${group.section === "overview" ? "dashboard" : group.section === "academic" ? "programs" : group.section === "learning" ? "learning" : group.section === "services" ? "requests" : "administration"}`)}</SidebarGroupLabel>
+              <SidebarGroupLabel>{t(`sidebar.${group.section}`)}</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
                   {visible.map((item) => {
