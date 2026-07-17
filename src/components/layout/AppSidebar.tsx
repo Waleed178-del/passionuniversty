@@ -120,9 +120,11 @@ export function AppSidebar() {
     <Sidebar collapsible="icon">
       <SidebarHeader>
         <div className="flex items-center gap-2 px-2 py-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground font-bold">
-            PIU
-          </div>
+          <img
+            src={piusadLogo.url}
+            alt="PIUSAD"
+            className="h-10 w-10 rounded-md object-contain bg-white shrink-0"
+          />
           <div className="flex flex-col leading-tight">
             <span className="text-sm font-semibold text-sidebar-foreground">
               {t("app.shortName")}
