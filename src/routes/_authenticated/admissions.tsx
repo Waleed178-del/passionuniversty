@@ -144,11 +144,11 @@ function StaffReview() {
   const { data = [], isLoading } = useQuery({
     queryKey: ["admissions", filter],
     queryFn: async () => {
-      let q = supabase.from("admissions").select("*, students!inner(id,student_number,nationality,program_id,user_id)").order("created_at", { ascending: false });
+      let q = supabase.from("admissions").select("*, students!inner(id,student_number,nationality,program_id,user_id,admission_status)").order("created_at", { ascending: false });
       if (filter !== "all") q = q.eq("status", filter);
       const { data, error } = await q;
       if (error) throw error;
-      return data as (Admission & { students: Student })[];
+      return (data ?? []) as unknown as (Admission & { students: Student })[];
     },
   });
 
