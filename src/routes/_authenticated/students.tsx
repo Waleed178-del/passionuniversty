@@ -32,12 +32,18 @@ function StudentsPage() {
     queryKey: ["students-directory"],
     enabled: canView,
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data: students, error } = await supabase
         .from("students")
-        .select("id,user_id,student_number,program_id,admission_status,nationality,enrolled_at, profiles:profiles!students_user_id_fkey(full_name_ar,full_name_en,email), programs(id,name_ar,name_en)")
+        .select("id,user_id,student_number,program_id,admission_status,nationality,enrolled_at, programs(id,name_ar,name_en)")
         .order("student_number");
       if (error) throw error;
-      return (data ?? []) as unknown as Row[];
+      const userIds = (students ?? []).map((s) => s.user_id);
+      const profilesById = new Map<string, Row["profiles"]>();
+      if (userIds.length) {
+        const { data: profs } = await supabase.from("profiles").select("id,full_name_ar,full_name_en,email").in("id", userIds);
+        (profs ?? []).forEach((p) => profilesById.set(p.id, { full_name_ar: p.full_name_ar, full_name_en: p.full_name_en, email: p.email }));
+      }
+      return (students ?? []).map((s) => ({ ...s, profiles: profilesById.get(s.user_id) ?? null })) as unknown as Row[];
     },
   });
 
