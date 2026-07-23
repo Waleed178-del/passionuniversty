@@ -26,6 +26,7 @@ function ReportsPage() {
   const { data, isLoading } = useQuery({
     queryKey: ["reports-summary"],
     enabled: canView,
+    staleTime: 5 * 60 * 1000,
     queryFn: async () => {
       const [
         users, students, teacherRoles, faculties, programs, courses, enrollments,
