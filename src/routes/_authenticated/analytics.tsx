@@ -37,6 +37,7 @@ function AnalyticsPage() {
   const { data, isLoading } = useQuery({
     queryKey: ["analytics-dashboard"],
     enabled: canView,
+    staleTime: 5 * 60 * 1000, // 5 min — dashboards don't need per-navigation refetch
     queryFn: async () => {
       const [
         students, admissionsPending, courses, enrollments, assignments, submissions,
