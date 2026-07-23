@@ -37,6 +37,7 @@ function AnalyticsPage() {
   const { data, isLoading } = useQuery({
     queryKey: ["analytics-dashboard"],
     enabled: canView,
+    staleTime: 5 * 60 * 1000, // 5 min — dashboards don't need per-navigation refetch
     queryFn: async () => {
       const [
         students, admissionsPending, courses, enrollments, assignments, submissions,
@@ -52,13 +53,13 @@ function AnalyticsPage() {
         supabase.from("exams").select("*", { count: "exact", head: true }).eq("is_published", true).then(r => r.count ?? 0),
         countRows("exam_attempts"),
         supabase.from("requests").select("*", { count: "exact", head: true }).in("status", ["open", "in_review"]).then(r => r.count ?? 0),
-        supabase.from("admissions").select("status"),
-        supabase.from("requests").select("type"),
-        supabase.from("exam_results").select("score, max_score"),
-        supabase.from("user_roles").select("role"),
-        supabase.from("faculties").select("id,name_ar,name_en"),
-        supabase.from("enrollments").select("course_id, courses(programs(faculty_id))"),
-        supabase.from("assignment_submissions").select("submitted_at").gte("submitted_at", new Date(Date.now() - 30 * 86400000).toISOString()),
+        supabase.from("admissions").select("status").limit(5000),
+        supabase.from("requests").select("type").limit(5000),
+        supabase.from("exam_results").select("score, max_score").limit(5000),
+        supabase.from("user_roles").select("role").limit(5000),
+        supabase.from("faculties").select("id,name_ar,name_en").limit(100),
+        supabase.from("enrollments").select("course_id, courses(programs(faculty_id))").limit(5000),
+        supabase.from("assignment_submissions").select("submitted_at").gte("submitted_at", new Date(Date.now() - 30 * 86400000).toISOString()).limit(5000),
       ]);
 
       // Admissions by status

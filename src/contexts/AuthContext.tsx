@@ -39,6 +39,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const { data: roles = [] } = useQuery({
     queryKey: ["user_roles", user?.id],
     enabled: !!user,
+    // Roles rarely change during a session; only refetch on auth events
+    // (SIGNED_IN / SIGNED_OUT / USER_UPDATED handled in __root AuthStateSync).
+    staleTime: Infinity,
+    gcTime: Infinity,
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
     queryFn: async (): Promise<AppRole[]> => {
       const { data, error } = await supabase
         .from("user_roles")

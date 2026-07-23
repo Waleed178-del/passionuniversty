@@ -35,7 +35,8 @@ function StudentsPage() {
       const { data: students, error } = await supabase
         .from("students")
         .select("id,user_id,student_number,program_id,admission_status,nationality,enrolled_at, programs(id,name_ar,name_en)")
-        .order("student_number");
+        .order("student_number")
+        .limit(500);
       if (error) throw error;
       const userIds = (students ?? []).map((s) => s.user_id);
       const profilesById = new Map<string, Row["profiles"]>();
@@ -45,6 +46,7 @@ function StudentsPage() {
       }
       return (students ?? []).map((s) => ({ ...s, profiles: profilesById.get(s.user_id) ?? null })) as unknown as Row[];
     },
+    staleTime: 60 * 1000,
   });
 
   if (!canView) return (<><PageHeader title={t("nav.students")} /><EmptyState phase={2} /></>);

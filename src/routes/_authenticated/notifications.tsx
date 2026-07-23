@@ -176,7 +176,8 @@ function ComposeDialog({ isAdmin }: { isAdmin: boolean }) {
         if (error) throw error;
         userIds = Array.from(new Set(data.map((r) => r.user_id)));
       } else {
-        const { data, error } = await supabase.from("profiles").select("id");
+        // Broadcast: cap at 5000 recipients per send to avoid runaway inserts
+        const { data, error } = await supabase.from("profiles").select("id").limit(5000);
         if (error) throw error;
         userIds = data.map((r) => r.id);
       }

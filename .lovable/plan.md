@@ -1,78 +1,128 @@
-# Populate PIU Syria & Gulf real content
+# Phase 1 Performance & Scalability Hardening
 
-Use the piu-syr.education page-by-page breakdown as the authoritative data source and load it into the existing database and public pages. No new tables or routes — only content, seed rows, and localized copy.
+No new features. Optimize the existing Phase 1 foundation so it holds up at 10k daily visitors and 500–1000 concurrent authenticated users, without touching RLS posture.
 
-## 1. Faculties & programs (SIS seed)
+## 1. Database indexes (single migration)
 
-Insert bilingual (AR/EN) rows into `public.faculties` and `public.programs` matching the 7 colleges + their specialty tracks:
+Create B-tree indexes covering RLS lookups, joins, and hot filters:
 
-- Computing and Artificial Intelligence (13 tracks)
-- Media and Communication Technologies (4)
-- Developmental Islamic Studies (9)
-- Educational and Psychological Sciences (8)
-- International Business and Administration (14)
-- Humanities and Social Sciences (9)
-- Tourism and Hospitality Management (6)
+- `user_roles(user_id)`, `user_roles(user_id, role)`
+- `students(user_id)`, `students(student_number)`
+- `enrollments(student_id)`, `enrollments(course_id)`, `enrollments(term_id)`, `enrollments(student_id, term_id)`
+- `course_instructors(course_id, term_id)`, `course_instructors(teacher_id)`
+- `course_content(course_id)`, `assignments(course_id)`
+- `assignment_submissions(assignment_id, student_id)`
+- `exam_attempts(student_id, exam_id)`, `exam_results(attempt_id)`
+- `requests(requester_id)`, `requests(status)`, `requests(current_stage)`
+- `request_history(request_id)`
+- `notifications(user_id, read_at)`, plus `notifications(user_id, created_at DESC)` for cursor paging
+- `audit_log(actor_id)`, `audit_log(timestamp DESC)`
+- `conversation_participants(user_id)`, `messages(conversation_id, created_at)` (hot for messaging RLS)
+- `profiles(email)` (used by notifications compose + messaging lookup)
 
-Each specialty becomes a `programs` row tagged with degree level (`bachelor` by default; also add `preliminary_diploma`, `master_engineering`, `master_science`, `doctorate_engineering`, `doctorate_science`, `honorary_doctorate` as program-level entries where applicable, per the credit-hour/duration rules from the source).
+Print the full `pg_indexes` list for `public` after apply.
 
-Skip `courses` seeding (out of scope — that's per-program curriculum design).
+## 2. Make `has_role()` cheap
 
-## 2. Knowledge base (grounds the AI Assistant)
+Recreate `public.has_role(uuid, app_role)` as `STABLE PARALLEL SAFE SECURITY DEFINER` (currently STABLE but not marked parallel safe). Confirm `user_roles(user_id, role)` index exists so the lookup is an index-only scan. Capture `EXPLAIN (ANALYZE, BUFFERS)` for a representative policy-protected SELECT (e.g. `SELECT * FROM courses` as an authenticated user) and paste output proving no seq scan on `user_roles`.
 
-Insert ~25 `public.knowledge_base` rows (AR + EN pairs) covering:
-- Blended learning model & three tracks (Diploma, Bachelor, PostGraduate)
-- Admission requirements per degree level (age, credential, credits, duration)
-- Preliminary Diploma details (15 credit hours, age 17+)
-- Bachelor rules (120 credits, 2+ years, age-based tracks 18/19/20)
-- Master's Engineering vs Science differences (36 vs 42 credits)
-- Doctorate Engineering vs Science
-- Honorary Doctorate (10 conditions)
-- Accreditations: ASIC (June 2021), CHEA, INQAAHE, AAU (June 2021), UNESCO partnership via INQAAHE
-- Vision, Mission, 7 University Goals
-- Fees & 3-step onboarding ($100 registration fee flow)
-- Department contacts (5 depts with emails & phones)
-- FA25/FAL25 admission cycles & Feb 17 2025 registration opening
-- Jan 3 2026 semester competition + 100%/50% scholarship policy
-- Russia / Southern Federal University Master's partnership
+## 3. Kill N+1 queries
 
-## 3. CMS news posts
+Audit every `.functions.ts` and route file for:
+- queries inside `.map`/loops → replace with a single `select` using nested resource syntax (`select("*, profiles(full_name_ar), programs(name_ar)")`)
+- unbounded `select('*')` → replace with explicit column lists
+- client-side filtering of full-table fetches → push filters into `.eq/.in/.gte`
+- missing `.limit()`/`.range()`
 
-Insert 5 `public.cms_pages` rows (bilingual) for the News page items:
-- 2026-01-03 — Semester admission competition + scholarships + Russia partnership
-- 2025-07-13 — Minister Al-Halabi meeting
-- 2025-07-03 — Dr. Tayseer Al-Masry presidency appointment
-- 2025-03-02 — Minister Abdel Hafez meeting re independent branch
-- 2025-02-17 — FAL25 registration opens + regional agents list
+Known hotspots to fix: notifications compose (fetches all profiles), teachers page (roles + profiles), students directory, requests queue, messaging conversation list, admissions queue, analytics aggregations.
 
-Each with `slug`, `title_ar/en`, `body_ar/en`, `published_at`, `is_published=true`.
+## 4. Pagination everywhere
 
-## 4. Public pages — real content
+Add server-side pagination to every list surface. Default page size 25, hard cap 100. Reusable `usePagedQuery` hook.
 
-Update translations (`src/i18n/ar.json`, `src/i18n/en.json`) and the corresponding routes to replace placeholder marketing copy with real PIU Syria content:
+- Offset paging: students, courses, requests queue, submissions
+- Cursor paging (created_at + id): audit_log, notifications, enrollments, messages
 
-- `src/routes/about.tsx` — Vision, Mission (6 commitments), 7 University Goals, Accreditations block (ASIC/CHEA/INQAAHE/AAU + June 2021 dates).
-- `src/routes/programs-info.tsx` — Replace generic program lists with the real 7 colleges + specialty counts and the degree-level breakdown (Diploma / Bachelor / Master Eng+Sci / Doctorate Eng+Sci / Honorary).
-- `src/routes/admissions-info.tsx` — Replace steps with the real 3-step process ($100 fee), add age-based track table, add per-degree credit/duration requirements, add FA25/FAL25 cycle notes.
-- `src/routes/contact.tsx` — Replace placeholders with the 5 real department contacts (General Mgmt, HR, Student Affairs, PR, Technical Support) with emails and phone numbers, plus Damascus address. Reconcile the HR/PR phone discrepancy by using the homepage values (authoritative).
-- `src/routes/index.tsx` — Update hero/stats copy to reflect blended learning positioning and the three tracks; add a "Regional agents" section listing the 6 core agents (Hama, Homs ×2, Daraa, Damascus ×2) with phone/address; add News teaser cards linking to the 5 CMS posts.
+## 5. TanStack Query caching discipline
 
-Add a new public route `src/routes/faqs.tsx` — the 10 FAQ headers with the first (fees/registration) fully answered per source.
+Central `queryKeys` factory and per-class `staleTime`:
+- Reference (faculties, programs, courses, terms): 10 min stale, 30 min gc
+- User-specific (my enrollments, my submissions, my requests): 60 s stale
+- Volatile (notifications, messages): 15 s stale
+- Global: `refetchOnWindowFocus: false` in `QueryClient` defaults; opt-in per query only where needed
 
-Add a new public route `src/routes/accreditations.tsx` — dedicated page for ASIC / CHEA / INQAAHE / AAU with award dates and value paragraph. Link from About + top nav.
+Structured invalidation: after `insert notification` invalidate `["notifications", userId]`, not all.
 
-Add these to `PublicShell` nav: About · Programs · Admissions · FAQs · Accreditations · News · Contact.
+## 6. Roles/permissions caching
 
-## 5. Technical notes
+`AuthContext` already loads roles via `useQuery`. Harden it:
+- `staleTime: Infinity`, `gcTime: Infinity`
+- Invalidate only on `onAuthStateChange` (SIGNED_IN / SIGNED_OUT / USER_UPDATED)
+- Route guards read `useAuth().roles` from context — no additional queries
+- Prefetch profile row alongside roles at the auth boundary
 
-- All seed data goes through `supabase--insert` (data), not migrations (schema unchanged).
-- Bilingual: every seeded row and every translation key populated for both `ar` and `en`.
-- Phone numbers stored as strings, preserved with `+963...` format from Contact page (authoritative over homepage's `00963...` for tel: links, but display can keep either).
-- Regional agents list: since there is no `agents` table, embed the 6-entry list as static translated content on `index.tsx` and `contact.tsx` — no schema change.
-- News posts use `cms_pages` (existing table). No separate `news` table needed.
+## 7. Payload and asset weight
 
-## What is intentionally out of scope
+- Route-level code splitting is already on (TanStack auto-split); verify no route re-exports components.
+- Lazy-load Recharts in `/analytics` and `/reports` via `React.lazy` behind `<Suspense>`.
+- Lazy-load `TakeExamDialog`, `ContentDialog`, big dialogs.
+- Images: give hero/school images explicit `width`/`height` and `loading="lazy"` (except LCP hero which stays eager with `fetchpriority="high"`); add `<link rel="preload" as="image">` in the index route `head()` for the LCP image.
+- Fonts: add `<link rel="preconnect">` for Google Fonts in `__root.tsx` `head()`, load Cairo + Roboto with `display=swap` and Latin/Arabic subsets only. Do not `@import` remote fonts from `styles.css`.
+- Run `vite build` and report per-route chunk sizes.
 
-- Per-program course catalogs (would require per-college curriculum design not in source).
-- Research Journal / Research Center / Useful Links pages (source shows them empty).
-- Application form page — the existing `/auth` + admissions flow already covers this.
+## 8. SSR and cache headers on public pages
+
+Public routes: `/`, `/about`, `/programs-info`, `/admissions-info`, `/accreditations`, `/faqs`, `/news`, `/contact`.
+
+- Ensure they stay SSR (default) and do not import any authenticated hook chain that would pull user session code.
+- In `src/server.ts` wrap public GET responses with `Cache-Control: public, s-maxage=300, stale-while-revalidate=3600` and `Vary: Accept-Language`.
+- `/news` currently reads `cms_pages` at request time — either move to a server-fn with same cache headers or accept the read; either way the response is cached at the edge and anonymous traffic no longer hits Postgres per request.
+
+## 9. Connection and query safety
+
+- Confirm `supabaseAdmin` and the browser client are already lazy singletons (they are — Proxy pattern). Document the rule and forbid `createClient` calls in `.functions.ts`.
+- Add per-role statement timeout via migration: `ALTER ROLE authenticated SET statement_timeout = '5s'; ALTER ROLE anon SET statement_timeout = '3s';` (service_role left uncapped for maintenance).
+- Server functions stay stateless (no module-scope mutable state); add a lint note in `AGENTS.md`.
+
+## 10. Realtime discipline
+
+Messaging is the only realtime consumer. Verify each subscription filters by `conversation_id = eq.<id>` and unsubscribes on unmount. Notifications currently poll via TanStack Query — keep it that way; no realtime channel there.
+
+## 11. Verification deliverables
+
+At the end I will print:
+1. Full `pg_indexes` list for `public`.
+2. `EXPLAIN (ANALYZE, BUFFERS)` for: (a) student loading own courses via enrollments, (b) staff loading paginated requests, (c) any policy-protected read showing `user_roles` index usage.
+3. Grep report of any remaining query without `.limit`/`.range` or inside a loop (target: empty).
+4. `vite build` per-route bundle sizes.
+5. Hosting-plan-bound items I can't fix in code (PgBouncer pool size, edge cache TTLs at the CDN layer, DB compute tier, realtime concurrency ceiling).
+
+## Constraints honored
+
+- No RLS disabled anywhere.
+- No role data moved to JWT claims — `user_roles` remains source of truth.
+- No security policy weakened; only indexes, function volatility, query shape, caching, and bundling change.
+
+## Technical section
+
+Migrations (2):
+1. `perf_indexes_and_has_role` — all `CREATE INDEX IF NOT EXISTS`, `CREATE OR REPLACE FUNCTION has_role ... STABLE PARALLEL SAFE`, `ALTER ROLE ... SET statement_timeout`.
+2. None expected for RLS; existing policies already call `has_role`.
+
+Code changes (frontend only, no feature additions):
+- `src/router.tsx` — QueryClient defaults (`refetchOnWindowFocus:false`, `staleTime` presets).
+- `src/lib/queryKeys.ts` — new key factory.
+- `src/lib/pagination.ts` — new `usePagedQuery` helper.
+- `src/contexts/AuthContext.tsx` — roles query staleTime Infinity, invalidate on auth event only.
+- Every `_authenticated/*.tsx` list route — column projections, `.range()`, nested selects for N+1s.
+- `src/routes/_authenticated/analytics.tsx`, `reports.tsx` — lazy Recharts.
+- `src/routes/__root.tsx` — font preconnect, LCP preload on index leaf `head()`.
+- `src/server.ts` — public route cache headers.
+
+Order of execution:
+1. Migration (indexes + has_role + statement_timeout).
+2. Query client + auth caching.
+3. Query rewrites + pagination.
+4. Bundle/lazy/font.
+5. Public cache headers.
+6. Verification report.
