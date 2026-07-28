@@ -21,7 +21,7 @@ export const askAssistant = createServerFn({ method: "POST" })
     if (v.locale !== "ar" && v.locale !== "en") throw new Error("bad locale");
     return v;
   })
-  .handler(async ({ data, context }) => {
+  .handler(async ({ data }) => {
     const apiKey = process.env.LOVABLE_API_KEY;
     if (!apiKey) throw new Error("LOVABLE_API_KEY missing");
 
