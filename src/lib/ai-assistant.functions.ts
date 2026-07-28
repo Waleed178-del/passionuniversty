@@ -25,12 +25,14 @@ export const askAssistant = createServerFn({ method: "POST" })
     const apiKey = process.env.LOVABLE_API_KEY;
     if (!apiKey) throw new Error("LOVABLE_API_KEY missing");
 
-    const { supabase } = context;
     const { locale, messages } = data;
     const lastUser = [...messages].reverse().find((m) => m.role === "user")?.content ?? "";
 
-    // Fetch KB entries and rank by simple keyword overlap.
-    const { data: kb, error } = await supabase
+    // Caller is authenticated (requireSupabaseAuth). Knowledge base reads are
+    // restricted by RLS to staff, so grounding runs server-side with a
+    // privileged client and only returns derived, non-sensitive snippets.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: kb, error } = await supabaseAdmin
       .from("knowledge_base")
       .select("topic, content_ar, content_en, tags")
       .limit(200);
