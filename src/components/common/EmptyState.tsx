@@ -4,10 +4,9 @@ import { Sparkles } from "lucide-react";
 interface Props {
   title?: string;
   description?: string;
-  phase?: number;
 }
 
-export function EmptyState({ title, description, phase }: Props) {
+export function EmptyState({ title, description }: Props) {
   const { t } = useTranslation();
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center rounded-lg border border-dashed border-border bg-card p-10 text-center">
