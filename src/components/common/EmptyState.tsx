@@ -17,11 +17,6 @@ export function EmptyState({ title, description }: Props) {
       <p className="mt-2 max-w-md text-sm text-muted-foreground">
         {description ?? t("empty.body")}
       </p>
-      {phase ? (
-        <span className="mt-4 inline-flex items-center rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-foreground">
-          {t("common.phase", { n: phase })}
-        </span>
-      ) : null}
     </div>
   );
 }
