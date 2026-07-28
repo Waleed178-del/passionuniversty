@@ -21,8 +21,7 @@
     "cancel": "Cancel",
     "save": "Save",
     "back": "Back",
-    "comingSoon": "Coming soon",
-    "phase": "In development — Phase {{n}}"
+    "comingSoon": "Coming soon"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -235,8 +234,8 @@
     "unassigned": "Assignment removed"
   },
   "empty": {
-    "title": "This page is under construction",
-    "body": "This module will be activated in a later phase of the roadmap."
+    "title": "Nothing here yet",
+    "body": "No records to display right now."
   },
   "sidebar": {
     "overview": "Overview",
