@@ -12,7 +12,7 @@ function SettingsPage() {
   return (
     <>
       <PageHeader title={t("nav.settings")} />
-      <EmptyState phase={1} />
+      <EmptyState />
     </>
   );
 }

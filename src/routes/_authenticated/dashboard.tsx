@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { PageHeader } from "@/components/common/PageHeader";
-import { EmptyState } from "@/components/common/EmptyState";
 import { useAuth } from "@/contexts/AuthContext";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
@@ -42,7 +41,6 @@ function Dashboard() {
           <div className="mt-2 text-2xl font-bold">0</div>
         </div>
       </div>
-      <EmptyState phase={2} />
-    </>
+      </>
   );
 }

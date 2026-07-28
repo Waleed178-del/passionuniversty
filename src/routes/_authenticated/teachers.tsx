@@ -63,7 +63,7 @@ function TeachersPage() {
     },
   });
 
-  if (!canView) return (<><PageHeader title={t("nav.teachers")} /><EmptyState phase={2} /></>);
+  if (!canView) return (<><PageHeader title={t("nav.teachers")} /><EmptyState title={t("analytics.restricted")} /></>);
 
   const filtered = teachers.filter((r) => {
     const q = search.toLowerCase();

@@ -12,7 +12,7 @@ function AdministrationPage() {
   return (
     <>
       <PageHeader title={t("nav.administration")} />
-      <EmptyState phase={6} />
+      <EmptyState />
     </>
   );
 }
