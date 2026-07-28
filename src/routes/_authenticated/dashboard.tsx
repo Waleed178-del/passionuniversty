@@ -42,7 +42,6 @@ function Dashboard() {
           <div className="mt-2 text-2xl font-bold">0</div>
         </div>
       </div>
-      <EmptyState phase={2} />
-    </>
+      </>
   );
 }

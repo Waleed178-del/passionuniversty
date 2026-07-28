@@ -12,7 +12,7 @@ function DocumentsPage() {
   return (
     <>
       <PageHeader title={t("nav.documents")} />
-      <EmptyState phase={5} />
+      <EmptyState />
     </>
   );
 }

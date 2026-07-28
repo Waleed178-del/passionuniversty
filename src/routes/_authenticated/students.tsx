@@ -49,7 +49,7 @@ function StudentsPage() {
     staleTime: 60 * 1000,
   });
 
-  if (!canView) return (<><PageHeader title={t("nav.students")} /><EmptyState phase={2} /></>);
+  if (!canView) return (<><PageHeader title={t("nav.students")} /><EmptyState title={t("analytics.restricted")} /></>);
 
   const filtered = data.filter((r) => {
     const q = search.toLowerCase();
