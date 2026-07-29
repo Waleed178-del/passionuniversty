@@ -1,7 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 import { PageHeader } from "@/components/common/PageHeader";
-import { EmptyState } from "@/components/common/EmptyState";
+import { FileUpload } from "@/components/common/FileUpload";
+import { DOCS_BUCKET } from "@/lib/storage";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { LanguageToggle } from "@/components/layout/LanguageToggle";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
+import { toast } from "sonner";
+import { Plus } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   component: SettingsPage,
@@ -9,10 +24,267 @@ export const Route = createFileRoute("/_authenticated/settings")({
 
 function SettingsPage() {
   const { t } = useTranslation();
+  const { hasRole } = useAuth();
+  const isAdmin = hasRole("super_admin");
+
   return (
     <>
-      <PageHeader title={t("nav.settings")} />
-      <EmptyState />
+      <PageHeader title={t("nav.settings")} description={t("settings.subtitle")} />
+      <Tabs defaultValue="profile" className="mt-4">
+        <TabsList>
+          <TabsTrigger value="profile">{t("settings.profile")}</TabsTrigger>
+          <TabsTrigger value="prefs">{t("settings.preferences")}</TabsTrigger>
+          {isAdmin && <TabsTrigger value="terms">{t("settings.terms")}</TabsTrigger>}
+        </TabsList>
+        <TabsContent value="profile" className="mt-4">
+          <ProfileCard />
+        </TabsContent>
+        <TabsContent value="prefs" className="mt-4">
+          <PreferencesCard />
+        </TabsContent>
+        {isAdmin && (
+          <TabsContent value="terms" className="mt-4">
+            <TermsCard />
+          </TabsContent>
+        )}
+      </Tabs>
     </>
+  );
+}
+
+function ProfileCard() {
+  const { t } = useTranslation();
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  const [nameAr, setNameAr] = useState("");
+  const [nameEn, setNameEn] = useState("");
+  const [phone, setPhone] = useState("");
+  const [avatar, setAvatar] = useState("");
+
+  const { data: profile } = useQuery({
+    queryKey: ["my-profile", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", user!.id)
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  useEffect(() => {
+    if (!profile) return;
+    setNameAr(profile.full_name_ar ?? "");
+    setNameEn(profile.full_name_en ?? "");
+    setPhone(profile.phone ?? "");
+    setAvatar(profile.avatar_url ?? "");
+  }, [profile]);
+
+  const save = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase
+        .from("profiles")
+        .update({
+          full_name_ar: nameAr || null,
+          full_name_en: nameEn || null,
+          phone: phone || null,
+          avatar_url: avatar || null,
+        })
+        .eq("id", user!.id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success(t("settings.saved"));
+      qc.invalidateQueries({ queryKey: ["my-profile"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const mfa = useMutation({
+    mutationFn: async (enabled: boolean) => {
+      const { error } = await supabase
+        .from("profiles")
+        .update({ mfa_enabled: enabled })
+        .eq("id", user!.id);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["my-profile"] }),
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{t("settings.profile")}</CardTitle>
+      </CardHeader>
+      <CardContent className="grid max-w-2xl gap-4">
+        <div>
+          <Label>{t("common.email")}</Label>
+          <Input value={user?.email ?? ""} disabled />
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <Label>{t("settings.nameAr")}</Label>
+            <Input value={nameAr} onChange={(e) => setNameAr(e.target.value)} />
+          </div>
+          <div>
+            <Label>{t("settings.nameEn")}</Label>
+            <Input value={nameEn} onChange={(e) => setNameEn(e.target.value)} />
+          </div>
+        </div>
+        <div>
+          <Label>{t("settings.phone")}</Label>
+          <Input value={phone} onChange={(e) => setPhone(e.target.value)} />
+        </div>
+        <div>
+          <Label>{t("settings.avatar")}</Label>
+          <FileUpload
+            bucket={DOCS_BUCKET}
+            folder={`${user?.id}/avatar`}
+            value={avatar}
+            onChange={setAvatar}
+            accept="image/*"
+          />
+        </div>
+        <div className="flex items-center justify-between rounded-md border border-border p-3">
+          <div>
+            <p className="text-sm font-medium">{t("settings.mfa")}</p>
+            <p className="text-xs text-muted-foreground">{t("settings.mfaHint")}</p>
+          </div>
+          <Switch
+            checked={!!profile?.mfa_enabled}
+            onCheckedChange={(v) => mfa.mutate(v)}
+          />
+        </div>
+        <div>
+          <Button onClick={() => save.mutate()} disabled={save.isPending}>
+            {t("common.save")}
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function PreferencesCard() {
+  const { t } = useTranslation();
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{t("settings.preferences")}</CardTitle>
+      </CardHeader>
+      <CardContent className="flex max-w-2xl flex-col gap-4">
+        <div className="flex items-center justify-between rounded-md border border-border p-3">
+          <span className="text-sm font-medium">{t("common.language")}</span>
+          <LanguageToggle />
+        </div>
+        <div className="flex items-center justify-between rounded-md border border-border p-3">
+          <span className="text-sm font-medium">{t("common.theme")}</span>
+          <ThemeToggle />
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function TermsCard() {
+  const { t, i18n } = useTranslation();
+  const isAr = i18n.language.startsWith("ar");
+  const qc = useQueryClient();
+  const [nameAr, setNameAr] = useState("");
+  const [nameEn, setNameEn] = useState("");
+  const [start, setStart] = useState("");
+  const [end, setEnd] = useState("");
+
+  const { data: terms = [] } = useQuery({
+    queryKey: ["academic-terms-admin"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("academic_terms")
+        .select("*")
+        .order("start_date", { ascending: false })
+        .limit(100);
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const create = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.from("academic_terms").insert({
+        name_ar: nameAr,
+        name_en: nameEn,
+        start_date: start,
+        end_date: end,
+        is_active: false,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      setNameAr(""); setNameEn(""); setStart(""); setEnd("");
+      toast.success(t("settings.saved"));
+      qc.invalidateQueries({ queryKey: ["academic-terms-admin"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const toggle = useMutation({
+    mutationFn: async ({ id, active }: { id: string; active: boolean }) => {
+      const { error } = await supabase
+        .from("academic_terms")
+        .update({ is_active: active })
+        .eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["academic-terms-admin"] }),
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{t("settings.terms")}</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="grid gap-2 sm:grid-cols-5">
+          <Input placeholder={t("settings.nameAr")} value={nameAr} onChange={(e) => setNameAr(e.target.value)} />
+          <Input placeholder={t("settings.nameEn")} value={nameEn} onChange={(e) => setNameEn(e.target.value)} />
+          <Input type="date" value={start} onChange={(e) => setStart(e.target.value)} />
+          <Input type="date" value={end} onChange={(e) => setEnd(e.target.value)} />
+          <Button
+            onClick={() => create.mutate()}
+            disabled={!nameAr || !nameEn || !start || !end || create.isPending}
+          >
+            <Plus className="me-2 h-4 w-4" />
+            {t("common.save")}
+          </Button>
+        </div>
+        <div className="divide-y divide-border rounded-md border border-border">
+          {terms.map((term) => (
+            <div key={term.id} className="flex items-center justify-between p-3 text-sm">
+              <div>
+                <p className="font-medium">{isAr ? term.name_ar : term.name_en}</p>
+                <p className="text-xs text-muted-foreground">
+                  {term.start_date} → {term.end_date}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-muted-foreground">{t("settings.active")}</span>
+                <Switch
+                  checked={term.is_active}
+                  onCheckedChange={(v) => toggle.mutate({ id: term.id, active: v })}
+                />
+              </div>
+            </div>
+          ))}
+          {terms.length === 0 && (
+            <p className="p-3 text-sm text-muted-foreground">{t("empty.title")}</p>
+          )}
+        </div>
+      </CardContent>
+    </Card>
   );
 }
