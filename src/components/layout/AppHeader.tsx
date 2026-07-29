@@ -5,6 +5,7 @@ import { LogOut } from "lucide-react";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
 import { LanguageToggle } from "./LanguageToggle";
+import { NotificationBell } from "./NotificationBell";
 import { ThemeToggle } from "./ThemeToggle";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -35,6 +36,7 @@ export function AppHeader() {
             ) : null}
           </span>
         ) : null}
+        <NotificationBell />
         <LanguageToggle />
         <ThemeToggle />
         {user ? (

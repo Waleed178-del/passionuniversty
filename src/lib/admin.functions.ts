@@ -150,8 +150,8 @@ export const generateTranscript = createServerFn({ method: "POST" })
 
     const snapshot = {
       student_number: student.student_number,
-      full_name_ar: (student as any).profiles?.full_name_ar ?? null,
-      full_name_en: (student as any).profiles?.full_name_en ?? null,
+      full_name_ar: profile?.full_name_ar ?? null,
+      full_name_en: profile?.full_name_en ?? null,
       program_ar: (student as any).programs?.name_ar ?? null,
       program_en: (student as any).programs?.name_en ?? null,
       enrolled_at: student.enrolled_at,
