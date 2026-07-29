@@ -1005,6 +1005,53 @@ export type Database = {
           },
         ]
       }
+      request_payments: {
+        Row: {
+          amount: number
+          confirmed_by: string | null
+          created_at: string
+          currency: string
+          id: string
+          paid_at: string | null
+          reference: string | null
+          request_id: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          amount?: number
+          confirmed_by?: string | null
+          created_at?: string
+          currency?: string
+          id?: string
+          paid_at?: string | null
+          reference?: string | null
+          request_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          confirmed_by?: string | null
+          created_at?: string
+          currency?: string
+          id?: string
+          paid_at?: string | null
+          reference?: string | null
+          request_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "request_payments_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       requests: {
         Row: {
           created_at: string
@@ -1064,6 +1111,54 @@ export type Database = {
           role?: Database["public"]["Enums"]["app_role"]
         }
         Relationships: []
+      }
+      student_documents: {
+        Row: {
+          created_at: string
+          file_path: string
+          id: string
+          kind: string
+          student_id: string
+          title: string
+          updated_at: string
+          uploaded_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          file_path: string
+          id?: string
+          kind?: string
+          student_id: string
+          title: string
+          updated_at?: string
+          uploaded_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          file_path?: string
+          id?: string
+          kind?: string
+          student_id?: string
+          title?: string
+          updated_at?: string
+          uploaded_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "student_documents_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "content_visibility"
+            referencedColumns: ["student_id"]
+          },
+          {
+            foreignKeyName: "student_documents_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       students: {
         Row: {
