@@ -1,0 +1,301 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { useLocaleName } from "@/lib/sis";
+import { useAccessibleCourses, useStudentId } from "@/lib/lms";
+import { PageHeader } from "@/components/common/PageHeader";
+import { EmptyState } from "@/components/common/EmptyState";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+} from "@/components/ui/table";
+import { toast } from "sonner";
+import { Plus, Trash2 } from "lucide-react";
+
+export const Route = createFileRoute("/_authenticated/enrollments")({
+  component: EnrollmentsPage,
+});
+
+function useTerms() {
+  return useQuery({
+    queryKey: ["terms"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("academic_terms")
+        .select("id, name_ar, name_en, is_active")
+        .order("start_date", { ascending: false })
+        .limit(50);
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
+function EnrollmentsPage() {
+  const { t } = useTranslation();
+  const { hasAnyRole } = useAuth();
+  const isStaff = hasAnyRole(["staff", "super_admin", "teacher"]);
+  return (
+    <>
+      <PageHeader title={t("enroll.title")} description={t("enroll.subtitle")} />
+      {isStaff ? <StaffView /> : <StudentView />}
+    </>
+  );
+}
+
+function StudentView() {
+  const { t } = useTranslation();
+  const pick = useLocaleName();
+  const { data: studentId } = useStudentId();
+
+  const { data = [], isLoading } = useQuery({
+    queryKey: ["my-enrollments", studentId],
+    enabled: !!studentId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("enrollments")
+        .select("id, grade, grade_letter, courses(code,title_ar,title_en,credits), academic_terms:term_id(name_ar,name_en)")
+        .eq("student_id", studentId!)
+        .limit(200);
+      if (error) throw error;
+      return data as any[];
+    },
+  });
+
+  if (!studentId && !isLoading) return <EmptyState title={t("documents.noStudentRecord")} description="" />;
+  if (data.length === 0) return <EmptyState title={t("enroll.none")} description="" />;
+
+  return (
+    <Card className="mt-4">
+      <CardContent className="p-0">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t("sis.course")}</TableHead>
+              <TableHead>{t("sis.term")}</TableHead>
+              <TableHead>{t("documents.credits")}</TableHead>
+              <TableHead>{t("documents.grade")}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {data.map((r) => (
+              <TableRow key={r.id}>
+                <TableCell>{r.courses?.code} — {pick(r.courses ?? {})}</TableCell>
+                <TableCell>{pick(r.academic_terms ?? {})}</TableCell>
+                <TableCell>{r.courses?.credits}</TableCell>
+                <TableCell>
+                  {r.grade_letter ? <Badge variant="secondary">{r.grade_letter}</Badge>
+                    : r.grade != null ? r.grade : "—"}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </CardContent>
+    </Card>
+  );
+}
+
+function StaffView() {
+  const { t } = useTranslation();
+  const pick = useLocaleName();
+  const qc = useQueryClient();
+  const { hasAnyRole } = useAuth();
+  const canEnroll = hasAnyRole(["staff", "super_admin"]);
+  const { data: courses = [] } = useAccessibleCourses();
+  const { data: terms = [] } = useTerms();
+  const [courseId, setCourseId] = useState("");
+  const [termId, setTermId] = useState("");
+
+  const { data: roster = [] } = useQuery({
+    queryKey: ["roster", courseId, termId],
+    enabled: !!courseId && !!termId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("enrollments")
+        .select("id, grade, grade_letter, student_id, students(student_number)")
+        .eq("course_id", courseId)
+        .eq("term_id", termId)
+        .limit(500);
+      if (error) throw error;
+      return data as any[];
+    },
+  });
+
+  const setGrade = useMutation({
+    mutationFn: async ({ id, grade }: { id: string; grade: number | null }) => {
+      const letter = grade == null ? null
+        : grade >= 90 ? "A" : grade >= 80 ? "B+" : grade >= 70 ? "B"
+        : grade >= 60 ? "C" : grade >= 50 ? "D" : "F";
+      const { error } = await supabase
+        .from("enrollments")
+        .update({ grade, grade_letter: letter })
+        .eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success(t("enroll.gradeSaved"));
+      qc.invalidateQueries({ queryKey: ["roster"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const remove = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("enrollments").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["roster"] }),
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  return (
+    <div className="mt-4 space-y-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <Select value={courseId} onValueChange={setCourseId}>
+          <SelectTrigger className="w-64"><SelectValue placeholder={t("lms.selectCourse")} /></SelectTrigger>
+          <SelectContent>
+            {courses.map((c) => (
+              <SelectItem key={c.id} value={c.id}>{c.code} — {pick(c)}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={termId} onValueChange={setTermId}>
+          <SelectTrigger className="w-56"><SelectValue placeholder={t("sis.term")} /></SelectTrigger>
+          <SelectContent>
+            {terms.map((tm) => (
+              <SelectItem key={tm.id} value={tm.id}>{pick(tm)}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {canEnroll && courseId && termId && (
+          <EnrollDialog courseId={courseId} termId={termId} />
+        )}
+      </div>
+
+      {!courseId || !termId ? (
+        <EmptyState title={t("enroll.pick")} description="" />
+      ) : roster.length === 0 ? (
+        <EmptyState title={t("enroll.none")} description="" />
+      ) : (
+        <Card>
+          <CardContent className="p-0">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("sis.studentNumber")}</TableHead>
+                  <TableHead>{t("documents.grade")}</TableHead>
+                  <TableHead />
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {roster.map((r) => (
+                  <TableRow key={r.id}>
+                    <TableCell>{r.students?.student_number}</TableCell>
+                    <TableCell className="flex items-center gap-2">
+                      <Input
+                        type="number"
+                        className="w-24"
+                        defaultValue={r.grade ?? ""}
+                        onBlur={(e) => {
+                          const v = e.target.value === "" ? null : Number(e.target.value);
+                          if (v !== (r.grade == null ? null : Number(r.grade))) {
+                            setGrade.mutate({ id: r.id, grade: v });
+                          }
+                        }}
+                      />
+                      {r.grade_letter && <Badge variant="secondary">{r.grade_letter}</Badge>}
+                    </TableCell>
+                    <TableCell className="text-end">
+                      {canEnroll && (
+                        <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => remove.mutate(r.id)}>
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}
+
+function EnrollDialog({ courseId, termId }: { courseId: string; termId: string }) {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState("");
+
+  const { data: students = [] } = useQuery({
+    queryKey: ["enroll-students", search],
+    enabled: open,
+    queryFn: async () => {
+      let q = supabase.from("students").select("id, student_number").order("student_number").limit(20);
+      if (search) q = q.ilike("student_number", `%${search}%`);
+      const { data, error } = await q;
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const enroll = useMutation({
+    mutationFn: async (studentId: string) => {
+      const { error } = await supabase
+        .from("enrollments")
+        .insert({ student_id: studentId, course_id: courseId, term_id: termId });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success(t("enroll.enrolled"));
+      qc.invalidateQueries({ queryKey: ["roster"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button><Plus className="me-2 h-4 w-4" />{t("enroll.add")}</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader><DialogTitle>{t("enroll.add")}</DialogTitle></DialogHeader>
+        <div className="space-y-3">
+          <div>
+            <Label>{t("sis.search")}</Label>
+            <Input value={search} onChange={(e) => setSearch(e.target.value)} />
+          </div>
+          <div className="max-h-64 divide-y divide-border overflow-y-auto rounded-md border border-border">
+            {students.map((s) => (
+              <div key={s.id} className="flex items-center justify-between p-2 text-sm">
+                <span>{s.student_number}</span>
+                <Button size="sm" variant="outline" onClick={() => enroll.mutate(s.id)}>
+                  {t("enroll.add")}
+                </Button>
+              </div>
+            ))}
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => setOpen(false)}>{t("common.back")}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
