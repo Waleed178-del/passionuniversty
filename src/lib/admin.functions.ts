@@ -106,11 +106,17 @@ export const generateTranscript = createServerFn({ method: "POST" })
 
     const { data: student, error: sErr } = await supabaseAdmin
       .from("students")
-      .select("id, student_number, program_id, enrolled_at, programs(name_ar,name_en), profiles:user_id(full_name_ar,full_name_en,email)")
+      .select("id, user_id, student_number, program_id, enrolled_at, programs(name_ar,name_en)")
       .eq("id", data.studentId)
       .maybeSingle();
     if (sErr) throw new Error(sErr.message);
     if (!student) throw new Error("Student not found");
+
+    const { data: profile } = await supabaseAdmin
+      .from("profiles")
+      .select("full_name_ar, full_name_en")
+      .eq("id", student.user_id)
+      .maybeSingle();
 
     const { data: rows, error: eErr } = await supabaseAdmin
       .from("enrollments")
