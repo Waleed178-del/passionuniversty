@@ -30,6 +30,7 @@ import { Route as AuthenticatedMessagingRouteImport } from './routes/_authentica
 import { Route as AuthenticatedLearningRouteImport } from './routes/_authenticated/learning'
 import { Route as AuthenticatedFacultiesRouteImport } from './routes/_authenticated/faculties'
 import { Route as AuthenticatedExamsRouteImport } from './routes/_authenticated/exams'
+import { Route as AuthenticatedEnrollmentsRouteImport } from './routes/_authenticated/enrollments'
 import { Route as AuthenticatedDocumentsRouteImport } from './routes/_authenticated/documents'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedCoursesRouteImport } from './routes/_authenticated/courses'
@@ -145,6 +146,12 @@ const AuthenticatedExamsRoute = AuthenticatedExamsRouteImport.update({
   path: '/exams',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedEnrollmentsRoute =
+  AuthenticatedEnrollmentsRouteImport.update({
+    id: '/enrollments',
+    path: '/enrollments',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedDocumentsRoute = AuthenticatedDocumentsRouteImport.update({
   id: '/documents',
   path: '/documents',
@@ -212,6 +219,7 @@ export interface FileRoutesByFullPath {
   '/courses': typeof AuthenticatedCoursesRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/documents': typeof AuthenticatedDocumentsRoute
+  '/enrollments': typeof AuthenticatedEnrollmentsRoute
   '/exams': typeof AuthenticatedExamsRoute
   '/faculties': typeof AuthenticatedFacultiesRoute
   '/learning': typeof AuthenticatedLearningRoute
@@ -243,6 +251,7 @@ export interface FileRoutesByTo {
   '/courses': typeof AuthenticatedCoursesRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/documents': typeof AuthenticatedDocumentsRoute
+  '/enrollments': typeof AuthenticatedEnrollmentsRoute
   '/exams': typeof AuthenticatedExamsRoute
   '/faculties': typeof AuthenticatedFacultiesRoute
   '/learning': typeof AuthenticatedLearningRoute
@@ -276,6 +285,7 @@ export interface FileRoutesById {
   '/_authenticated/courses': typeof AuthenticatedCoursesRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/documents': typeof AuthenticatedDocumentsRoute
+  '/_authenticated/enrollments': typeof AuthenticatedEnrollmentsRoute
   '/_authenticated/exams': typeof AuthenticatedExamsRoute
   '/_authenticated/faculties': typeof AuthenticatedFacultiesRoute
   '/_authenticated/learning': typeof AuthenticatedLearningRoute
@@ -309,6 +319,7 @@ export interface FileRouteTypes {
     | '/courses'
     | '/dashboard'
     | '/documents'
+    | '/enrollments'
     | '/exams'
     | '/faculties'
     | '/learning'
@@ -340,6 +351,7 @@ export interface FileRouteTypes {
     | '/courses'
     | '/dashboard'
     | '/documents'
+    | '/enrollments'
     | '/exams'
     | '/faculties'
     | '/learning'
@@ -372,6 +384,7 @@ export interface FileRouteTypes {
     | '/_authenticated/courses'
     | '/_authenticated/dashboard'
     | '/_authenticated/documents'
+    | '/_authenticated/enrollments'
     | '/_authenticated/exams'
     | '/_authenticated/faculties'
     | '/_authenticated/learning'
@@ -547,6 +560,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedExamsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/enrollments': {
+      id: '/_authenticated/enrollments'
+      path: '/enrollments'
+      fullPath: '/enrollments'
+      preLoaderRoute: typeof AuthenticatedEnrollmentsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/documents': {
       id: '/_authenticated/documents'
       path: '/documents'
@@ -623,6 +643,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCoursesRoute: typeof AuthenticatedCoursesRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedDocumentsRoute: typeof AuthenticatedDocumentsRoute
+  AuthenticatedEnrollmentsRoute: typeof AuthenticatedEnrollmentsRoute
   AuthenticatedExamsRoute: typeof AuthenticatedExamsRoute
   AuthenticatedFacultiesRoute: typeof AuthenticatedFacultiesRoute
   AuthenticatedLearningRoute: typeof AuthenticatedLearningRoute
@@ -646,6 +667,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCoursesRoute: AuthenticatedCoursesRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedDocumentsRoute: AuthenticatedDocumentsRoute,
+  AuthenticatedEnrollmentsRoute: AuthenticatedEnrollmentsRoute,
   AuthenticatedExamsRoute: AuthenticatedExamsRoute,
   AuthenticatedFacultiesRoute: AuthenticatedFacultiesRoute,
   AuthenticatedLearningRoute: AuthenticatedLearningRoute,

@@ -44,7 +44,8 @@
     "analytics": "Analytics",
     "administration": "Administration",
     "settings": "Settings",
-    "profile": "Profile"
+    "profile": "Profile",
+    "enrollments": "Enrollments"
   },
   "auth": {
     "title": "Sign in to your account",
@@ -467,7 +468,8 @@
     "markAllRead": "Mark all read",
     "unread": "Unread",
     "empty": "No notifications",
-    "role": "Role"
+    "role": "Role",
+    "viewAll": "View all"
   },
   "messaging": {
     "conversations": "Conversations",
@@ -818,5 +820,83 @@
       ],
       "address": "Damascus, Syrian Arab Republic"
     }
+  },
+  "settings": {
+    "subtitle": "Manage your profile and preferences",
+    "profile": "Profile",
+    "preferences": "Preferences",
+    "terms": "Academic terms",
+    "nameAr": "Full name (Arabic)",
+    "nameEn": "Full name (English)",
+    "phone": "Phone",
+    "avatar": "Profile picture",
+    "mfa": "Two-factor authentication",
+    "mfaHint": "Require an extra verification step for proctored exams",
+    "saved": "Saved",
+    "active": "Active"
+  },
+  "admin": {
+    "subtitle": "Users, permissions and audit trail",
+    "users": "Users & roles",
+    "permissions": "Permissions",
+    "audit": "Audit log",
+    "resource": "Resource",
+    "action": "Action",
+    "remove": "Remove",
+    "roleUpdated": "Role updated",
+    "filterAction": "Filter by action",
+    "noAudit": "No audit entries yet",
+    "prev": "Previous",
+    "next": "Next"
+  },
+  "documents": {
+    "subtitle": "Transcripts and personal documents",
+    "transcripts": "Transcripts",
+    "personal": "Personal documents",
+    "pickStudent": "Select a student",
+    "noStudentRecord": "No student record linked to your account",
+    "generate": "Generate transcript",
+    "generated": "Transcript generated",
+    "noTranscripts": "No transcripts yet",
+    "gpa": "GPA",
+    "credits": "Credits",
+    "grade": "Grade",
+    "upload": "Upload document",
+    "docTitle": "Title",
+    "kind": "Type",
+    "file": "File",
+    "noFiles": "No documents yet",
+    "kinds": {
+      "id": "ID document",
+      "certificate": "Certificate",
+      "photo": "Photo",
+      "other": "Other"
+    }
+  },
+  "enroll": {
+    "title": "Enrollments",
+    "subtitle": "Course registration and grades",
+    "none": "No enrollments",
+    "pick": "Select a course and term",
+    "add": "Enroll student",
+    "enrolled": "Student enrolled",
+    "gradeSaved": "Grade saved"
+  },
+  "upload": {
+    "choose": "Upload file",
+    "orUrl": "or paste a link",
+    "open": "Open",
+    "done": "File uploaded",
+    "failed": "Upload failed",
+    "tooLarge": "File is larger than 20MB"
+  },
+  "pay": {
+    "fee": "Fee",
+    "status": "Payment",
+    "pending": "Payment pending",
+    "paid": "Paid",
+    "markPaid": "Confirm payment",
+    "reference": "Reference",
+    "none": "No fee"
   }
 }

@@ -1,18 +1,303 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth, type AppRole } from "@/contexts/AuthContext";
+import { setUserRole } from "@/lib/admin.functions";
 import { PageHeader } from "@/components/common/PageHeader";
 import { EmptyState } from "@/components/common/EmptyState";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+} from "@/components/ui/table";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/administration")({
   component: AdministrationPage,
 });
 
+const ROLES: AppRole[] = ["student", "teacher", "staff", "trainer", "company", "super_admin"];
+const PAGE = 25;
+
 function AdministrationPage() {
   const { t } = useTranslation();
+  const { hasRole } = useAuth();
+
+  if (!hasRole("super_admin")) {
+    return (
+      <>
+        <PageHeader title={t("nav.administration")} />
+        <EmptyState title={t("analytics.restricted")} />
+      </>
+    );
+  }
+
   return (
     <>
-      <PageHeader title={t("nav.administration")} />
-      <EmptyState />
+      <PageHeader title={t("nav.administration")} description={t("admin.subtitle")} />
+      <Tabs defaultValue="users" className="mt-4">
+        <TabsList>
+          <TabsTrigger value="users">{t("admin.users")}</TabsTrigger>
+          <TabsTrigger value="perms">{t("admin.permissions")}</TabsTrigger>
+          <TabsTrigger value="audit">{t("admin.audit")}</TabsTrigger>
+        </TabsList>
+        <TabsContent value="users" className="mt-4"><UsersTab /></TabsContent>
+        <TabsContent value="perms" className="mt-4"><PermissionsTab /></TabsContent>
+        <TabsContent value="audit" className="mt-4"><AuditTab /></TabsContent>
+      </Tabs>
     </>
+  );
+}
+
+function UsersTab() {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(0);
+  const grant = useServerFn(setUserRole);
+
+  const { data, isLoading } = useQuery({
+    queryKey: ["admin-users", search, page],
+    queryFn: async () => {
+      let q = supabase
+        .from("profiles")
+        .select("id, email, full_name_ar, full_name_en")
+        .order("created_at", { ascending: false })
+        .range(page * PAGE, page * PAGE + PAGE - 1);
+      if (search) q = q.or(`email.ilike.%${search}%,full_name_ar.ilike.%${search}%,full_name_en.ilike.%${search}%`);
+      const { data: profiles, error } = await q;
+      if (error) throw error;
+      const ids = (profiles ?? []).map((p) => p.id);
+      const map = new Map<string, AppRole[]>();
+      if (ids.length) {
+        const { data: roles } = await supabase
+          .from("user_roles")
+          .select("user_id, role")
+          .in("user_id", ids);
+        roles?.forEach((r) => {
+          map.set(r.user_id, [...(map.get(r.user_id) ?? []), r.role]);
+        });
+      }
+      return (profiles ?? []).map((p) => ({ ...p, roles: map.get(p.id) ?? [] }));
+    },
+  });
+
+  const mutate = useMutation({
+    mutationFn: (v: { userId: string; role: AppRole; grant: boolean }) =>
+      grant({ data: v }),
+    onSuccess: () => {
+      toast.success(t("admin.roleUpdated"));
+      qc.invalidateQueries({ queryKey: ["admin-users"] });
+      qc.invalidateQueries({ queryKey: ["admin-audit"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  return (
+    <Card>
+      <CardContent className="space-y-4 p-4">
+        <Input
+          className="max-w-sm"
+          placeholder={t("sis.search")}
+          value={search}
+          onChange={(e) => { setSearch(e.target.value); setPage(0); }}
+        />
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("common.email")}</TableHead>
+                <TableHead>{t("common.fullName")}</TableHead>
+                {ROLES.map((r) => (
+                  <TableHead key={r} className="text-center text-xs">{t(`roles.${r}`)}</TableHead>
+                ))}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {(data ?? []).map((u) => (
+                <TableRow key={u.id}>
+                  <TableCell className="text-xs">{u.email}</TableCell>
+                  <TableCell className="text-xs">{u.full_name_en || u.full_name_ar || "—"}</TableCell>
+                  {ROLES.map((r) => (
+                    <TableCell key={r} className="text-center">
+                      <Checkbox
+                        checked={u.roles.includes(r)}
+                        disabled={mutate.isPending}
+                        onCheckedChange={(v) =>
+                          mutate.mutate({ userId: u.id, role: r, grant: !!v })
+                        }
+                      />
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))}
+              {!isLoading && (data ?? []).length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={ROLES.length + 2} className="text-center text-sm text-muted-foreground">
+                    {t("empty.title")}
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
+        <Pager page={page} setPage={setPage} count={data?.length ?? 0} />
+      </CardContent>
+    </Card>
+  );
+}
+
+function PermissionsTab() {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const [resource, setResource] = useState("");
+  const [action, setAction] = useState("");
+  const [role, setRole] = useState<AppRole>("staff");
+
+  const { data = [] } = useQuery({
+    queryKey: ["admin-perms"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("roles_permissions")
+        .select("*")
+        .order("role")
+        .limit(500);
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const add = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase
+        .from("roles_permissions")
+        .insert({ role, resource, action });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      setResource(""); setAction("");
+      qc.invalidateQueries({ queryKey: ["admin-perms"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const remove = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("roles_permissions").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-perms"] }),
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  return (
+    <Card>
+      <CardContent className="space-y-4 p-4">
+        <div className="grid gap-2 sm:grid-cols-4">
+          <select
+            className="h-9 rounded-md border border-input bg-background px-2 text-sm"
+            value={role}
+            onChange={(e) => setRole(e.target.value as AppRole)}
+          >
+            {ROLES.map((r) => <option key={r} value={r}>{t(`roles.${r}`)}</option>)}
+          </select>
+          <Input placeholder={t("admin.resource")} value={resource} onChange={(e) => setResource(e.target.value)} />
+          <Input placeholder={t("admin.action")} value={action} onChange={(e) => setAction(e.target.value)} />
+          <Button onClick={() => add.mutate()} disabled={!resource || !action || add.isPending}>
+            {t("common.save")}
+          </Button>
+        </div>
+        <div className="divide-y divide-border rounded-md border border-border">
+          {data.map((p) => (
+            <div key={p.id} className="flex items-center justify-between p-2 text-sm">
+              <div className="flex items-center gap-2">
+                <Badge variant="secondary">{t(`roles.${p.role}`)}</Badge>
+                <span className="font-mono text-xs">{p.resource}.{p.action}</span>
+              </div>
+              <Button size="sm" variant="ghost" onClick={() => remove.mutate(p.id)}>
+                {t("admin.remove")}
+              </Button>
+            </div>
+          ))}
+          {data.length === 0 && <p className="p-3 text-sm text-muted-foreground">{t("empty.title")}</p>}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function AuditTab() {
+  const { t } = useTranslation();
+  const [page, setPage] = useState(0);
+  const [filter, setFilter] = useState("");
+
+  const { data = [] } = useQuery({
+    queryKey: ["admin-audit", page, filter],
+    queryFn: async () => {
+      let q = supabase
+        .from("audit_log")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .range(page * PAGE, page * PAGE + PAGE - 1);
+      if (filter) q = q.ilike("action", `%${filter}%`);
+      const { data, error } = await q;
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  return (
+    <Card>
+      <CardContent className="space-y-4 p-4">
+        <Input
+          className="max-w-sm"
+          placeholder={t("admin.filterAction")}
+          value={filter}
+          onChange={(e) => { setFilter(e.target.value); setPage(0); }}
+        />
+        <div className="divide-y divide-border rounded-md border border-border">
+          {data.map((row) => (
+            <div key={row.id} className="p-3 text-sm">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant="outline">{row.action}</Badge>
+                <span className="text-xs text-muted-foreground">{row.entity}</span>
+                <span className="ms-auto text-xs text-muted-foreground">
+                  {new Date(row.created_at).toLocaleString()}
+                </span>
+              </div>
+              {row.metadata ? (
+                <pre className="mt-1 overflow-x-auto text-[11px] text-muted-foreground">
+                  {JSON.stringify(row.metadata)}
+                </pre>
+              ) : null}
+            </div>
+          ))}
+          {data.length === 0 && <p className="p-3 text-sm text-muted-foreground">{t("admin.noAudit")}</p>}
+        </div>
+        <Pager page={page} setPage={setPage} count={data.length} />
+      </CardContent>
+    </Card>
+  );
+}
+
+function Pager({ page, setPage, count }: { page: number; setPage: (n: number) => void; count: number }) {
+  const { t } = useTranslation();
+  return (
+    <div className="flex items-center justify-end gap-2">
+      <Button size="sm" variant="outline" disabled={page === 0} onClick={() => setPage(page - 1)}>
+        {t("admin.prev")}
+      </Button>
+      <span className="text-xs text-muted-foreground">{page + 1}</span>
+      <Button size="sm" variant="outline" disabled={count < PAGE} onClick={() => setPage(page + 1)}>
+        {t("admin.next")}
+      </Button>
+    </div>
   );
 }

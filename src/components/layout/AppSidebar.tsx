@@ -72,6 +72,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
       { to: "/programs", labelKey: "nav.programs", icon: FolderTree },
       { to: "/faculties", labelKey: "nav.faculties", icon: Landmark },
       { to: "/courses", labelKey: "nav.courses", icon: BookOpen },
+      { to: "/enrollments", labelKey: "nav.enrollments", icon: ClipboardList },
     ],
   },
   {
