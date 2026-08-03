@@ -33,6 +33,9 @@ import { toast } from "sonner";
 import { FileText, Film, Paperclip, Plus, Trash2 } from "lucide-react";
 import { useLocaleName } from "@/lib/sis";
 import { useAccessibleCourses } from "@/lib/lms";
+import { usePagination, paginationMeta } from "@/hooks/usePagination";
+import { Pagination } from "@/components/common/Pagination";
+
 import type { Database } from "@/integrations/supabase/types";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
@@ -63,22 +66,44 @@ function LearningPage() {
   const pick = useLocaleName();
   const [courseId, setCourseId] = useState<string>("");
   const [open, setOpen] = useState(false);
+  const { page, limit, setPage, setLimit, reset, from, to } = usePagination();
 
   const { data: courses = [], isLoading: coursesLoading } = useAccessibleCourses();
 
-  const { data: content = [], isLoading } = useQuery({
-    queryKey: ["course-content", courseId],
+  const { data, isLoading, isFetching } = useQuery({
+    queryKey: ["course-content", courseId, page, limit],
+    enabled: !!courseId,
+    queryFn: async () => {
+      const { data, error, count } = await supabase
+        .from("course_content")
+        .select("*", { count: "exact" })
+        .eq("course_id", courseId)
+        .order("order")
+        .range(from, to);
+      if (error) throw error;
+      return { rows: data as Content[], total: count ?? 0 };
+    },
+  });
+  const content = data?.rows ?? [];
+  const meta = paginationMeta(page, limit, data?.total ?? 0);
+
+  // The next sort position must consider every row, not just the visible page.
+  const { data: maxOrder = 0 } = useQuery({
+    queryKey: ["course-content-max-order", courseId],
     enabled: !!courseId,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("course_content")
-        .select("*")
+        .select("order")
         .eq("course_id", courseId)
-        .order("order");
+        .order("order", { ascending: false })
+        .limit(1)
+        .maybeSingle();
       if (error) throw error;
-      return data as Content[];
+      return data?.order ?? 0;
     },
   });
+
 
   const create = useMutation({
     mutationFn: async (row: Omit<Content, "id">) => {
@@ -87,6 +112,7 @@ function LearningPage() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["course-content", courseId] });
+      qc.invalidateQueries({ queryKey: ["course-content-max-order", courseId] });
       setOpen(false);
       toast.success(t("common.save"));
     },
@@ -98,9 +124,13 @@ function LearningPage() {
       const { error } = await db("course_content").delete().eq("id", id);
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["course-content", courseId] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["course-content", courseId] });
+      qc.invalidateQueries({ queryKey: ["course-content-max-order", courseId] });
+    },
     onError: (e: Error) => toast.error(e.message),
   });
+
 
   if (coursesLoading) return <div className="p-4 text-muted-foreground">{t("common.loading")}</div>;
   if (courses.length === 0)
@@ -118,7 +148,13 @@ function LearningPage() {
         description={t("lms.myCourses")}
         actions={
           <div className="flex items-center gap-2">
-            <Select value={courseId} onValueChange={setCourseId}>
+            <Select
+              value={courseId}
+              onValueChange={(v) => {
+                setCourseId(v);
+                reset();
+              }}
+            >
               <SelectTrigger className="w-64">
                 <SelectValue placeholder={t("lms.selectCourse")} />
               </SelectTrigger>
@@ -140,7 +176,7 @@ function LearningPage() {
                 </DialogTrigger>
                 <ContentDialog
                   courseId={courseId}
-                  nextOrder={(content.at(-1)?.order ?? 0) + 1}
+                  nextOrder={maxOrder + 1}
                   onSubmit={(r) => create.mutate(r)}
                   pending={create.isPending}
                 />
@@ -168,7 +204,14 @@ function LearningPage() {
               }}
             />
           ))}
+          <Pagination
+            meta={meta}
+            onPageChange={setPage}
+            onLimitChange={setLimit}
+            isFetching={isFetching}
+          />
         </div>
+
       )}
     </>
   );

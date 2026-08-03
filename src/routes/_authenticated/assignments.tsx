@@ -34,7 +34,10 @@ import { toast } from "sonner";
 import { CalendarClock, Plus, Trash2 } from "lucide-react";
 import { useLocaleName } from "@/lib/sis";
 import { useAccessibleCourses, useStudentId } from "@/lib/lms";
+import { usePagination, paginationMeta } from "@/hooks/usePagination";
+import { Pagination } from "@/components/common/Pagination";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
+
 
 export const Route = createFileRoute("/_authenticated/assignments")({
   errorComponent: RouteError,
@@ -73,23 +76,29 @@ function AssignmentsPage() {
   const pick = useLocaleName();
   const [courseId, setCourseId] = useState<string>("");
   const [open, setOpen] = useState(false);
+  const { page, limit, setPage, setLimit, reset, from, to } = usePagination();
 
   const { data: courses = [], isLoading: cLoading } = useAccessibleCourses();
   const { data: studentId } = useStudentId();
 
-  const { data: assignments = [], isLoading } = useQuery({
-    queryKey: ["assignments", courseId],
+  const { data, isLoading, isFetching } = useQuery({
+    queryKey: ["assignments", courseId, page, limit],
     enabled: !!courseId,
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error, count } = await supabase
         .from("assignments")
-        .select("*")
+        .select("*", { count: "exact" })
         .eq("course_id", courseId)
-        .order("due_date");
+        .order("due_date")
+        .range(from, to);
       if (error) throw error;
-      return data as Assignment[];
+      return { rows: data as Assignment[], total: count ?? 0 };
     },
   });
+  const assignments = data?.rows ?? [];
+  const meta = paginationMeta(page, limit, data?.total ?? 0);
+
+
 
   const create = useMutation({
     mutationFn: async (row: Omit<Assignment, "id" | "created_by">) => {
@@ -128,7 +137,14 @@ function AssignmentsPage() {
         title={t("nav.assignments")}
         actions={
           <div className="flex items-center gap-2">
-            <Select value={courseId} onValueChange={setCourseId}>
+            <Select
+              value={courseId}
+              onValueChange={(v) => {
+                setCourseId(v);
+                reset();
+              }}
+            >
+
               <SelectTrigger className="w-64">
                 <SelectValue placeholder={t("lms.selectCourse")} />
               </SelectTrigger>
@@ -179,7 +195,14 @@ function AssignmentsPage() {
               }}
             />
           ))}
+          <Pagination
+            meta={meta}
+            onPageChange={setPage}
+            onLimitChange={setLimit}
+            isFetching={isFetching}
+          />
         </div>
+
       )}
     </>
   );

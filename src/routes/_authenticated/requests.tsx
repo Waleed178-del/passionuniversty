@@ -243,11 +243,25 @@ function NewRequestDialog({ onClose }: { onClose: () => void }) {
   const pick = useLocaleName();
   const create = useServerFn(submitRequest);
 
-  const [type, setType] = useState<RequestType>("document");
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [courseId, setCourseId] = useState<string>("");
-  const [attachmentUrl, setAttachmentUrl] = useState("");
+  const form = useForm<RequestSubmissionValues>({
+    resolver: zodResolver(requestSubmissionSchema),
+    defaultValues: {
+      type: "document",
+      title: "",
+      description: "",
+      courseId: "",
+      attachmentUrl: "",
+    },
+    mode: "onSubmit",
+  });
+  const {
+    register,
+    handleSubmit,
+    watch,
+    setValue,
+    formState: { errors },
+  } = form;
+  const type = watch("type");
 
   const { data: courses = [] } = useQuery({
     queryKey: ["courses-picker"],
@@ -255,18 +269,26 @@ function NewRequestDialog({ onClose }: { onClose: () => void }) {
       const { data, error } = await supabase
         .from("courses")
         .select("id, code, title_ar, title_en")
-        .order("code");
+        .order("code")
+        .limit(500);
       if (error) throw error;
       return data as CourseRow[];
     },
   });
 
   const submit = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (values: RequestSubmissionValues) => {
       const metadata: Record<string, unknown> = {};
-      if (courseId) metadata.course_id = courseId;
-      if (attachmentUrl) metadata.attachment_url = attachmentUrl;
-      return create({ data: { type, title, description: description || undefined, metadata } });
+      if (values.courseId) metadata.course_id = values.courseId;
+      if (values.attachmentUrl) metadata.attachment_url = values.attachmentUrl;
+      return create({
+        data: {
+          type: values.type,
+          title: values.title,
+          description: values.description || undefined,
+          metadata,
+        },
+      });
     },
     onSuccess: () => {
       toast.success(t("requests.submitted"));
@@ -276,16 +298,29 @@ function NewRequestDialog({ onClose }: { onClose: () => void }) {
     onError: (e: Error) => toast.error(t(`errors.${e.message}`, { defaultValue: e.message })),
   });
 
+  const err = (key: keyof RequestSubmissionValues) =>
+    errors[key]?.message ? (
+      <p className="mt-1 text-xs text-destructive">{t(String(errors[key]?.message))}</p>
+    ) : null;
+
   return (
     <DialogContent>
       <DialogHeader>
         <DialogTitle>{t("requests.new")}</DialogTitle>
       </DialogHeader>
-      <div className="space-y-4">
+      <form
+        id="new-request-form"
+        onSubmit={handleSubmit((values) => submit.mutate(values))}
+        noValidate
+        className="space-y-4"
+      >
         <div>
-          <Label>{t("requests.type")}</Label>
-          <Select value={type} onValueChange={(v) => setType(v as RequestType)}>
-            <SelectTrigger>
+          <Label htmlFor="request-type">{t("requests.type")}</Label>
+          <Select
+            value={type}
+            onValueChange={(v) => setValue("type", v as RequestType, { shouldValidate: true })}
+          >
+            <SelectTrigger id="request-type">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -296,24 +331,25 @@ function NewRequestDialog({ onClose }: { onClose: () => void }) {
               ))}
             </SelectContent>
           </Select>
+          {err("type")}
         </div>
         <div>
-          <Label>{t("requests.title")}</Label>
-          <Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} />
+          <Label htmlFor="request-title">{t("requests.title")}</Label>
+          <Input id="request-title" maxLength={200} {...register("title")} />
+          {err("title")}
         </div>
         <div>
-          <Label>{t("requests.description")}</Label>
-          <Textarea
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            maxLength={2000}
-            rows={4}
-          />
+          <Label htmlFor="request-description">{t("requests.description")}</Label>
+          <Textarea id="request-description" rows={4} {...register("description")} />
+          {err("description")}
         </div>
         {(type === "grade_objection" || type === "document") && (
           <div>
             <Label>{t("requests.relatedCourse")}</Label>
-            <Select value={courseId} onValueChange={setCourseId}>
+            <Select
+              value={watch("courseId") || ""}
+              onValueChange={(v) => setValue("courseId", v, { shouldValidate: true })}
+            >
               <SelectTrigger>
                 <SelectValue placeholder="—" />
               </SelectTrigger>
@@ -325,6 +361,7 @@ function NewRequestDialog({ onClose }: { onClose: () => void }) {
                 ))}
               </SelectContent>
             </Select>
+            {err("courseId")}
           </div>
         )}
         <div>
@@ -332,23 +369,22 @@ function NewRequestDialog({ onClose }: { onClose: () => void }) {
           <FileUpload
             bucket={DOCS_BUCKET}
             folder={`${user?.id}/requests`}
-            value={attachmentUrl}
-            onChange={setAttachmentUrl}
+            value={watch("attachmentUrl") || ""}
+            onChange={(v) => setValue("attachmentUrl", v, { shouldValidate: true })}
             allowUrl={false}
           />
+          {err("attachmentUrl")}
         </div>
-      </div>
+      </form>
       <DialogFooter>
-        <Button
-          onClick={() => submit.mutate()}
-          disabled={title.trim().length < 3 || submit.isPending}
-        >
+        <Button type="submit" form="new-request-form" disabled={submit.isPending}>
           {t("requests.submit")}
         </Button>
       </DialogFooter>
     </DialogContent>
   );
 }
+
 
 /* -------------------------------- staff -------------------------------- */
 

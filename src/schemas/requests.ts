@@ -6,10 +6,9 @@ import { z } from "zod";
  */
 export const requestTypes = [
   "document",
-  "enrollment",
-  "grade_appeal",
-  "financial",
-  "technical",
+  "grade_objection",
+  "grievance",
+  "scholarship",
   "other",
 ] as const;
 
@@ -18,8 +17,10 @@ export const requestSubmissionSchema = z.object({
   title: z.string().trim().min(3, "validation.titleMin").max(200, "validation.tooLong"),
   description: z.string().trim().max(4000, "validation.tooLong").optional().or(z.literal("")),
   courseId: z.string().uuid().optional().or(z.literal("")),
-  attachmentUrl: z.string().trim().url("validation.url").optional().or(z.literal("")),
+  // Storage object path produced by FileUpload, not a public URL.
+  attachmentUrl: z.string().trim().max(500, "validation.tooLong").optional().or(z.literal("")),
 });
+
 
 export type RequestSubmissionValues = z.infer<typeof requestSubmissionSchema>;
 
