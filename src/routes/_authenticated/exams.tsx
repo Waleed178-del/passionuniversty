@@ -40,7 +40,7 @@ type Exam = {
 };
 type Attempt = {
   id: string; exam_id: string; student_id: string; started_at: string; submitted_at: string | null;
-  mfa_verified: boolean; biometric_verified: boolean; answers: Record<string, unknown> | null; locked: boolean;
+  mfa_verified: boolean; answers: Record<string, unknown> | null; locked: boolean;
 };
 type Term = { id: string; name_ar: string; name_en: string | null; is_active: boolean };
 
