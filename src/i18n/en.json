@@ -47,7 +47,9 @@
     "profile": "Profile",
     "enrollments": "Enrollments",
     "assistant": "Assistant",
-    "knowledgeBase": "Knowledge Base"
+    "knowledgeBase": "Knowledge Base",
+    "grading": "Grading queue",
+    "gradebook": "Gradebook"
   },
   "auth": {
     "title": "Sign in to your account",

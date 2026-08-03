@@ -116,7 +116,6 @@ type Attempt = {
 };
 type Term = { id: string; name_ar: string; name_en: string | null; is_active: boolean };
 
-
 function ExamsPage() {
   const { t } = useTranslation();
   const { hasAnyRole, hasRole } = useAuth();
@@ -669,7 +668,6 @@ function ExamDialog({
   );
 }
 
-
 function ExamCard({
   exam,
   canManage,
@@ -917,7 +915,6 @@ function ManageExamSections({ exam }: { exam: Exam }) {
     </Dialog>
   );
 }
-
 
 /* ---------------- Manage exam questions (teacher) ---------------- */
 
@@ -1188,7 +1185,6 @@ function ManageAttempts({ exam }: { exam: Exam }) {
   );
 }
 
-
 /* ---------------- Student taking an exam ---------------- */
 
 function StudentExamSection({
@@ -1284,7 +1280,6 @@ function StudentExamSection({
   );
 }
 
-
 /* ---------------- Exam-taking dialog: server-issued paper, timer, proctor ---------------- */
 
 function TakeExamDialog({
@@ -1372,7 +1367,9 @@ function TakeExamDialog({
           </DialogHeader>
           <p className="text-sm text-muted-foreground">{t("mfa.requiredForExam")}</p>
           <MfaChallenge
-            onVerified={() => qc.invalidateQueries({ queryKey: ["exam-paper", exam.id, studentId] })}
+            onVerified={() =>
+              qc.invalidateQueries({ queryKey: ["exam-paper", exam.id, studentId] })
+            }
           />
         </DialogContent>
       );
@@ -1478,7 +1475,9 @@ function TakeExamDialog({
             return (
               <div key={q.id}>
                 {showSection && q.section_title && (
-                  <h4 className="mb-2 mt-1 text-sm font-semibold text-primary">{q.section_title}</h4>
+                  <h4 className="mb-2 mt-1 text-sm font-semibold text-primary">
+                    {q.section_title}
+                  </h4>
                 )}
                 <div className="rounded-md border border-border p-3">
                   <p className="mb-2 text-sm">
@@ -1512,7 +1511,6 @@ function TakeExamDialog({
     </DialogContent>
   );
 }
-
 
 function QuestionInput({
   q,

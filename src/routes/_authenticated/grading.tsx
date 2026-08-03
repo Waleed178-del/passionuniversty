@@ -251,11 +251,7 @@ function AnswerGradeCard({
         </div>
         <div>
           <Label>{t("grading.feedback")}</Label>
-          <Textarea
-            rows={2}
-            value={comment}
-            onChange={(e) => setComment(e.target.value)}
-          />
+          <Textarea rows={2} value={comment} onChange={(e) => setComment(e.target.value)} />
         </div>
         <Button disabled={!score || save.isPending} onClick={() => save.mutate()}>
           {t("grading.save")}

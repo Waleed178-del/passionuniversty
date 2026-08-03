@@ -47,7 +47,9 @@
     "profile": "الملف الشخصي",
     "enrollments": "التسجيل في المقررات",
     "assistant": "المساعد الذكي",
-    "knowledgeBase": "قاعدة المعرفة"
+    "knowledgeBase": "قاعدة المعرفة",
+    "grading": "قائمة التصحيح",
+    "gradebook": "سجل الدرجات"
   },
   "auth": {
     "title": "تسجيل الدخول إلى حسابك",
