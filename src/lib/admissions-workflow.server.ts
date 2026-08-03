@@ -341,8 +341,7 @@ export async function decide(
     link: "/admissions",
     template: "admission_decision",
     vars: {
-      name: "",
-      program: (admission as any)?.program_name ?? "your program",
+      program: (student as any)?.programs?.name_en ?? "your program",
       status,
       note: message,
     },
