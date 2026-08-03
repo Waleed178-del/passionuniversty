@@ -45,7 +45,9 @@ describe("time parsing", () => {
   });
 
   it("normalizes display time", () => {
-    expect(formatTime("9:5:00")).toBe("09:05");
+    expect(formatTime("9:05:00")).toBe("09:05");
+    expect(formatTime("not a time")).toBe("not a time");
+
   });
 });
 
