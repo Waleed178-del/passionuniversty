@@ -2,6 +2,30 @@ import { supabase } from "@/integrations/supabase/client";
 
 export const MEDIA_BUCKET = "media";
 export const DOCS_BUCKET = "private-docs";
+/** Profile pictures: readable by any signed-in user, writable only by the owner. */
+export const AVATAR_BUCKET = "avatars";
+
+/** Server-enforced ceiling; also checked in the browser for fast feedback. */
+export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
+
+export const ALLOWED_UPLOAD_MIME = [
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "image/gif",
+  "application/pdf",
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.ms-excel",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "text/plain",
+  "video/mp4",
+];
+
+export function isAllowedUploadType(type: string): boolean {
+  return ALLOWED_UPLOAD_MIME.includes(type);
+}
+
 
 const REF = "::";
 
