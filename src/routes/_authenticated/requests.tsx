@@ -512,7 +512,10 @@ function StaffQueue() {
           <Label>{t("requests.status")}</Label>
           <Select
             value={statusFilter}
-            onValueChange={(v) => setStatusFilter(v as typeof statusFilter)}
+            onValueChange={(v) => {
+              setStatusFilter(v as typeof statusFilter);
+              reset();
+            }}
           >
             <SelectTrigger>
               <SelectValue />
@@ -529,7 +532,14 @@ function StaffQueue() {
         </div>
         <div className="w-48">
           <Label>{t("requests.type")}</Label>
-          <Select value={typeFilter} onValueChange={(v) => setTypeFilter(v as typeof typeFilter)}>
+          <Select
+            value={typeFilter}
+            onValueChange={(v) => {
+              setTypeFilter(v as typeof typeFilter);
+              reset();
+            }}
+          >
+
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
