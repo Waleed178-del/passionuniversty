@@ -23,6 +23,8 @@ import {
   Shield,
   Settings,
   Wallet,
+  UserCheck,
+
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
