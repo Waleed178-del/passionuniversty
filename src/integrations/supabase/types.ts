@@ -870,6 +870,54 @@ export type Database = {
           },
         ]
       }
+      email_outbox: {
+        Row: {
+          created_at: string
+          error: string | null
+          html_body: string
+          id: string
+          locale: string
+          provider_message_id: string | null
+          sent_at: string | null
+          status: Database["public"]["Enums"]["email_status"]
+          subject: string
+          template: string
+          text_body: string
+          to_email: string
+          to_user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          error?: string | null
+          html_body: string
+          id?: string
+          locale?: string
+          provider_message_id?: string | null
+          sent_at?: string | null
+          status?: Database["public"]["Enums"]["email_status"]
+          subject: string
+          template: string
+          text_body: string
+          to_email: string
+          to_user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          error?: string | null
+          html_body?: string
+          id?: string
+          locale?: string
+          provider_message_id?: string | null
+          sent_at?: string | null
+          status?: Database["public"]["Enums"]["email_status"]
+          subject?: string
+          template?: string
+          text_body?: string
+          to_email?: string
+          to_user_id?: string | null
+        }
+        Relationships: []
+      }
       email_templates: {
         Row: {
           body_ar: string
@@ -3196,6 +3244,7 @@ export type Database = {
       attendance_status: "present" | "absent" | "late" | "excused"
       cms_page_type: "page" | "news"
       content_type: "text" | "file" | "video" | "mixed"
+      email_status: "queued" | "sent" | "failed" | "skipped"
       fee_category:
         | "tuition"
         | "lab"
@@ -3423,6 +3472,7 @@ export const Constants = {
       attendance_status: ["present", "absent", "late", "excused"],
       cms_page_type: ["page", "news"],
       content_type: ["text", "file", "video", "mixed"],
+      email_status: ["queued", "sent", "failed", "skipped"],
       fee_category: [
         "tuition",
         "lab",
