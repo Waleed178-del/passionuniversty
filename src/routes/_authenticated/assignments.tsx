@@ -13,6 +13,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
+import { FileUpload, FileLink } from "@/components/common/FileUpload";
+import { SUBMISSION_BUCKET } from "@/lib/storage";
+
 import { toast } from "sonner";
 import { CalendarClock, Plus, Trash2 } from "lucide-react";
 import { useLocaleName } from "@/lib/sis";
@@ -136,7 +139,9 @@ function AssignmentCard({ assignment, canManage, isStudent, studentId, onDelete 
 
 function StudentSubmission({ assignmentId, studentId, maxScore }: { assignmentId: string; studentId: string; maxScore: number }) {
   const { t } = useTranslation();
+  const { user } = useAuth();
   const qc = useQueryClient();
+
   const [content, setContent] = useState("");
   const [fileUrl, setFileUrl] = useState("");
 
