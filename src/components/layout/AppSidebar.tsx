@@ -1,6 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
   Bot,
+  CalendarDays,
   Library,
   LayoutDashboard,
   GraduationCap,
@@ -16,7 +17,6 @@ import {
   FileText,
   Bell,
   MessageSquare,
-  Sparkles,
   FileCog,
   BarChart3,
   PieChart,
@@ -48,7 +48,10 @@ type NavItem = {
 const NAV: { section: string; items: NavItem[] }[] = [
   {
     section: "overview",
-    items: [{ to: "/dashboard", labelKey: "nav.dashboard", icon: LayoutDashboard }],
+    items: [
+      { to: "/dashboard", labelKey: "nav.dashboard", icon: LayoutDashboard },
+      { to: "/calendar", labelKey: "nav.calendar", icon: CalendarDays },
+    ],
   },
   {
     section: "academic",
@@ -104,7 +107,6 @@ const NAV: { section: string; items: NavItem[] }[] = [
       { to: "/documents", labelKey: "nav.documents", icon: FileText },
       { to: "/notifications", labelKey: "nav.notifications", icon: Bell },
       { to: "/messaging", labelKey: "nav.messaging", icon: MessageSquare },
-      { to: "/ai", labelKey: "nav.ai", icon: Sparkles },
       { to: "/assistant", labelKey: "nav.assistant", icon: Bot },
     ],
   },

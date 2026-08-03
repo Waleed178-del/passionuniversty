@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -190,8 +190,20 @@ function CoursesPage() {
             ) : (
               data.map((c) => (
                 <TableRow key={c.id}>
-                  <TableCell className="font-mono text-sm">{c.code}</TableCell>
-                  <TableCell>{pick(c)}</TableCell>
+                  <TableCell className="font-mono text-sm">
+                    <Link
+                      to="/courses/$courseId"
+                      params={{ courseId: c.id }}
+                      className="text-primary underline-offset-2 hover:underline"
+                    >
+                      {c.code}
+                    </Link>
+                  </TableCell>
+                  <TableCell>
+                    <Link to="/courses/$courseId" params={{ courseId: c.id }} className="hover:underline">
+                      {pick(c)}
+                    </Link>
+                  </TableCell>
                   <TableCell>
                     {progMap.get(c.program_id) ? pick(progMap.get(c.program_id)!) : "—"}
                   </TableCell>
