@@ -1,8 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { Link } from "@tanstack/react-router";
 import { PageHeader } from "@/components/common/PageHeader";
-import { useAuth } from "@/contexts/AuthContext";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
+import { CardSkeleton, ListSkeleton } from "@/components/common/DataState";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useAuth } from "@/contexts/AuthContext";
+import { useRealtimeRefresh } from "@/hooks/useRealtimeRefresh";
+import { WidgetView } from "@/components/dashboard/widgets";
+import { getDashboard } from "@/lib/dashboard.functions";
+import { useLocaleName } from "@/lib/sis";
+import type { DashboardPayload } from "@/lib/dashboard.server";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   errorComponent: RouteError,
@@ -10,34 +23,125 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
   component: Dashboard,
 });
 
+/** Widgets that span the full grid width (KPI strips) versus half-width cards. */
+const FULL_WIDTH = new Set([
+  "student_identity",
+  "kpi_totals",
+  "teacher_grading_queue",
+  "scope_summary",
+  "no_student_record",
+]);
+
+const QUICK_ACTIONS: Record<string, Array<{ to: string; key: string }>> = {
+  student: [
+    { to: "/requests", key: "dash.actionNewRequest" },
+    { to: "/learning", key: "dash.actionCourses" },
+    { to: "/exams", key: "dash.actionExams" },
+    { to: "/fees", key: "dash.actionFees" },
+  ],
+  teacher: [
+    { to: "/grading", key: "dash.actionGrading" },
+    { to: "/gradebook", key: "dash.actionGradebook" },
+    { to: "/learning", key: "dash.actionContent" },
+    { to: "/exams", key: "dash.actionExams" },
+  ],
+  registrar: [
+    { to: "/students", key: "dash.actionStudents" },
+    { to: "/requests", key: "dash.actionQueue" },
+    { to: "/admissions", key: "dash.actionAdmissions" },
+    { to: "/reports", key: "dash.actionReports" },
+  ],
+  staff: [
+    { to: "/students", key: "dash.actionStudents" },
+    { to: "/requests", key: "dash.actionQueue" },
+    { to: "/reports", key: "dash.actionReports" },
+  ],
+  dean: [
+    { to: "/analytics", key: "dash.actionAnalytics" },
+    { to: "/reports", key: "dash.actionReports" },
+    { to: "/requests", key: "dash.actionQueue" },
+  ],
+  department_head: [
+    { to: "/analytics", key: "dash.actionAnalytics" },
+    { to: "/courses", key: "dash.actionCourses" },
+    { to: "/requests", key: "dash.actionQueue" },
+  ],
+};
+
 function Dashboard() {
   const { t } = useTranslation();
-  const { user, roles } = useAuth();
+  const { user } = useAuth();
+  const pick = useLocaleName();
+  const fetchDashboard = useServerFn(getDashboard);
+  const [role, setRole] = useState<string | null>(null);
+
+  const { data, isLoading } = useQuery<DashboardPayload>({
+    queryKey: ["dashboard", role],
+    queryFn: () => fetchDashboard({ data: role ? { role } : {} }) as Promise<DashboardPayload>,
+  });
+
+  // Reflect other people's writes (approvals, released grades, payments) live.
+  useRealtimeRefresh("dashboard", [
+    { table: "requests", invalidate: [["dashboard"]] },
+    { table: "enrollments", invalidate: [["dashboard"]] },
+    { table: "attendance_records", invalidate: [["dashboard"]] },
+    { table: "invoices", invalidate: [["dashboard"]] },
+    { table: "payment_records", invalidate: [["dashboard"]] },
+  ]);
+
+  const activeRole = data?.role ?? "student";
+  const actions = QUICK_ACTIONS[activeRole] ?? [];
 
   return (
     <>
-      <PageHeader title={t("nav.dashboard")} description={user?.email ?? ""} />
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <div className="rounded-lg border border-border bg-card p-6">
-          <div className="text-xs text-muted-foreground">{t("nav.profile")}</div>
-          <div className="mt-2 text-lg font-semibold">{user?.email}</div>
-          <div className="mt-2 flex flex-wrap gap-1">
-            {roles.map((r) => (
-              <span key={r} className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
+      <PageHeader
+        title={t("nav.dashboard")}
+        description={user?.email ?? ""}
+        actions={
+          data?.term ? (
+            <Badge variant="outline">
+              {pick({ name_ar: data.term.name_ar, name_en: data.term.name_en })}
+            </Badge>
+          ) : undefined
+        }
+      />
+
+      {data && data.availableRoles.length > 1 && (
+        <Tabs value={activeRole} onValueChange={setRole} className="w-full">
+          <TabsList>
+            {data.availableRoles.map((r) => (
+              <TabsTrigger key={r} value={r}>
                 {t(`roles.${r}`)}
-              </span>
+              </TabsTrigger>
             ))}
-          </div>
+          </TabsList>
+        </Tabs>
+      )}
+
+      {actions.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {actions.map((a) => (
+            <Button key={a.to} asChild size="sm" variant="outline">
+              <Link to={a.to}>{t(a.key)}</Link>
+            </Button>
+          ))}
         </div>
-        <div className="rounded-lg border border-border bg-card p-6">
-          <div className="text-xs text-muted-foreground">{t("nav.notifications")}</div>
-          <div className="mt-2 text-2xl font-bold">0</div>
+      )}
+
+      {isLoading ? (
+        <div className="space-y-4">
+          <CardSkeleton count={4} />
+          <ListSkeleton rows={4} />
         </div>
-        <div className="rounded-lg border border-border bg-card p-6">
-          <div className="text-xs text-muted-foreground">{t("nav.requests")}</div>
-          <div className="mt-2 text-2xl font-bold">0</div>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {(data?.widgets ?? []).map((w) => (
+            <div key={w.type} className={FULL_WIDTH.has(w.type) ? "lg:col-span-2" : undefined}>
+              <WidgetView widget={w} />
+            </div>
+          ))}
         </div>
-      </div>
+      )}
     </>
   );
 }
