@@ -23,6 +23,8 @@ import {
   Shield,
   Settings,
   Wallet,
+  UserCheck,
+
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
@@ -99,6 +101,8 @@ const NAV: { section: string; items: NavItem[] }[] = [
         icon: BookMarked,
         roles: ["teacher", "staff", "super_admin"],
       },
+      { to: "/attendance", labelKey: "nav.attendance", icon: UserCheck },
+
     ],
   },
   {

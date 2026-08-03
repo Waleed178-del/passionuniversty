@@ -53,7 +53,8 @@
     "grading": "Grading queue",
     "gradebook": "Gradebook",
     "calendar": "Calendar",
-    "fees": "Fees & Billing"
+    "fees": "Fees & Billing",
+    "attendance": "Attendance"
   },
   "auth": {
     "title": "Sign in to your account",
@@ -1383,6 +1384,62 @@
       "not_found": "Invoice not found",
       "invoice_not_payable": "This invoice cannot accept payments",
       "exceeds_outstanding": "Amount exceeds the outstanding balance"
+    }
+  },
+  "attend": {
+    "title": "Attendance",
+    "subtitle": "Take roll call, track rates and spot at-risk students.",
+    "offering": "Course offering",
+    "section": "Section",
+    "sessions": "Sessions",
+    "report": "Report",
+    "noOfferings": "No courses assigned",
+    "noOfferingsBody": "You are not assigned as an instructor on any course offering yet.",
+    "noSessions": "No sessions yet",
+    "noSessionsBody": "Create a class session to start taking attendance.",
+    "newSession": "New session",
+    "sessionCreated": "Session created",
+    "date": "Date",
+    "time": "Time",
+    "type": "Type",
+    "room": "Room",
+    "selectRoom": "Select a room",
+    "startTime": "Start time",
+    "endTime": "End time",
+    "invalidRange": "End time must be after the start time.",
+    "marked": "Marked",
+    "rollCall": "Roll call",
+    "cancel": "Cancel",
+    "restore": "Restore",
+    "cancelled": "Cancelled",
+    "student": "Student",
+    "status": "Status",
+    "markAllPresent": "Mark all present",
+    "saved": "Attendance saved",
+    "noRoster": "No enrolled students",
+    "noRosterBody": "Nobody is enrolled in this offering for the selected term.",
+    "rate": "Attendance rate",
+    "atRisk": "At risk",
+    "atRiskCount": "{{count}} at risk",
+    "sessionsHeld": "{{count}} sessions held",
+    "overall": "Overall attendance",
+    "byCourse": "By course",
+    "ofSessions": "of {{count}} counted sessions",
+    "riskWarning": "Your attendance is below {{threshold}}%. Contact your instructor or the registrar.",
+    "noRecords": "No attendance records",
+    "noRecordsBody": "Attendance will appear here once your instructors take roll call.",
+    "statuses": {
+      "present": "Present",
+      "absent": "Absent",
+      "late": "Late",
+      "excused": "Excused"
+    },
+    "types": {
+      "lecture": "Lecture",
+      "lab": "Lab",
+      "seminar": "Seminar",
+      "tutorial": "Tutorial",
+      "exam": "Exam"
     }
   }
 }
