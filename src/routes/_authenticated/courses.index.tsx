@@ -37,7 +37,7 @@ import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useLocaleName } from "@/lib/sis";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
-export const Route = createFileRoute("/_authenticated/courses")({
+export const Route = createFileRoute("/_authenticated/courses/")({
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
   component: CoursesPage,
