@@ -47,7 +47,7 @@ export function makeStorageRef(bucket: string, path: string) {
 }
 
 function sanitize(name: string) {
-  return name.replace(/[^\w.\-]+/g, "_").slice(-90);
+  return name.replace(/[^\w.-]+/g, "_").slice(-90);
 }
 
 /**

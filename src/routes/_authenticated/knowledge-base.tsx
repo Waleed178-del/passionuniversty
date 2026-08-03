@@ -240,7 +240,7 @@ function TextPanel() {
     setBusy(true);
     try {
       // Raw text rides the same ingestion endpoint as a generated .txt file.
-      const name = `${(title.trim() || "pasted-note").replace(/[^\w.\-]+/g, "_")}.txt`;
+      const name = `${(title.trim() || "pasted-note").replace(/[^\w.-]+/g, "_")}.txt`;
       const file = new File([text], name, { type: "text/plain" });
       await upload(file, title.trim() || undefined);
       toast.success(t("kb.queued"));
