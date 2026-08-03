@@ -11,6 +11,8 @@ import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useLocaleName } from "@/lib/sis";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
+import { ListSkeleton } from "@/components/common/DataState";
+
 
 export const Route = createFileRoute("/_authenticated/students")({
   errorComponent: RouteError,
