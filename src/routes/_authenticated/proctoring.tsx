@@ -14,12 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   Select,
   SelectContent,
@@ -195,7 +190,10 @@ function ProctoringPage() {
           {isLoading ? (
             <ListSkeleton />
           ) : rows.length === 0 ? (
-            <EmptyState title={t("proctoring.noEvents")} description={t("proctoring.noEventsHint")} />
+            <EmptyState
+              title={t("proctoring.noEvents")}
+              description={t("proctoring.noEventsHint")}
+            />
           ) : (
             <div className="overflow-x-auto">
               <Table>
@@ -218,7 +216,9 @@ function ProctoringPage() {
                       </TableCell>
                       <TableCell>
                         <div className="text-sm font-medium">{r.studentName ?? "—"}</div>
-                        <div className="text-xs text-muted-foreground">{r.studentNumber ?? "—"}</div>
+                        <div className="text-xs text-muted-foreground">
+                          {r.studentNumber ?? "—"}
+                        </div>
                       </TableCell>
                       <TableCell className="text-sm">
                         {r.courseCode ? `${r.courseCode} — ` : ""}
@@ -244,7 +244,11 @@ function ProctoringPage() {
                         )}
                       </TableCell>
                       <TableCell className="text-right">
-                        <Button variant="ghost" size="sm" onClick={() => setOpenAttempt(r.attemptId)}>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setOpenAttempt(r.attemptId)}
+                        >
                           {t("proctoring.viewAttempt")}
                         </Button>
                       </TableCell>
@@ -314,13 +318,7 @@ function SummaryCard({
   );
 }
 
-function AttemptDialog({
-  attemptId,
-  onClose,
-}: {
-  attemptId: string | null;
-  onClose: () => void;
-}) {
+function AttemptDialog({ attemptId, onClose }: { attemptId: string | null; onClose: () => void }) {
   const { t, i18n } = useTranslation();
   const isAr = i18n.language?.startsWith("ar");
   const { data, isLoading } = useQuery({
@@ -363,9 +361,7 @@ function AttemptDialog({
                     {data.attempt.locked_reason ? `: ${data.attempt.locked_reason}` : ""}
                   </Badge>
                 )}
-                {data.attempt.voided && (
-                  <Badge variant="secondary">{t("proctoring.voided")}</Badge>
-                )}
+                {data.attempt.voided && <Badge variant="secondary">{t("proctoring.voided")}</Badge>}
                 {data.attempt.mfa_verified && (
                   <Badge variant="secondary">{t("proctoring.mfaVerified")}</Badge>
                 )}

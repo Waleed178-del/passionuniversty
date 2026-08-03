@@ -26,7 +26,6 @@ import {
   UserCheck,
   CalendarClock,
   ShieldAlert,
-
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
@@ -84,7 +83,6 @@ const NAV: { section: string; items: NavItem[] }[] = [
       { to: "/courses", labelKey: "nav.courses", icon: BookOpen },
       { to: "/enrollments", labelKey: "nav.enrollments", icon: ClipboardList },
       { to: "/curriculum", labelKey: "nav.curriculum", icon: FolderTree },
-
     ],
   },
   {
@@ -113,8 +111,6 @@ const NAV: { section: string; items: NavItem[] }[] = [
         icon: ShieldAlert,
         roles: ["teacher", "staff", "super_admin"],
       },
-
-
     ],
   },
   {

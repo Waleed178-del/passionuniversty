@@ -177,23 +177,9 @@
   "programsInfo": {
     "title": "Programs designed for real-world impact",
     "sub": "Choose from undergraduate degrees, master's tracks, doctoral research, and professional certificates.",
-    "undergradList": [
-      "Business Administration",
-      "Computer Science",
-      "Law",
-      "Engineering"
-    ],
-    "masterList": [
-      "MBA",
-      "Data Science",
-      "Public Policy",
-      "International Law"
-    ],
-    "doctorateList": [
-      "PhD in Management",
-      "PhD in Computer Science",
-      "PhD in Law"
-    ],
+    "undergradList": ["Business Administration", "Computer Science", "Law", "Engineering"],
+    "masterList": ["MBA", "Data Science", "Public Policy", "International Law"],
+    "doctorateList": ["PhD in Management", "PhD in Computer Science", "PhD in Law"],
     "certificatesList": [
       "Digital Marketing",
       "Project Management",
