@@ -37,7 +37,7 @@ export const Route = createFileRoute("/_authenticated/administration")({
 });
 
 const ROLES: AppRole[] = ["student", "teacher", "staff", "trainer", "company", "super_admin"];
-const PAGE = 25;
+
 
 function AdministrationPage() {
   const { t } = useTranslation();
