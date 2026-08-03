@@ -106,6 +106,13 @@ const NAV: { section: string; items: NavItem[] }[] = [
       },
       { to: "/attendance", labelKey: "nav.attendance", icon: UserCheck },
       { to: "/timetable", labelKey: "nav.timetable", icon: CalendarClock },
+      {
+        to: "/proctoring",
+        labelKey: "nav.proctoring",
+        icon: ShieldAlert,
+        roles: ["teacher", "staff", "super_admin"],
+      },
+
 
     ],
   },
