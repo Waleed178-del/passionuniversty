@@ -76,8 +76,9 @@ function StudentsPage() {
             <TableHead>{t("sis.nationality")}</TableHead>
           </TableRow></TableHeader>
           <TableBody>
-            {isLoading ? <TableRow><TableCell colSpan={5}>{t("common.loading")}</TableCell></TableRow>
+            {isLoading ? <TableRow><TableCell colSpan={5}><ListSkeleton rows={5} columns={5} /></TableCell></TableRow>
               : filtered.length === 0 ? <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground">{t("sis.noResults")}</TableCell></TableRow>
+
               : filtered.map((r) => (
                 <TableRow key={r.id}>
                   <TableCell className="font-mono text-sm">{r.student_number}</TableCell>
