@@ -72,7 +72,7 @@ function MessagingPage() {
         .from("conversation_participants")
         .select("conversation_id")
         .eq("user_id", user!.id)
-        .order("created_at", { ascending: false })
+        .order("joined_at", { ascending: false })
         .limit(CONVERSATION_CAP);
       if (error) throw error;
       return data as { conversation_id: string }[];
