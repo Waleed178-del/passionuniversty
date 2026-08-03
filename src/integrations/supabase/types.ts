@@ -1431,6 +1431,48 @@ export type Database = {
         }
         Relationships: []
       }
+      fee_items: {
+        Row: {
+          category: Database["public"]["Enums"]["fee_category"]
+          code: string
+          created_at: string
+          currency: string
+          default_amount: number
+          id: string
+          is_active: boolean
+          name_ar: string
+          name_en: string
+          notes: string | null
+          updated_at: string
+        }
+        Insert: {
+          category?: Database["public"]["Enums"]["fee_category"]
+          code: string
+          created_at?: string
+          currency?: string
+          default_amount?: number
+          id?: string
+          is_active?: boolean
+          name_ar: string
+          name_en: string
+          notes?: string | null
+          updated_at?: string
+        }
+        Update: {
+          category?: Database["public"]["Enums"]["fee_category"]
+          code?: string
+          created_at?: string
+          currency?: string
+          default_amount?: number
+          id?: string
+          is_active?: boolean
+          name_ar?: string
+          name_en?: string
+          notes?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       fee_schedules: {
         Row: {
           category: Database["public"]["Enums"]["fee_category"]
@@ -1713,6 +1755,57 @@ export type Database = {
           },
           {
             foreignKeyName: "invoice_line_items_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      invoice_lines: {
+        Row: {
+          created_at: string
+          description: string
+          fee_item_id: string | null
+          id: string
+          invoice_id: string
+          line_total: number | null
+          quantity: number
+          unit_amount: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description: string
+          fee_item_id?: string | null
+          id?: string
+          invoice_id: string
+          line_total?: number | null
+          quantity?: number
+          unit_amount?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          fee_item_id?: string | null
+          id?: string
+          invoice_id?: string
+          line_total?: number | null
+          quantity?: number
+          unit_amount?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoice_lines_fee_item_id_fkey"
+            columns: ["fee_item_id"]
+            isOneToOne: false
+            referencedRelation: "fee_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoice_lines_invoice_id_fkey"
             columns: ["invoice_id"]
             isOneToOne: false
             referencedRelation: "invoices"
