@@ -13,7 +13,12 @@
  * Emails never replace the in-app notification: `notifyAndEmail` writes both,
  * and an email failure never fails the caller's business operation.
  */
-import { renderEmail, type EmailLocale, type EmailTemplateKey, type EmailVars } from "@/lib/email-templates";
+import {
+  renderEmail,
+  type EmailLocale,
+  type EmailTemplateKey,
+  type EmailVars,
+} from "@/lib/email-templates";
 
 type Admin = {
   from: (table: string) => any;

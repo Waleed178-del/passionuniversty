@@ -66,7 +66,13 @@ async function newDoc(title: string) {
     },
     text(
       value: string,
-      opts: { x?: number; size?: number; bold?: boolean; color?: typeof INK; advance?: number } = {},
+      opts: {
+        x?: number;
+        size?: number;
+        bold?: boolean;
+        color?: typeof INK;
+        advance?: number;
+      } = {},
     ) {
       const size = opts.size ?? 10;
       page.drawText(latin(value) || " ", {
@@ -287,7 +293,9 @@ export async function transcriptPdf(
     ["Credits earned", String(snap.total_credits)],
     ["Cumulative GPA", snap.gpa.toFixed(2)],
   ]);
-  doc.footer("Passion University - computer generated transcript. Arabic names appear in the portal.");
+  doc.footer(
+    "Passion University - computer generated transcript. Arabic names appear in the portal.",
+  );
 
   return { filename: `transcript-${snap.student_number}.pdf`, base64: await doc.bytes() };
 }
@@ -330,7 +338,10 @@ export async function invoicePdf(
   const doc = await newDoc(`Invoice ${invoice.invoice_number}`);
   doc.header("Student billing", `Invoice ${invoice.invoice_number}`);
   keyValues(doc, [
-    ["Student", latin(profile?.full_name_en || profile?.full_name_ar) || (student?.student_number ?? "-")],
+    [
+      "Student",
+      latin(profile?.full_name_en || profile?.full_name_ar) || (student?.student_number ?? "-"),
+    ],
     ["Student number", student?.student_number ?? "-"],
     ["Status", String(invoice.status)],
     ["Issued", day(invoice.issued_at)],

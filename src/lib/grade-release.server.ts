@@ -21,8 +21,7 @@ export async function notifyAssessmentRelease(kind: "exam" | "assignment", id: s
     if (!assessment) return;
 
     const recipients = await courseStudents(admin, assessment.course_id as string);
-    const courseLabel =
-      assessment.courses?.code ?? assessment.courses?.title_en ?? "your course";
+    const courseLabel = assessment.courses?.code ?? assessment.courses?.title_en ?? "your course";
     const assessmentLabel = assessment.title_en || assessment.title_ar || "an assessment";
 
     for (const userId of recipients) {
