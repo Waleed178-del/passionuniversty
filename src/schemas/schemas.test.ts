@@ -96,9 +96,9 @@ describe("profile schemas", () => {
   });
 
   it("accepts matching passwords", () => {
-    expect(newPasswordSchema.safeParse({ password: "password1", confirm: "password1" }).success).toBe(
-      true,
-    );
+    expect(
+      newPasswordSchema.safeParse({ password: "password1", confirm: "password1" }).success,
+    ).toBe(true);
   });
 });
 

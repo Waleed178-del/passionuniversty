@@ -84,9 +84,7 @@ function StudentsPage() {
         const { data: profs, error: profErr } = await supabase
           .from("profiles")
           .select("id")
-          .or(
-            `full_name_ar.ilike.%${term}%,full_name_en.ilike.%${term}%,email.ilike.%${term}%`,
-          )
+          .or(`full_name_ar.ilike.%${term}%,full_name_en.ilike.%${term}%,email.ilike.%${term}%`)
           .limit(500);
         if (profErr) throw profErr;
         userIdFilter = (profs ?? []).map((p) => p.id);
@@ -197,7 +195,11 @@ function StudentsPage() {
                     </Link>
                   </TableCell>
                   <TableCell>
-                    <Link to="/students/$studentId" params={{ studentId: r.id }} className="hover:underline">
+                    <Link
+                      to="/students/$studentId"
+                      params={{ studentId: r.id }}
+                      className="hover:underline"
+                    >
                       <div className="font-medium">{r.profiles ? pick(r.profiles) : "—"}</div>
                       <div className="text-xs text-muted-foreground">{r.profiles?.email}</div>
                     </Link>
@@ -220,6 +222,5 @@ function StudentsPage() {
         />
       </div>
     </>
-
   );
 }

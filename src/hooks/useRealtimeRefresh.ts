@@ -39,7 +39,12 @@ export function useRealtimeRefresh(channelName: string, watches: Watch[], enable
     for (const w of parsed) {
       channel = channel.on(
         "postgres_changes" as never,
-        { event: "*", schema: "public", table: w.table, ...(w.filter ? { filter: w.filter } : {}) } as never,
+        {
+          event: "*",
+          schema: "public",
+          table: w.table,
+          ...(w.filter ? { filter: w.filter } : {}),
+        } as never,
         () => {
           for (const key of w.invalidate) qc.invalidateQueries({ queryKey: key });
         },

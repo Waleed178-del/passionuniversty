@@ -239,11 +239,7 @@ function AuthPage() {
               {mode === "signup" && (
                 <div className="space-y-1">
                   <Label htmlFor="fullName">{t("common.fullName")}</Label>
-                  <Input
-                    id="fullName"
-                    aria-invalid={!!errors.fullName}
-                    {...register("fullName")}
-                  />
+                  <Input id="fullName" aria-invalid={!!errors.fullName} {...register("fullName")} />
                   {errors.fullName ? (
                     <p className="text-xs text-destructive">{msg(errors.fullName.message)}</p>
                   ) : null}

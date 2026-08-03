@@ -175,64 +175,64 @@ export function GlobalSearch() {
           <DialogTitle className="sr-only">{t("search.open")}</DialogTitle>
           {/* Server-ranked results: cmdk must not re-filter them away. */}
           <Command shouldFilter={false}>
-        <CommandInput
-          placeholder={t("search.placeholder")}
-          value={query}
-          onValueChange={setQuery}
-        />
-        <CommandList>
-          <CommandEmpty>
-            {isFetching
-              ? t("common.loading")
-              : query.trim().length < 2
-                ? t("search.typeMore")
-                : t("search.noResults")}
-          </CommandEmpty>
+            <CommandInput
+              placeholder={t("search.placeholder")}
+              value={query}
+              onValueChange={setQuery}
+            />
+            <CommandList>
+              <CommandEmpty>
+                {isFetching
+                  ? t("common.loading")
+                  : query.trim().length < 2
+                    ? t("search.typeMore")
+                    : t("search.noResults")}
+              </CommandEmpty>
 
-          {query.trim().length < 2 && recents.length > 0 ? (
-            <CommandGroup heading={t("search.recent")}>
-              {recents.map((r) => (
-                <CommandItem key={r} value={`recent-${r}`} onSelect={() => setQuery(r)}>
-                  <Search className="me-2 h-4 w-4 text-muted-foreground" />
-                  {r}
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          ) : null}
+              {query.trim().length < 2 && recents.length > 0 ? (
+                <CommandGroup heading={t("search.recent")}>
+                  {recents.map((r) => (
+                    <CommandItem key={r} value={`recent-${r}`} onSelect={() => setQuery(r)}>
+                      <Search className="me-2 h-4 w-4 text-muted-foreground" />
+                      {r}
+                    </CommandItem>
+                  ))}
+                </CommandGroup>
+              ) : null}
 
-          {grouped.map(([type, items]) => {
-            const Icon = ICONS[type];
-            return (
-              <CommandGroup key={type} heading={t(`search.groups.${type}`)}>
-                {items.map((item) => (
-                  <CommandItem
-                    key={`${type}-${item.id}`}
-                    value={`${type}-${item.id}-${item.title}`}
-                    onSelect={() => go(item.url, query.trim())}
-                  >
-                    <Icon className="me-2 h-4 w-4 text-muted-foreground" />
-                    <span className="flex-1 truncate">{item.title}</span>
-                    {item.subtitle ? (
-                      <span className="ms-2 truncate text-xs text-muted-foreground">
-                        {item.subtitle}
-                      </span>
-                    ) : null}
+              {grouped.map(([type, items]) => {
+                const Icon = ICONS[type];
+                return (
+                  <CommandGroup key={type} heading={t(`search.groups.${type}`)}>
+                    {items.map((item) => (
+                      <CommandItem
+                        key={`${type}-${item.id}`}
+                        value={`${type}-${item.id}-${item.title}`}
+                        onSelect={() => go(item.url, query.trim())}
+                      >
+                        <Icon className="me-2 h-4 w-4 text-muted-foreground" />
+                        <span className="flex-1 truncate">{item.title}</span>
+                        {item.subtitle ? (
+                          <span className="ms-2 truncate text-xs text-muted-foreground">
+                            {item.subtitle}
+                          </span>
+                        ) : null}
+                      </CommandItem>
+                    ))}
+                  </CommandGroup>
+                );
+              })}
+
+              <CommandSeparator />
+              <CommandGroup heading={t("search.groups.actions")}>
+                {quickActions.map((a) => (
+                  <CommandItem key={a.to} value={`action-${a.label}`} onSelect={() => go(a.to)}>
+                    <Plus className="me-2 h-4 w-4 text-muted-foreground" />
+                    {a.label}
                   </CommandItem>
                 ))}
               </CommandGroup>
-            );
-          })}
-
-          <CommandSeparator />
-          <CommandGroup heading={t("search.groups.actions")}>
-            {quickActions.map((a) => (
-              <CommandItem key={a.to} value={`action-${a.label}`} onSelect={() => go(a.to)}>
-                <Plus className="me-2 h-4 w-4 text-muted-foreground" />
-                {a.label}
-              </CommandItem>
-            ))}
-          </CommandGroup>
-        </CommandList>
+            </CommandList>
           </Command>
         </DialogContent>
       </Dialog>

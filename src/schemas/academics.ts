@@ -25,7 +25,11 @@ export const courseSchema = z.object({
     .regex(/^[A-Za-z0-9-]+$/, "validation.courseCode"),
   title_ar: z.string().trim().min(2, "validation.required").max(200, "validation.tooLong"),
   title_en: z.string().trim().min(2, "validation.required").max(200, "validation.tooLong"),
-  credits: z.coerce.number().int().min(0, "validation.creditsRange").max(30, "validation.creditsRange"),
+  credits: z.coerce
+    .number()
+    .int()
+    .min(0, "validation.creditsRange")
+    .max(30, "validation.creditsRange"),
   description_ar: z.string().trim().max(4000, "validation.tooLong").optional().or(z.literal("")),
   description_en: z.string().trim().max(4000, "validation.tooLong").optional().or(z.literal("")),
 });

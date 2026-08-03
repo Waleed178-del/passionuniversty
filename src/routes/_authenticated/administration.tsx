@@ -38,7 +38,6 @@ export const Route = createFileRoute("/_authenticated/administration")({
 
 const ROLES: AppRole[] = ["student", "teacher", "staff", "trainer", "company", "super_admin"];
 
-
 function AdministrationPage() {
   const { t } = useTranslation();
   const { hasRole } = useAuth();
@@ -120,7 +119,6 @@ function UsersTab() {
     },
   });
 
-
   const mutate = useMutation({
     mutationFn: (v: { userId: string; role: AppRole; grant: boolean }) => grant({ data: v }),
     onSuccess: () => {
@@ -196,7 +194,6 @@ function UsersTab() {
         />
       </CardContent>
     </Card>
-
   );
 }
 
@@ -362,4 +359,3 @@ function AuditTab() {
     </Card>
   );
 }
-

@@ -103,7 +103,6 @@ function NotificationsPage() {
     },
   });
 
-
   const unread = data.filter((n) => !n.read_at);
 
   return (
