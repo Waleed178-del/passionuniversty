@@ -170,8 +170,7 @@ function SessionsPanel({ offeringId }: { offeringId: string }) {
   const { data, isLoading, isFetching } = useQuery({
     queryKey: ["offering-sessions", offeringId, page, limit],
     placeholderData: keepPreviousData,
-    queryFn: () =>
-      getOfferingSessions({ data: { offeringId, page, limit } }) as Promise<any>,
+    queryFn: () => getOfferingSessions({ data: { offeringId, page, limit } }) as Promise<any>,
   });
 
   const toggle = useMutation({
@@ -505,9 +504,7 @@ function RollCallDialog({
                               key={s}
                               size="sm"
                               variant={marks[r.studentId] === s ? "default" : "outline"}
-                              onClick={() =>
-                                setMarks((prev) => ({ ...prev, [r.studentId]: s }))
-                              }
+                              onClick={() => setMarks((prev) => ({ ...prev, [r.studentId]: s }))}
                             >
                               {t(`attend.statuses.${s}`)}
                             </Button>
@@ -623,8 +620,7 @@ export function StudentAttendanceView({ studentId }: { studentId?: string } = {}
 
   const { data, isLoading, error } = useQuery({
     queryKey: ["student-attendance", studentId ?? "me"],
-    queryFn: () =>
-      getStudentAttendance({ data: { studentId: studentId ?? null } }) as Promise<any>,
+    queryFn: () => getStudentAttendance({ data: { studentId: studentId ?? null } }) as Promise<any>,
     retry: false,
   });
 

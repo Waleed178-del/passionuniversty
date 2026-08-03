@@ -83,15 +83,7 @@ export const Route = createFileRoute("/_authenticated/fees")({
   component: FeesPage,
 });
 
-const STATUSES = [
-  "draft",
-  "issued",
-  "sent",
-  "partial",
-  "paid",
-  "overdue",
-  "cancelled",
-] as const;
+const STATUSES = ["draft", "issued", "sent", "partial", "paid", "overdue", "cancelled"] as const;
 
 function FeesPage() {
   const { t } = useTranslation();
@@ -206,8 +198,7 @@ function FinanceView() {
               </TableHeader>
               <TableBody>
                 {rows.map((r: any) => {
-                  const outstanding =
-                    Number(r.total_amount ?? 0) - Number(r.paid_amount ?? 0);
+                  const outstanding = Number(r.total_amount ?? 0) - Number(r.paid_amount ?? 0);
                   return (
                     <TableRow key={r.id}>
                       <TableCell className="font-medium">{r.invoice_number}</TableCell>
@@ -249,13 +240,7 @@ function FinanceView() {
 
 /* --------------------------- Invoice detail --------------------------- */
 
-function InvoiceDetailDialog({
-  invoiceId,
-  onClose,
-}: {
-  invoiceId: string;
-  onClose: () => void;
-}) {
+function InvoiceDetailDialog({ invoiceId, onClose }: { invoiceId: string; onClose: () => void }) {
   const { t } = useTranslation();
   const money = useMoney();
   const qc = useQueryClient();
@@ -362,8 +347,14 @@ function InvoiceDetailDialog({
             </Table>
 
             <div className="grid grid-cols-2 gap-2 rounded-md border border-border p-3 text-sm sm:grid-cols-4">
-              <Figure label={t("fees.subtotal")} value={money(invoice.subtotal_amount, invoice.currency)} />
-              <Figure label={t("fees.discount")} value={money(invoice.discount_amount, invoice.currency)} />
+              <Figure
+                label={t("fees.subtotal")}
+                value={money(invoice.subtotal_amount, invoice.currency)}
+              />
+              <Figure
+                label={t("fees.discount")}
+                value={money(invoice.discount_amount, invoice.currency)}
+              />
               <Figure label={t("fees.paid")} value={money(invoice.paid_amount, invoice.currency)} />
               <Figure label={t("fees.outstanding")} value={money(outstanding, invoice.currency)} />
             </div>
@@ -375,7 +366,10 @@ function InvoiceDetailDialog({
               ) : (
                 <ul className="space-y-1 text-sm">
                   {(data?.payments ?? []).map((p: any) => (
-                    <li key={p.id} className="flex justify-between rounded border border-border px-3 py-2">
+                    <li
+                      key={p.id}
+                      className="flex justify-between rounded border border-border px-3 py-2"
+                    >
                       <span>
                         {t(`fees.methods.${p.payment_method}`, { defaultValue: p.payment_method })}
                         {" · "}
@@ -406,7 +400,11 @@ function InvoiceDetailDialog({
                   onDone={invalidate}
                 />
               ) : null}
-              <Button variant="destructive" onClick={() => cancel.mutate()} disabled={cancel.isPending}>
+              <Button
+                variant="destructive"
+                onClick={() => cancel.mutate()}
+                disabled={cancel.isPending}
+              >
                 {t("fees.cancel")}
               </Button>
             </>
@@ -511,10 +509,7 @@ function RecordPaymentDialog({
           </div>
         </div>
         <DialogFooter>
-          <Button
-            onClick={() => save.mutate()}
-            disabled={save.isPending || !(Number(amount) > 0)}
-          >
+          <Button onClick={() => save.mutate()} disabled={save.isPending || !(Number(amount) > 0)}>
             {t("common.save")}
           </Button>
         </DialogFooter>
@@ -546,7 +541,11 @@ function NewInvoiceDialog() {
     queryKey: ["fees-students", studentSearch],
     enabled: open,
     queryFn: async () => {
-      let q = supabase.from("students").select("id, student_number").order("student_number").limit(20);
+      let q = supabase
+        .from("students")
+        .select("id, student_number")
+        .order("student_number")
+        .limit(20);
       if (studentSearch) q = q.ilike("student_number", `%${studentSearch}%`);
       const { data, error } = await q;
       if (error) throw error;
@@ -556,10 +555,7 @@ function NewInvoiceDialog() {
 
   const total = useMemo(
     () =>
-      lines.reduce(
-        (sum, l) => sum + (Number(l.quantity) || 0) * (Number(l.unitAmount) || 0),
-        0,
-      ),
+      lines.reduce((sum, l) => sum + (Number(l.quantity) || 0) * (Number(l.unitAmount) || 0), 0),
     [lines],
   );
 
@@ -608,8 +604,7 @@ function NewInvoiceDialog() {
     );
   };
 
-  const canSave =
-    !!studentId && lines.some((l) => l.description.trim()) && !save.isPending;
+  const canSave = !!studentId && lines.some((l) => l.description.trim()) && !save.isPending;
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -651,12 +646,12 @@ function NewInvoiceDialog() {
           <div className="space-y-2">
             <Label>{t("fees.lines")}</Label>
             {lines.map((l, i) => (
-              <div key={i} className="grid gap-2 rounded-md border border-border p-2 sm:grid-cols-12">
+              <div
+                key={i}
+                className="grid gap-2 rounded-md border border-border p-2 sm:grid-cols-12"
+              >
                 <div className="sm:col-span-4">
-                  <Select
-                    value={l.feeItemId ?? ""}
-                    onValueChange={(v) => applyFeeItem(i, v)}
-                  >
+                  <Select value={l.feeItemId ?? ""} onValueChange={(v) => applyFeeItem(i, v)}>
                     <SelectTrigger>
                       <SelectValue placeholder={t("fees.feeItem")} />
                     </SelectTrigger>
@@ -733,7 +728,8 @@ function NewInvoiceDialog() {
           </div>
 
           <p className="text-sm text-muted-foreground">
-            {t("fees.total")}: <span className="font-semibold tabular-nums">{total.toFixed(2)}</span>
+            {t("fees.total")}:{" "}
+            <span className="font-semibold tabular-nums">{total.toFixed(2)}</span>
           </p>
         </div>
 
@@ -771,7 +767,10 @@ function FeeCatalogueDialog() {
         ) : (
           <ul className="space-y-1 text-sm">
             {items.map((f: any) => (
-              <li key={f.id} className="flex justify-between rounded border border-border px-3 py-2">
+              <li
+                key={f.id}
+                className="flex justify-between rounded border border-border px-3 py-2"
+              >
                 <span>
                   <span className="font-medium">{f.code}</span> — {pick(f)}
                 </span>
@@ -854,10 +853,7 @@ export function MyFeesView({ studentId: forced }: { studentId?: string } = {}) {
                     </TableCell>
                     <TableCell>{money(i.total_amount, i.currency)}</TableCell>
                     <TableCell>
-                      {money(
-                        Number(i.total_amount ?? 0) - Number(i.paid_amount ?? 0),
-                        i.currency,
-                      )}
+                      {money(Number(i.total_amount ?? 0) - Number(i.paid_amount ?? 0), i.currency)}
                     </TableCell>
                   </TableRow>
                 ))}
@@ -877,7 +873,10 @@ export function MyFeesView({ studentId: forced }: { studentId?: string } = {}) {
           ) : (
             <ul className="space-y-1 text-sm">
               {(data?.payments ?? []).map((p: any) => (
-                <li key={p.id} className="flex justify-between rounded border border-border px-3 py-2">
+                <li
+                  key={p.id}
+                  className="flex justify-between rounded border border-border px-3 py-2"
+                >
                   <span>
                     {t(`fees.methods.${p.payment_method}`, { defaultValue: p.payment_method })}
                     {" · "}
