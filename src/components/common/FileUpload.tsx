@@ -38,8 +38,12 @@ export function FileUpload({
 
   async function handleFile(file: File | undefined) {
     if (!file) return;
-    if (file.size > 20 * 1024 * 1024) {
+    if (file.size > MAX_UPLOAD_BYTES) {
       toast.error(t("upload.tooLarge"));
+      return;
+    }
+    if (file.type && !isAllowedUploadType(file.type)) {
+      toast.error(t("upload.badType"));
       return;
     }
     setBusy(true);
@@ -48,12 +52,16 @@ export function FileUpload({
       onChange(ref);
       toast.success(t("upload.done"));
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : t("upload.failed"));
+      const code = e instanceof Error ? e.message : "";
+      if (code === "FILE_TOO_LARGE") toast.error(t("upload.tooLarge"));
+      else if (code === "FILE_TYPE_NOT_ALLOWED") toast.error(t("upload.badType"));
+      else toast.error(t("upload.failed"));
     } finally {
       setBusy(false);
       if (inputRef.current) inputRef.current.value = "";
     }
   }
+
 
   return (
     <div className="space-y-2">
