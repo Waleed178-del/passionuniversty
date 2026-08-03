@@ -83,6 +83,18 @@ const NAV: { section: string; items: NavItem[] }[] = [
       { to: "/learning", labelKey: "nav.learning", icon: BookMarked },
       { to: "/assignments", labelKey: "nav.assignments", icon: ClipboardList },
       { to: "/exams", labelKey: "nav.exams", icon: GraduationCap },
+      {
+        to: "/grading",
+        labelKey: "nav.grading",
+        icon: ClipboardList,
+        roles: ["teacher", "staff", "super_admin"],
+      },
+      {
+        to: "/gradebook",
+        labelKey: "nav.gradebook",
+        icon: BookMarked,
+        roles: ["teacher", "staff", "super_admin"],
+      },
     ],
   },
   {
@@ -106,8 +118,18 @@ const NAV: { section: string; items: NavItem[] }[] = [
         roles: ["staff", "super_admin"],
       },
       { to: "/reports", labelKey: "nav.reports", icon: BarChart3, roles: ["staff", "super_admin"] },
-      { to: "/analytics", labelKey: "nav.analytics", icon: PieChart, roles: ["staff", "super_admin"] },
-      { to: "/administration", labelKey: "nav.administration", icon: Shield, roles: ["super_admin"] },
+      {
+        to: "/analytics",
+        labelKey: "nav.analytics",
+        icon: PieChart,
+        roles: ["staff", "super_admin"],
+      },
+      {
+        to: "/administration",
+        labelKey: "nav.administration",
+        icon: Shield,
+        roles: ["super_admin"],
+      },
       {
         to: "/knowledge-base",
         labelKey: "nav.knowledgeBase",
@@ -139,9 +161,7 @@ export function AppSidebar() {
             <span className="text-sm font-semibold text-sidebar-foreground">
               {t("app.shortName")}
             </span>
-            <span className="text-[10px] text-sidebar-foreground/70">
-              {t("app.tagline")}
-            </span>
+            <span className="text-[10px] text-sidebar-foreground/70">{t("app.tagline")}</span>
           </div>
         </div>
       </SidebarHeader>
@@ -155,8 +175,7 @@ export function AppSidebar() {
               <SidebarGroupContent>
                 <SidebarMenu>
                   {visible.map((item) => {
-                    const active =
-                      pathname === item.to || pathname.startsWith(item.to + "/");
+                    const active = pathname === item.to || pathname.startsWith(item.to + "/");
                     return (
                       <SidebarMenuItem key={item.to}>
                         <SidebarMenuButton asChild isActive={active}>

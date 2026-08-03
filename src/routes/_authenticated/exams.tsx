@@ -33,8 +33,26 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import { startExamAttempt } from "@/lib/mfa.functions";
+import {
+  openExamAttempt,
+  logExamViolation,
+  submitExamAttempt,
+  voidExamAttempt,
+  clearExamFlags,
+} from "@/lib/exams.functions";
+import { releaseAssessmentGrades } from "@/lib/grading.functions";
+import { useProctor } from "@/hooks/useProctor";
+import type { ViolationKind } from "@/lib/exam-integrity";
 import { MfaChallenge } from "@/components/auth/MfaChallenge";
-import { Plus, Trash2, ClipboardList, ShieldCheck, Timer } from "lucide-react";
+import {
+  Plus,
+  Trash2,
+  ClipboardList,
+  ShieldCheck,
+  Timer,
+  AlertTriangle,
+  Layers,
+} from "lucide-react";
 import { useLocaleName } from "@/lib/sis";
 import { useAccessibleCourses, useStudentId } from "@/lib/lms";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
@@ -68,6 +86,21 @@ type Exam = {
   ends_at: string | null;
   is_published: boolean;
   requires_mfa: boolean;
+  require_fullscreen: boolean;
+  enforce_lock: boolean;
+  violation_threshold: number;
+  shuffle_questions: boolean;
+  grades_released: boolean;
+};
+type ExamSection = {
+  id: string;
+  exam_id: string;
+  title_ar: string;
+  position: number;
+  draw_count: number | null;
+  difficulty: QDiff | null;
+  points_per_question: number | null;
+  shuffle: boolean;
 };
 type Attempt = {
   id: string;
@@ -78,6 +111,8 @@ type Attempt = {
   mfa_verified: boolean;
   answers: Record<string, unknown> | null;
   locked: boolean;
+  locked_reason: string | null;
+  voided: boolean;
 };
 type Term = { id: string; name_ar: string; name_en: string | null; is_active: boolean };
 
@@ -503,13 +538,17 @@ function ExamDialog({
   const [startsAt, setStartsAt] = useState("");
   const [endsAt, setEndsAt] = useState("");
   const [requiresMfa, setRequiresMfa] = useState(false);
+  const [requireFullscreen, setRequireFullscreen] = useState(true);
+  const [enforceLock, setEnforceLock] = useState(true);
+  const [threshold, setThreshold] = useState("3");
+  const [shuffleQuestions, setShuffleQuestions] = useState(false);
 
   return (
     <DialogContent>
       <DialogHeader>
         <DialogTitle>{t("exams.addExam")}</DialogTitle>
       </DialogHeader>
-      <div className="space-y-3">
+      <div className="max-h-[70vh] space-y-3 overflow-y-auto">
         <div>
           <Label>{t("sis.term")}</Label>
           <Select value={termId} onValueChange={setTermId}>
@@ -560,9 +599,44 @@ function ExamDialog({
             />
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          <Switch checked={requiresMfa} onCheckedChange={setRequiresMfa} id="mfa" />
-          <Label htmlFor="mfa">{t("exams.requiresMfa")}</Label>
+        <div className="space-y-3 rounded-md border border-border p-3">
+          <div className="text-sm font-medium">{t("proctor.settings")}</div>
+          <p className="text-xs text-muted-foreground">{t("proctor.settingsHint")}</p>
+          <div className="flex items-center gap-2">
+            <Switch checked={requiresMfa} onCheckedChange={setRequiresMfa} id="mfa" />
+            <Label htmlFor="mfa">{t("exams.requiresMfa")}</Label>
+          </div>
+          <div className="flex items-center gap-2">
+            <Switch
+              checked={requireFullscreen}
+              onCheckedChange={setRequireFullscreen}
+              id="fullscreen"
+            />
+            <Label htmlFor="fullscreen">{t("proctor.requireFullscreen")}</Label>
+          </div>
+          <div className="flex items-center gap-2">
+            <Switch checked={enforceLock} onCheckedChange={setEnforceLock} id="enforce" />
+            <Label htmlFor="enforce">{t("proctor.enforceLock")}</Label>
+          </div>
+          <div className="flex items-center gap-2">
+            <Switch
+              checked={shuffleQuestions}
+              onCheckedChange={setShuffleQuestions}
+              id="shuffle-exam"
+            />
+            <Label htmlFor="shuffle-exam">{t("exams.shuffle")}</Label>
+          </div>
+          <div>
+            <Label>{t("proctor.threshold")}</Label>
+            <Input
+              type="number"
+              min={1}
+              max={20}
+              disabled={!enforceLock}
+              value={threshold}
+              onChange={(e) => setThreshold(e.target.value)}
+            />
+          </div>
         </div>
       </div>
       <DialogFooter>
@@ -579,6 +653,11 @@ function ExamDialog({
               ends_at: endsAt ? new Date(endsAt).toISOString() : null,
               is_published: false,
               requires_mfa: requiresMfa,
+              require_fullscreen: requireFullscreen,
+              enforce_lock: enforceLock,
+              violation_threshold: Math.min(20, Math.max(1, Number(threshold) || 3)),
+              shuffle_questions: shuffleQuestions,
+              grades_released: false,
             })
           }
         >
@@ -655,7 +734,24 @@ function ExamCard({
           </div>
         )}
       </div>
-      {canManage && <ManageExamQuestions exam={exam} />}
+      {canManage && (
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <ManageExamQuestions exam={exam} />
+          <ManageExamSections exam={exam} />
+          {exam.require_fullscreen && (
+            <Badge variant="outline" className="gap-1">
+              <ShieldCheck className="h-3 w-3" />
+              {t("proctor.fullscreenRequired")}
+            </Badge>
+          )}
+          <Badge variant="outline">
+            {exam.enforce_lock
+              ? t("proctor.lockAfter", { count: exam.violation_threshold })
+              : t("proctor.flagOnly")}
+          </Badge>
+          {exam.shuffle_questions && <Badge variant="outline">{t("exams.shuffle")}</Badge>}
+        </div>
+      )}
       {canManage && <ManageAttempts exam={exam} />}
       {isStudent && (
         <StudentExamSection
@@ -666,6 +762,157 @@ function ExamCard({
         />
       )}
     </div>
+  );
+}
+
+/* ---------------- Exam sections (assembly from the bank) ---------------- */
+
+function ManageExamSections({ exam }: { exam: Exam }) {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [titleAr, setTitleAr] = useState("");
+  const [drawCount, setDrawCount] = useState("");
+  const [difficulty, setDifficulty] = useState<"any" | QDiff>("any");
+  const [points, setPoints] = useState("");
+  const [shuffle, setShuffle] = useState(true);
+
+  const { data: sections = [] } = useQuery({
+    queryKey: ["exam-sections", exam.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("exam_sections")
+        .select("*")
+        .eq("exam_id", exam.id)
+        .order("position");
+      if (error) throw error;
+      return data as ExamSection[];
+    },
+  });
+
+  const create = useMutation({
+    mutationFn: async () => {
+      const { error } = await db("exam_sections").insert({
+        exam_id: exam.id,
+        title_ar: titleAr,
+        position: sections.length,
+        draw_count: drawCount ? Number(drawCount) : null,
+        difficulty: difficulty === "any" ? null : difficulty,
+        points_per_question: points ? Number(points) : null,
+        shuffle,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["exam-sections", exam.id] });
+      setTitleAr("");
+      setDrawCount("");
+      setPoints("");
+      toast.success(t("common.save"));
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const del = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await db("exam_sections").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["exam-sections", exam.id] }),
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button size="sm" variant="outline">
+          <Layers className="h-4 w-4 me-1" />
+          {t("exams.sections")} ({sections.length})
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-xl">
+        <DialogHeader>
+          <DialogTitle>{t("exams.sections")}</DialogTitle>
+        </DialogHeader>
+        <p className="text-xs text-muted-foreground">{t("exams.sectionsHint")}</p>
+        <div className="space-y-2">
+          {sections.length === 0 ? (
+            <EmptyState title={t("exams.noSections")} />
+          ) : (
+            sections.map((s) => (
+              <div
+                key={s.id}
+                className="flex items-center justify-between rounded-md border border-border p-2 text-sm"
+              >
+                <div>
+                  <span className="font-medium">{s.title_ar}</span>
+                  <span className="ms-2 text-xs text-muted-foreground">
+                    {s.draw_count
+                      ? t("exams.randomDraw", { count: s.draw_count })
+                      : t("exams.fixedQuestions")}
+                    {s.difficulty ? ` · ${t(`difficulty.${s.difficulty}`)}` : ""}
+                    {s.points_per_question ? ` · ${s.points_per_question} pt` : ""}
+                  </span>
+                </div>
+                <Button size="icon" variant="ghost" onClick={() => del.mutate(s.id)}>
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </div>
+            ))
+          )}
+        </div>
+        <div className="grid grid-cols-2 gap-3 border-t border-border pt-3">
+          <div className="col-span-2">
+            <Label>{t("sis.titleAr")}</Label>
+            <Input value={titleAr} onChange={(e) => setTitleAr(e.target.value)} />
+          </div>
+          <div>
+            <Label>{t("exams.drawCount")}</Label>
+            <Input
+              type="number"
+              min={1}
+              placeholder={t("exams.fixedQuestions")}
+              value={drawCount}
+              onChange={(e) => setDrawCount(e.target.value)}
+            />
+          </div>
+          <div>
+            <Label>{t("exams.difficulty")}</Label>
+            <Select value={difficulty} onValueChange={(v) => setDifficulty(v as "any" | QDiff)}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="any">{t("exams.anyDifficulty")}</SelectItem>
+                {(["easy", "medium", "hard"] as QDiff[]).map((v) => (
+                  <SelectItem key={v} value={v}>
+                    {t(`difficulty.${v}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <Label>{t("exams.pointsPerQuestion")}</Label>
+            <Input
+              type="number"
+              min={1}
+              value={points}
+              onChange={(e) => setPoints(e.target.value)}
+            />
+          </div>
+          <div className="flex items-end gap-2">
+            <Switch id={`shuffle-${exam.id}`} checked={shuffle} onCheckedChange={setShuffle} />
+            <Label htmlFor={`shuffle-${exam.id}`}>{t("exams.shuffle")}</Label>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button disabled={!titleAr || create.isPending} onClick={() => create.mutate()}>
+            {t("exams.addSection")}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -770,12 +1017,11 @@ function ManageExamQuestions({ exam }: { exam: Exam }) {
   );
 }
 
-/* ---------------- Manage attempts (teacher grading + finalize) ---------------- */
+/* ---------------- Manage attempts (integrity review + release) ---------------- */
 
 function ManageAttempts({ exam }: { exam: Exam }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
-  const { user } = useAuth();
 
   const { data: attempts = [] } = useQuery({
     queryKey: ["attempts", exam.id],
@@ -784,19 +1030,22 @@ function ManageAttempts({ exam }: { exam: Exam }) {
         .from("exam_attempts")
         .select("*")
         .eq("exam_id", exam.id)
-        .not("submitted_at", "is", null)
-        .order("submitted_at");
+        .order("started_at");
       if (error) throw error;
       return data as Attempt[];
     },
   });
 
+  const attemptIds = attempts.map((a) => a.id);
+
   const { data: results = [] } = useQuery({
-    queryKey: ["results", exam.id],
+    queryKey: ["results", exam.id, attemptIds.length],
+    enabled: attemptIds.length > 0,
     queryFn: async () => {
-      const ids = attempts.map((a) => a.id);
-      if (ids.length === 0) return [];
-      const { data, error } = await supabase.from("exam_results").select("*").in("attempt_id", ids);
+      const { data, error } = await supabase
+        .from("exam_results")
+        .select("*")
+        .in("attempt_id", attemptIds);
       if (error) throw error;
       return data as {
         id: string;
@@ -806,66 +1055,129 @@ function ManageAttempts({ exam }: { exam: Exam }) {
         finalized: boolean;
       }[];
     },
-    enabled: attempts.length > 0,
   });
 
-  const finalize = useMutation({
-    mutationFn: async (attemptId: string) => {
-      const { error: uErr } = await db("exam_attempts")
-        .update({ locked: true })
-        .eq("id", attemptId);
-      if (uErr) throw uErr;
-      const existing = results.find((r) => r.attempt_id === attemptId);
-      if (existing) {
-        const { error } = await db("exam_results")
-          .update({ finalized: true, graded_by: user?.id ?? null })
-          .eq("id", existing.id);
-        if (error) throw error;
-      }
+  const { data: violations = [] } = useQuery({
+    queryKey: ["violations", exam.id, attemptIds.length],
+    enabled: attemptIds.length > 0,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("exam_violations")
+        .select("id, attempt_id, kind, severity, created_at")
+        .in("attempt_id", attemptIds)
+        .order("created_at");
+      if (error) throw error;
+      return data as {
+        id: string;
+        attempt_id: string;
+        kind: string;
+        severity: string;
+        created_at: string;
+      }[];
     },
+  });
+
+  const invalidate = () => {
+    qc.invalidateQueries({ queryKey: ["attempts", exam.id] });
+    qc.invalidateQueries({ queryKey: ["violations", exam.id, attemptIds.length] });
+  };
+
+  const release = useMutation({
+    mutationFn: async (released: boolean) =>
+      await releaseAssessmentGrades({ data: { kind: "exam", id: exam.id, released } }),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["results", exam.id] });
-      toast.success(t("exams.finalized"));
+      qc.invalidateQueries({ queryKey: ["exams", exam.course_id] });
+      qc.invalidateQueries({ queryKey: ["results", exam.id, attemptIds.length] });
+      toast.success(t("grading.released"));
     },
     onError: (e: Error) => toast.error(e.message),
   });
 
-  if (attempts.length === 0)
-    return <p className="mt-3 text-xs text-muted-foreground">{t("exams.attempts")}: 0</p>;
+  const voidAttempt = useMutation({
+    mutationFn: async (attemptId: string) =>
+      await voidExamAttempt({ data: { attemptId, reason: "instructor_void" } }),
+    onSuccess: () => {
+      invalidate();
+      toast.success(t("proctor.voided"));
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const clearFlags = useMutation({
+    mutationFn: async (attemptId: string) =>
+      await clearExamFlags({ data: { attemptId, reason: "false_positive" } }),
+    onSuccess: () => {
+      invalidate();
+      toast.success(t("proctor.flagsCleared"));
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
 
   return (
     <div className="mt-3 space-y-2">
-      <div className="text-sm font-medium">
-        {t("exams.attempts")} ({attempts.length})
+      <div className="flex items-center justify-between">
+        <div className="text-sm font-medium">
+          {t("exams.attempts")} ({attempts.length})
+        </div>
+        <Button size="sm" variant="outline" onClick={() => release.mutate(!exam.grades_released)}>
+          {exam.grades_released ? t("grading.hideGrades") : t("grading.releaseGrades")}
+        </Button>
       </div>
+      {attempts.length === 0 && (
+        <p className="text-xs text-muted-foreground">{t("exams.noAttempts")}</p>
+      )}
       {attempts.map((a) => {
         const r = results.find((x) => x.attempt_id === a.id);
+        const flags = violations.filter((v) => v.attempt_id === a.id);
         return (
-          <div
-            key={a.id}
-            className="flex items-center justify-between rounded-md border border-border bg-background p-3 text-sm"
-          >
-            <div>
-              <span className="font-mono text-xs">{a.student_id.slice(0, 8)}</span>
-              <span className="ms-3 text-xs text-muted-foreground">
-                {a.submitted_at && new Date(a.submitted_at).toLocaleString()}
-              </span>
+          <div key={a.id} className="rounded-md border border-border bg-background p-3 text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span className="font-mono text-xs">{a.student_id.slice(0, 8)}</span>
+                <span className="ms-3 text-xs text-muted-foreground">
+                  {a.submitted_at
+                    ? new Date(a.submitted_at).toLocaleString()
+                    : t("exams.inProgress")}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {a.voided && <Badge variant="destructive">{t("proctor.voided")}</Badge>}
+                {flags.length > 0 && (
+                  <Badge variant="destructive" className="gap-1">
+                    <AlertTriangle className="h-3 w-3" />
+                    {t("proctor.flagCount", { count: flags.length })}
+                  </Badge>
+                )}
+                {r ? (
+                  <Badge>
+                    {t("exams.score")}: {r.score}/{r.max_score}
+                  </Badge>
+                ) : (
+                  <Badge variant="secondary">{t("exams.needsManualGrading")}</Badge>
+                )}
+                {flags.length > 0 && (
+                  <Button size="sm" variant="ghost" onClick={() => clearFlags.mutate(a.id)}>
+                    {t("proctor.clearFlags")}
+                  </Button>
+                )}
+                {!a.voided && (
+                  <Button size="sm" variant="ghost" onClick={() => voidAttempt.mutate(a.id)}>
+                    {t("proctor.void")}
+                  </Button>
+                )}
+              </div>
             </div>
-            <div className="flex items-center gap-2">
-              {r ? (
-                <Badge>
-                  {t("exams.score")}: {r.score}/{r.max_score}
-                </Badge>
-              ) : (
-                <Badge variant="secondary">{t("exams.needsManualGrading")}</Badge>
-              )}
-              {r && !r.finalized && (
-                <Button size="sm" onClick={() => finalize.mutate(a.id)}>
-                  {t("exams.finalize")}
-                </Button>
-              )}
-              {r?.finalized && <Badge variant="outline">{t("exams.finalized")}</Badge>}
-            </div>
+            {flags.length > 0 && (
+              <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
+                {flags.map((v) => (
+                  <li key={v.id}>
+                    {new Date(v.created_at).toLocaleTimeString()} ·{" "}
+                    {t(`proctor.kind.${v.kind}`, { defaultValue: v.kind })}
+                    {v.severity === "violation" ? "" : ` (${t("proctor.warningOnly")})`}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         );
       })}
@@ -904,6 +1216,8 @@ function StudentExamSection({
     },
   });
 
+  // Only a finalized (released) result is shown; per-question grades stay hidden
+  // behind their own release flag in RLS.
   const { data: result } = useQuery({
     queryKey: ["my-result", attempt?.id],
     enabled: !!attempt?.submitted_at,
@@ -919,15 +1233,26 @@ function StudentExamSection({
 
   if (!studentId) return null;
 
-  if (attempt?.submitted_at) {
+  if (attempt?.submitted_at || attempt?.locked) {
     return (
-      <div className="mt-3 rounded-md border border-border bg-muted/30 p-3 text-sm">
-        <Badge>{t("exams.attemptSubmitted")}</Badge>
-        {result && (
-          <Badge className="ms-2" variant={result.finalized ? "default" : "secondary"}>
-            {t("exams.score")}: {result.score}/{result.max_score}{" "}
-            {result.finalized && `· ${t("exams.finalized")}`}
+      <div className="mt-3 flex flex-wrap items-center gap-2 rounded-md border border-border bg-muted/30 p-3 text-sm">
+        {attempt.locked && !attempt.submitted_at ? (
+          <Badge variant="destructive">{t("proctor.lockedTitle")}</Badge>
+        ) : (
+          <Badge>{t("exams.attemptSubmitted")}</Badge>
+        )}
+        {attempt.locked_reason?.startsWith("integrity:") && (
+          <Badge variant="destructive" className="gap-1">
+            <AlertTriangle className="h-3 w-3" />
+            {t("proctor.flagged")}
           </Badge>
+        )}
+        {result?.finalized ? (
+          <Badge>
+            {t("exams.score")}: {result.score}/{result.max_score} · {t("exams.finalized")}
+          </Badge>
+        ) : (
+          <Badge variant="secondary">{t("exams.gradePending")}</Badge>
         )}
       </div>
     );
@@ -947,12 +1272,7 @@ function StudentExamSection({
             <Button size="sm">{t("exams.startExam")}</Button>
           </DialogTrigger>
           {open && (
-            <TakeExamDialog
-              exam={exam}
-              studentId={studentId}
-              existingAttempt={attempt ?? null}
-              onDone={() => setOpen(false)}
-            />
+            <TakeExamDialog exam={exam} studentId={studentId} onDone={() => setOpen(false)} />
           )}
         </Dialog>
       )}
@@ -960,118 +1280,42 @@ function StudentExamSection({
   );
 }
 
-/* ---------------- Exam-taking dialog with timer & auto-grade ---------------- */
+/* ---------------- Exam-taking dialog: server-issued paper, timer, proctor ---------------- */
 
 function TakeExamDialog({
   exam,
   studentId,
-  existingAttempt,
   onDone,
 }: {
   exam: Exam;
   studentId: string;
-  existingAttempt: Attempt | null;
   onDone: () => void;
 }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
-
-  const { data: questions = [], isLoading } = useQuery({
-    queryKey: ["take-exam-questions", exam.id],
-    queryFn: async () => {
-      const { data: eq, error } = await supabase
-        .from("exam_questions")
-        .select("question_id, display_order")
-        .eq("exam_id", exam.id)
-        .order("display_order");
-      if (error) throw error;
-      const ids = (eq ?? []).map((x) => x.question_id);
-      if (ids.length === 0) return [] as Question[];
-      const { data: qs, error: qErr } = await supabase
-        .from("question_bank")
-        .select("*")
-        .in("id", ids);
-      if (qErr) throw qErr;
-      const order = new Map(ids.map((id, i) => [id, i]));
-      return ((qs ?? []) as Question[]).sort(
-        (a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0),
-      );
-    },
-  });
-
-  // The attempt is created server-side: `mfa_verified` is derived from the real
-  // session assurance level, the exam window is re-checked, and a locked or
-  // already-submitted attempt is never reopened.
-  const { data: attempt, error: attemptError } = useQuery({
-    queryKey: ["ensure-attempt", exam.id, studentId],
-    retry: false,
-    queryFn: async (): Promise<Attempt> =>
-      (await startExamAttempt({ data: { examId: exam.id, studentId } })) as Attempt,
-  });
-
   const [answers, setAnswers] = useState<Record<string, unknown>>({});
-  const startedAt = attempt ? new Date(attempt.started_at).getTime() : Date.now();
-  const endsAt = startedAt + exam.duration_minutes * 60 * 1000;
-  const [now, setNow] = useState(Date.now());
-  useEffect(() => {
-    const i = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(i);
-  }, []);
-  const msLeft = Math.max(0, endsAt - now);
-  const mins = Math.floor(msLeft / 60000);
-  const secs = Math.floor((msLeft % 60000) / 1000);
+  const [lockedByProctor, setLockedByProctor] = useState(false);
+
+  // The paper is assembled and frozen server-side: random draws are decided
+  // there, and no correct answer is ever sent to the browser.
+  const {
+    data: paper,
+    error: attemptError,
+    isLoading,
+  } = useQuery({
+    queryKey: ["exam-paper", exam.id, studentId],
+    retry: false,
+    queryFn: async () => await openExamAttempt({ data: { examId: exam.id, studentId } }),
+  });
+
+  const attempt = paper?.attempt ?? null;
+  const settings = paper?.exam ?? null;
+  const questions = paper?.questions ?? [];
 
   const submit = useMutation({
     mutationFn: async () => {
       if (!attempt) return;
-      // Auto-grade objective questions
-      let auto = 0,
-        autoMax = 0,
-        needsManual = false;
-      for (const q of questions) {
-        const given = answers[q.id];
-        autoMax += Number(q.points);
-        if (q.type === "essay" || q.type === "short_answer") {
-          if (
-            q.type === "short_answer" &&
-            typeof given === "string" &&
-            typeof q.correct_answer === "string" &&
-            given.trim().toLowerCase() === q.correct_answer.trim().toLowerCase()
-          )
-            auto += Number(q.points);
-          else if (q.type === "essay") needsManual = true;
-        } else if (q.type === "true_false") {
-          if (typeof given === "boolean" && given === q.correct_answer) auto += Number(q.points);
-        } else if (q.type === "mcq_single") {
-          if (typeof given === "number" && given === q.correct_answer) auto += Number(q.points);
-        } else if (q.type === "mcq_multi") {
-          const g = Array.isArray(given) ? [...given].sort() : [];
-          const c = Array.isArray(q.correct_answer)
-            ? [...(q.correct_answer as number[])].sort()
-            : [];
-          if (g.length === c.length && g.every((v, i) => v === c[i])) auto += Number(q.points);
-        }
-      }
-      const totalMax = questions.reduce((s, q) => s + Number(q.points), 0);
-
-      const { error: uErr } = await db("exam_attempts")
-        .update({
-          submitted_at: new Date().toISOString(),
-          answers: answers as never,
-          locked: true,
-        })
-        .eq("id", attempt.id);
-      if (uErr) throw uErr;
-
-      // Insert preliminary result (teacher will finalize). Needs teacher role for insert per RLS.
-      // Use upsert via delete-then-insert not needed; result is inserted by teacher usually.
-      // Attempt insert; if RLS blocks, silently ignore (teacher will grade later).
-      await db("exam_results").insert({
-        attempt_id: attempt.id,
-        score: auto,
-        max_score: totalMax || autoMax,
-        finalized: !needsManual,
-      });
+      await submitExamAttempt({ data: { attemptId: attempt.id, answers } });
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["my-attempt", exam.id, studentId] });
@@ -1081,12 +1325,35 @@ function TakeExamDialog({
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const proctor = useProctor({
+    active: !!attempt && !lockedByProctor && !submit.isPending && !submit.isSuccess,
+    requireFullscreen: !!settings?.require_fullscreen,
+    threshold: settings?.violation_threshold ?? 3,
+    report: async (kind, detail) =>
+      await logExamViolation({ data: { attemptId: attempt!.id, kind, detail } }),
+    onLocked: () => {
+      setLockedByProctor(true);
+      qc.invalidateQueries({ queryKey: ["my-attempt", exam.id, studentId] });
+    },
+  });
+
+  const startedAt = attempt ? new Date(attempt.started_at).getTime() : Date.now();
+  const endsAt = startedAt + (settings?.duration_minutes ?? exam.duration_minutes) * 60 * 1000;
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const i = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(i);
+  }, []);
+  const msLeft = Math.max(0, endsAt - now);
+  const mins = Math.floor(msLeft / 60000);
+  const secs = Math.floor((msLeft % 60000) / 1000);
+
   // Auto-submit when time runs out
   useEffect(() => {
-    if (msLeft === 0 && attempt && !submit.isPending && !submit.isSuccess) {
+    if (msLeft === 0 && attempt && !lockedByProctor && !submit.isPending && !submit.isSuccess) {
       submit.mutate();
     }
-  }, [msLeft, attempt, submit]);
+  }, [msLeft, attempt, lockedByProctor, submit]);
 
   // The server refuses to open the attempt when the session lacks AAL2 or the
   // previous attempt was locked; surface the step-up instead of a raw error.
@@ -1101,7 +1368,7 @@ function TakeExamDialog({
           <p className="text-sm text-muted-foreground">{t("mfa.requiredForExam")}</p>
           <MfaChallenge
             onVerified={() =>
-              qc.invalidateQueries({ queryKey: ["ensure-attempt", exam.id, studentId] })
+              qc.invalidateQueries({ queryKey: ["exam-paper", exam.id, studentId] })
             }
           />
         </DialogContent>
@@ -1115,15 +1382,53 @@ function TakeExamDialog({
         <p className="text-sm text-destructive">
           {reason.includes("attempt_locked")
             ? t("mfa.examLocked")
-            : reason.includes("exam_not_open")
-              ? t("exams.notOpen")
-              : reason.includes("exam_closed")
-                ? t("exams.closed")
-                : t("auth.error")}
+            : reason.includes("attempt_submitted")
+              ? t("exams.attemptSubmitted")
+              : reason.includes("exam_not_open")
+                ? t("exams.notOpen")
+                : reason.includes("exam_closed")
+                  ? t("exams.closed")
+                  : t("auth.error")}
         </p>
       </DialogContent>
     );
   }
+
+  if (lockedByProctor) {
+    return (
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>{t("proctor.lockedTitle")}</DialogTitle>
+        </DialogHeader>
+        <p className="text-sm text-destructive">{t("proctor.lockedBody")}</p>
+        <DialogFooter>
+          <Button variant="outline" onClick={onDone}>
+            {t("common.close")}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    );
+  }
+
+  // An exam that demands fullscreen must refuse to run rather than pretend to
+  // be protected when the browser will not grant it.
+  if (settings?.require_fullscreen && proctor.fullscreenBlocked) {
+    return (
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>{t("proctor.fullscreenRequired")}</DialogTitle>
+        </DialogHeader>
+        <p className="text-sm text-muted-foreground">{t("proctor.fullscreenBlocked")}</p>
+        <DialogFooter>
+          <Button onClick={() => void proctor.requestFullscreen()}>
+            {t("proctor.enterFullscreen")}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    );
+  }
+
+  let currentSection: string | null | undefined;
 
   return (
     <DialogContent className="max-w-2xl">
@@ -1136,29 +1441,61 @@ function TakeExamDialog({
           </span>
         </DialogTitle>
       </DialogHeader>
-      <p className="text-xs text-muted-foreground">{t("exams.proctorNotice")}</p>
+
+      <div className="space-y-2">
+        <p className="text-xs text-muted-foreground">{t("exams.proctorNotice")}</p>
+        {settings?.require_fullscreen && !proctor.isFullscreen && (
+          <div className="flex items-center justify-between rounded-md border border-border bg-muted/40 p-2 text-xs">
+            <span>{t("proctor.fullscreenRequired")}</span>
+            <Button size="sm" variant="outline" onClick={() => void proctor.requestFullscreen()}>
+              {t("proctor.enterFullscreen")}
+            </Button>
+          </div>
+        )}
+        {proctor.count > 0 && (
+          <div className="flex items-center gap-2 rounded-md border border-destructive/40 bg-destructive/10 p-2 text-xs text-destructive">
+            <AlertTriangle className="h-4 w-4 shrink-0" />
+            <span>
+              {t("proctor.warning", { count: proctor.count, total: proctor.threshold })}
+              {proctor.lastKind ? ` — ${t(`proctor.kind.${proctor.lastKind}`)}` : ""}
+            </span>
+          </div>
+        )}
+      </div>
+
       {isLoading ? (
         <div className="text-muted-foreground">{t("common.loading")}</div>
       ) : questions.length === 0 ? (
         <EmptyState title={t("exams.noQuestions")} />
       ) : (
         <div className="max-h-[55vh] space-y-4 overflow-y-auto py-2">
-          {questions.map((q, idx) => (
-            <div key={q.id} className="rounded-md border border-border p-3">
-              <p className="mb-2 text-sm">
-                <span className="me-2 font-semibold">{idx + 1}.</span>
-                {q.prompt}{" "}
-                <Badge variant="outline" className="ms-2 text-xs">
-                  {q.points} pt
-                </Badge>
-              </p>
-              <QuestionInput
-                q={q}
-                value={answers[q.id]}
-                onChange={(v) => setAnswers({ ...answers, [q.id]: v })}
-              />
-            </div>
-          ))}
+          {questions.map((q, idx) => {
+            const showSection = q.section_id !== currentSection;
+            currentSection = q.section_id;
+            return (
+              <div key={q.id}>
+                {showSection && q.section_title && (
+                  <h4 className="mb-2 mt-1 text-sm font-semibold text-primary">
+                    {q.section_title}
+                  </h4>
+                )}
+                <div className="rounded-md border border-border p-3">
+                  <p className="mb-2 text-sm">
+                    <span className="me-2 font-semibold">{idx + 1}.</span>
+                    {q.prompt}{" "}
+                    <Badge variant="outline" className="ms-2 text-xs">
+                      {q.points} pt
+                    </Badge>
+                  </p>
+                  <QuestionInput
+                    q={q}
+                    value={answers[q.id]}
+                    onChange={(v) => setAnswers({ ...answers, [q.id]: v })}
+                  />
+                </div>
+              </div>
+            );
+          })}
         </div>
       )}
       <DialogFooter>
@@ -1180,12 +1517,13 @@ function QuestionInput({
   value,
   onChange,
 }: {
-  q: Question;
+  q: { id: string; type: string; choices: string[] | null };
   value: unknown;
   onChange: (v: unknown) => void;
 }) {
   const { t } = useTranslation();
   const choices = useMemo(() => q.choices ?? [], [q.choices]);
+
   if (q.type === "mcq_single") {
     return (
       <RadioGroup
