@@ -24,7 +24,11 @@
     "comingSoon": "قريباً",
     "delete": "حذف",
     "all": "الكل",
-    "view": "عرض"
+    "view": "عرض",
+    "yes": "نعم",
+    "no": "لا",
+    "edit": "تعديل",
+    "saved": "تم الحفظ"
   },
   "nav": {
     "dashboard": "لوحة التحكم",
@@ -54,7 +58,8 @@
     "gradebook": "سجل الدرجات",
     "calendar": "التقويم",
     "fees": "الرسوم والفواتير",
-    "attendance": "الحضور والغياب"
+    "attendance": "الحضور والغياب",
+    "curriculum": "الخطة الدراسية"
   },
   "auth": {
     "title": "تسجيل الدخول إلى حسابك",
@@ -1441,5 +1446,71 @@
       "tutorial": "تمارين",
       "exam": "امتحان"
     }
+  },
+  "curric": {
+    "title": "الخطة الدراسية وتدقيق التخرج",
+    "subtitle": "متطلبات البرنامج والمتطلبات السابقة وتقدّم الطالب نحو التخرج.",
+    "requirements": "المتطلبات",
+    "prereqs": "المتطلبات السابقة",
+    "audit": "تدقيق التخرج",
+    "category": "الفئة",
+    "required": "إلزامي",
+    "term": "الفصل",
+    "creditsToward": "الساعات المحسوبة",
+    "recommendedTerm": "الفصل المقترح",
+    "addRequirement": "إضافة متطلب",
+    "totalCredits": "{{count}} ساعة إجمالاً",
+    "noRequirements": "لا توجد متطلبات",
+    "noRequirementsBody": "أضف المقررات المطلوبة لهذا البرنامج لبناء تدقيق التخرج.",
+    "categories": {
+      "core": "أساسي",
+      "major": "تخصص",
+      "elective": "اختياري",
+      "general": "متطلب عام",
+      "capstone": "مشروع تخرج"
+    },
+    "prereqHelp": "يجب تحقيق كل مجموعة. استخدم «الكل» عند الحاجة لجميع المقررات، و«أي» عند كفاية واحد منها.",
+    "noPrereqs": "لا متطلبات سابقة",
+    "noPrereqsBody": "هذا المقرر متاح لأي طالب مؤهل.",
+    "addGroup": "إضافة مجموعة",
+    "group": "مجموعة {{n}}",
+    "groupLabel": "التسمية (اختياري)",
+    "logicLabel": "المنطق",
+    "logic": {
+      "all": "جميع هذه المقررات",
+      "any": "أي واحد منها"
+    },
+    "minCredits": "{{count}} ساعة كحد أدنى",
+    "minStanding": "الفصل {{count}} أو أعلى",
+    "minCreditsLabel": "الحد الأدنى للساعات المنجزة",
+    "minStandingLabel": "الحد الأدنى للمستوى الدراسي",
+    "noItems": "لا مقررات في هذه المجموعة",
+    "addCourse": "إضافة مقرر",
+    "minGrade": "الحد الأدنى للتقدير",
+    "anyPass": "أي تقدير ناجح",
+    "corequisite": "متطلب متزامن",
+    "corequisiteHelp": "يمكن دراسته في نفس الفصل (متطلب متزامن)",
+    "selectCourse": "اختر مقرراً",
+    "status": "الحالة",
+    "statuses": {
+      "completed": "مكتمل",
+      "in_progress": "قيد الدراسة",
+      "failed": "غير ناجح",
+      "remaining": "متبقٍ"
+    },
+    "creditsEarned": "الساعات المنجزة",
+    "creditsInProgress": "قيد الدراسة",
+    "creditsRemaining": "المتبقية",
+    "creditsRequired": "المطلوبة",
+    "progress": "نسبة الإنجاز",
+    "noProgram": "لا يوجد برنامج مسجَّل",
+    "noProgramBody": "يظهر تدقيق التخرج بعد إسناد برنامج للطالب.",
+    "pickStudent": "ابحث عن طالب",
+    "pickStudentBody": "أدخل الرقم الجامعي لعرض تدقيق التخرج.",
+    "studentNotFound": "لا يوجد طالب بهذا الرقم",
+    "blocked": "المتطلبات السابقة غير مكتملة: {{missing}}",
+    "overrideReason": "سبب الاستثناء",
+    "overrideEnroll": "تسجيل باستثناء",
+    "overrideDone": "تم التسجيل مع استثناء المتطلبات السابقة"
   }
 }
