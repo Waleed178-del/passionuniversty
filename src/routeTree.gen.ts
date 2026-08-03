@@ -32,6 +32,7 @@ import { Route as AuthenticatedLearningRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedKnowledgeBaseRouteImport } from './routes/_authenticated/knowledge-base'
 import { Route as AuthenticatedGradingRouteImport } from './routes/_authenticated/grading'
 import { Route as AuthenticatedGradebookRouteImport } from './routes/_authenticated/gradebook'
+import { Route as AuthenticatedFeesRouteImport } from './routes/_authenticated/fees'
 import { Route as AuthenticatedFacultiesRouteImport } from './routes/_authenticated/faculties'
 import { Route as AuthenticatedExamsRouteImport } from './routes/_authenticated/exams'
 import { Route as AuthenticatedEnrollmentsRouteImport } from './routes/_authenticated/enrollments'
@@ -167,6 +168,11 @@ const AuthenticatedGradebookRoute = AuthenticatedGradebookRouteImport.update({
   path: '/gradebook',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedFeesRoute = AuthenticatedFeesRouteImport.update({
+  id: '/fees',
+  path: '/fees',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedFacultiesRoute = AuthenticatedFacultiesRouteImport.update({
   id: '/faculties',
   path: '/faculties',
@@ -290,6 +296,7 @@ export interface FileRoutesByFullPath {
   '/enrollments': typeof AuthenticatedEnrollmentsRoute
   '/exams': typeof AuthenticatedExamsRoute
   '/faculties': typeof AuthenticatedFacultiesRoute
+  '/fees': typeof AuthenticatedFeesRoute
   '/gradebook': typeof AuthenticatedGradebookRoute
   '/grading': typeof AuthenticatedGradingRoute
   '/knowledge-base': typeof AuthenticatedKnowledgeBaseRoute
@@ -331,6 +338,7 @@ export interface FileRoutesByTo {
   '/enrollments': typeof AuthenticatedEnrollmentsRoute
   '/exams': typeof AuthenticatedExamsRoute
   '/faculties': typeof AuthenticatedFacultiesRoute
+  '/fees': typeof AuthenticatedFeesRoute
   '/gradebook': typeof AuthenticatedGradebookRoute
   '/grading': typeof AuthenticatedGradingRoute
   '/knowledge-base': typeof AuthenticatedKnowledgeBaseRoute
@@ -374,6 +382,7 @@ export interface FileRoutesById {
   '/_authenticated/enrollments': typeof AuthenticatedEnrollmentsRoute
   '/_authenticated/exams': typeof AuthenticatedExamsRoute
   '/_authenticated/faculties': typeof AuthenticatedFacultiesRoute
+  '/_authenticated/fees': typeof AuthenticatedFeesRoute
   '/_authenticated/gradebook': typeof AuthenticatedGradebookRoute
   '/_authenticated/grading': typeof AuthenticatedGradingRoute
   '/_authenticated/knowledge-base': typeof AuthenticatedKnowledgeBaseRoute
@@ -418,6 +427,7 @@ export interface FileRouteTypes {
     | '/enrollments'
     | '/exams'
     | '/faculties'
+    | '/fees'
     | '/gradebook'
     | '/grading'
     | '/knowledge-base'
@@ -459,6 +469,7 @@ export interface FileRouteTypes {
     | '/enrollments'
     | '/exams'
     | '/faculties'
+    | '/fees'
     | '/gradebook'
     | '/grading'
     | '/knowledge-base'
@@ -501,6 +512,7 @@ export interface FileRouteTypes {
     | '/_authenticated/enrollments'
     | '/_authenticated/exams'
     | '/_authenticated/faculties'
+    | '/_authenticated/fees'
     | '/_authenticated/gradebook'
     | '/_authenticated/grading'
     | '/_authenticated/knowledge-base'
@@ -698,6 +710,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedGradebookRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/fees': {
+      id: '/_authenticated/fees'
+      path: '/fees'
+      fullPath: '/fees'
+      preLoaderRoute: typeof AuthenticatedFeesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/faculties': {
       id: '/_authenticated/faculties'
       path: '/faculties'
@@ -868,6 +887,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedEnrollmentsRoute: typeof AuthenticatedEnrollmentsRoute
   AuthenticatedExamsRoute: typeof AuthenticatedExamsRoute
   AuthenticatedFacultiesRoute: typeof AuthenticatedFacultiesRoute
+  AuthenticatedFeesRoute: typeof AuthenticatedFeesRoute
   AuthenticatedGradebookRoute: typeof AuthenticatedGradebookRoute
   AuthenticatedGradingRoute: typeof AuthenticatedGradingRoute
   AuthenticatedKnowledgeBaseRoute: typeof AuthenticatedKnowledgeBaseRoute
@@ -897,6 +917,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedEnrollmentsRoute: AuthenticatedEnrollmentsRoute,
   AuthenticatedExamsRoute: AuthenticatedExamsRoute,
   AuthenticatedFacultiesRoute: AuthenticatedFacultiesRoute,
+  AuthenticatedFeesRoute: AuthenticatedFeesRoute,
   AuthenticatedGradebookRoute: AuthenticatedGradebookRoute,
   AuthenticatedGradingRoute: AuthenticatedGradingRoute,
   AuthenticatedKnowledgeBaseRoute: AuthenticatedKnowledgeBaseRoute,
@@ -933,13 +954,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

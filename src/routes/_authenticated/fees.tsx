@@ -1,0 +1,915 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Plus, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { useStudentId } from "@/lib/lms";
+import { useLocaleName } from "@/lib/sis";
+import { usePagination, paginationMeta } from "@/hooks/usePagination";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import {
+  PAYMENT_METHODS,
+  invoiceStatusVariant,
+  useFeeItems,
+  useMoney,
+  type PaymentMethod,
+} from "@/lib/fees";
+import {
+  cancelInvoice,
+  createInvoice,
+  getStudentFees,
+  issueInvoice,
+  recordPayment,
+} from "@/lib/fees.functions";
+
+import { PageHeader } from "@/components/common/PageHeader";
+import { EmptyState } from "@/components/common/EmptyState";
+import { ListSkeleton } from "@/components/common/DataState";
+import { Pagination } from "@/components/common/Pagination";
+import { RouteError, RouteNotFound } from "@/components/common/RouteError";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+
+export const Route = createFileRoute("/_authenticated/fees")({
+  head: () => ({
+    meta: [
+      { title: "Fees & Billing — University Hub" },
+      {
+        name: "description",
+        content: "Student invoices, balances and recorded payments for the university.",
+      },
+      { property: "og:title", content: "Fees & Billing — University Hub" },
+      {
+        property: "og:description",
+        content: "Student invoices, balances and recorded payments for the university.",
+      },
+    ],
+  }),
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
+  component: FeesPage,
+});
+
+const STATUSES = [
+  "draft",
+  "issued",
+  "sent",
+  "partial",
+  "paid",
+  "overdue",
+  "cancelled",
+] as const;
+
+function FeesPage() {
+  const { t } = useTranslation();
+  const { hasAnyRole } = useAuth();
+  const isFinance = hasAnyRole(["staff", "super_admin"]);
+
+  return (
+    <>
+      <PageHeader title={t("fees.title")} description={t("fees.subtitle")} />
+      {isFinance ? <FinanceView /> : <MyFeesView />}
+    </>
+  );
+}
+
+/* ----------------------------- Finance staff ----------------------------- */
+
+function FinanceView() {
+  const { t } = useTranslation();
+  const money = useMoney();
+  const { page, limit, setPage, setLimit, reset, from, to } = usePagination();
+  const [status, setStatus] = useState("all");
+  const [searchRaw, setSearchRaw] = useState("");
+  const search = useDebouncedValue(searchRaw, 300);
+  const [openInvoice, setOpenInvoice] = useState<string | null>(null);
+
+  const { data, isLoading, isFetching } = useQuery({
+    queryKey: ["invoices", page, limit, status, search],
+    placeholderData: keepPreviousData,
+    queryFn: async () => {
+      let q = supabase
+        .from("invoices")
+        .select(
+          "id, invoice_number, status, currency, total_amount, paid_amount, issued_at, due_at, student_id, students(student_number)",
+          { count: "exact" },
+        )
+        .order("created_at", { ascending: false })
+        .range(from, to);
+      if (status !== "all") q = q.eq("status", status as never);
+      if (search) q = q.ilike("invoice_number", `%${search}%`);
+      const { data, error, count } = await q;
+      if (error) throw error;
+      return { rows: data ?? [], total: count ?? 0 };
+    },
+  });
+
+  const rows = data?.rows ?? [];
+
+  return (
+    <div className="mt-4 space-y-4">
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="w-56">
+          <Label>{t("fees.searchInvoice")}</Label>
+          <Input
+            value={searchRaw}
+            onChange={(e) => {
+              setSearchRaw(e.target.value);
+              reset();
+            }}
+            placeholder="INV-2026-0001"
+          />
+        </div>
+        <div className="w-44">
+          <Label>{t("fees.status")}</Label>
+          <Select
+            value={status}
+            onValueChange={(v) => {
+              setStatus(v);
+              reset();
+            }}
+          >
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{t("common.all")}</SelectItem>
+              {STATUSES.map((s) => (
+                <SelectItem key={s} value={s}>
+                  {t(`fees.statuses.${s}`)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="ms-auto flex gap-2">
+          <FeeCatalogueDialog />
+          <NewInvoiceDialog />
+        </div>
+      </div>
+
+      <Card>
+        <CardContent className="p-0">
+          {isLoading ? (
+            <div className="p-4">
+              <ListSkeleton rows={6} columns={5} />
+            </div>
+          ) : rows.length === 0 ? (
+            <div className="p-4">
+              <EmptyState title={t("fees.noInvoices")} description={t("fees.noInvoicesBody")} />
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("fees.invoiceNumber")}</TableHead>
+                  <TableHead>{t("fees.student")}</TableHead>
+                  <TableHead>{t("fees.status")}</TableHead>
+                  <TableHead>{t("fees.total")}</TableHead>
+                  <TableHead>{t("fees.paid")}</TableHead>
+                  <TableHead>{t("fees.outstanding")}</TableHead>
+                  <TableHead />
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {rows.map((r: any) => {
+                  const outstanding =
+                    Number(r.total_amount ?? 0) - Number(r.paid_amount ?? 0);
+                  return (
+                    <TableRow key={r.id}>
+                      <TableCell className="font-medium">{r.invoice_number}</TableCell>
+                      <TableCell>{r.students?.student_number ?? "—"}</TableCell>
+                      <TableCell>
+                        <Badge variant={invoiceStatusVariant(r.status)}>
+                          {t(`fees.statuses.${r.status}`)}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>{money(r.total_amount, r.currency)}</TableCell>
+                      <TableCell>{money(r.paid_amount, r.currency)}</TableCell>
+                      <TableCell>{money(outstanding, r.currency)}</TableCell>
+                      <TableCell className="text-end">
+                        <Button variant="outline" size="sm" onClick={() => setOpenInvoice(r.id)}>
+                          {t("common.view")}
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          )}
+          <Pagination
+            meta={paginationMeta(page, limit, data?.total ?? 0)}
+            onPageChange={setPage}
+            onLimitChange={setLimit}
+            isFetching={isFetching}
+          />
+        </CardContent>
+      </Card>
+
+      {openInvoice ? (
+        <InvoiceDetailDialog invoiceId={openInvoice} onClose={() => setOpenInvoice(null)} />
+      ) : null}
+    </div>
+  );
+}
+
+/* --------------------------- Invoice detail --------------------------- */
+
+function InvoiceDetailDialog({
+  invoiceId,
+  onClose,
+}: {
+  invoiceId: string;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const money = useMoney();
+  const qc = useQueryClient();
+
+  const { data, isLoading } = useQuery({
+    queryKey: ["invoice", invoiceId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("invoices")
+        .select(
+          "id, invoice_number, status, currency, subtotal_amount, discount_amount, total_amount, paid_amount, issued_at, due_at, notes, students(student_number), invoice_lines(id, description, quantity, unit_amount, line_total)",
+        )
+        .eq("id", invoiceId)
+        .maybeSingle();
+      if (error) throw error;
+      const { data: payments } = await supabase
+        .from("payment_records")
+        .select("id, amount, currency, payment_method, payment_date, status")
+        .eq("invoice_id", invoiceId)
+        .order("payment_date", { ascending: false });
+      return { invoice: data, payments: payments ?? [] };
+    },
+  });
+
+  const invalidate = () => {
+    qc.invalidateQueries({ queryKey: ["invoice", invoiceId] });
+    qc.invalidateQueries({ queryKey: ["invoices"] });
+  };
+
+  const issue = useMutation({
+    mutationFn: () => issueInvoice({ data: { invoiceId } }),
+    onSuccess: () => {
+      toast.success(t("fees.issued"));
+      invalidate();
+    },
+    onError: (e: Error) => toast.error(t(`errors.${e.message}`, { defaultValue: e.message })),
+  });
+
+  const cancel = useMutation({
+    mutationFn: () => cancelInvoice({ data: { invoiceId } }),
+    onSuccess: () => {
+      toast.success(t("fees.cancelled"));
+      invalidate();
+    },
+    onError: (e: Error) => toast.error(t(`errors.${e.message}`, { defaultValue: e.message })),
+  });
+
+  const invoice: any = data?.invoice;
+  const outstanding = invoice
+    ? Number(invoice.total_amount ?? 0) - Number(invoice.paid_amount ?? 0)
+    : 0;
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>
+            {t("fees.invoice")} {invoice?.invoice_number ?? ""}
+          </DialogTitle>
+        </DialogHeader>
+
+        {isLoading ? (
+          <ListSkeleton rows={4} columns={3} />
+        ) : !invoice ? (
+          <EmptyState title={t("errors.notFoundTitle")} description="" />
+        ) : (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center gap-3 text-sm">
+              <Badge variant={invoiceStatusVariant(invoice.status)}>
+                {t(`fees.statuses.${invoice.status}`)}
+              </Badge>
+              <span className="text-muted-foreground">
+                {t("fees.student")}: {invoice.students?.student_number ?? "—"}
+              </span>
+              {invoice.due_at ? (
+                <span className="text-muted-foreground">
+                  {t("fees.dueAt")}: {new Date(invoice.due_at).toLocaleDateString()}
+                </span>
+              ) : null}
+            </div>
+
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("fees.description")}</TableHead>
+                  <TableHead>{t("fees.quantity")}</TableHead>
+                  <TableHead>{t("fees.unitAmount")}</TableHead>
+                  <TableHead>{t("fees.lineTotal")}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {(invoice.invoice_lines ?? []).map((l: any) => (
+                  <TableRow key={l.id}>
+                    <TableCell>{l.description}</TableCell>
+                    <TableCell>{Number(l.quantity)}</TableCell>
+                    <TableCell>{money(l.unit_amount, invoice.currency)}</TableCell>
+                    <TableCell>{money(l.line_total, invoice.currency)}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+
+            <div className="grid grid-cols-2 gap-2 rounded-md border border-border p-3 text-sm sm:grid-cols-4">
+              <Figure label={t("fees.subtotal")} value={money(invoice.subtotal_amount, invoice.currency)} />
+              <Figure label={t("fees.discount")} value={money(invoice.discount_amount, invoice.currency)} />
+              <Figure label={t("fees.paid")} value={money(invoice.paid_amount, invoice.currency)} />
+              <Figure label={t("fees.outstanding")} value={money(outstanding, invoice.currency)} />
+            </div>
+
+            <div>
+              <h3 className="mb-2 text-sm font-semibold">{t("fees.payments")}</h3>
+              {(data?.payments ?? []).length === 0 ? (
+                <p className="text-sm text-muted-foreground">{t("fees.noPayments")}</p>
+              ) : (
+                <ul className="space-y-1 text-sm">
+                  {(data?.payments ?? []).map((p: any) => (
+                    <li key={p.id} className="flex justify-between rounded border border-border px-3 py-2">
+                      <span>
+                        {t(`fees.methods.${p.payment_method}`, { defaultValue: p.payment_method })}
+                        {" · "}
+                        {p.payment_date ? new Date(p.payment_date).toLocaleDateString() : "—"}
+                      </span>
+                      <span className="tabular-nums">{money(p.amount, p.currency)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        )}
+
+        <DialogFooter className="flex-wrap gap-2">
+          {invoice?.status === "draft" ? (
+            <Button onClick={() => issue.mutate()} disabled={issue.isPending}>
+              {t("fees.issue")}
+            </Button>
+          ) : null}
+          {invoice && invoice.status !== "cancelled" && invoice.status !== "paid" ? (
+            <>
+              {invoice.status !== "draft" ? (
+                <RecordPaymentDialog
+                  invoiceId={invoiceId}
+                  outstanding={outstanding}
+                  currency={invoice.currency}
+                  onDone={invalidate}
+                />
+              ) : null}
+              <Button variant="destructive" onClick={() => cancel.mutate()} disabled={cancel.isPending}>
+                {t("fees.cancel")}
+              </Button>
+            </>
+          ) : null}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function Figure({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="font-semibold tabular-nums">{value}</p>
+    </div>
+  );
+}
+
+/* --------------------------- Record payment --------------------------- */
+
+function RecordPaymentDialog({
+  invoiceId,
+  outstanding,
+  currency,
+  onDone,
+}: {
+  invoiceId: string;
+  outstanding: number;
+  currency: string;
+  onDone: () => void;
+}) {
+  const { t } = useTranslation();
+  const money = useMoney();
+  const [open, setOpen] = useState(false);
+  const [amount, setAmount] = useState(String(outstanding));
+  const [method, setMethod] = useState<PaymentMethod>("cash");
+  const [reference, setReference] = useState("");
+
+  const save = useMutation({
+    mutationFn: async () => {
+      const result: any = await recordPayment({
+        data: {
+          invoiceId,
+          amount: Number(amount),
+          paymentMethod: method,
+          reference: reference || null,
+        },
+      });
+      if (!result?.ok) throw new Error(result?.reason ?? "internal_error");
+      return result;
+    },
+    onSuccess: () => {
+      toast.success(t("fees.paymentRecorded"));
+      setOpen(false);
+      onDone();
+    },
+    onError: (e: Error) => toast.error(t(`fees.errors.${e.message}`, { defaultValue: e.message })),
+  });
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button variant="secondary">{t("fees.recordPayment")}</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{t("fees.recordPayment")}</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3">
+          <p className="text-sm text-muted-foreground">
+            {t("fees.outstanding")}: {money(outstanding, currency)}
+          </p>
+          <div>
+            <Label>{t("fees.amount")}</Label>
+            <Input
+              type="number"
+              min="0"
+              step="0.01"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+            />
+          </div>
+          <div>
+            <Label>{t("fees.method")}</Label>
+            <Select value={method} onValueChange={(v) => setMethod(v as PaymentMethod)}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {PAYMENT_METHODS.map((m) => (
+                  <SelectItem key={m} value={m}>
+                    {t(`fees.methods.${m}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <Label>{t("fees.reference")}</Label>
+            <Input value={reference} onChange={(e) => setReference(e.target.value)} />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button
+            onClick={() => save.mutate()}
+            disabled={save.isPending || !(Number(amount) > 0)}
+          >
+            {t("common.save")}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/* ---------------------------- New invoice ---------------------------- */
+
+type DraftLine = { description: string; quantity: string; unitAmount: string; feeItemId?: string };
+
+function NewInvoiceDialog() {
+  const { t } = useTranslation();
+  const pick = useLocaleName();
+  const qc = useQueryClient();
+  const { data: feeItems = [] } = useFeeItems();
+
+  const [open, setOpen] = useState(false);
+  const [studentSearch, setStudentSearch] = useState("");
+  const [studentId, setStudentId] = useState("");
+  const [dueAt, setDueAt] = useState("");
+  const [notes, setNotes] = useState("");
+  const [lines, setLines] = useState<DraftLine[]>([
+    { description: "", quantity: "1", unitAmount: "0" },
+  ]);
+
+  const { data: students = [] } = useQuery({
+    queryKey: ["fees-students", studentSearch],
+    enabled: open,
+    queryFn: async () => {
+      let q = supabase.from("students").select("id, student_number").order("student_number").limit(20);
+      if (studentSearch) q = q.ilike("student_number", `%${studentSearch}%`);
+      const { data, error } = await q;
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  const total = useMemo(
+    () =>
+      lines.reduce(
+        (sum, l) => sum + (Number(l.quantity) || 0) * (Number(l.unitAmount) || 0),
+        0,
+      ),
+    [lines],
+  );
+
+  const save = useMutation({
+    mutationFn: () =>
+      createInvoice({
+        data: {
+          studentId,
+          dueAt: dueAt || null,
+          notes: notes || null,
+          currency: "SYP",
+          discountAmount: 0,
+          lines: lines
+            .filter((l) => l.description.trim())
+            .map((l) => ({
+              feeItemId: l.feeItemId ?? null,
+              description: l.description.trim(),
+              quantity: Number(l.quantity) || 1,
+              unitAmount: Number(l.unitAmount) || 0,
+            })),
+        },
+      }),
+    onSuccess: () => {
+      toast.success(t("fees.invoiceCreated"));
+      setOpen(false);
+      setLines([{ description: "", quantity: "1", unitAmount: "0" }]);
+      setStudentId("");
+      qc.invalidateQueries({ queryKey: ["invoices"] });
+    },
+    onError: (e: Error) => toast.error(t(`errors.${e.message}`, { defaultValue: e.message })),
+  });
+
+  const applyFeeItem = (index: number, feeItemId: string) => {
+    const item: any = feeItems.find((f: any) => f.id === feeItemId);
+    setLines((prev) =>
+      prev.map((l, i) =>
+        i === index
+          ? {
+              ...l,
+              feeItemId,
+              description: item ? pick(item) : l.description,
+              unitAmount: item ? String(item.default_amount) : l.unitAmount,
+            }
+          : l,
+      ),
+    );
+  };
+
+  const canSave =
+    !!studentId && lines.some((l) => l.description.trim()) && !save.isPending;
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button>
+          <Plus className="me-2 h-4 w-4" />
+          {t("fees.newInvoice")}
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>{t("fees.newInvoice")}</DialogTitle>
+        </DialogHeader>
+
+        <div className="space-y-4">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <Label>{t("fees.studentSearch")}</Label>
+              <Input value={studentSearch} onChange={(e) => setStudentSearch(e.target.value)} />
+              <Select value={studentId} onValueChange={setStudentId}>
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder={t("fees.selectStudent")} />
+                </SelectTrigger>
+                <SelectContent>
+                  {students.map((s: any) => (
+                    <SelectItem key={s.id} value={s.id}>
+                      {s.student_number}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>{t("fees.dueAt")}</Label>
+              <Input type="date" value={dueAt} onChange={(e) => setDueAt(e.target.value)} />
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label>{t("fees.lines")}</Label>
+            {lines.map((l, i) => (
+              <div key={i} className="grid gap-2 rounded-md border border-border p-2 sm:grid-cols-12">
+                <div className="sm:col-span-4">
+                  <Select
+                    value={l.feeItemId ?? ""}
+                    onValueChange={(v) => applyFeeItem(i, v)}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder={t("fees.feeItem")} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {feeItems.map((f: any) => (
+                        <SelectItem key={f.id} value={f.id}>
+                          {f.code} — {pick(f)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <Input
+                  className="sm:col-span-4"
+                  placeholder={t("fees.description")}
+                  value={l.description}
+                  onChange={(e) =>
+                    setLines((prev) =>
+                      prev.map((x, xi) => (xi === i ? { ...x, description: e.target.value } : x)),
+                    )
+                  }
+                />
+                <Input
+                  className="sm:col-span-1"
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  value={l.quantity}
+                  onChange={(e) =>
+                    setLines((prev) =>
+                      prev.map((x, xi) => (xi === i ? { ...x, quantity: e.target.value } : x)),
+                    )
+                  }
+                />
+                <Input
+                  className="sm:col-span-2"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={l.unitAmount}
+                  onChange={(e) =>
+                    setLines((prev) =>
+                      prev.map((x, xi) => (xi === i ? { ...x, unitAmount: e.target.value } : x)),
+                    )
+                  }
+                />
+                <Button
+                  className="sm:col-span-1"
+                  variant="ghost"
+                  size="icon"
+                  aria-label={t("common.delete")}
+                  onClick={() => setLines((prev) => prev.filter((_, xi) => xi !== i))}
+                  disabled={lines.length === 1}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </div>
+            ))}
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                setLines((prev) => [...prev, { description: "", quantity: "1", unitAmount: "0" }])
+              }
+            >
+              <Plus className="me-2 h-4 w-4" />
+              {t("fees.addLine")}
+            </Button>
+          </div>
+
+          <div>
+            <Label>{t("fees.notes")}</Label>
+            <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} />
+          </div>
+
+          <p className="text-sm text-muted-foreground">
+            {t("fees.total")}: <span className="font-semibold tabular-nums">{total.toFixed(2)}</span>
+          </p>
+        </div>
+
+        <DialogFooter>
+          <Button onClick={() => save.mutate()} disabled={!canSave}>
+            {t("common.save")}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/* ---------------------------- Fee catalogue ---------------------------- */
+
+function FeeCatalogueDialog() {
+  const { t } = useTranslation();
+  const pick = useLocaleName();
+  const money = useMoney();
+  const { data: items = [], isLoading } = useFeeItems();
+
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="outline">{t("fees.catalogue")}</Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{t("fees.catalogue")}</DialogTitle>
+        </DialogHeader>
+        {isLoading ? (
+          <ListSkeleton rows={4} columns={3} />
+        ) : items.length === 0 ? (
+          <EmptyState title={t("fees.noFeeItems")} description={t("fees.noFeeItemsBody")} />
+        ) : (
+          <ul className="space-y-1 text-sm">
+            {items.map((f: any) => (
+              <li key={f.id} className="flex justify-between rounded border border-border px-3 py-2">
+                <span>
+                  <span className="font-medium">{f.code}</span> — {pick(f)}
+                </span>
+                <span className="tabular-nums">{money(f.default_amount, f.currency)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/* ------------------------------ Student view ------------------------------ */
+
+export function MyFeesView({ studentId: forced }: { studentId?: string } = {}) {
+  const { t } = useTranslation();
+  const money = useMoney();
+  const { data: ownId } = useStudentId();
+  const studentId = forced ?? ownId ?? "";
+
+  const { data, isLoading } = useQuery({
+    queryKey: ["student-fees", studentId],
+    enabled: !!studentId,
+    queryFn: () => getStudentFees({ data: { studentId } }) as Promise<any>,
+  });
+
+  if (!studentId && !isLoading)
+    return <EmptyState title={t("documents.noStudentRecord")} description="" />;
+  if (isLoading) return <ListSkeleton rows={4} columns={4} />;
+
+  const balance = data?.balance ?? { billed: 0, paid: 0, outstanding: 0, currency: "SYP" };
+  const invoices: any[] = (data?.invoices ?? []).filter(
+    (i: any) => i.status !== "draft" && i.status !== "cancelled",
+  );
+
+  return (
+    <div className="mt-4 space-y-4">
+      <div className="grid gap-4 sm:grid-cols-3">
+        <BalanceCard label={t("fees.billed")} value={money(balance.billed, balance.currency)} />
+        <BalanceCard label={t("fees.paid")} value={money(balance.paid, balance.currency)} />
+        <BalanceCard
+          label={t("fees.outstanding")}
+          value={money(balance.outstanding, balance.currency)}
+          highlight={balance.outstanding > 0}
+        />
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">{t("fees.myInvoices")}</CardTitle>
+        </CardHeader>
+        <CardContent className="p-0">
+          {invoices.length === 0 ? (
+            <div className="p-4">
+              <EmptyState title={t("fees.noInvoices")} description="" />
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("fees.invoiceNumber")}</TableHead>
+                  <TableHead>{t("fees.status")}</TableHead>
+                  <TableHead>{t("fees.dueAt")}</TableHead>
+                  <TableHead>{t("fees.total")}</TableHead>
+                  <TableHead>{t("fees.outstanding")}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {invoices.map((i) => (
+                  <TableRow key={i.id}>
+                    <TableCell className="font-medium">{i.invoice_number}</TableCell>
+                    <TableCell>
+                      <Badge variant={invoiceStatusVariant(i.status)}>
+                        {t(`fees.statuses.${i.status}`)}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      {i.due_at ? new Date(i.due_at).toLocaleDateString() : "—"}
+                    </TableCell>
+                    <TableCell>{money(i.total_amount, i.currency)}</TableCell>
+                    <TableCell>
+                      {money(
+                        Number(i.total_amount ?? 0) - Number(i.paid_amount ?? 0),
+                        i.currency,
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">{t("fees.payments")}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {(data?.payments ?? []).length === 0 ? (
+            <p className="text-sm text-muted-foreground">{t("fees.noPayments")}</p>
+          ) : (
+            <ul className="space-y-1 text-sm">
+              {(data?.payments ?? []).map((p: any) => (
+                <li key={p.id} className="flex justify-between rounded border border-border px-3 py-2">
+                  <span>
+                    {t(`fees.methods.${p.payment_method}`, { defaultValue: p.payment_method })}
+                    {" · "}
+                    {p.payment_date ? new Date(p.payment_date).toLocaleDateString() : "—"}
+                  </span>
+                  <span className="tabular-nums">{money(p.amount, p.currency)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function BalanceCard({
+  label,
+  value,
+  highlight,
+}: {
+  label: string;
+  value: string;
+  highlight?: boolean;
+}) {
+  return (
+    <Card>
+      <CardContent className="p-6">
+        <p className="text-xs text-muted-foreground">{label}</p>
+        <p
+          className={`mt-2 text-2xl font-bold tabular-nums ${
+            highlight ? "text-destructive" : "text-foreground"
+          }`}
+        >
+          {value}
+        </p>
+      </CardContent>
+    </Card>
+  );
+}

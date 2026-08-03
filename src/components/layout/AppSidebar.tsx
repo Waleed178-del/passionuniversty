@@ -22,6 +22,7 @@ import {
   PieChart,
   Shield,
   Settings,
+  Wallet,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
@@ -104,6 +105,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
     section: "services",
     items: [
       { to: "/requests", labelKey: "nav.requests", icon: Inbox },
+      { to: "/fees", labelKey: "nav.fees", icon: Wallet },
       { to: "/documents", labelKey: "nav.documents", icon: FileText },
       { to: "/notifications", labelKey: "nav.notifications", icon: Bell },
       { to: "/messaging", labelKey: "nav.messaging", icon: MessageSquare },
