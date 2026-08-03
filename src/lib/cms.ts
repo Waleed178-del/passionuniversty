@@ -1,0 +1,95 @@
+/**
+ * CMS-backed public content.
+ *
+ * Public pages keep their hand-built layout and pull only their prose from
+ * `cms_pages`, falling back to the bundled translations when a page has not
+ * been authored yet. That way editors can change wording without a deploy and
+ * an empty CMS never leaves a blank page.
+ */
+import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
+import { supabase } from "@/integrations/supabase/client";
+
+export type CmsPage = {
+  id: string;
+  slug: string;
+  title_ar: string;
+  title_en: string;
+  body_ar: string | null;
+  body_en: string | null;
+  excerpt_ar: string | null;
+  excerpt_en: string | null;
+  featured_image_url: string | null;
+  published_at: string | null;
+  sort_order: number;
+};
+
+const COLUMNS =
+  "id,slug,title_ar,title_en,body_ar,body_en,excerpt_ar,excerpt_en,featured_image_url,published_at,sort_order";
+
+/** One published page by slug (null when unpublished or absent). */
+export function useCmsPage(slug: string) {
+  const { i18n } = useTranslation();
+  const isAr = i18n.language.startsWith("ar");
+
+  const query = useQuery({
+    queryKey: ["cms-page", slug],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("cms_pages")
+        .select(COLUMNS)
+        .eq("slug", slug)
+        .eq("is_published", true)
+        .maybeSingle();
+      if (error) throw error;
+      return (data as CmsPage | null) ?? null;
+    },
+    staleTime: 60_000,
+  });
+
+  const page = query.data ?? null;
+  return {
+    page,
+    isLoading: query.isLoading,
+    /** Localised title with fallback to the other language. */
+    title: page ? (isAr ? page.title_ar || page.title_en : page.title_en || page.title_ar) : null,
+    body: page ? (isAr ? page.body_ar || page.body_en : page.body_en || page.body_ar) : null,
+    excerpt: page
+      ? isAr
+        ? page.excerpt_ar || page.excerpt_en
+        : page.excerpt_en || page.excerpt_ar
+      : null,
+  };
+}
+
+/** All published pages of a section, ordered for display. */
+export function useCmsSection(prefix: string) {
+  const { i18n } = useTranslation();
+  const isAr = i18n.language.startsWith("ar");
+
+  const query = useQuery({
+    queryKey: ["cms-section", prefix],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("cms_pages")
+        .select(COLUMNS)
+        .eq("is_published", true)
+        .like("slug", `${prefix}%`)
+        .order("sort_order")
+        .order("published_at", { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as CmsPage[];
+    },
+    staleTime: 60_000,
+  });
+
+  return {
+    pages: query.data ?? [],
+    isLoading: query.isLoading,
+    localise: (p: CmsPage) => ({
+      title: isAr ? p.title_ar || p.title_en : p.title_en || p.title_ar,
+      body: isAr ? p.body_ar || p.body_en : p.body_en || p.body_ar,
+      excerpt: isAr ? p.excerpt_ar || p.excerpt_en : p.excerpt_en || p.excerpt_ar,
+    }),
+  };
+}
