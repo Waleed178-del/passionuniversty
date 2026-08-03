@@ -15,7 +15,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import {
-  CommandDialog,
+  Command,
   CommandEmpty,
   CommandGroup,
   CommandInput,
@@ -23,6 +23,7 @@ import {
   CommandList,
   CommandSeparator,
 } from "@/components/ui/command";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { globalSearch } from "@/lib/search.functions";
@@ -169,8 +170,11 @@ export function GlobalSearch() {
         <Search className="h-4 w-4" />
       </Button>
 
-      <CommandDialog open={open} onOpenChange={setOpen}>
-        {/* Server-ranked results: cmdk must not re-filter them away. */}
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="overflow-hidden p-0">
+          <DialogTitle className="sr-only">{t("search.open")}</DialogTitle>
+          {/* Server-ranked results: cmdk must not re-filter them away. */}
+          <Command shouldFilter={false}>
         <CommandInput
           placeholder={t("search.placeholder")}
           value={query}
@@ -229,7 +233,9 @@ export function GlobalSearch() {
             ))}
           </CommandGroup>
         </CommandList>
-      </CommandDialog>
+          </Command>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
