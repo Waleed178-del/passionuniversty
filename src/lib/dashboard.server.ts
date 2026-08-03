@@ -1,0 +1,423 @@
+/**
+ * Dashboard aggregation.
+ *
+ * One call returns the whole dashboard for the signed-in user as a list of
+ * widgets, so adding or reordering a widget later is server-side work only and
+ * the page stays a dumb renderer.
+ *
+ * Every query runs through the caller's own Supabase client, so row-level
+ * rules still apply underneath; role checks here decide *which* queries run,
+ * not whether the data is allowed out.
+ */
+import { gpa } from "@/lib/grading";
+
+export type DashboardRole =
+  | "student"
+  | "teacher"
+  | "registrar"
+  | "dean"
+  | "department_head"
+  | "staff";
+
+export type Widget = {
+  type: string;
+  data: unknown;
+  updatedAt: string;
+};
+
+export type DashboardPayload = {
+  role: DashboardRole;
+  availableRoles: DashboardRole[];
+  term: { id: string; name_ar: string; name_en: string; start_date: string; end_date: string } | null;
+  widgets: Widget[];
+};
+
+type Ctx = { supabase: any; userId: string };
+
+const PRIORITY: DashboardRole[] = ["registrar", "dean", "department_head", "staff", "teacher", "student"];
+
+/** Highest-privilege dashboard the user's roles entitle them to. */
+export function resolveRole(roles: string[], requested?: string | null): DashboardRole {
+  const available = dashboardRolesFor(roles);
+  if (requested && available.includes(requested as DashboardRole)) return requested as DashboardRole;
+  return available[0] ?? "student";
+}
+
+export function dashboardRolesFor(roles: string[]): DashboardRole[] {
+  const set = new Set<DashboardRole>();
+  if (roles.includes("super_admin") || roles.includes("registrar")) set.add("registrar");
+  if (roles.includes("dean")) set.add("dean");
+  if (roles.includes("department_head")) set.add("department_head");
+  if (roles.includes("staff") && !set.has("registrar")) set.add("staff");
+  if (roles.includes("teacher")) set.add("teacher");
+  if (roles.includes("student")) set.add("student");
+  if (set.size === 0) set.add("student");
+  return PRIORITY.filter((r) => set.has(r));
+}
+
+const now = () => new Date().toISOString();
+const widget = (type: string, data: unknown): Widget => ({ type, data, updatedAt: now() });
+
+async function activeTerm(ctx: Ctx) {
+  const { data } = await ctx.supabase
+    .from("academic_terms")
+    .select("id,name_ar,name_en,start_date,end_date")
+    .eq("is_active", true)
+    .order("start_date", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  return data ?? null;
+}
+
+/* ------------------------------ student ------------------------------ */
+
+async function studentWidgets(ctx: Ctx, termId: string | null): Promise<Widget[]> {
+  const { data: student } = await ctx.supabase
+    .from("students")
+    .select("id,student_number,program_id,admission_status,programs(name_ar,name_en)")
+    .eq("user_id", ctx.userId)
+    .maybeSingle();
+
+  if (!student) {
+    return [widget("no_student_record", { message: "no_student_record" })];
+  }
+
+  const [enrolCur, enrolAll, attendance, balance, invoices, requests, news] = await Promise.all([
+    termId
+      ? ctx.supabase
+          .from("enrollments")
+          .select("id,course_id,grade,grade_letter,grade_code,computed_total,final_released,courses(code,title_ar,title_en,credits)")
+          .eq("student_id", student.id)
+          .eq("term_id", termId)
+      : Promise.resolve({ data: [] }),
+    ctx.supabase
+      .from("enrollments")
+      .select("grade,grade_letter,grade_code,final_released,term_id,courses(code,title_ar,title_en,credits)")
+      .eq("student_id", student.id),
+    ctx.supabase
+      .from("course_attendance_summary")
+      .select("course_id,absences,total_sessions,absence_rate,meets_threshold,courses(code,title_ar,title_en)")
+      .eq("student_id", student.id),
+    ctx.supabase
+      .from("student_balances")
+      .select("outstanding_balance,paid_amount,credit_amount,currency")
+      .eq("student_id", student.id)
+      .maybeSingle(),
+    ctx.supabase
+      .from("invoices")
+      .select("id,invoice_number,status,total_amount,paid_amount,due_at,currency")
+      .eq("student_id", student.id)
+      .order("due_at", { ascending: true })
+      .limit(5),
+    ctx.supabase
+      .from("requests")
+      .select("id,title,type,status,current_stage,due_at,created_at")
+      .eq("requester_id", ctx.userId)
+      .in("status", ["open", "in_review"])
+      .order("created_at", { ascending: false })
+      .limit(5),
+    ctx.supabase
+      .from("cms_pages")
+      .select("slug,title_ar,title_en,updated_at")
+      .eq("is_published", true)
+      .order("updated_at", { ascending: false })
+      .limit(4),
+  ]);
+
+  const released = (enrolAll.data ?? []).filter((e: any) => e.final_released && e.grade != null);
+  const gpaResult = gpa(
+    released.map((e: any) => ({
+      credits: e.courses?.credits ?? 3,
+      letter: e.grade_letter ?? null,
+      code: e.grade_code ?? null,
+      grade: e.grade ?? null,
+    })) as never,
+  );
+
+  const risky = (attendance.data ?? []).filter((a: any) => !a.meets_threshold);
+  const nextDue = (invoices.data ?? []).find((i: any) => i.status !== "paid" && i.due_at) ?? null;
+
+  return [
+    widget("student_identity", {
+      studentNumber: student.student_number,
+      admissionStatus: student.admission_status,
+      program: student.programs ?? null,
+      gpa: gpaResult.gpa,
+      earnedCredits: gpaResult.earnedCredits ?? null,
+      studentId: student.id,
+    }),
+    widget("student_courses", enrolCur.data ?? []),
+    widget("student_grades", released.slice(-5).reverse()),
+    widget("student_attendance", { rows: attendance.data ?? [], breaches: risky.length }),
+    widget("student_finance", { balance: balance.data ?? null, nextDue }),
+    widget("student_requests", requests.data ?? []),
+    widget("announcements", news.data ?? []),
+  ];
+}
+
+/* ------------------------------ teacher ------------------------------ */
+
+async function teacherWidgets(ctx: Ctx, termId: string | null): Promise<Widget[]> {
+  const { data: assigned } = await ctx.supabase
+    .from("course_instructors")
+    .select("course_id,term_id,courses(id,code,title_ar,title_en,credits)")
+    .eq("teacher_id", ctx.userId);
+
+  const mine = (assigned ?? []).filter((a: any) => !termId || a.term_id === termId);
+  const courseIds = Array.from(new Set(mine.map((m: any) => m.course_id)));
+
+  if (courseIds.length === 0) {
+    return [widget("teacher_courses", []), widget("teacher_grading_queue", { assignments: 0, essays: 0 })];
+  }
+
+  const [enrol, assignments, attendance, recent] = await Promise.all([
+    ctx.supabase.from("enrollments").select("course_id,student_id,final_released").in("course_id", courseIds),
+    ctx.supabase.from("assignments").select("id,course_id,title_ar,title_en,due_date,grades_released").in("course_id", courseIds),
+    ctx.supabase
+      .from("course_attendance_summary")
+      .select("course_id,student_id,absence_rate,meets_threshold")
+      .in("course_id", courseIds),
+    ctx.supabase
+      .from("enrollments")
+      .select("course_id,grade,grade_letter,computed_at,students(student_number)")
+      .in("course_id", courseIds)
+      .not("computed_at", "is", null)
+      .order("computed_at", { ascending: false })
+      .limit(6),
+  ]);
+
+  const assignmentIds = (assignments.data ?? []).map((a: any) => a.id);
+  let ungradedSubmissions = 0;
+  if (assignmentIds.length) {
+    const { count } = await ctx.supabase
+      .from("assignment_submissions")
+      .select("id", { count: "exact", head: true })
+      .in("assignment_id", assignmentIds)
+      .is("score", null);
+    ungradedSubmissions = count ?? 0;
+  }
+
+  const { count: ungradedEssays } = await ctx.supabase
+    .from("exam_answer_grades")
+    .select("id", { count: "exact", head: true })
+    .is("score", null);
+
+  const courses = mine.map((m: any) => {
+    const roster = (enrol.data ?? []).filter((e: any) => e.course_id === m.course_id);
+    const att = (attendance.data ?? []).filter((a: any) => a.course_id === m.course_id);
+    return {
+      course: m.courses,
+      enrolled: roster.length,
+      awaitingRelease: roster.filter((r: any) => !r.final_released).length,
+      attendanceBreaches: att.filter((a: any) => !a.meets_threshold).length,
+    };
+  });
+
+  return [
+    widget("teacher_courses", courses),
+    widget("teacher_grading_queue", { assignments: ungradedSubmissions, essays: ungradedEssays ?? 0 }),
+    widget("teacher_recent_grades", recent.data ?? []),
+  ];
+}
+
+/* --------------------------- registrar/staff --------------------------- */
+
+async function registrarWidgets(ctx: Ctx, termId: string | null): Promise<Widget[]> {
+  const [students, enrol, attendance, balances, requests, stageDefs, admissions] = await Promise.all([
+    ctx.supabase.from("students").select("id,student_number,program_id,admission_status,programs(name_ar,name_en)"),
+    termId
+      ? ctx.supabase.from("enrollments").select("student_id,course_id,grade,grade_code,final_released,courses(credits,program_id)").eq("term_id", termId)
+      : Promise.resolve({ data: [] }),
+    ctx.supabase.from("course_attendance_summary").select("student_id,absence_rate,meets_threshold"),
+    ctx.supabase.from("student_balances").select("student_id,outstanding_balance,currency"),
+    ctx.supabase.from("requests").select("id,title,type,status,current_stage,due_at,created_at,assigned_to").in("status", ["open", "in_review"]),
+    ctx.supabase.from("request_stage_definitions").select("request_type,stage_key,label_ar,label_en,position").order("position"),
+    ctx.supabase
+      .from("admissions")
+      .select("id,status,created_at,decision_date,students(student_number,profiles:user_id(full_name_ar,full_name_en))")
+      .order("created_at", { ascending: false })
+      .limit(6),
+  ]);
+
+  const allStudents = students.data ?? [];
+  const byProgram = new Map<string, { program: any; students: number; enrolments: number }>();
+  for (const s of allStudents) {
+    const key = s.program_id ?? "none";
+    const row = byProgram.get(key) ?? { program: s.programs ?? null, students: 0, enrolments: 0 };
+    row.students += 1;
+    byProgram.set(key, row);
+  }
+  for (const e of enrol.data ?? []) {
+    const st = allStudents.find((s: any) => s.id === e.student_id);
+    const key = st?.program_id ?? "none";
+    const row = byProgram.get(key);
+    if (row) row.enrolments += 1;
+  }
+
+  // at-risk = attendance breach, or an unpaid balance, or a failing released grade
+  const breachBy = new Map<string, number>();
+  for (const a of attendance.data ?? []) {
+    if (!a.meets_threshold) breachBy.set(a.student_id, (breachBy.get(a.student_id) ?? 0) + 1);
+  }
+  const owedBy = new Map<string, number>();
+  for (const b of balances.data ?? []) {
+    if (Number(b.outstanding_balance) > 0) owedBy.set(b.student_id, Number(b.outstanding_balance));
+  }
+  const failingBy = new Map<string, number>();
+  for (const e of enrol.data ?? []) {
+    if (e.final_released && e.grade != null && Number(e.grade) < 60) {
+      failingBy.set(e.student_id, (failingBy.get(e.student_id) ?? 0) + 1);
+    }
+  }
+
+  const atRisk = allStudents
+    .map((s: any) => ({
+      id: s.id,
+      studentNumber: s.student_number,
+      program: s.programs ?? null,
+      attendanceBreaches: breachBy.get(s.id) ?? 0,
+      outstanding: owedBy.get(s.id) ?? 0,
+      failing: failingBy.get(s.id) ?? 0,
+    }))
+    .filter((s: any) => s.attendanceBreaches > 0 || s.outstanding > 0 || s.failing > 0)
+    .sort((a: any, b: any) => b.attendanceBreaches + b.failing - (a.attendanceBreaches + a.failing))
+    .slice(0, 8);
+
+  const nowMs = Date.now();
+  const stageBuckets = new Map<string, { stage: string; label_ar: string; label_en: string; count: number; overdue: number }>();
+  for (const r of requests.data ?? []) {
+    const def = (stageDefs.data ?? []).find((d: any) => d.request_type === r.type && d.stage_key === r.current_stage);
+    const key = r.current_stage;
+    const row = stageBuckets.get(key) ?? {
+      stage: key,
+      label_ar: def?.label_ar ?? key,
+      label_en: def?.label_en ?? key,
+      count: 0,
+      overdue: 0,
+    };
+    row.count += 1;
+    if (r.due_at && new Date(r.due_at).getTime() < nowMs) row.overdue += 1;
+    stageBuckets.set(key, row);
+  }
+
+  return [
+    widget("kpi_totals", {
+      students: allStudents.length,
+      enrolments: (enrol.data ?? []).length,
+      openRequests: (requests.data ?? []).length,
+      overdueRequests: (requests.data ?? []).filter((r: any) => r.due_at && new Date(r.due_at).getTime() < nowMs).length,
+      outstandingTotal: Array.from(owedBy.values()).reduce((a, b) => a + b, 0),
+    }),
+    widget("enrollment_by_program", Array.from(byProgram.values()).sort((a, b) => b.students - a.students).slice(0, 8)),
+    widget("at_risk_students", atRisk),
+    widget("approvals_by_stage", Array.from(stageBuckets.values()).sort((a, b) => b.count - a.count)),
+    widget("recent_admissions", admissions.data ?? []),
+  ];
+}
+
+/* --------------------------- dean / dept head --------------------------- */
+
+async function leadershipWidgets(
+  ctx: Ctx,
+  termId: string | null,
+  scope: { facultyIds: string[]; programIds: string[] },
+): Promise<Widget[]> {
+  let programIds = scope.programIds;
+  if (scope.facultyIds.length) {
+    const { data } = await ctx.supabase.from("programs").select("id").in("faculty_id", scope.facultyIds);
+    programIds = Array.from(new Set([...programIds, ...(data ?? []).map((p: any) => p.id)]));
+  }
+
+  const programFilter = programIds.length > 0;
+  const { data: programs } = programFilter
+    ? await ctx.supabase.from("programs").select("id,name_ar,name_en,code").in("id", programIds)
+    : await ctx.supabase.from("programs").select("id,name_ar,name_en,code").limit(50);
+
+  const scopedIds = (programs ?? []).map((p: any) => p.id);
+
+  const [students, courses, attendance] = await Promise.all([
+    ctx.supabase.from("students").select("id,program_id").in("program_id", scopedIds),
+    ctx.supabase.from("courses").select("id,code,program_id").in("program_id", scopedIds),
+    ctx.supabase.from("course_attendance_summary").select("course_id,meets_threshold"),
+  ]);
+
+  const courseIds = (courses.data ?? []).map((c: any) => c.id);
+  const { data: enrol } = courseIds.length
+    ? await ctx.supabase
+        .from("enrollments")
+        .select("course_id,student_id,grade,final_released")
+        .in("course_id", courseIds)
+        .eq("term_id", termId ?? "00000000-0000-0000-0000-000000000000")
+    : { data: [] };
+
+  const { data: instructors } = courseIds.length
+    ? await ctx.supabase
+        .from("course_instructors")
+        .select("teacher_id,course_id,profiles:teacher_id(full_name_ar,full_name_en)")
+        .in("course_id", courseIds)
+    : { data: [] };
+
+  const perProgram = (programs ?? []).map((p: any) => {
+    const pStudents = (students.data ?? []).filter((s: any) => s.program_id === p.id);
+    const pCourses = (courses.data ?? []).filter((c: any) => c.program_id === p.id).map((c: any) => c.id);
+    const graded = (enrol ?? []).filter((e: any) => pCourses.includes(e.course_id) && e.final_released && e.grade != null);
+    const avg = graded.length ? graded.reduce((a: number, e: any) => a + Number(e.grade), 0) / graded.length : null;
+    return {
+      program: p,
+      students: pStudents.length,
+      courses: pCourses.length,
+      enrolments: (enrol ?? []).filter((e: any) => pCourses.includes(e.course_id)).length,
+      averageGrade: avg == null ? null : Math.round(avg * 10) / 10,
+    };
+  });
+
+  const workload = new Map<string, { instructor: any; courses: number }>();
+  for (const i of instructors ?? []) {
+    const row = workload.get(i.teacher_id) ?? { instructor: i.profiles ?? null, courses: 0 };
+    row.courses += 1;
+    workload.set(i.teacher_id, row);
+  }
+
+  const breaches = (attendance.data ?? []).filter(
+    (a: any) => !a.meets_threshold && courseIds.includes(a.course_id),
+  ).length;
+
+  return [
+    widget("scope_summary", {
+      programs: (programs ?? []).length,
+      students: (students.data ?? []).length,
+      courses: courseIds.length,
+      attendanceBreaches: breaches,
+      scoped: programFilter,
+    }),
+    widget("programs_overview", perProgram.sort((a, b) => b.students - a.students)),
+    widget("faculty_workload", Array.from(workload.values()).sort((a, b) => b.courses - a.courses).slice(0, 10)),
+  ];
+}
+
+/* ------------------------------- entry ------------------------------- */
+
+export async function buildDashboard(ctx: Ctx, requestedRole?: string | null): Promise<DashboardPayload> {
+  const { data: roleRows } = await ctx.supabase
+    .from("user_roles")
+    .select("role,scope_faculty_id,scope_program_id")
+    .eq("user_id", ctx.userId);
+
+  const roles = (roleRows ?? []).map((r: any) => r.role as string);
+  const role = resolveRole(roles, requestedRole);
+  const term = await activeTerm(ctx);
+  const termId = term?.id ?? null;
+
+  const scope = {
+    facultyIds: (roleRows ?? []).map((r: any) => r.scope_faculty_id).filter(Boolean) as string[],
+    programIds: (roleRows ?? []).map((r: any) => r.scope_program_id).filter(Boolean) as string[],
+  };
+
+  let widgets: Widget[];
+  if (role === "student") widgets = await studentWidgets(ctx, termId);
+  else if (role === "teacher") widgets = await teacherWidgets(ctx, termId);
+  else if (role === "dean" || role === "department_head") widgets = await leadershipWidgets(ctx, termId, scope);
+  else widgets = await registrarWidgets(ctx, termId);
+
+  return { role, availableRoles: dashboardRolesFor(roles), term, widgets };
+}
