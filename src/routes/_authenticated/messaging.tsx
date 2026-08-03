@@ -132,7 +132,6 @@ function MessagingPage() {
     },
   });
 
-
   const nameOf = (uid: string) => {
     const p = profiles.find((x) => x.id === uid);
     return p?.full_name_ar || p?.full_name_en || p?.email || uid.slice(0, 8);

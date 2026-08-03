@@ -3,10 +3,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  requestSubmissionSchema,
-  type RequestSubmissionValues,
-} from "@/schemas/requests";
+import { requestSubmissionSchema, type RequestSubmissionValues } from "@/schemas/requests";
 import { usePagination, paginationMeta } from "@/hooks/usePagination";
 import { Pagination } from "@/components/common/Pagination";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -173,7 +170,6 @@ function StudentRequests() {
   const data = pageData?.rows ?? [];
   const meta = paginationMeta(page, limit, pageData?.total ?? 0);
 
-
   useRealtimeRefresh("my-requests", [
     { table: "requests", invalidate: [["my-requests"]] },
     { table: "request_history", invalidate: [["request-history"]] },
@@ -251,7 +247,6 @@ function StudentRequests() {
             />
           </CardContent>
         </Card>
-
       )}
 
       <Dialog open={!!selected} onOpenChange={(o) => !o && closeDetails()}>
@@ -410,7 +405,6 @@ function NewRequestDialog({ onClose }: { onClose: () => void }) {
   );
 }
 
-
 /* -------------------------------- staff -------------------------------- */
 
 function StaffQueue() {
@@ -447,7 +441,6 @@ function StaffQueue() {
   });
   const data = pageData?.rows ?? [];
   const meta = paginationMeta(page, limit, pageData?.total ?? 0);
-
 
   useRealtimeRefresh("requests-queue", [
     { table: "requests", invalidate: [["requests-queue"]] },
@@ -539,7 +532,6 @@ function StaffQueue() {
               reset();
             }}
           >
-
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
@@ -623,7 +615,6 @@ function StaffQueue() {
             />
           </CardContent>
         </Card>
-
       )}
 
       <Dialog open={!!selected} onOpenChange={(o) => !o && closeDetails()}>

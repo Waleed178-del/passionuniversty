@@ -69,7 +69,6 @@ type Page = {
   updated_at: string;
 };
 
-
 function CmsPage() {
   const { t } = useTranslation();
   const { hasAnyRole } = useAuth();
@@ -358,13 +357,7 @@ function PageDialog({ page, onDone }: { page: Page | null; onDone: () => void })
         <div className="flex flex-wrap items-end gap-4">
           <div className="w-32">
             <Label htmlFor="cms-sort">{t("cms.sortOrder")}</Label>
-            <Input
-              id="cms-sort"
-              type="number"
-              min={0}
-              max={9999}
-              {...register("sort_order")}
-            />
+            <Input id="cms-sort" type="number" min={0} max={9999} {...register("sort_order")} />
             {err("sort_order")}
           </div>
           <label className="flex items-center gap-2 pb-2 text-sm">
@@ -381,4 +374,3 @@ function PageDialog({ page, onDone }: { page: Page | null; onDone: () => void })
     </DialogContent>
   );
 }
-

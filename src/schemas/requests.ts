@@ -21,7 +21,6 @@ export const requestSubmissionSchema = z.object({
   attachmentUrl: z.string().trim().max(500, "validation.tooLong").optional().or(z.literal("")),
 });
 
-
 export type RequestSubmissionValues = z.infer<typeof requestSubmissionSchema>;
 
 export const requestDecisionSchema = z.object({
