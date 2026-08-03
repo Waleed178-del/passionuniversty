@@ -32,13 +32,14 @@ import {
 } from "@/components/ui/table";
 import { toast } from "sonner";
 import {
-import { RouteError, RouteNotFound } from "@/components/common/RouteError";
   isMockMode,
   ragApi,
   ragErrorMessage,
   type RagDocument,
   type RagDocumentStatus,
 } from "@/services/ragApi";
+import { RouteError, RouteNotFound } from "@/components/common/RouteError";
+
 
 export const Route = createFileRoute("/_authenticated/knowledge-base")({
   errorComponent: RouteError,
