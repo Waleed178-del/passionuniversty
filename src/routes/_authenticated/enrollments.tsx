@@ -96,7 +96,7 @@ function StudentView() {
         .eq("student_id", studentId!)
         .limit(200);
       if (error) throw error;
-      return data as any[];
+      return (data ?? []) as unknown as StudentEnrollmentRow[];
     },
   });
 
