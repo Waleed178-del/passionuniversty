@@ -36,7 +36,9 @@ import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/_authenticated/cms")({
   errorComponent: RouteError,
-  notFoundComponent: RouteNotFound, component: CmsPage });
+  notFoundComponent: RouteNotFound,
+  component: CmsPage,
+});
 
 type Page = {
   id: string;

@@ -16,20 +16,14 @@ function Dashboard() {
 
   return (
     <>
-      <PageHeader
-        title={t("nav.dashboard")}
-        description={user?.email ?? ""}
-      />
+      <PageHeader title={t("nav.dashboard")} description={user?.email ?? ""} />
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <div className="rounded-lg border border-border bg-card p-6">
           <div className="text-xs text-muted-foreground">{t("nav.profile")}</div>
           <div className="mt-2 text-lg font-semibold">{user?.email}</div>
           <div className="mt-2 flex flex-wrap gap-1">
             {roles.map((r) => (
-              <span
-                key={r}
-                className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary"
-              >
+              <span key={r} className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
                 {t(`roles.${r}`)}
               </span>
             ))}
@@ -44,6 +38,6 @@ function Dashboard() {
           <div className="mt-2 text-2xl font-bold">0</div>
         </div>
       </div>
-      </>
+    </>
   );
 }

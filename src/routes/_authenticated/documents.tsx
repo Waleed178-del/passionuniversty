@@ -19,7 +19,12 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
-  Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { FileText, Plus, Printer, Trash2 } from "lucide-react";
@@ -40,8 +45,14 @@ type Snapshot = {
   total_credits: number;
   gpa: number;
   courses: Array<{
-    code: string; title_ar: string; title_en: string; credits: number;
-    grade: number | null; grade_letter: string | null; term_ar: string; term_en: string;
+    code: string;
+    title_ar: string;
+    title_en: string;
+    credits: number;
+    grade: number | null;
+    grade_letter: string | null;
+    term_ar: string;
+    term_en: string;
   }>;
 };
 
@@ -52,7 +63,7 @@ function DocumentsPage() {
   const { data: myStudentId } = useStudentId();
   const [selected, setSelected] = useState<string | null>(null);
 
-  const studentId = isStaff ? selected : myStudentId ?? null;
+  const studentId = isStaff ? selected : (myStudentId ?? null);
 
   return (
     <>
@@ -81,13 +92,23 @@ function DocumentsPage() {
   );
 }
 
-function StudentPicker({ value, onChange }: { value: string | null; onChange: (v: string) => void }) {
+function StudentPicker({
+  value,
+  onChange,
+}: {
+  value: string | null;
+  onChange: (v: string) => void;
+}) {
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const { data = [] } = useQuery({
     queryKey: ["doc-students", search],
     queryFn: async () => {
-      let q = supabase.from("students").select("id, student_number").order("student_number").limit(20);
+      let q = supabase
+        .from("students")
+        .select("id, student_number")
+        .order("student_number")
+        .limit(20);
       if (search) q = q.ilike("student_number", `%${search}%`);
       const { data, error } = await q;
       if (error) throw error;
@@ -160,8 +181,8 @@ function Transcripts({ studentId }: { studentId: string }) {
             <Card key={row.id} className="print:shadow-none">
               <CardHeader className="flex flex-row items-center justify-between">
                 <CardTitle className="text-base">
-                  {snap.student_number} — {t("documents.gpa")} {snap.gpa} ·{" "}
-                  {snap.total_credits} {t("documents.credits")}
+                  {snap.student_number} — {t("documents.gpa")} {snap.gpa} · {snap.total_credits}{" "}
+                  {t("documents.credits")}
                 </CardTitle>
                 <div className="flex items-center gap-2 print:hidden">
                   <span className="text-xs text-muted-foreground">
@@ -186,13 +207,17 @@ function Transcripts({ studentId }: { studentId: string }) {
                   <tbody>
                     {snap.courses.map((c, i) => (
                       <tr key={i} className="border-b border-border/50">
-                        <td className="p-2">{c.code} — {isAr ? c.title_ar : c.title_en}</td>
+                        <td className="p-2">
+                          {c.code} — {isAr ? c.title_ar : c.title_en}
+                        </td>
                         <td className="p-2">{isAr ? c.term_ar : c.term_en}</td>
                         <td className="p-2">{c.credits}</td>
                         <td className="p-2">
                           {c.grade_letter ? (
                             <Badge variant="secondary">{c.grade_letter}</Badge>
-                          ) : "—"}
+                          ) : (
+                            "—"
+                          )}
                         </td>
                       </tr>
                     ))}
@@ -246,7 +271,10 @@ function PersonalDocs({ studentId }: { studentId: string }) {
       }
     },
     onSuccess: () => {
-      setOpen(false); setTitle(""); setPath(""); setKind("other");
+      setOpen(false);
+      setTitle("");
+      setPath("");
+      setKind("other");
       qc.invalidateQueries({ queryKey: ["student-documents", studentId] });
     },
     onError: (e: Error) => toast.error(e.message),
@@ -263,15 +291,19 @@ function PersonalDocs({ studentId }: { studentId: string }) {
     onError: (e: Error) => toast.error(e.message),
   });
 
-
   return (
     <div className="space-y-4">
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
-          <Button><Plus className="me-2 h-4 w-4" />{t("documents.upload")}</Button>
+          <Button>
+            <Plus className="me-2 h-4 w-4" />
+            {t("documents.upload")}
+          </Button>
         </DialogTrigger>
         <DialogContent>
-          <DialogHeader><DialogTitle>{t("documents.upload")}</DialogTitle></DialogHeader>
+          <DialogHeader>
+            <DialogTitle>{t("documents.upload")}</DialogTitle>
+          </DialogHeader>
           <div className="space-y-3">
             <div>
               <Label>{t("documents.docTitle")}</Label>
@@ -285,7 +317,9 @@ function PersonalDocs({ studentId }: { studentId: string }) {
                 onChange={(e) => setKind(e.target.value)}
               >
                 {["id", "certificate", "photo", "other"].map((k) => (
-                  <option key={k} value={k}>{t(`documents.kinds.${k}`)}</option>
+                  <option key={k} value={k}>
+                    {t(`documents.kinds.${k}`)}
+                  </option>
                 ))}
               </select>
             </div>
@@ -324,7 +358,12 @@ function PersonalDocs({ studentId }: { studentId: string }) {
                   </p>
                 </div>
                 <FileLink value={d.file_path} />
-                <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => remove.mutate({ id: d.id, file_path: d.file_path })}>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="h-8 w-8"
+                  onClick={() => remove.mutate({ id: d.id, file_path: d.file_path })}
+                >
                   <Trash2 className="h-4 w-4" />
                 </Button>
               </div>

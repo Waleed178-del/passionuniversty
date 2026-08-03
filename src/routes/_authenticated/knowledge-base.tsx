@@ -40,7 +40,6 @@ import {
 } from "@/services/ragApi";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
-
 export const Route = createFileRoute("/_authenticated/knowledge-base")({
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
@@ -210,9 +209,7 @@ function FileUploadPanel() {
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="truncate">{j.name}</span>
                   <span
-                    className={
-                      j.status === "error" ? "text-destructive" : "text-muted-foreground"
-                    }
+                    className={j.status === "error" ? "text-destructive" : "text-muted-foreground"}
                   >
                     {j.status === "error" ? j.error : `${j.percent}%`}
                   </span>
@@ -298,9 +295,7 @@ function DocumentsTable() {
     queryFn: () => ragApi.listDocuments(),
   });
 
-  const pending = (docs.data ?? []).some(
-    (d) => d.status === "queued" || d.status === "processing",
-  );
+  const pending = (docs.data ?? []).some((d) => d.status === "queued" || d.status === "processing");
 
   // Poll only while something is still being ingested.
   useEffect(() => {

@@ -17,9 +17,16 @@ export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
       { title: "Contact — PIU Syria & Gulf" },
-      { name: "description", content: "Contact PIU Syria & Gulf — administrative departments, regional agents, and address in Damascus." },
+      {
+        name: "description",
+        content:
+          "Contact PIU Syria & Gulf — administrative departments, regional agents, and address in Damascus.",
+      },
       { property: "og:title", content: "Contact PIU Syria & Gulf" },
-      { property: "og:description", content: "Reach the university's administrative departments and regional agents." },
+      {
+        property: "og:description",
+        content: "Reach the university's administrative departments and regional agents.",
+      },
     ],
   }),
 });
@@ -45,7 +52,11 @@ function ContactPage() {
 
   return (
     <PublicShell>
-      <PublicHero eyebrow={t("publicNav.contact")} title={t("contact.title")} subtitle={t("contact.sub")} />
+      <PublicHero
+        eyebrow={t("publicNav.contact")}
+        title={t("contact.title")}
+        subtitle={t("contact.sub")}
+      />
 
       <section className="bg-white py-20 text-[#0b1226] md:py-28">
         <div className="mx-auto max-w-6xl px-6">
@@ -54,10 +65,17 @@ function ContactPage() {
             {departments.map((d) => (
               <div key={d.email} className="rounded-2xl bg-[#f6f4ef] p-5 ring-1 ring-black/5">
                 <div className="text-sm font-bold">{d.name}</div>
-                <a href={`mailto:${d.email}`} className="mt-3 flex items-center gap-2 text-sm text-[#003366] hover:underline">
+                <a
+                  href={`mailto:${d.email}`}
+                  className="mt-3 flex items-center gap-2 text-sm text-[#003366] hover:underline"
+                >
                   <Mail className="h-4 w-4" /> {d.email}
                 </a>
-                <a href={`tel:${d.phone}`} dir="ltr" className="mt-1 flex items-center gap-2 text-sm text-[#0b1226]/80 hover:underline">
+                <a
+                  href={`tel:${d.phone}`}
+                  dir="ltr"
+                  className="mt-1 flex items-center gap-2 text-sm text-[#0b1226]/80 hover:underline"
+                >
                   <Phone className="h-4 w-4" /> {d.phone}
                 </a>
               </div>
@@ -67,7 +85,9 @@ function ContactPage() {
           <div className="mt-10 flex items-start gap-4 rounded-2xl bg-[#0b1226] p-6 text-white">
             <MapPin className="mt-1 h-5 w-5 text-[#c9a84c]" />
             <div>
-              <div className="text-xs font-semibold uppercase tracking-wider text-white/60">{t("contact.addrLabel")}</div>
+              <div className="text-xs font-semibold uppercase tracking-wider text-white/60">
+                {t("contact.addrLabel")}
+              </div>
               <div className="mt-1 text-base font-medium">{t("piu.contact.address")}</div>
             </div>
           </div>
@@ -79,9 +99,18 @@ function ContactPage() {
           <h2 className="text-2xl font-bold md:text-3xl">{t("piu.contact.agentsTitle")}</h2>
           <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
             {agents.map((a, i) => (
-              <div key={`${a.city}-${i}`} className="rounded-xl bg-white p-4 text-center ring-1 ring-black/5">
+              <div
+                key={`${a.city}-${i}`}
+                className="rounded-xl bg-white p-4 text-center ring-1 ring-black/5"
+              >
                 <div className="text-sm font-bold">{a.city}</div>
-                <a href={`tel:${a.phone}`} dir="ltr" className="mt-1 block text-xs text-[#003366] hover:underline">{a.phone}</a>
+                <a
+                  href={`tel:${a.phone}`}
+                  dir="ltr"
+                  className="mt-1 block text-xs text-[#003366] hover:underline"
+                >
+                  {a.phone}
+                </a>
               </div>
             ))}
           </div>
@@ -90,7 +119,10 @@ function ContactPage() {
 
       <section className="bg-white py-20 text-[#0b1226] md:py-28">
         <div className="mx-auto max-w-3xl px-6">
-          <form onSubmit={onSubmit} className="space-y-4 rounded-2xl bg-[#f6f4ef] p-8 ring-1 ring-black/5">
+          <form
+            onSubmit={onSubmit}
+            className="space-y-4 rounded-2xl bg-[#f6f4ef] p-8 ring-1 ring-black/5"
+          >
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="name">{t("contact.name")}</Label>
@@ -109,7 +141,11 @@ function ContactPage() {
               <Label htmlFor="message">{t("contact.message")}</Label>
               <Textarea id="message" rows={6} required />
             </div>
-            <Button type="submit" disabled={sending} className="w-full rounded-full bg-[#003366] text-white hover:bg-[#002244]">
+            <Button
+              type="submit"
+              disabled={sending}
+              className="w-full rounded-full bg-[#003366] text-white hover:bg-[#002244]"
+            >
               {sending ? t("common.loading") : t("contact.send")}
             </Button>
           </form>

@@ -61,7 +61,9 @@ function Landing() {
                 className="h-16 w-16 rounded-full bg-white object-contain p-1"
               />
               <div className="leading-tight">
-                <div className="text-2xl font-bold tracking-tight md:text-3xl">{t("app.shortName")}</div>
+                <div className="text-2xl font-bold tracking-tight md:text-3xl">
+                  {t("app.shortName")}
+                </div>
                 <div className="text-xs text-white/60">{t("app.name")}</div>
               </div>
             </div>
@@ -92,16 +94,8 @@ function Landing() {
 
           {/* Floating CTA cards */}
           <div className="absolute end-6 top-1/2 z-10 flex -translate-y-1/2 flex-col gap-4 md:end-10">
-            <FloatingCta
-              href="/auth"
-              label={t("landing.applyNow")}
-              tone="gold"
-            />
-            <FloatingCta
-              href="/auth"
-              label={t("landing.scheduleConsult")}
-              tone="navy"
-            />
+            <FloatingCta href="/auth" label={t("landing.applyNow")} tone="gold" />
+            <FloatingCta href="/auth" label={t("landing.scheduleConsult")} tone="navy" />
           </div>
         </div>
       </section>
@@ -109,7 +103,9 @@ function Landing() {
       {/* The PIU Difference */}
       <section className="bg-white py-20 text-[#0b1226] md:py-28">
         <div className="mx-auto max-w-6xl px-6">
-          <h2 className="mb-14 text-center text-3xl font-bold md:text-4xl">{t("landing.diffTitle")}</h2>
+          <h2 className="mb-14 text-center text-3xl font-bold md:text-4xl">
+            {t("landing.diffTitle")}
+          </h2>
 
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
             <DifferenceCard
@@ -148,10 +144,30 @@ function Landing() {
             <p className="mt-4 text-base text-[#0b1226]/70 md:text-lg">{t("landing.pathsSub")}</p>
           </div>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-            <ProgramTier icon={<GraduationCap className="h-6 w-6" />} title={t("landing.undergrad")} body={t("landing.undergradBody")} cta={t("landing.seePrograms")} />
-            <ProgramTier icon={<BookOpen className="h-6 w-6" />} title={t("landing.master")} body={t("landing.masterBody")} cta={t("landing.seePrograms")} />
-            <ProgramTier icon={<Award className="h-6 w-6" />} title={t("landing.doctorate")} body={t("landing.doctorateBody")} cta={t("landing.seePrograms")} />
-            <ProgramTier icon={<Users className="h-6 w-6" />} title={t("landing.certificates")} body={t("landing.certificatesBody")} cta={t("landing.seePrograms")} />
+            <ProgramTier
+              icon={<GraduationCap className="h-6 w-6" />}
+              title={t("landing.undergrad")}
+              body={t("landing.undergradBody")}
+              cta={t("landing.seePrograms")}
+            />
+            <ProgramTier
+              icon={<BookOpen className="h-6 w-6" />}
+              title={t("landing.master")}
+              body={t("landing.masterBody")}
+              cta={t("landing.seePrograms")}
+            />
+            <ProgramTier
+              icon={<Award className="h-6 w-6" />}
+              title={t("landing.doctorate")}
+              body={t("landing.doctorateBody")}
+              cta={t("landing.seePrograms")}
+            />
+            <ProgramTier
+              icon={<Users className="h-6 w-6" />}
+              title={t("landing.certificates")}
+              body={t("landing.certificatesBody")}
+              cta={t("landing.seePrograms")}
+            />
           </div>
         </div>
       </section>
@@ -159,9 +175,21 @@ function Landing() {
       {/* Stats band */}
       <section className="bg-[#0b1226] py-20 text-white md:py-24">
         <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-6 md:grid-cols-3">
-          <Stat value={t("landing.stat1Value")} label={t("landing.stat1Label")} body={t("landing.stat1Body")} />
-          <Stat value={t("landing.stat2Value")} label={t("landing.stat2Label")} body={t("landing.stat2Body")} />
-          <Stat value={t("landing.stat3Value")} label={t("landing.stat3Label")} body={t("landing.stat3Body")} />
+          <Stat
+            value={t("landing.stat1Value")}
+            label={t("landing.stat1Label")}
+            body={t("landing.stat1Body")}
+          />
+          <Stat
+            value={t("landing.stat2Value")}
+            label={t("landing.stat2Label")}
+            body={t("landing.stat2Body")}
+          />
+          <Stat
+            value={t("landing.stat3Value")}
+            label={t("landing.stat3Label")}
+            body={t("landing.stat3Body")}
+          />
         </div>
       </section>
 
@@ -172,7 +200,9 @@ function Landing() {
             <div className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-[#CC0000]">
               {t("landing.campusEyebrow")}
             </div>
-            <h2 className="text-3xl font-bold leading-tight md:text-4xl">{t("landing.campusTitle")}</h2>
+            <h2 className="text-3xl font-bold leading-tight md:text-4xl">
+              {t("landing.campusTitle")}
+            </h2>
             <p className="mt-6 text-base text-[#0b1226]/70 md:text-lg">{t("landing.campusBody")}</p>
           </div>
           <div className="relative">
@@ -255,10 +285,16 @@ function TopBar() {
     <>
       <div className="hidden items-center justify-between border-b border-white/10 bg-[#070d1c] px-6 py-4 lg:flex">
         <Link to="/" className="flex items-center gap-3">
-          <img src={piusadLogo.url} alt="PIUSAD" className="h-10 w-10 rounded-full bg-white object-contain p-0.5" />
+          <img
+            src={piusadLogo.url}
+            alt="PIUSAD"
+            className="h-10 w-10 rounded-full bg-white object-contain p-0.5"
+          />
           <div className="leading-tight">
             <div className="text-sm font-bold tracking-wide">{t("app.shortName")}</div>
-            <div className="text-[10px] uppercase tracking-[0.2em] text-white/50">{t("app.name")}</div>
+            <div className="text-[10px] uppercase tracking-[0.2em] text-white/50">
+              {t("app.name")}
+            </div>
           </div>
         </Link>
         <nav className="flex items-center gap-6 text-sm text-white/80">
@@ -277,8 +313,14 @@ function TopBar() {
         <div className="flex items-center gap-2">
           <LanguageToggle />
           <ThemeToggle />
-          <Button asChild size="sm" className="rounded-full bg-white px-4 text-[#0b1226] hover:bg-white/90">
-            <Link to="/auth">{t("common.signIn")} <ArrowUpRight className="ms-1 h-3.5 w-3.5" /></Link>
+          <Button
+            asChild
+            size="sm"
+            className="rounded-full bg-white px-4 text-[#0b1226] hover:bg-white/90"
+          >
+            <Link to="/auth">
+              {t("common.signIn")} <ArrowUpRight className="ms-1 h-3.5 w-3.5" />
+            </Link>
           </Button>
         </div>
       </div>
@@ -286,11 +328,16 @@ function TopBar() {
       {/* Secondary bar — visitor banner */}
       <div className="hidden items-center justify-between border-b border-white/10 bg-[#101a36] px-6 py-3 text-sm lg:flex">
         <div className="text-white/60">
-          <span className="text-[10px] uppercase tracking-[0.2em] text-white/40">{t("publicNav.locations")}</span>
+          <span className="text-[10px] uppercase tracking-[0.2em] text-white/40">
+            {t("publicNav.locations")}
+          </span>
           <span className="ms-3 font-medium text-white/90">Syria · Gulf</span>
         </div>
         <div className="text-xs text-white/60">{t("publicNav.visitorBanner")}</div>
-        <button className="rounded-full p-2 text-white/60 hover:bg-white/10 hover:text-white" aria-label="Search">
+        <button
+          className="rounded-full p-2 text-white/60 hover:bg-white/10 hover:text-white"
+          aria-label="Search"
+        >
           <Search className="h-4 w-4" />
         </button>
       </div>
@@ -298,12 +345,20 @@ function TopBar() {
       {/* Mobile bar */}
       <div className="flex items-center justify-between border-b border-white/10 bg-[#070d1c] px-4 py-3 lg:hidden">
         <Link to="/" className="flex items-center gap-2">
-          <img src={piusadLogo.url} alt="PIUSAD" className="h-8 w-8 rounded-full bg-white object-contain p-0.5" />
+          <img
+            src={piusadLogo.url}
+            alt="PIUSAD"
+            className="h-8 w-8 rounded-full bg-white object-contain p-0.5"
+          />
           <span className="text-sm font-bold">{t("app.shortName")}</span>
         </Link>
         <div className="flex items-center gap-1">
           <LanguageToggle />
-          <Button asChild size="sm" className="rounded-full bg-white text-[#0b1226] hover:bg-white/90">
+          <Button
+            asChild
+            size="sm"
+            className="rounded-full bg-white text-[#0b1226] hover:bg-white/90"
+          >
             <Link to="/auth">{t("common.signIn")}</Link>
           </Button>
         </div>
@@ -325,7 +380,15 @@ function TopBar() {
   );
 }
 
-function FloatingCta({ href, label, tone }: { href: string; label: string; tone: "gold" | "navy" }) {
+function FloatingCta({
+  href,
+  label,
+  tone,
+}: {
+  href: string;
+  label: string;
+  tone: "gold" | "navy";
+}) {
   const styles =
     tone === "gold"
       ? "bg-[#c9a84c] text-[#0b1226] hover:bg-[#d8b862]"
@@ -442,10 +505,15 @@ function SchoolCard({
       />
       <div className="absolute inset-0 bg-gradient-to-t from-[#0b1226] via-[#0b1226]/50 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 p-6">
-        <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[#c9a84c]">{eyebrow}</div>
+        <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[#c9a84c]">
+          {eyebrow}
+        </div>
         <h3 className="mt-2 text-xl font-bold">{title}</h3>
         <p className="mt-2 text-sm text-white/70">{body}</p>
-        <a href="#" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold hover:text-[#c9a84c]">
+        <a
+          href="#"
+          className="mt-4 inline-flex items-center gap-1 text-sm font-semibold hover:text-[#c9a84c]"
+        >
           {cta} <ArrowUpRight className="h-4 w-4" />
         </a>
       </div>

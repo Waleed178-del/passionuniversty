@@ -19,8 +19,7 @@ export const Route = createFileRoute("/reset-password")({
       { title: "Reset password | PIU Syria" },
       {
         name: "description",
-        content:
-          "Choose a new password for your Private International University portal account.",
+        content: "Choose a new password for your Private International University portal account.",
       },
       { property: "og:title", content: "Reset password | PIU Syria" },
       {

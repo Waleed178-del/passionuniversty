@@ -274,21 +274,14 @@ function ChatPanel({
           messages.map((m) => {
             const mine = m.sender_id === user?.id;
             return (
-              <div
-                key={m.id}
-                className={cn("flex flex-col", mine ? "items-end" : "items-start")}
-              >
+              <div key={m.id} className={cn("flex flex-col", mine ? "items-end" : "items-start")}>
                 <div
                   className={cn(
                     "max-w-[75%] rounded-lg px-3 py-2 text-sm",
-                    mine
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-muted text-foreground",
+                    mine ? "bg-primary text-primary-foreground" : "bg-muted text-foreground",
                   )}
                 >
-                  {!mine && (
-                    <div className="mb-0.5 text-xs opacity-80">{nameOf(m.sender_id)}</div>
-                  )}
+                  {!mine && <div className="mb-0.5 text-xs opacity-80">{nameOf(m.sender_id)}</div>}
                   <div className="whitespace-pre-wrap">{m.body}</div>
                 </div>
                 <span className="mt-0.5 text-[10px] text-muted-foreground">

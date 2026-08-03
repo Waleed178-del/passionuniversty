@@ -11,9 +11,16 @@ export const Route = createFileRoute("/faqs")({
   head: () => ({
     meta: [
       { title: "FAQs — PIU Syria & Gulf" },
-      { name: "description", content: "Frequently asked questions about admissions, fees, and registration at PIU Syria & Gulf." },
+      {
+        name: "description",
+        content:
+          "Frequently asked questions about admissions, fees, and registration at PIU Syria & Gulf.",
+      },
       { property: "og:title", content: "FAQs — PIU Syria & Gulf" },
-      { property: "og:description", content: "Answers to common questions about admission and study." },
+      {
+        property: "og:description",
+        content: "Answers to common questions about admission and study.",
+      },
     ],
   }),
 });
@@ -24,7 +31,11 @@ function FaqsPage() {
 
   return (
     <PublicShell>
-      <PublicHero eyebrow={t("piu.nav.faqs")} title={t("piu.faqs.title")} subtitle={t("piu.faqs.sub")} />
+      <PublicHero
+        eyebrow={t("piu.nav.faqs")}
+        title={t("piu.faqs.title")}
+        subtitle={t("piu.faqs.sub")}
+      />
 
       <section className="bg-white py-20 text-[#0b1226] md:py-28">
         <div className="mx-auto max-w-4xl px-6">
@@ -35,7 +46,9 @@ function FaqsPage() {
               </div>
               <div>
                 <h2 className="text-xl font-bold">{t("piu.faqs.expandedQuestion")}</h2>
-                <p className="mt-3 leading-relaxed text-[#0b1226]/80">{t("piu.faqs.expandedAnswer")}</p>
+                <p className="mt-3 leading-relaxed text-[#0b1226]/80">
+                  {t("piu.faqs.expandedAnswer")}
+                </p>
               </div>
             </div>
           </div>
@@ -43,7 +56,10 @@ function FaqsPage() {
           <h3 className="mt-12 text-lg font-bold">{t("piu.faqs.othersTitle")}</h3>
           <ul className="mt-4 space-y-2">
             {others.map((q) => (
-              <li key={q} className="flex items-center gap-3 rounded-xl bg-[#f6f4ef] px-5 py-4 text-sm text-[#0b1226]/85 ring-1 ring-black/5">
+              <li
+                key={q}
+                className="flex items-center gap-3 rounded-xl bg-[#f6f4ef] px-5 py-4 text-sm text-[#0b1226]/85 ring-1 ring-black/5"
+              >
                 <span className="h-1.5 w-1.5 rounded-full bg-[#CC0000]" />
                 {q}
               </li>
