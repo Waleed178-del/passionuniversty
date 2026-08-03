@@ -1,6 +1,8 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -13,6 +15,7 @@ import { LanguageToggle } from "@/components/layout/LanguageToggle";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import piusadLogo from "@/assets/piusad-logo.jpg.asset.json";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
+import { emailOnlySchema, signInSchema, signUpSchema } from "@/schemas/auth";
 
 export const Route = createFileRoute("/auth")({
   errorComponent: RouteError,
@@ -22,9 +25,17 @@ export const Route = createFileRoute("/auth")({
 
 type Mode = "signin" | "signup" | "forgot" | "magic";
 
+type FormValues = { fullName?: string; email: string; password?: string };
+
 /** Maps a server rate-limit rejection onto a friendly message. */
 function isRateLimited(error: unknown) {
   return error instanceof Error && /rate_limited|too many/i.test(error.message);
+}
+
+function schemaFor(mode: Mode) {
+  if (mode === "signup") return signUpSchema;
+  if (mode === "signin") return signInSchema;
+  return emailOnlySchema;
 }
 
 function AuthPage() {
@@ -32,11 +43,22 @@ function AuthPage() {
   const { user, mfaChallengeRequired } = useAuth();
   const navigate = useNavigate();
   const [mode, setMode] = useState<Mode>("signin");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [fullName, setFullName] = useState("");
-  const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState<null | "verify" | "reset" | "magic">(null);
+
+  const form = useForm<FormValues>({
+    // Resolver follows the mode, so the password rule only applies where a
+    // password is actually collected.
+    resolver: zodResolver(schemaFor(mode) as never),
+    defaultValues: { fullName: "", email: "", password: "" },
+    mode: "onSubmit",
+  });
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+    getValues,
+    clearErrors,
+  } = form;
 
   // Only leave the auth page once the session is fully assured (AAL2 when the
   // account has a factor), otherwise the MFA step-up is skippable.
@@ -44,22 +66,30 @@ function AuthPage() {
     if (user && !mfaChallengeRequired) navigate({ to: "/dashboard", replace: true });
   }, [user, mfaChallengeRequired, navigate]);
 
-  async function guard(action: "signIn" | "signUp" | "recovery" | "magicLink") {
+  function switchMode(next: Mode) {
+    clearErrors();
+    setMode(next);
+  }
+
+  /** Translates a schema message key; falls back to the raw text. */
+  const msg = (key?: string) => (key ? t(key, { defaultValue: key }) : null);
+
+  async function guard(action: "signIn" | "signUp" | "recovery" | "magicLink", email: string) {
     await guardAuthAction({ data: { action, email } });
   }
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    setLoading(true);
+  const submit = handleSubmit(async (values) => {
+    const email = values.email.trim();
+    const password = values.password ?? "";
     try {
       if (mode === "signup") {
-        await guard("signUp");
+        await guard("signUp", email);
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
             emailRedirectTo: `${window.location.origin}/auth`,
-            data: { full_name: fullName },
+            data: { full_name: values.fullName },
           },
         });
         if (error) throw error;
@@ -72,7 +102,7 @@ function AuthPage() {
           toast.success(t("auth.checkEmail"));
         }
       } else if (mode === "forgot") {
-        await guard("recovery");
+        await guard("recovery", email);
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
           redirectTo: `${window.location.origin}/reset-password`,
         });
@@ -80,7 +110,7 @@ function AuthPage() {
         setSent("reset");
         toast.success(t("auth.resetSent"));
       } else if (mode === "magic") {
-        await guard("magicLink");
+        await guard("magicLink", email);
         const { error } = await supabase.auth.signInWithOtp({
           email,
           options: { emailRedirectTo: `${window.location.origin}/auth` },
@@ -89,7 +119,7 @@ function AuthPage() {
         setSent("magic");
         toast.success(t("auth.magicSent"));
       } else {
-        await guard("signIn");
+        await guard("signIn", email);
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) {
           if (/email not confirmed/i.test(error.message)) {
@@ -105,15 +135,16 @@ function AuthPage() {
       toast.error(
         isRateLimited(err) ? t("auth.rateLimited") : (err as Error).message || t("auth.error"),
       );
-    } finally {
-      setLoading(false);
     }
-  }
+  });
+
+  const [resending, setResending] = useState(false);
 
   async function resendVerification() {
-    setLoading(true);
+    const email = getValues("email").trim();
+    setResending(true);
     try {
-      await guard("signUp");
+      await guard("signUp", email);
       const { error } = await supabase.auth.resend({
         type: "signup",
         email,
@@ -126,7 +157,7 @@ function AuthPage() {
         isRateLimited(err) ? t("auth.rateLimited") : (err as Error).message || t("auth.error"),
       );
     } finally {
-      setLoading(false);
+      setResending(false);
     }
   }
 
@@ -179,14 +210,14 @@ function AuthPage() {
                   ? t("auth.magicSent")
                   : t("auth.checkEmail")}
             </p>
-            <p className="text-xs text-muted-foreground">{email}</p>
+            <p className="text-xs text-muted-foreground">{getValues("email")}</p>
             {sent === "verify" ? (
               <Button
                 variant="outline"
                 size="sm"
                 className="w-full"
                 onClick={resendVerification}
-                disabled={loading}
+                disabled={resending}
               >
                 {t("auth.resendVerification")}
               </Button>
@@ -196,7 +227,7 @@ function AuthPage() {
               className="w-full text-center text-xs text-muted-foreground hover:text-foreground"
               onClick={() => {
                 setSent(null);
-                setMode("signin");
+                switchMode("signin");
               }}
             >
               {t("auth.backToSignIn")}
@@ -204,16 +235,18 @@ function AuthPage() {
           </div>
         ) : (
           <>
-            <form onSubmit={submit} className="space-y-3">
+            <form onSubmit={submit} className="space-y-3" noValidate>
               {mode === "signup" && (
                 <div className="space-y-1">
                   <Label htmlFor="fullName">{t("common.fullName")}</Label>
                   <Input
                     id="fullName"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    required
+                    aria-invalid={!!errors.fullName}
+                    {...register("fullName")}
                   />
+                  {errors.fullName ? (
+                    <p className="text-xs text-destructive">{msg(errors.fullName.message)}</p>
+                  ) : null}
                 </div>
               )}
               <div className="space-y-1">
@@ -221,11 +254,13 @@ function AuthPage() {
                 <Input
                   id="email"
                   type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
                   autoComplete="email"
-                  required
+                  aria-invalid={!!errors.email}
+                  {...register("email")}
                 />
+                {errors.email ? (
+                  <p className="text-xs text-destructive">{msg(errors.email.message)}</p>
+                ) : null}
               </div>
               {(mode === "signin" || mode === "signup") && (
                 <div className="space-y-1">
@@ -233,16 +268,17 @@ function AuthPage() {
                   <Input
                     id="password"
                     type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
                     autoComplete={mode === "signin" ? "current-password" : "new-password"}
-                    minLength={8}
-                    required
+                    aria-invalid={!!errors.password}
+                    {...register("password")}
                   />
+                  {errors.password ? (
+                    <p className="text-xs text-destructive">{msg(errors.password.message)}</p>
+                  ) : null}
                 </div>
               )}
-              <Button type="submit" className="w-full" disabled={loading}>
-                {loading ? t("common.loading") : t("auth.submit")}
+              <Button type="submit" className="w-full" disabled={isSubmitting}>
+                {isSubmitting ? t("common.loading") : t("auth.submit")}
               </Button>
             </form>
 
@@ -251,7 +287,7 @@ function AuthPage() {
                 <button
                   type="button"
                   className="w-full hover:text-foreground"
-                  onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
+                  onClick={() => switchMode(mode === "signin" ? "signup" : "signin")}
                 >
                   {mode === "signin" ? t("auth.toggleToSignUp") : t("auth.toggleToSignIn")}
                 </button>
@@ -260,7 +296,7 @@ function AuthPage() {
                 <button
                   type="button"
                   className="w-full hover:text-foreground"
-                  onClick={() => setMode("forgot")}
+                  onClick={() => switchMode("forgot")}
                 >
                   {t("auth.forgotLink")}
                 </button>
@@ -269,7 +305,7 @@ function AuthPage() {
                 <button
                   type="button"
                   className="w-full hover:text-foreground"
-                  onClick={() => setMode("magic")}
+                  onClick={() => switchMode("magic")}
                 >
                   {t("auth.magicLink")}
                 </button>
@@ -278,7 +314,7 @@ function AuthPage() {
                 <button
                   type="button"
                   className="w-full hover:text-foreground"
-                  onClick={() => setMode("signin")}
+                  onClick={() => switchMode("signin")}
                 >
                   {t("auth.backToSignIn")}
                 </button>
