@@ -75,12 +75,22 @@ Within module work, exam- and grade-adjacent items outrank convenience features.
 
 Net-new schemas appear here, not in a final phase, because later features are blocked on them.
 
+**Status: all four schemas are applied.** Design and API contracts:
+[docs/phase3-domain-contracts.md](docs/phase3-domain-contracts.md). Locked decisions —
+generic payment-provider abstraction (Syriatel Cash / Sham Cash pluggable, seeded inactive),
+mixed flat + per-credit billing with waivers and scholarships, absence-rate threshold for
+attendance (default 25% per offering), full prerequisite model (AND/OR groups, minimum
+grade, co-requisites, standing thresholds).
+
 | Item | Risk / value rationale | Effort | Dependencies |
 |---|---|---|---|
-| Fees / invoices / payments schema | Prerequisite; e-payments cannot start without it | M | Blocks payments UI (Phase 4) |
-| Attendance schema | Prerequisite for attendance UI and reporting | S | Blocks attendance tracking (Phase 4) |
-| Course prerequisites / curriculum schema | Prerequisite for grade weighting, plan-of-study, enrollment validation | M | Blocks Phase 2 grade book |
-| Rooms / timetable schema | Prerequisite for schedule and calendar | M | Blocks timetable UI (Phase 4) |
+| ~~Fees / invoices / payments schema~~ **done** | Prerequisite; e-payments cannot start without it | M | Unblocks payments UI (Phase 4) |
+| ~~Attendance schema~~ **done** | Prerequisite for attendance UI and reporting | S | Unblocks attendance tracking (Phase 4) |
+| ~~Course prerequisites / curriculum schema~~ **done** | Prerequisite for grade weighting, plan-of-study, enrollment validation | M | Unblocks degree audit + registration checks |
+| ~~Rooms / timetable schema~~ **done** | Prerequisite for schedule and calendar | M | Unblocks timetable UI (Phase 4) |
+| Fees / attendance / curriculum / timetable server-function layer | Schema without an API is unusable; money and eligibility writes must be transactional | L | Contracts doc §2–§5 |
+| Backfill `enrollments.offering_id` from course offerings | Attendance and timetable joins depend on offerings | S | Offerings populated |
+
 | Student detail view: profile, document checklist, status timeline | Core staff journey; `/students` is directory-only | L | — |
 | Student-initiated transcript request | Core student journey (staff-only today) | M | Requests module |
 | Staff upload of the fulfilled document back onto a request | Closes the request loop | S | — |
