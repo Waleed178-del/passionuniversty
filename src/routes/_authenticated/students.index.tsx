@@ -153,10 +153,20 @@ function StudentsPage() {
             ) : (
               filtered.map((r) => (
                 <TableRow key={r.id}>
-                  <TableCell className="font-mono text-sm">{r.student_number}</TableCell>
+                  <TableCell className="font-mono text-sm">
+                    <Link
+                      to="/students/$studentId"
+                      params={{ studentId: r.id }}
+                      className="text-primary hover:underline"
+                    >
+                      {r.student_number}
+                    </Link>
+                  </TableCell>
                   <TableCell>
-                    <div className="font-medium">{r.profiles ? pick(r.profiles) : "—"}</div>
-                    <div className="text-xs text-muted-foreground">{r.profiles?.email}</div>
+                    <Link to="/students/$studentId" params={{ studentId: r.id }} className="hover:underline">
+                      <div className="font-medium">{r.profiles ? pick(r.profiles) : "—"}</div>
+                      <div className="text-xs text-muted-foreground">{r.profiles?.email}</div>
+                    </Link>
                   </TableCell>
                   <TableCell>{r.programs ? pick(r.programs) : "—"}</TableCell>
                   <TableCell>
