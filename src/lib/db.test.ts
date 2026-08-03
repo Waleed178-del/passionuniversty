@@ -24,7 +24,16 @@ function makeBuilder() {
   const builder: Record<string, unknown> = {
     then: (onFulfilled: (v: unknown) => unknown) => Promise.resolve(result).then(onFulfilled),
   };
-  for (const method of ["insert", "update", "upsert", "delete", "select", "eq", "single", "order"]) {
+  for (const method of [
+    "insert",
+    "update",
+    "upsert",
+    "delete",
+    "select",
+    "eq",
+    "single",
+    "order",
+  ]) {
     builder[method] = (...args: unknown[]) => {
       calls.push({ method, args });
       return builder;
@@ -72,8 +81,12 @@ describe("db()", () => {
   });
 
   it("labels update, upsert and delete with the right operation", async () => {
-    await db("courses" as never).update({ credits: 3 } as never).eq("id", "c1");
-    await db("courses" as never).delete().eq("id", "c1");
+    await db("courses" as never)
+      .update({ credits: 3 } as never)
+      .eq("id", "c1");
+    await db("courses" as never)
+      .delete()
+      .eq("id", "c1");
     await db("courses" as never).upsert({ id: "c1" } as never);
     const actions = recordAudit.mock.calls.map((c) => c[0]!.data.action);
     expect(actions).toEqual(["courses.update", "courses.delete", "courses.update"]);

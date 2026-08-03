@@ -122,7 +122,9 @@ export const generateTranscript = createServerFn({ method: "POST" })
 
     const { data: rows, error: eErr } = await supabaseAdmin
       .from("enrollments")
-      .select("grade, grade_letter, courses(code,title_ar,title_en,credits), academic_terms:term_id(name_ar,name_en,start_date)")
+      .select(
+        "grade, grade_letter, courses(code,title_ar,title_en,credits), academic_terms:term_id(name_ar,name_en,start_date)",
+      )
       .eq("student_id", data.studentId);
     if (eErr) fail(ErrorCode.INTERNAL, eErr);
 

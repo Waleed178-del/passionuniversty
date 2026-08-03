@@ -12,7 +12,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { useRealtimeRefresh } from "@/hooks/useRealtimeRefresh";
 import { getStudentRecord } from "@/lib/student-record.functions";
 import { useLocaleName } from "@/lib/sis";
@@ -99,14 +106,23 @@ function StudentDetail() {
       />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label={t("sis.studentNumber")} value={<span className="font-mono">{data.student.student_number}</span>} />
+        <Stat
+          label={t("sis.studentNumber")}
+          value={<span className="font-mono">{data.student.student_number}</span>}
+        />
         <Stat
           label={t("sis.program")}
-          value={<span className="text-base">{data.student.programs ? pick(data.student.programs) : "—"}</span>}
+          value={
+            <span className="text-base">
+              {data.student.programs ? pick(data.student.programs) : "—"}
+            </span>
+          }
         />
         <Stat
           label={t("dash.gpa")}
-          value={data.academic.cumulative.gpa == null ? "—" : data.academic.cumulative.gpa.toFixed(2)}
+          value={
+            data.academic.cumulative.gpa == null ? "—" : data.academic.cumulative.gpa.toFixed(2)
+          }
         />
         <Stat label={t("dash.earnedCredits")} value={data.academic.cumulative.earnedCredits} />
       </div>
@@ -152,13 +168,19 @@ function StudentDetail() {
                     <TableBody>
                       {termRow.enrollments.map((e: any) => (
                         <TableRow key={e.id}>
-                          <TableCell className="font-mono text-sm">{e.courses?.code ?? "—"}</TableCell>
+                          <TableCell className="font-mono text-sm">
+                            {e.courses?.code ?? "—"}
+                          </TableCell>
                           <TableCell>{e.courses ? pick(e.courses) : "—"}</TableCell>
                           <TableCell>{e.courses?.credits ?? "—"}</TableCell>
-                          <TableCell>{e.computed_total == null ? "—" : Number(e.computed_total).toFixed(1)}</TableCell>
+                          <TableCell>
+                            {e.computed_total == null ? "—" : Number(e.computed_total).toFixed(1)}
+                          </TableCell>
                           <TableCell>
                             {e.final_released ? (
-                              <Badge>{e.grade_code ?? e.grade_letter ?? Number(e.grade ?? 0).toFixed(1)}</Badge>
+                              <Badge>
+                                {e.grade_code ?? e.grade_letter ?? Number(e.grade ?? 0).toFixed(1)}
+                              </Badge>
                             ) : (
                               <Badge variant="outline">{t("dash.inProgress")}</Badge>
                             )}
@@ -214,7 +236,10 @@ function StudentDetail() {
                         <div className={a.meets_threshold ? "" : "text-destructive"}>
                           {Math.round(Number(a.absence_rate) * 100)}%
                         </div>
-                        <Progress value={100 - Number(a.absence_rate) * 100} className="mt-1 h-1.5" />
+                        <Progress
+                          value={100 - Number(a.absence_rate) * 100}
+                          className="mt-1 h-1.5"
+                        />
                       </TableCell>
                     </TableRow>
                   ))}
@@ -229,7 +254,10 @@ function StudentDetail() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <Stat
               label={t("dash.outstanding")}
-              value={money(data.finance.balance?.outstanding_balance ?? 0, data.finance.balance?.currency)}
+              value={money(
+                data.finance.balance?.outstanding_balance ?? 0,
+                data.finance.balance?.currency,
+              )}
             />
             <Stat
               label={t("studentDetail.paid")}
@@ -237,7 +265,10 @@ function StudentDetail() {
             />
             <Stat
               label={t("studentDetail.credit")}
-              value={money(data.finance.balance?.credit_amount ?? 0, data.finance.balance?.currency)}
+              value={money(
+                data.finance.balance?.credit_amount ?? 0,
+                data.finance.balance?.currency,
+              )}
             />
           </div>
 
@@ -264,7 +295,9 @@ function StudentDetail() {
                       <TableRow key={inv.id}>
                         <TableCell className="font-mono text-sm">{inv.invoice_number}</TableCell>
                         <TableCell>
-                          <Badge variant={inv.status === "paid" ? "default" : "outline"}>{inv.status}</Badge>
+                          <Badge variant={inv.status === "paid" ? "default" : "outline"}>
+                            {inv.status}
+                          </Badge>
                         </TableCell>
                         <TableCell>{money(inv.total_amount, inv.currency)}</TableCell>
                         <TableCell>{money(inv.paid_amount, inv.currency)}</TableCell>
@@ -313,9 +346,13 @@ function StudentDetail() {
                 <div className="space-y-1">
                   <div className="flex gap-2">
                     <Badge variant="outline">{t(`admissionStatus.${data.admission.status}`)}</Badge>
-                    <span className="text-muted-foreground">{date(data.admission.decision_date)}</span>
+                    <span className="text-muted-foreground">
+                      {date(data.admission.decision_date)}
+                    </span>
                   </div>
-                  {data.admission.notes && <p className="whitespace-pre-wrap">{data.admission.notes}</p>}
+                  {data.admission.notes && (
+                    <p className="whitespace-pre-wrap">{data.admission.notes}</p>
+                  )}
                 </div>
               ) : (
                 <p className="text-muted-foreground">{t("dash.nothingHere")}</p>
@@ -341,7 +378,11 @@ function StudentDetail() {
                   {data.requests.map((r: any) => (
                     <TableRow key={r.id}>
                       <TableCell>
-                        <Link to="/requests" search={{ request: r.id }} className="text-primary hover:underline">
+                        <Link
+                          to="/requests"
+                          search={{ request: r.id }}
+                          className="text-primary hover:underline"
+                        >
                           {r.title}
                         </Link>
                       </TableCell>
@@ -372,7 +413,9 @@ function StudentDetail() {
               <Field label={t("studentDetail.enrolledAt")} value={date(data.student.enrolled_at)} />
               <Field
                 label={t("sis.faculty")}
-                value={data.student.programs?.faculties ? pick(data.student.programs.faculties) : null}
+                value={
+                  data.student.programs?.faculties ? pick(data.student.programs.faculties) : null
+                }
               />
             </CardContent>
           </Card>

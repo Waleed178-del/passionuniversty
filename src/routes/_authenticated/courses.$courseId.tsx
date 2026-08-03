@@ -2,14 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import {
-  ArrowLeft,
-  ClipboardList,
-  FileText,
-  GraduationCap,
-  Users,
-  Video,
-} from "lucide-react";
+import { ArrowLeft, ClipboardList, FileText, GraduationCap, Users, Video } from "lucide-react";
 import { getCourseOverview } from "@/lib/courses.functions";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Badge } from "@/components/ui/badge";
@@ -75,16 +68,20 @@ function CourseDetailPage() {
   }
 
   if (error || !data) {
-    return (
-      <EmptyState
-        title={t("course.notFound")}
-        description={t("course.notFoundHint")}
-      />
-    );
+    return <EmptyState title={t("course.notFound")} description={t("course.notFoundHint")} />;
   }
 
-  const { course, term, instructors, enrollmentCount, viewer, lessons, assignments, exams, grades } =
-    data;
+  const {
+    course,
+    term,
+    instructors,
+    enrollmentCount,
+    viewer,
+    lessons,
+    assignments,
+    exams,
+    grades,
+  } = data;
   const canSeeGrades = viewer.isEnrolled && grades.enrollment;
 
   const units = Array.from(new Set(lessons.map((l: any) => l.unit ?? "—")));
@@ -175,7 +172,9 @@ function CourseDetailPage() {
               ) : (
                 instructors.map((p: any) => (
                   <div key={p.id} className="flex items-center justify-between text-sm">
-                    <span>{isAr ? p.full_name_ar || p.full_name_en : p.full_name_en || p.full_name_ar}</span>
+                    <span>
+                      {isAr ? p.full_name_ar || p.full_name_en : p.full_name_en || p.full_name_ar}
+                    </span>
                     <span className="text-muted-foreground">{p.email}</span>
                   </div>
                 ))
@@ -186,15 +185,14 @@ function CourseDetailPage() {
 
         <TabsContent value="content" className="space-y-4">
           {lessons.length === 0 ? (
-            <EmptyState
-              title={t("course.noContent")}
-              description={t("course.noContentHint")}
-            />
+            <EmptyState title={t("course.noContent")} description={t("course.noContentHint")} />
           ) : (
             units.map((unit) => (
               <Card key={String(unit)}>
                 <CardHeader>
-                  <CardTitle className="text-base">{String(unit || t("course.generalUnit"))}</CardTitle>
+                  <CardTitle className="text-base">
+                    {String(unit || t("course.generalUnit"))}
+                  </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
                   {lessons
@@ -311,7 +309,9 @@ function CourseDetailPage() {
                     <TableRow key={e.id}>
                       <TableCell>{pickText(e)}</TableCell>
                       <TableCell>{fmt(e.starts_at)}</TableCell>
-                      <TableCell>{e.duration_minutes} {t("exams.minutes")}</TableCell>
+                      <TableCell>
+                        {e.duration_minutes} {t("exams.minutes")}
+                      </TableCell>
                       <TableCell>
                         <Badge variant={e.window_open ? "default" : "outline"}>
                           {e.window_open ? t("course.examOpen") : t("course.examClosed")}

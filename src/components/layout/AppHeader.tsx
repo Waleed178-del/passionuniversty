@@ -29,7 +29,6 @@ export function AppHeader() {
       <SidebarTrigger />
       <GlobalSearch />
       <div className="flex flex-1 items-center justify-end gap-2">
-
         {user ? (
           <span className="hidden text-xs text-muted-foreground sm:inline">
             {user.email}
@@ -44,7 +43,12 @@ export function AppHeader() {
         <LanguageToggle />
         <ThemeToggle />
         {user ? (
-          <Button variant="ghost" size="icon" onClick={handleSignOut} aria-label={t("common.signOut")}>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={handleSignOut}
+            aria-label={t("common.signOut")}
+          >
             <LogOut className="h-4 w-4" />
           </Button>
         ) : null}

@@ -200,7 +200,11 @@ function CoursesPage() {
                     </Link>
                   </TableCell>
                   <TableCell>
-                    <Link to="/courses/$courseId" params={{ courseId: c.id }} className="hover:underline">
+                    <Link
+                      to="/courses/$courseId"
+                      params={{ courseId: c.id }}
+                      className="hover:underline"
+                    >
                       {pick(c)}
                     </Link>
                   </TableCell>

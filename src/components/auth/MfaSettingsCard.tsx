@@ -20,7 +20,9 @@ export function MfaSettingsCard() {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const { refreshMfaState } = useAuth();
-  const [enrolling, setEnrolling] = useState<{ id: string; qr: string; secret: string } | null>(null);
+  const [enrolling, setEnrolling] = useState<{ id: string; qr: string; secret: string } | null>(
+    null,
+  );
   const [code, setCode] = useState("");
   const [codes, setCodes] = useState<string[] | null>(null);
 
@@ -115,14 +117,23 @@ export function MfaSettingsCard() {
       <div className="flex items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2 text-sm font-medium">
-            {enabled ? <ShieldCheck className="h-4 w-4 text-primary" /> : <ShieldOff className="h-4 w-4 text-muted-foreground" />}
+            {enabled ? (
+              <ShieldCheck className="h-4 w-4 text-primary" />
+            ) : (
+              <ShieldOff className="h-4 w-4 text-muted-foreground" />
+            )}
             {t("settings.mfa")}
             {enabled ? <Badge variant="default">{t("settings.active")}</Badge> : null}
           </div>
           <p className="mt-1 text-xs text-muted-foreground">{t("mfa.hint")}</p>
         </div>
         {isLoading ? null : enabled ? (
-          <Button variant="outline" size="sm" onClick={() => disable.mutate()} disabled={disable.isPending}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => disable.mutate()}
+            disabled={disable.isPending}
+          >
             {t("mfa.disable")}
           </Button>
         ) : (
@@ -152,10 +163,21 @@ export function MfaSettingsCard() {
             />
           </div>
           <div className="flex gap-2">
-            <Button size="sm" onClick={() => confirmEnroll.mutate()} disabled={code.length < 6 || confirmEnroll.isPending}>
+            <Button
+              size="sm"
+              onClick={() => confirmEnroll.mutate()}
+              disabled={code.length < 6 || confirmEnroll.isPending}
+            >
               {t("mfa.verify")}
             </Button>
-            <Button size="sm" variant="ghost" onClick={() => { setEnrolling(null); setCode(""); }}>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                setEnrolling(null);
+                setCode("");
+              }}
+            >
               {t("common.cancel")}
             </Button>
           </div>
@@ -167,7 +189,9 @@ export function MfaSettingsCard() {
           <p className="text-xs font-medium">{t("mfa.recoveryTitle")}</p>
           <p className="text-xs text-muted-foreground">{t("mfa.recoveryHint")}</p>
           <div className="grid grid-cols-2 gap-1 font-mono text-xs">
-            {codes.map((c) => <span key={c}>{c}</span>)}
+            {codes.map((c) => (
+              <span key={c}>{c}</span>
+            ))}
           </div>
           <Button
             size="sm"
@@ -182,7 +206,12 @@ export function MfaSettingsCard() {
           </Button>
         </div>
       ) : enabled ? (
-        <Button size="sm" variant="ghost" onClick={() => regenerate.mutate()} disabled={regenerate.isPending}>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => regenerate.mutate()}
+          disabled={regenerate.isPending}
+        >
           {t("mfa.regenerate")}
         </Button>
       ) : null}

@@ -93,7 +93,6 @@ type StudentEnrollmentRow = {
 };
 
 function StudentView() {
-
   const { t } = useTranslation();
   const pick = useLocaleName();
   const { data: studentId } = useStudentId();

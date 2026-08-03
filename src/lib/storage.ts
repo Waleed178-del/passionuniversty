@@ -8,7 +8,6 @@ export const AVATAR_BUCKET = "avatars";
 /** Assignment submissions: owner + graders only. */
 export const SUBMISSION_BUCKET = "submissions";
 
-
 /** Server-enforced ceiling; also checked in the browser for fast feedback. */
 export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
 
@@ -29,7 +28,6 @@ export const ALLOWED_UPLOAD_MIME = [
 export function isAllowedUploadType(type: string): boolean {
   return ALLOWED_UPLOAD_MIME.includes(type);
 }
-
 
 const REF = "::";
 
@@ -57,11 +55,7 @@ function sanitize(name: string) {
  * Every upload surface in the app goes through here, so the server-side upload
  * allowance (file count + total bytes per user) is enforced exactly once.
  */
-export async function uploadFile(
-  bucket: string,
-  file: File,
-  folder: string,
-): Promise<string> {
+export async function uploadFile(bucket: string, file: File, folder: string): Promise<string> {
   if (file.size > MAX_UPLOAD_BYTES) {
     throw new Error("FILE_TOO_LARGE");
   }
@@ -100,7 +94,6 @@ export async function deleteStoredFile(value: string): Promise<void> {
   if (!ref) return;
   await supabase.storage.from(ref.bucket).remove([ref.path]);
 }
-
 
 /** Resolves a stored value (storage ref or plain URL) into an openable URL. */
 export async function resolveFileUrl(value: string): Promise<string | null> {

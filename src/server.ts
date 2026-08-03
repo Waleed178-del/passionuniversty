@@ -71,7 +71,11 @@ function applyPublicCacheHeaders(request: Request, response: Response): Response
     headers.set("cache-control", "public, s-maxage=300, stale-while-revalidate=3600");
     headers.set("vary", "Accept-Language, Cookie");
   }
-  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
 }
 
 // Kept intentionally permissive for inline SSR hydration scripts and styles.
@@ -107,7 +111,6 @@ function applySecurityHeaders(response: Response): Response {
     headers,
   });
 }
-
 
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {

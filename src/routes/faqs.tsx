@@ -47,19 +47,19 @@ function FaqsPage() {
               <RichText className="text-base leading-relaxed text-[#0b1226]/85" value={cms.body} />
             </div>
           ) : (
-          <div className="rounded-2xl bg-[#f6f4ef] p-8 ring-1 ring-black/5">
-            <div className="flex items-start gap-4">
-              <div className="mt-1 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-[#003366] text-white">
-                <HelpCircle className="h-5 w-5" />
-              </div>
-              <div>
-                <h2 className="text-xl font-bold">{t("piu.faqs.expandedQuestion")}</h2>
-                <p className="mt-3 leading-relaxed text-[#0b1226]/80">
-                  {t("piu.faqs.expandedAnswer")}
-                </p>
+            <div className="rounded-2xl bg-[#f6f4ef] p-8 ring-1 ring-black/5">
+              <div className="flex items-start gap-4">
+                <div className="mt-1 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-[#003366] text-white">
+                  <HelpCircle className="h-5 w-5" />
+                </div>
+                <div>
+                  <h2 className="text-xl font-bold">{t("piu.faqs.expandedQuestion")}</h2>
+                  <p className="mt-3 leading-relaxed text-[#0b1226]/80">
+                    {t("piu.faqs.expandedAnswer")}
+                  </p>
+                </div>
               </div>
             </div>
-          </div>
           )}
 
           <h3 className="mt-12 text-lg font-bold">{t("piu.faqs.othersTitle")}</h3>

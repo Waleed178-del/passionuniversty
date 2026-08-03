@@ -19,9 +19,7 @@ export function RouteError({ error }: { error?: unknown }) {
         <AlertTriangle className="h-6 w-6" />
       </div>
       <h2 className="text-lg font-semibold text-foreground">{t("errors.routeTitle")}</h2>
-      <p className="mt-2 max-w-md text-sm text-muted-foreground">
-        {describe(error, t)}
-      </p>
+      <p className="mt-2 max-w-md text-sm text-muted-foreground">{describe(error, t)}</p>
       <Button
         variant="outline"
         className="mt-6"

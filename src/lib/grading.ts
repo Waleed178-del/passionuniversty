@@ -58,7 +58,10 @@ export function countsTowardGpa(code: string | null | undefined): boolean {
 }
 
 /** P earns the credit toward the degree; I / NC / AU do not. */
-export function earnsCredit(code: string | null | undefined, numericGrade?: number | null): boolean {
+export function earnsCredit(
+  code: string | null | undefined,
+  numericGrade?: number | null,
+): boolean {
   if (isSpecialCode(code)) return code === "P";
   return typeof numericGrade === "number" && numericGrade >= 50;
 }

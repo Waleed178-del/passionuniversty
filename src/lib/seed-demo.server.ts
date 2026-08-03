@@ -20,7 +20,16 @@ const TERM_PAST = "11111111-1111-4111-8111-000000000001";
 const TERM_ACTIVE = "11111111-1111-4111-8111-000000000002";
 
 const DEMO_COURSE_CODES = [
-  "CS101", "CS102", "CS201", "CS202", "CS210", "CS301", "DS101", "DS201", "SEC101", "AI101",
+  "CS101",
+  "CS102",
+  "CS201",
+  "CS202",
+  "CS210",
+  "CS301",
+  "DS101",
+  "DS201",
+  "SEC101",
+  "AI101",
 ];
 
 const ROOMS = [
@@ -64,9 +73,19 @@ const STUDENT_NAMES: Array<[string, string]> = [
 const STAFF_ACCOUNTS = [
   { key: "teacher1", ar: "د. سليم حداد", en: "Dr. Salim Haddad", roles: ["teacher"] },
   { key: "teacher2", ar: "د. هالة عيسى", en: "Dr. Hala Issa", roles: ["teacher"] },
-  { key: "registrar", ar: "أمين السجلات", en: "Maha Fares (Registrar)", roles: ["staff", "registrar"] },
+  {
+    key: "registrar",
+    ar: "أمين السجلات",
+    en: "Maha Fares (Registrar)",
+    roles: ["staff", "registrar"],
+  },
   { key: "dean", ar: "عميد الكلية", en: "Prof. Nabil Aziz (Dean)", roles: ["staff", "dean"] },
-  { key: "depthead", ar: "رئيس القسم", en: "Dr. Rami Sleiman (Dept. Head)", roles: ["staff", "department_head"] },
+  {
+    key: "depthead",
+    ar: "رئيس القسم",
+    en: "Dr. Rami Sleiman (Dept. Head)",
+    roles: ["staff", "department_head"],
+  },
 ];
 
 type Admin = {
@@ -93,9 +112,7 @@ async function ensureUser(admin: Admin, email: string, nameAr: string, nameEn: s
 
 export async function seedDemoData(admin: Admin) {
   // ---- guard: already seeded? ----
-  const { count } = await admin
-    .from("students")
-    .select("id", { count: "exact", head: true });
+  const { count } = await admin.from("students").select("id", { count: "exact", head: true });
   if ((count ?? 0) > 0) {
     return { seeded: false, reason: "students_already_exist", students: count ?? 0 };
   }
@@ -105,7 +122,8 @@ export async function seedDemoData(admin: Admin) {
     .select("id, code, credits, program_id")
     .in("code", DEMO_COURSE_CODES)
     .order("code");
-  if (!courses?.length) throw new Error("demo courses are missing; run the scaffolding migration first");
+  if (!courses?.length)
+    throw new Error("demo courses are missing; run the scaffolding migration first");
 
   const { data: offerings } = await admin
     .from("course_offerings")
@@ -129,24 +147,38 @@ export async function seedDemoData(admin: Admin) {
 
   // dean + department head are scoped to the computing faculty / systems program
   const csProgram = courses[0].program_id;
-  const { data: prog } = await admin.from("programs").select("faculty_id").eq("id", csProgram).maybeSingle();
+  const { data: prog } = await admin
+    .from("programs")
+    .select("faculty_id")
+    .eq("id", csProgram)
+    .maybeSingle();
   if (prog?.faculty_id) {
-    await admin.from("user_roles").update({ scope_faculty_id: prog.faculty_id })
-      .eq("user_id", staffIds.dean).eq("role", "dean");
+    await admin
+      .from("user_roles")
+      .update({ scope_faculty_id: prog.faculty_id })
+      .eq("user_id", staffIds.dean)
+      .eq("role", "dean");
   }
-  await admin.from("user_roles").update({ scope_program_id: csProgram })
-    .eq("user_id", staffIds.depthead).eq("role", "department_head");
+  await admin
+    .from("user_roles")
+    .update({ scope_program_id: csProgram })
+    .eq("user_id", staffIds.depthead)
+    .eq("role", "department_head");
 
   // ---- instructor assignments ----
   const teachers = [staffIds.teacher1, staffIds.teacher2];
   for (const [i, c] of courses.entries()) {
     const teacher = teachers[i % 2];
     for (const termId of [TERM_PAST, TERM_ACTIVE]) {
-      await admin.from("course_instructors").insert({ course_id: c.id, teacher_id: teacher, term_id: termId });
+      await admin
+        .from("course_instructors")
+        .insert({ course_id: c.id, teacher_id: teacher, term_id: termId });
       const off = offeringFor(c.id, termId);
       if (off) {
         await admin.from("instructor_assignments").insert({
-          offering_id: off.id, instructor_id: teacher, is_primary: true,
+          offering_id: off.id,
+          instructor_id: teacher,
+          is_primary: true,
         });
       }
     }
@@ -154,12 +186,21 @@ export async function seedDemoData(admin: Admin) {
 
   // ---- students ----
   const rand = rng(20260803);
-  const students: Array<{ id: string; userId: string; nameEn: string; number: string; programId: string }> = [];
+  const students: Array<{
+    id: string;
+    userId: string;
+    nameEn: string;
+    number: string;
+    programId: string;
+  }> = [];
 
   for (const [i, [nameAr, nameEn]] of STUDENT_NAMES.entries()) {
     const email = `student${String(i + 1).padStart(2, "0")}@${DEMO_DOMAIN}`;
     const userId = await ensureUser(admin, email, nameAr, nameEn);
-    await admin.from("profiles").update({ full_name_ar: nameAr, full_name_en: nameEn, locale: "ar" }).eq("id", userId);
+    await admin
+      .from("profiles")
+      .update({ full_name_ar: nameAr, full_name_en: nameEn, locale: "ar" })
+      .eq("id", userId);
 
     const programId = courses[i % courses.length].program_id;
     const number = `2026${String(1001 + i)}`;
@@ -265,17 +306,24 @@ export async function seedDemoData(admin: Admin) {
     for (const [si, studentId] of roster.entries()) {
       // two students per course are deliberately pushed past the absence threshold
       const chronic = si < 2;
-      let attended = 0, absences = 0, late = 0, excused = 0;
+      let attended = 0,
+        absences = 0,
+        late = 0,
+        excused = 0;
       const rows: any[] = [];
       for (const sessionId of sessionIds) {
         const roll = rand();
         let status: string;
         if (chronic) status = roll < 0.45 ? "absent" : roll < 0.6 ? "late" : "present";
-        else status = roll < 0.06 ? "absent" : roll < 0.12 ? "late" : roll < 0.15 ? "excused" : "present";
+        else
+          status =
+            roll < 0.06 ? "absent" : roll < 0.12 ? "late" : roll < 0.15 ? "excused" : "present";
 
         if (status === "present") attended++;
-        else if (status === "late") { attended++; late++; }
-        else if (status === "excused") excused++;
+        else if (status === "late") {
+          attended++;
+          late++;
+        } else if (status === "excused") excused++;
         else absences++;
 
         rows.push({
@@ -363,16 +411,26 @@ export async function seedDemoData(admin: Admin) {
     });
     for (const f of FLAT) {
       lines.push({
-        invoice_id: inv.id, category: f.category,
-        description_ar: f.ar, description_en: f.en,
-        quantity: 1, unit_amount: f.amount, amount: f.amount, is_credit: false,
+        invoice_id: inv.id,
+        category: f.category,
+        description_ar: f.ar,
+        description_en: f.en,
+        quantity: 1,
+        unit_amount: f.amount,
+        amount: f.amount,
+        is_credit: false,
       });
     }
     if (discount > 0) {
       lines.push({
-        invoice_id: inv.id, category: "scholarship",
-        description_ar: "منحة تفوق (25%)", description_en: "Merit scholarship (25%)",
-        quantity: 1, unit_amount: discount, amount: discount, is_credit: true,
+        invoice_id: inv.id,
+        category: "scholarship",
+        description_ar: "منحة تفوق (25%)",
+        description_en: "Merit scholarship (25%)",
+        quantity: 1,
+        unit_amount: discount,
+        amount: discount,
+        is_credit: true,
       });
     }
     await admin.from("invoice_line_items").insert(lines);
@@ -425,20 +483,86 @@ export async function seedDemoData(admin: Admin) {
     (stageDefs ?? []).find((d: any) => d.request_type === type && d.position === 1);
 
   const approverFor = (role: string) =>
-    role === "teacher" ? staffIds.teacher1
-      : role === "dean" ? staffIds.dean
-      : role === "registrar" || role === "staff" ? staffIds.registrar
-      : null;
+    role === "teacher"
+      ? staffIds.teacher1
+      : role === "dean"
+        ? staffIds.dean
+        : role === "registrar" || role === "staff"
+          ? staffIds.registrar
+          : null;
 
-  const REQUESTS: Array<{ type: string; title: string; desc: string; stageKey: string; status: string; daysAgo: number }> = [
-    { type: "document", title: "Transcript request", desc: "Official transcript for a scholarship application.", stageKey: "registrar_review", status: "open", daysAgo: 1 },
-    { type: "document", title: "Enrolment certificate", desc: "Certificate confirming current enrolment.", stageKey: "fulfilment", status: "in_review", daysAgo: 6 },
-    { type: "document", title: "Grade statement", desc: "Detailed grade statement for the past term.", stageKey: "collection", status: "in_review", daysAgo: 12 },
-    { type: "grade_objection", title: "Objection — CS201 final grade", desc: "Requesting a review of the final exam marking.", stageKey: "teacher_review", status: "open", daysAgo: 9 },
-    { type: "grade_objection", title: "Objection — CS102 coursework", desc: "Coursework mark appears to omit one assignment.", stageKey: "registrar_review", status: "in_review", daysAgo: 3 },
-    { type: "scholarship", title: "Merit scholarship application", desc: "Applying for the merit scholarship for Spring 2026.", stageKey: "dean_review", status: "in_review", daysAgo: 4 },
-    { type: "scholarship", title: "Financial hardship support", desc: "Requesting partial tuition support.", stageKey: "registrar_review", status: "open", daysAgo: 8 },
-    { type: "grievance", title: "Classroom accessibility", desc: "Lab L201 is difficult to access.", stageKey: "registrar_review", status: "open", daysAgo: 2 },
+  const REQUESTS: Array<{
+    type: string;
+    title: string;
+    desc: string;
+    stageKey: string;
+    status: string;
+    daysAgo: number;
+  }> = [
+    {
+      type: "document",
+      title: "Transcript request",
+      desc: "Official transcript for a scholarship application.",
+      stageKey: "registrar_review",
+      status: "open",
+      daysAgo: 1,
+    },
+    {
+      type: "document",
+      title: "Enrolment certificate",
+      desc: "Certificate confirming current enrolment.",
+      stageKey: "fulfilment",
+      status: "in_review",
+      daysAgo: 6,
+    },
+    {
+      type: "document",
+      title: "Grade statement",
+      desc: "Detailed grade statement for the past term.",
+      stageKey: "collection",
+      status: "in_review",
+      daysAgo: 12,
+    },
+    {
+      type: "grade_objection",
+      title: "Objection — CS201 final grade",
+      desc: "Requesting a review of the final exam marking.",
+      stageKey: "teacher_review",
+      status: "open",
+      daysAgo: 9,
+    },
+    {
+      type: "grade_objection",
+      title: "Objection — CS102 coursework",
+      desc: "Coursework mark appears to omit one assignment.",
+      stageKey: "registrar_review",
+      status: "in_review",
+      daysAgo: 3,
+    },
+    {
+      type: "scholarship",
+      title: "Merit scholarship application",
+      desc: "Applying for the merit scholarship for Spring 2026.",
+      stageKey: "dean_review",
+      status: "in_review",
+      daysAgo: 4,
+    },
+    {
+      type: "scholarship",
+      title: "Financial hardship support",
+      desc: "Requesting partial tuition support.",
+      stageKey: "registrar_review",
+      status: "open",
+      daysAgo: 8,
+    },
+    {
+      type: "grievance",
+      title: "Classroom accessibility",
+      desc: "Lab L201 is difficult to access.",
+      stageKey: "registrar_review",
+      status: "open",
+      daysAgo: 2,
+    },
   ];
 
   for (const [i, r] of REQUESTS.entries()) {
@@ -469,12 +593,19 @@ export async function seedDemoData(admin: Admin) {
     if (reqErr) throw reqErr;
 
     // walk the history up to the current stage so timelines are populated
-    const history: any[] = [{
-      request_id: req.id, stage: chain[0].stage_key, actor_id: s.userId,
-      action: "submitted", note: "Request submitted by the student.",
-      from_stage: null, to_stage: chain[0].stage_key, decision: null,
-      created_at: created.toISOString(),
-    }];
+    const history: any[] = [
+      {
+        request_id: req.id,
+        stage: chain[0].stage_key,
+        actor_id: s.userId,
+        action: "submitted",
+        note: "Request submitted by the student.",
+        from_stage: null,
+        to_stage: chain[0].stage_key,
+        decision: null,
+        created_at: created.toISOString(),
+      },
+    ];
     for (let k = 0; k < chain.length; k++) {
       if (chain[k].stage_key === target.stage_key) break;
       history.push({

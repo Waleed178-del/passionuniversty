@@ -24,8 +24,21 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -70,9 +83,23 @@ type RequestRow = {
 };
 
 type CourseRow = { id: string; code: string; title_ar: string; title_en: string };
-type Assignee = { id: string; roles: string[]; profile: { full_name_ar: string | null; full_name_en: string | null; email: string | null } | null };
+type Assignee = {
+  id: string;
+  roles: string[];
+  profile: {
+    full_name_ar: string | null;
+    full_name_en: string | null;
+    email: string | null;
+  } | null;
+};
 
-const REQUEST_TYPES: RequestType[] = ["document", "grade_objection", "grievance", "scholarship", "other"];
+const REQUEST_TYPES: RequestType[] = [
+  "document",
+  "grade_objection",
+  "grievance",
+  "scholarship",
+  "other",
+];
 const STATUSES: RequestStatus[] = ["open", "in_review", "approved", "rejected", "closed"];
 
 function statusVariant(s: RequestStatus): "default" | "secondary" | "destructive" | "outline" {
@@ -95,7 +122,14 @@ function useWorkflow() {
 
 function RequestsPage() {
   const { hasAnyRole } = useAuth();
-  const isStaff = hasAnyRole(["staff", "super_admin", "registrar", "dean", "department_head", "teacher"]);
+  const isStaff = hasAnyRole([
+    "staff",
+    "super_admin",
+    "registrar",
+    "dean",
+    "department_head",
+    "teacher",
+  ]);
   return isStaff ? <StaffQueue /> : <StudentRequests />;
 }
 
@@ -169,9 +203,13 @@ function StudentRequests() {
                   <TableRow key={r.id}>
                     <TableCell className="font-medium">{r.title}</TableCell>
                     <TableCell>{t(`requestType.${r.type}`)}</TableCell>
-                    <TableCell className="text-xs text-muted-foreground">{r.current_stage}</TableCell>
+                    <TableCell className="text-xs text-muted-foreground">
+                      {r.current_stage}
+                    </TableCell>
                     <TableCell>
-                      <Badge variant={statusVariant(r.status)}>{t(`requestStatus.${r.status}`)}</Badge>
+                      <Badge variant={statusVariant(r.status)}>
+                        {t(`requestStatus.${r.status}`)}
+                      </Badge>
                     </TableCell>
                     <TableCell>{new Date(r.created_at).toLocaleDateString()}</TableCell>
                     <TableCell>
@@ -214,7 +252,10 @@ function NewRequestDialog({ onClose }: { onClose: () => void }) {
   const { data: courses = [] } = useQuery({
     queryKey: ["courses-picker"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("courses").select("id, code, title_ar, title_en").order("code");
+      const { data, error } = await supabase
+        .from("courses")
+        .select("id, code, title_ar, title_en")
+        .order("code");
       if (error) throw error;
       return data as CourseRow[];
     },
@@ -298,7 +339,10 @@ function NewRequestDialog({ onClose }: { onClose: () => void }) {
         </div>
       </div>
       <DialogFooter>
-        <Button onClick={() => submit.mutate()} disabled={title.trim().length < 3 || submit.isPending}>
+        <Button
+          onClick={() => submit.mutate()}
+          disabled={title.trim().length < 3 || submit.isPending}
+        >
           {t("requests.submit")}
         </Button>
       </DialogFooter>
@@ -392,7 +436,10 @@ function StaffQueue() {
       <div className="flex flex-wrap items-end gap-3">
         <div className="w-48">
           <Label>{t("requests.status")}</Label>
-          <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as typeof statusFilter)}>
+          <Select
+            value={statusFilter}
+            onValueChange={(v) => setStatusFilter(v as typeof statusFilter)}
+          >
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
@@ -446,7 +493,9 @@ function StaffQueue() {
               </TableHeader>
               <TableBody>
                 {rows.map((r) => {
-                  const def = defs.find((d) => d.request_type === r.type && d.stage_key === r.current_stage);
+                  const def = defs.find(
+                    (d) => d.request_type === r.type && d.stage_key === r.current_stage,
+                  );
                   const overdue = r.due_at && new Date(r.due_at).getTime() < nowMs;
                   return (
                     <TableRow key={r.id}>
@@ -454,7 +503,9 @@ function StaffQueue() {
                       <TableCell>{t(`requestType.${r.type}`)}</TableCell>
                       <TableCell>{nameOf(r.requester_id)}</TableCell>
                       <TableCell className="text-sm">
-                        {def ? pick({ name_ar: def.label_ar, name_en: def.label_en }) : r.current_stage}
+                        {def
+                          ? pick({ name_ar: def.label_ar, name_en: def.label_en })
+                          : r.current_stage}
                       </TableCell>
                       <TableCell className="text-sm">{nameOf(r.assigned_to)}</TableCell>
                       <TableCell className={overdue ? "text-sm text-destructive" : "text-sm"}>
@@ -462,7 +513,9 @@ function StaffQueue() {
                         {overdue ? ` · ${t("requests.overdue")}` : ""}
                       </TableCell>
                       <TableCell>
-                        <Badge variant={statusVariant(r.status)}>{t(`requestStatus.${r.status}`)}</Badge>
+                        <Badge variant={statusVariant(r.status)}>
+                          {t(`requestStatus.${r.status}`)}
+                        </Badge>
                       </TableCell>
                       <TableCell>
                         <Button
@@ -532,9 +585,12 @@ function RequestDetailsDialog({ request }: { request: RequestRow }) {
   });
 
   const roles = workflow.data?.roles ?? [];
-  const chain = (workflow.data?.stageDefinitions ?? []).filter((d) => d.request_type === request.type);
+  const chain = (workflow.data?.stageDefinitions ?? []).filter(
+    (d) => d.request_type === request.type,
+  );
   const currentDef = chain.find((d) => d.stage_key === request.current_stage);
-  const isFinal = request.status === "approved" || request.status === "rejected" || request.status === "closed";
+  const isFinal =
+    request.status === "approved" || request.status === "rejected" || request.status === "closed";
   const canDecide = !isFinal && canActOnStage(roles, currentDef);
   const canAssign = ["registrar", "super_admin", "staff"].some((r) => roles.includes(r));
   const assignees = workflow.data?.assignees ?? [];
@@ -580,9 +636,13 @@ function RequestDetailsDialog({ request }: { request: RequestRow }) {
       <div className="space-y-4">
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <Badge variant="outline">{t(`requestType.${request.type}`)}</Badge>
-          <Badge variant={statusVariant(request.status)}>{t(`requestStatus.${request.status}`)}</Badge>
+          <Badge variant={statusVariant(request.status)}>
+            {t(`requestStatus.${request.status}`)}
+          </Badge>
           {currentDef && (
-            <Badge variant="secondary">{pick({ name_ar: currentDef.label_ar, name_en: currentDef.label_en })}</Badge>
+            <Badge variant="secondary">
+              {pick({ name_ar: currentDef.label_ar, name_en: currentDef.label_en })}
+            </Badge>
           )}
           {request.due_at && (
             <span className="text-muted-foreground">
@@ -623,14 +683,21 @@ function RequestDetailsDialog({ request }: { request: RequestRow }) {
                     <SelectContent>
                       {assignees.map((a) => (
                         <SelectItem key={a.id} value={a.id}>
-                          {(a.profile ? pick(a.profile) : "") || a.profile?.email || a.id.slice(0, 8)} ·{" "}
-                          {a.roles.map((r) => t(`roles.${r}`)).join(", ")}
+                          {(a.profile ? pick(a.profile) : "") ||
+                            a.profile?.email ||
+                            a.id.slice(0, 8)}{" "}
+                          · {a.roles.map((r) => t(`roles.${r}`)).join(", ")}
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 </div>
-                <Button size="sm" variant="secondary" onClick={() => assign.mutate()} disabled={assign.isPending}>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => assign.mutate()}
+                  disabled={assign.isPending}
+                >
                   {t("requests.assign")}
                 </Button>
               </div>
@@ -638,13 +705,20 @@ function RequestDetailsDialog({ request }: { request: RequestRow }) {
 
             <div>
               <Label>{t("requests.note")}</Label>
-              <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={2000} />
+              <Textarea
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                rows={2}
+                maxLength={2000}
+              />
             </div>
 
             {canDecide ? (
               <div className="flex flex-wrap gap-2">
                 <Button size="sm" onClick={() => act.mutate("approve")} disabled={act.isPending}>
-                  {currentDef?.is_terminal ? t("requests.finalApprove") : t("requests.approveAdvance")}
+                  {currentDef?.is_terminal
+                    ? t("requests.finalApprove")
+                    : t("requests.approveAdvance")}
                 </Button>
                 <Button
                   size="sm"
@@ -654,10 +728,20 @@ function RequestDetailsDialog({ request }: { request: RequestRow }) {
                 >
                   {t("requests.reject")}
                 </Button>
-                <Button size="sm" variant="outline" onClick={() => act.mutate("return")} disabled={act.isPending}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => act.mutate("return")}
+                  disabled={act.isPending}
+                >
                   {t("requests.returnBack")}
                 </Button>
-                <Button size="sm" variant="ghost" onClick={() => act.mutate("comment")} disabled={act.isPending}>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => act.mutate("comment")}
+                  disabled={act.isPending}
+                >
                   {t("requests.addNote")}
                 </Button>
               </div>

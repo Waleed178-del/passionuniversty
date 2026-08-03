@@ -72,7 +72,6 @@ export async function auditedMutation<T>(
   return result;
 }
 
-
 /**
  * React Query mutation that is audited by construction. Use this instead of
  * `useMutation` for anything that writes user-facing data.

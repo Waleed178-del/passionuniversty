@@ -19,7 +19,7 @@ export type ErrorCodeValue = (typeof ErrorCode)[keyof typeof ErrorCode];
 /** Throws a client-safe error while logging the full detail server-side. */
 export function fail(code: ErrorCodeValue, detail?: unknown): never {
   if (detail !== undefined) {
-    console.error(`[${code}]`, detail instanceof Error ? detail.stack ?? detail.message : detail);
+    console.error(`[${code}]`, detail instanceof Error ? (detail.stack ?? detail.message) : detail);
   }
   throw new Error(code);
 }

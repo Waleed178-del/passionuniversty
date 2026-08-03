@@ -6,13 +6,7 @@
  * queried at all — a student never even asks for the student directory.
  */
 
-export type SearchResultType =
-  | "student"
-  | "course"
-  | "program"
-  | "request"
-  | "exam"
-  | "cms_page";
+export type SearchResultType = "student" | "course" | "program" | "request" | "exam" | "cms_page";
 
 export type SearchResult = {
   type: SearchResultType;
@@ -82,7 +76,8 @@ export async function runSearch(ctx: Ctx, rawQuery: string): Promise<SearchPaylo
     );
     const seen = new Set<string>();
     for (const s of [...(a.data ?? []), ...((b as any).data ?? [])]) {
-      if (seen.has(s.id) || results.filter((r) => r.type === "student").length >= PER_GROUP) continue;
+      if (seen.has(s.id) || results.filter((r) => r.type === "student").length >= PER_GROUP)
+        continue;
       seen.add(s.id);
       results.push({
         type: "student",

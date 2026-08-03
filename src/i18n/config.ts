@@ -27,7 +27,6 @@ if (!i18n.isInitialized) {
     });
 }
 
-
 export function isRtl(locale: string) {
   return locale.startsWith("ar");
 }

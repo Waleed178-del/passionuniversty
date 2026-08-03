@@ -53,10 +53,15 @@ export function StageTimeline({
                   <Circle className="h-4 w-4 text-muted-foreground" />
                 )}
               </span>
-              <span className={active ? "font-semibold text-foreground" : done ? "" : "text-muted-foreground"}>
+              <span
+                className={
+                  active ? "font-semibold text-foreground" : done ? "" : "text-muted-foreground"
+                }
+              >
                 {pick({ name_ar: stage.label_ar, name_en: stage.label_en })}
                 <span className="ms-2 text-xs text-muted-foreground">
-                  {t(`roles.${stage.approver_role}`)} · {t("requests.slaDays", { count: stage.sla_days })}
+                  {t(`roles.${stage.approver_role}`)} ·{" "}
+                  {t("requests.slaDays", { count: stage.sla_days })}
                 </span>
               </span>
             </li>
@@ -74,7 +79,9 @@ export function StageTimeline({
               <div className="flex flex-wrap justify-between gap-2 text-xs text-muted-foreground">
                 <span>
                   {t(`requests.action.${h.action}`, { defaultValue: h.action })}
-                  {h.from_stage && h.to_stage && h.from_stage !== h.to_stage ? ` · ${h.from_stage} → ${h.to_stage}` : ` · ${h.stage}`}
+                  {h.from_stage && h.to_stage && h.from_stage !== h.to_stage
+                    ? ` · ${h.from_stage} → ${h.to_stage}`
+                    : ` · ${h.stage}`}
                 </span>
                 <span>
                   {nameOf((h as any).actor_id)} · {new Date(h.created_at).toLocaleString()}

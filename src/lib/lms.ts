@@ -16,24 +16,41 @@ export function useAccessibleCourses() {
     enabled: !!user,
     queryFn: async (): Promise<CourseLite[]> => {
       if (isPrivileged) {
-        const { data, error } = await supabase.from("courses").select("id,code,title_ar,title_en").order("code");
+        const { data, error } = await supabase
+          .from("courses")
+          .select("id,code,title_ar,title_en")
+          .order("code");
         if (error) throw error;
         return data ?? [];
       }
       const ids = new Set<string>();
       if (isTeacher) {
-        const { data } = await supabase.from("course_instructors").select("course_id").eq("teacher_id", user!.id);
+        const { data } = await supabase
+          .from("course_instructors")
+          .select("course_id")
+          .eq("teacher_id", user!.id);
         data?.forEach((r) => ids.add(r.course_id));
       }
       if (isStudent) {
-        const { data: s } = await supabase.from("students").select("id").eq("user_id", user!.id).maybeSingle();
+        const { data: s } = await supabase
+          .from("students")
+          .select("id")
+          .eq("user_id", user!.id)
+          .maybeSingle();
         if (s) {
-          const { data: en } = await supabase.from("enrollments").select("course_id").eq("student_id", s.id);
+          const { data: en } = await supabase
+            .from("enrollments")
+            .select("course_id")
+            .eq("student_id", s.id);
           en?.forEach((r) => ids.add(r.course_id));
         }
       }
       if (ids.size === 0) return [];
-      const { data, error } = await supabase.from("courses").select("id,code,title_ar,title_en").in("id", Array.from(ids)).order("code");
+      const { data, error } = await supabase
+        .from("courses")
+        .select("id,code,title_ar,title_en")
+        .in("id", Array.from(ids))
+        .order("code");
       if (error) throw error;
       return data ?? [];
     },
@@ -47,7 +64,11 @@ export function useStudentId() {
     queryKey: ["my-student-id", user?.id],
     enabled: !!user && hasRole("student"),
     queryFn: async () => {
-      const { data } = await supabase.from("students").select("id").eq("user_id", user!.id).maybeSingle();
+      const { data } = await supabase
+        .from("students")
+        .select("id")
+        .eq("user_id", user!.id)
+        .maybeSingle();
       return data?.id ?? null;
     },
   });
