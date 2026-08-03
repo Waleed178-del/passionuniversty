@@ -47,6 +47,7 @@ import { Route as AuthenticatedStudentsIndexRouteImport } from './routes/_authen
 import { Route as AuthenticatedCoursesIndexRouteImport } from './routes/_authenticated/courses.index'
 import { Route as AuthenticatedAssistantIndexRouteImport } from './routes/_authenticated/assistant/index'
 import { Route as AuthenticatedStudentsStudentIdRouteImport } from './routes/_authenticated/students.$studentId'
+import { Route as AuthenticatedCoursesCourseIdRouteImport } from './routes/_authenticated/courses.$courseId'
 import { Route as AuthenticatedAssistantConversationIdRouteImport } from './routes/_authenticated/assistant/$conversationId'
 
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -247,6 +248,12 @@ const AuthenticatedStudentsStudentIdRoute =
     path: '/$studentId',
     getParentRoute: () => AuthenticatedStudentsRoute,
   } as any)
+const AuthenticatedCoursesCourseIdRoute =
+  AuthenticatedCoursesCourseIdRouteImport.update({
+    id: '/$courseId',
+    path: '/$courseId',
+    getParentRoute: () => AuthenticatedCoursesRoute,
+  } as any)
 const AuthenticatedAssistantConversationIdRoute =
   AuthenticatedAssistantConversationIdRouteImport.update({
     id: '/assistant/$conversationId',
@@ -289,6 +296,7 @@ export interface FileRoutesByFullPath {
   '/students': typeof AuthenticatedStudentsRouteWithChildren
   '/teachers': typeof AuthenticatedTeachersRoute
   '/assistant/$conversationId': typeof AuthenticatedAssistantConversationIdRoute
+  '/courses/$courseId': typeof AuthenticatedCoursesCourseIdRoute
   '/students/$studentId': typeof AuthenticatedStudentsStudentIdRoute
   '/assistant/': typeof AuthenticatedAssistantIndexRoute
   '/courses/': typeof AuthenticatedCoursesIndexRoute
@@ -327,6 +335,7 @@ export interface FileRoutesByTo {
   '/settings': typeof AuthenticatedSettingsRoute
   '/teachers': typeof AuthenticatedTeachersRoute
   '/assistant/$conversationId': typeof AuthenticatedAssistantConversationIdRoute
+  '/courses/$courseId': typeof AuthenticatedCoursesCourseIdRoute
   '/students/$studentId': typeof AuthenticatedStudentsStudentIdRoute
   '/assistant': typeof AuthenticatedAssistantIndexRoute
   '/courses': typeof AuthenticatedCoursesIndexRoute
@@ -369,6 +378,7 @@ export interface FileRoutesById {
   '/_authenticated/students': typeof AuthenticatedStudentsRouteWithChildren
   '/_authenticated/teachers': typeof AuthenticatedTeachersRoute
   '/_authenticated/assistant/$conversationId': typeof AuthenticatedAssistantConversationIdRoute
+  '/_authenticated/courses/$courseId': typeof AuthenticatedCoursesCourseIdRoute
   '/_authenticated/students/$studentId': typeof AuthenticatedStudentsStudentIdRoute
   '/_authenticated/assistant/': typeof AuthenticatedAssistantIndexRoute
   '/_authenticated/courses/': typeof AuthenticatedCoursesIndexRoute
@@ -411,6 +421,7 @@ export interface FileRouteTypes {
     | '/students'
     | '/teachers'
     | '/assistant/$conversationId'
+    | '/courses/$courseId'
     | '/students/$studentId'
     | '/assistant/'
     | '/courses/'
@@ -449,6 +460,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/teachers'
     | '/assistant/$conversationId'
+    | '/courses/$courseId'
     | '/students/$studentId'
     | '/assistant'
     | '/courses'
@@ -490,6 +502,7 @@ export interface FileRouteTypes {
     | '/_authenticated/students'
     | '/_authenticated/teachers'
     | '/_authenticated/assistant/$conversationId'
+    | '/_authenticated/courses/$courseId'
     | '/_authenticated/students/$studentId'
     | '/_authenticated/assistant/'
     | '/_authenticated/courses/'
@@ -778,6 +791,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStudentsStudentIdRouteImport
       parentRoute: typeof AuthenticatedStudentsRoute
     }
+    '/_authenticated/courses/$courseId': {
+      id: '/_authenticated/courses/$courseId'
+      path: '/$courseId'
+      fullPath: '/courses/$courseId'
+      preLoaderRoute: typeof AuthenticatedCoursesCourseIdRouteImport
+      parentRoute: typeof AuthenticatedCoursesRoute
+    }
     '/_authenticated/assistant/$conversationId': {
       id: '/_authenticated/assistant/$conversationId'
       path: '/assistant/$conversationId'
@@ -789,10 +809,12 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedCoursesRouteChildren {
+  AuthenticatedCoursesCourseIdRoute: typeof AuthenticatedCoursesCourseIdRoute
   AuthenticatedCoursesIndexRoute: typeof AuthenticatedCoursesIndexRoute
 }
 
 const AuthenticatedCoursesRouteChildren: AuthenticatedCoursesRouteChildren = {
+  AuthenticatedCoursesCourseIdRoute: AuthenticatedCoursesCourseIdRoute,
   AuthenticatedCoursesIndexRoute: AuthenticatedCoursesIndexRoute,
 }
 
