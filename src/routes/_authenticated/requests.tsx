@@ -150,20 +150,29 @@ function StudentRequests() {
   const navigate = useNavigate();
   const { request: openId } = Route.useSearch();
   const [open, setOpen] = useState(false);
+  const { page, limit, setPage, setLimit, from, to } = usePagination();
 
-  const { data = [], isLoading } = useQuery({
-    queryKey: ["my-requests", user?.id],
+  const {
+    data: pageData,
+    isLoading,
+    isFetching,
+  } = useQuery({
+    queryKey: ["my-requests", user?.id, page, limit],
     enabled: !!user,
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error, count } = await supabase
         .from("requests")
-        .select("*")
+        .select("*", { count: "exact" })
         .eq("requester_id", user!.id)
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .range(from, to);
       if (error) throw error;
-      return data as unknown as RequestRow[];
+      return { rows: data as unknown as RequestRow[], total: count ?? 0 };
     },
   });
+  const data = pageData?.rows ?? [];
+  const meta = paginationMeta(page, limit, pageData?.total ?? 0);
+
 
   useRealtimeRefresh("my-requests", [
     { table: "requests", invalidate: [["my-requests"]] },
