@@ -313,7 +313,7 @@ export async function decide(
 
   const { data: student } = await admin
     .from("students")
-    .select("id,user_id")
+    .select("id,user_id,programs(name_ar,name_en)")
     .eq("id", admission.student_id)
     .maybeSingle();
 
