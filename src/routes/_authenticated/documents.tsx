@@ -23,8 +23,11 @@ import {
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { FileText, Plus, Printer, Trash2 } from "lucide-react";
+import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/_authenticated/documents")({
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
   component: DocumentsPage,
 });
 

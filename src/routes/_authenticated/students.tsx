@@ -10,8 +10,11 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useLocaleName } from "@/lib/sis";
+import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
-export const Route = createFileRoute("/_authenticated/students")({ component: StudentsPage });
+export const Route = createFileRoute("/_authenticated/students")({
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound, component: StudentsPage });
 
 type AdmissionStatus = "submitted" | "under_review" | "conditional_accept" | "final_accept" | "rejected";
 type Row = {

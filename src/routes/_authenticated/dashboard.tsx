@@ -2,8 +2,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { PageHeader } from "@/components/common/PageHeader";
 import { useAuth } from "@/contexts/AuthContext";
+import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
   component: Dashboard,
 });
 

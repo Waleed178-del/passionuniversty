@@ -2,8 +2,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { Award } from "lucide-react";
 import { PublicShell, PublicHero } from "@/components/public/PublicShell";
+import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/accreditations")({
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
   component: AccreditationsPage,
   head: () => ({
     meta: [

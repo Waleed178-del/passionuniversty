@@ -2,8 +2,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { CheckCircle2, Target, Compass } from "lucide-react";
 import { PublicShell, PublicHero } from "@/components/public/PublicShell";
+import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/about")({
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
   component: AboutPage,
   head: () => ({
     meta: [

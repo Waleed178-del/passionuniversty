@@ -6,8 +6,11 @@ import { PublicShell, PublicHero } from "@/components/public/PublicShell";
 import { RichText } from "@/components/common/RichText";
 import { supabase } from "@/integrations/supabase/client";
 import i18n from "@/i18n/config";
+import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/news")({
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
   component: NewsPage,
   head: () => ({
     meta: [

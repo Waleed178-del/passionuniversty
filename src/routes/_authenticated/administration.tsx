@@ -19,8 +19,11 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
 import { toast } from "sonner";
+import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/_authenticated/administration")({
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
   component: AdministrationPage,
 });
 

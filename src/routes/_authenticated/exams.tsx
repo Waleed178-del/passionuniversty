@@ -24,8 +24,11 @@ import { MfaChallenge } from "@/components/auth/MfaChallenge";
 import { Plus, Trash2, ClipboardList, ShieldCheck, Timer } from "lucide-react";
 import { useLocaleName } from "@/lib/sis";
 import { useAccessibleCourses, useStudentId } from "@/lib/lms";
+import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
-export const Route = createFileRoute("/_authenticated/exams")({ component: ExamsPage });
+export const Route = createFileRoute("/_authenticated/exams")({
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound, component: ExamsPage });
 
 type QType = "mcq_single" | "mcq_multi" | "true_false" | "short_answer" | "essay";
 type QDiff = "easy" | "medium" | "hard";

@@ -8,8 +8,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/contact")({
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
   component: ContactPage,
   head: () => ({
     meta: [

@@ -8,8 +8,11 @@ import { EmptyState } from "@/components/common/EmptyState";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Printer } from "lucide-react";
+import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
-export const Route = createFileRoute("/_authenticated/reports")({ component: ReportsPage });
+export const Route = createFileRoute("/_authenticated/reports")({
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound, component: ReportsPage });
 
 async function count(table: string, filter?: (q: ReturnType<typeof supabase.from>) => unknown) {
   let q = supabase.from(table as never).select("*", { count: "exact", head: true });

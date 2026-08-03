@@ -42,8 +42,11 @@ import {
 import { toast } from "sonner";
 import { useLocaleName } from "@/lib/sis";
 import { Plus } from "lucide-react";
+import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/_authenticated/requests")({
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
   component: RequestsPage,
 });
 

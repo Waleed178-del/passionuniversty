@@ -27,8 +27,11 @@ import {
 } from "@/components/ui/table";
 import { toast } from "sonner";
 import { Plus, Trash2 } from "lucide-react";
+import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/_authenticated/enrollments")({
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
   component: EnrollmentsPage,
 });
 

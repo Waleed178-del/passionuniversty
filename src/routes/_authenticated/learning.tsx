@@ -21,8 +21,11 @@ import { FileText, Film, Paperclip, Plus, Trash2 } from "lucide-react";
 import { useLocaleName } from "@/lib/sis";
 import { useAccessibleCourses } from "@/lib/lms";
 import type { Database } from "@/integrations/supabase/types";
+import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
-export const Route = createFileRoute("/_authenticated/learning")({ component: LearningPage });
+export const Route = createFileRoute("/_authenticated/learning")({
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound, component: LearningPage });
 
 type ContentType = Database["public"]["Enums"]["content_type"];
 type Content = {

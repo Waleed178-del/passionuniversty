@@ -16,8 +16,11 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
 import { useLocaleName } from "@/lib/sis";
+import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
-export const Route = createFileRoute("/_authenticated/admissions")({ component: AdmissionsPage });
+export const Route = createFileRoute("/_authenticated/admissions")({
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound, component: AdmissionsPage });
 
 type AdmissionStatus = "submitted" | "under_review" | "conditional_accept" | "final_accept" | "rejected";
 type Program = { id: string; name_ar: string; name_en: string };

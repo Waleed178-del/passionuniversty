@@ -3,8 +3,11 @@ import { useTranslation } from "react-i18next";
 import { ArrowUpRight, GraduationCap } from "lucide-react";
 import { PublicShell, PublicHero } from "@/components/public/PublicShell";
 import { Button } from "@/components/ui/button";
+import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/programs-info")({
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
   component: ProgramsPage,
   head: () => ({
     meta: [

@@ -22,8 +22,11 @@ import {
 import { toast } from "sonner";
 import { Plus, Send } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/_authenticated/messaging")({
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
   component: MessagingPage,
 });
 

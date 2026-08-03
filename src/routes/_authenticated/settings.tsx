@@ -19,8 +19,11 @@ import { LanguageToggle } from "@/components/layout/LanguageToggle";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { toast } from "sonner";
 import { Plus } from "lucide-react";
+import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/_authenticated/settings")({
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
   component: SettingsPage,
 });
 

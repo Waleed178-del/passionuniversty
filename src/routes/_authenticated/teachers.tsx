@@ -17,8 +17,11 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { useLocaleName } from "@/lib/sis";
 import { Trash2, UserPlus, BookPlus } from "lucide-react";
+import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
-export const Route = createFileRoute("/_authenticated/teachers")({ component: TeachersPage });
+export const Route = createFileRoute("/_authenticated/teachers")({
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound, component: TeachersPage });
 
 type Profile = { id: string; full_name_ar: string | null; full_name_en: string | null; email: string | null };
 type Assignment = {

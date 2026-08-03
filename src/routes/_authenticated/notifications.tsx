@@ -30,8 +30,11 @@ import {
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { Send, CheckCheck } from "lucide-react";
+import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/_authenticated/notifications")({
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
   component: NotificationsPage,
 });
 

@@ -2,8 +2,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { PageHeader } from "@/components/common/PageHeader";
 import { AssistantChat } from "@/components/rag/AssistantChat";
+import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/_authenticated/assistant/$conversationId")({
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
   component: AssistantConversationPage,
   head: () => ({
     meta: [

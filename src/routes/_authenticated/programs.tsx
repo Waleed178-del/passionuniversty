@@ -15,8 +15,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { toast } from "sonner";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useLocaleName } from "@/lib/sis";
+import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
-export const Route = createFileRoute("/_authenticated/programs")({ component: ProgramsPage });
+export const Route = createFileRoute("/_authenticated/programs")({
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound, component: ProgramsPage });
 
 type Program = { id: string; faculty_id: string; name_ar: string; name_en: string; code: string | null; degree_level: string | null };
 type Faculty = { id: string; name_ar: string; name_en: string };

@@ -32,6 +32,7 @@ import {
 } from "@/components/ui/table";
 import { toast } from "sonner";
 import {
+import { RouteError, RouteNotFound } from "@/components/common/RouteError";
   isMockMode,
   ragApi,
   ragErrorMessage,
@@ -40,6 +41,8 @@ import {
 } from "@/services/ragApi";
 
 export const Route = createFileRoute("/_authenticated/knowledge-base")({
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
   component: KnowledgeBasePage,
   head: () => ({
     meta: [

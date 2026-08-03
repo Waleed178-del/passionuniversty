@@ -12,8 +12,11 @@ import { Label } from "@/components/ui/label";
 import { LanguageToggle } from "@/components/layout/LanguageToggle";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import piusadLogo from "@/assets/piusad-logo.jpg.asset.json";
+import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/auth")({
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
   component: AuthPage,
 });
 

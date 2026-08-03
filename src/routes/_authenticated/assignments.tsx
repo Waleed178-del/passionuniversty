@@ -21,8 +21,11 @@ import { toast } from "sonner";
 import { CalendarClock, Plus, Trash2 } from "lucide-react";
 import { useLocaleName } from "@/lib/sis";
 import { useAccessibleCourses, useStudentId } from "@/lib/lms";
+import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
-export const Route = createFileRoute("/_authenticated/assignments")({ component: AssignmentsPage });
+export const Route = createFileRoute("/_authenticated/assignments")({
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound, component: AssignmentsPage });
 
 type Assignment = {
   id: string; course_id: string; title_ar: string; title_en: string | null;

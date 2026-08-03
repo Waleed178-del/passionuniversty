@@ -13,8 +13,11 @@ import researchImg from "@/assets/research.jpg";
 import campusLifeImg from "@/assets/campus-life.jpg";
 import graduationImg from "@/assets/graduation.jpg";
 import businessImg from "@/assets/business.jpg";
+import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/")({
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
   component: Landing,
   head: () => ({
     meta: [

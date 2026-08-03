@@ -15,8 +15,11 @@ import {
 } from "lucide-react";
 import { useLocaleName } from "@/lib/sis";
 import type { ReactNode } from "react";
+import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
-export const Route = createFileRoute("/_authenticated/analytics")({ component: AnalyticsPage });
+export const Route = createFileRoute("/_authenticated/analytics")({
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound, component: AnalyticsPage });
 
 const COLORS = ["hsl(var(--primary))", "hsl(var(--destructive))", "#f59e0b", "#10b981", "#8b5cf6", "#0ea5e9", "#ec4899"];
 

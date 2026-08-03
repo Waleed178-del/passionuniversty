@@ -32,8 +32,11 @@ import {
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { Plus, Trash2, Pencil } from "lucide-react";
+import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
-export const Route = createFileRoute("/_authenticated/cms")({ component: CmsPage });
+export const Route = createFileRoute("/_authenticated/cms")({
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound, component: CmsPage });
 
 type Page = {
   id: string;
