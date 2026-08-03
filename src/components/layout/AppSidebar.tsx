@@ -24,6 +24,7 @@ import {
   Settings,
   Wallet,
   UserCheck,
+  CalendarClock,
 
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -104,6 +105,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
         roles: ["teacher", "staff", "super_admin"],
       },
       { to: "/attendance", labelKey: "nav.attendance", icon: UserCheck },
+      { to: "/timetable", labelKey: "nav.timetable", icon: CalendarClock },
 
     ],
   },
