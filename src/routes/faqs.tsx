@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { HelpCircle } from "lucide-react";
 import { PublicShell, PublicHero } from "@/components/public/PublicShell";
+import { RichText } from "@/components/common/RichText";
+import { useCmsPage } from "@/lib/cms";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/faqs")({
@@ -27,18 +29,24 @@ export const Route = createFileRoute("/faqs")({
 
 function FaqsPage() {
   const { t } = useTranslation();
+  const cms = useCmsPage("faqs");
   const others = t("piu.faqs.others", { returnObjects: true }) as string[];
 
   return (
     <PublicShell>
       <PublicHero
         eyebrow={t("piu.nav.faqs")}
-        title={t("piu.faqs.title")}
-        subtitle={t("piu.faqs.sub")}
+        title={cms.title ?? t("piu.faqs.title")}
+        subtitle={cms.excerpt ?? t("piu.faqs.sub")}
       />
 
       <section className="bg-white py-20 text-[#0b1226] md:py-28">
         <div className="mx-auto max-w-4xl px-6">
+          {cms.body ? (
+            <div className="rounded-2xl bg-[#f6f4ef] p-8 ring-1 ring-black/5">
+              <RichText className="text-base leading-relaxed text-[#0b1226]/85" value={cms.body} />
+            </div>
+          ) : (
           <div className="rounded-2xl bg-[#f6f4ef] p-8 ring-1 ring-black/5">
             <div className="flex items-start gap-4">
               <div className="mt-1 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-[#003366] text-white">
@@ -52,6 +60,7 @@ function FaqsPage() {
               </div>
             </div>
           </div>
+          )}
 
           <h3 className="mt-12 text-lg font-bold">{t("piu.faqs.othersTitle")}</h3>
           <ul className="mt-4 space-y-2">
