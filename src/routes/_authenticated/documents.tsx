@@ -29,6 +29,8 @@ import {
 import { toast } from "sonner";
 import { FileText, Plus, Printer, Trash2 } from "lucide-react";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
+import { PdfDownloadButton } from "@/components/common/PdfDownloadButton";
+import { transcriptPdfDocument } from "@/lib/pdf-docs.functions";
 
 export const Route = createFileRoute("/_authenticated/documents")({
   errorComponent: RouteError,
@@ -188,6 +190,11 @@ function Transcripts({ studentId }: { studentId: string }) {
                   <span className="text-xs text-muted-foreground">
                     {new Date(row.generated_at).toLocaleString()}
                   </span>
+                  <PdfDownloadButton
+                    fetchPdf={() =>
+                      transcriptPdfDocument({ data: { studentId, transcriptId: row.id } })
+                    }
+                  />
                   <Button size="sm" variant="outline" onClick={() => window.print()}>
                     <Printer className="me-2 h-4 w-4" />
                     {t("reports.print")}

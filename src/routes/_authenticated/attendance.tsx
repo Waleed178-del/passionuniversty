@@ -32,6 +32,8 @@ import { EmptyState } from "@/components/common/EmptyState";
 import { ListSkeleton } from "@/components/common/DataState";
 import { Pagination } from "@/components/common/Pagination";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
+import { PdfDownloadButton } from "@/components/common/PdfDownloadButton";
+import { rosterPdfDocument } from "@/lib/pdf-docs.functions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -455,6 +457,12 @@ function RollCallDialog({
         <DialogHeader>
           <DialogTitle>{t("attend.rollCall")}</DialogTitle>
         </DialogHeader>
+        <div className="flex justify-end">
+          <PdfDownloadButton
+            label={t("attend.rosterPdf")}
+            fetchPdf={() => rosterPdfDocument({ data: { sessionId } })}
+          />
+        </div>
 
         {isLoading ? (
           <ListSkeleton rows={6} columns={3} />

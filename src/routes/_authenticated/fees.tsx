@@ -31,6 +31,8 @@ import { EmptyState } from "@/components/common/EmptyState";
 import { ListSkeleton } from "@/components/common/DataState";
 import { Pagination } from "@/components/common/Pagination";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
+import { PdfDownloadButton } from "@/components/common/PdfDownloadButton";
+import { invoicePdfDocument } from "@/lib/pdf-docs.functions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -322,6 +324,9 @@ function InvoiceDetailDialog({
         ) : (
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-3 text-sm">
+              <PdfDownloadButton
+                fetchPdf={() => invoicePdfDocument({ data: { invoiceId: invoice.id } })}
+              />
               <Badge variant={invoiceStatusVariant(invoice.status)}>
                 {t(`fees.statuses.${invoice.status}`)}
               </Badge>
