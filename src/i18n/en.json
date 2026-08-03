@@ -514,7 +514,15 @@
     "deleted": "Page deleted",
     "confirmDelete": "Delete this page?",
     "preview": "Preview",
-    "noPages": "No pages yet"
+    "noPages": "No pages yet",
+    "type": "Type",
+    "excerptAr": "Excerpt (Arabic)",
+    "excerptEn": "Excerpt (English)",
+    "sortOrder": "Sort order",
+    "pageType": {
+      "page": "Page",
+      "news": "News"
+    }
   },
   "notifications": {
     "title": "Notifications",

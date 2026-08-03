@@ -514,7 +514,15 @@
     "deleted": "تم حذف الصفحة",
     "confirmDelete": "حذف هذه الصفحة؟",
     "preview": "معاينة",
-    "noPages": "لا توجد صفحات بعد"
+    "noPages": "لا توجد صفحات بعد",
+    "type": "النوع",
+    "excerptAr": "مقتطف (عربي)",
+    "excerptEn": "مقتطف (إنجليزي)",
+    "sortOrder": "ترتيب العرض",
+    "pageType": {
+      "page": "صفحة",
+      "news": "خبر"
+    }
   },
   "notifications": {
     "title": "الإشعارات",
