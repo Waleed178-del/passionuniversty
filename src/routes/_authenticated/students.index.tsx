@@ -178,14 +178,14 @@ function StudentsPage() {
                   <ListSkeleton rows={5} columns={5} />
                 </TableCell>
               </TableRow>
-            ) : filtered.length === 0 ? (
+            ) : rows.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={5} className="text-center text-muted-foreground">
                   {t("sis.noResults")}
                 </TableCell>
               </TableRow>
             ) : (
-              filtered.map((r) => (
+              rows.map((r) => (
                 <TableRow key={r.id}>
                   <TableCell className="font-mono text-sm">
                     <Link
@@ -212,7 +212,14 @@ function StudentsPage() {
             )}
           </TableBody>
         </Table>
+        <Pagination
+          meta={data?.meta}
+          onPageChange={setPage}
+          onLimitChange={setLimit}
+          isFetching={isFetching}
+        />
       </div>
     </>
+
   );
 }
