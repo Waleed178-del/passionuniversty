@@ -54,14 +54,37 @@ export async function uploadFile(
   file: File,
   folder: string,
 ): Promise<string> {
-  const path = `${folder}/${Date.now()}-${sanitize(file.name)}`;
+  if (file.size > MAX_UPLOAD_BYTES) {
+    throw new Error("FILE_TOO_LARGE");
+  }
+  if (file.type && !isAllowedUploadType(file.type)) {
+    throw new Error("FILE_TYPE_NOT_ALLOWED");
+  }
+  // randomUUID avoids collisions between two concurrent uploads of the same file.
+  const unique =
+    typeof crypto !== "undefined" && "randomUUID" in crypto
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const path = `${folder}/${unique}-${sanitize(file.name)}`;
   const { error } = await supabase.storage.from(bucket).upload(path, file, {
     cacheControl: "3600",
     upsert: false,
+    contentType: file.type || undefined,
   });
   if (error) throw error;
   return makeStorageRef(bucket, path);
 }
+
+/**
+ * Removes a stored object. Used both to clean up after a failed DB write and
+ * when the owning DB row is deleted, so storage never keeps orphans.
+ */
+export async function deleteStoredFile(value: string): Promise<void> {
+  const ref = parseStorageRef(value);
+  if (!ref) return;
+  await supabase.storage.from(ref.bucket).remove([ref.path]);
+}
+
 
 /** Resolves a stored value (storage ref or plain URL) into an openable URL. */
 export async function resolveFileUrl(value: string): Promise<string | null> {
