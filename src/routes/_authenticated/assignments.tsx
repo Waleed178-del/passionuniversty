@@ -175,7 +175,15 @@ function StudentSubmission({ assignmentId, studentId, maxScore }: { assignmentId
     <div className="mt-4 space-y-2 rounded-md border border-dashed border-border p-3">
       <Label className="text-xs">{t("lms.submissionContent")}</Label>
       <Textarea rows={3} value={content} onChange={(e) => setContent(e.target.value)} />
-      <Input placeholder={t("lms.fileUrl")} value={fileUrl} onChange={(e) => setFileUrl(e.target.value)} />
+      <FileUpload
+        bucket={SUBMISSION_BUCKET}
+        folder={`${user?.id}/${assignmentId}`}
+        value={fileUrl}
+        onChange={setFileUrl}
+        allowUrl={false}
+        label={t("lms.fileUrl")}
+      />
+
       <Button size="sm" disabled={submit.isPending || (!content && !fileUrl)} onClick={() => submit.mutate()}>{t("lms.submit")}</Button>
     </div>
   );
@@ -226,7 +234,7 @@ function SubmissionRow({ sub, maxScore, onGrade }: { sub: Submission; maxScore: 
         <span>{new Date(sub.submitted_at).toLocaleString()}</span>
       </div>
       {sub.content && <p className="mb-2 whitespace-pre-wrap text-foreground/90">{sub.content}</p>}
-      {sub.file_url && <a href={sub.file_url} target="_blank" rel="noreferrer" className="text-primary underline">{t("lms.downloadFile")}</a>}
+      {sub.file_url && <FileLink value={sub.file_url}>{t("lms.downloadFile")}</FileLink>}
       <div className="mt-2 flex flex-wrap items-end gap-2">
         <div><Label className="text-xs">{t("lms.score")} / {maxScore}</Label><Input className="w-24" type="number" min={0} max={maxScore} value={score} onChange={(e) => setScore(e.target.value)} /></div>
         <div className="flex-1 min-w-[200px]"><Label className="text-xs">{t("lms.feedback")}</Label><Input value={feedback} onChange={(e) => setFeedback(e.target.value)} /></div>

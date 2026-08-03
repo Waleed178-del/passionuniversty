@@ -287,12 +287,15 @@ function NewRequestDialog({ onClose }: { onClose: () => void }) {
         )}
         <div>
           <Label>{t("requests.attachmentUrl")}</Label>
-          <Input
+          <FileUpload
+            bucket={DOCS_BUCKET}
+            folder={`${user?.id}/requests`}
             value={attachmentUrl}
-            onChange={(e) => setAttachmentUrl(e.target.value)}
-            placeholder="https://…"
+            onChange={setAttachmentUrl}
+            allowUrl={false}
           />
         </div>
+
       </div>
       <DialogFooter>
         <Button
@@ -572,16 +575,8 @@ function RequestDetailsDialog({
             {course.code} — {pick(course)}
           </div>
         )}
-        {attachment && (
-          <a
-            href={attachment}
-            target="_blank"
-            rel="noreferrer"
-            className="text-sm text-primary underline"
-          >
-            {t("requests.attachmentUrl")}
-          </a>
-        )}
+        {attachment && <FileLink value={attachment}>{t("requests.attachmentUrl")}</FileLink>}
+
 
         <Card>
           <CardHeader className="py-3">

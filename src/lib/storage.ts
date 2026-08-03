@@ -4,6 +4,9 @@ export const MEDIA_BUCKET = "media";
 export const DOCS_BUCKET = "private-docs";
 /** Profile pictures: readable by any signed-in user, writable only by the owner. */
 export const AVATAR_BUCKET = "avatars";
+/** Assignment submissions: owner + graders only. */
+export const SUBMISSION_BUCKET = "submissions";
+
 
 /** Server-enforced ceiling; also checked in the browser for fast feedback. */
 export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;

@@ -118,8 +118,9 @@ function ContentCard({ item, canManage, onDelete }: { item: Content; canManage: 
       </div>
       {item.body && <p className="mt-3 whitespace-pre-wrap text-sm text-foreground/90">{item.body}</p>}
       <div className="mt-3 flex gap-2">
-        {item.video_url && <a href={item.video_url} target="_blank" rel="noreferrer" className="text-sm text-primary underline">{t("lms.watchVideo")}</a>}
-        {item.file_url && <a href={item.file_url} target="_blank" rel="noreferrer" className="text-sm text-primary underline">{t("lms.downloadFile")}</a>}
+        {item.video_url && <FileLink value={item.video_url}>{t("lms.watchVideo")}</FileLink>}
+        {item.file_url && <FileLink value={item.file_url}>{t("lms.downloadFile")}</FileLink>}
+
       </div>
     </div>
   );
@@ -155,11 +156,29 @@ function ContentDialog({ courseId, nextOrder, onSubmit, pending }: { courseId: s
           <div><Label>{t("lms.body")}</Label><Textarea rows={4} value={body} onChange={(e) => setBody(e.target.value)} /></div>
         )}
         {(type === "file" || type === "mixed") && (
-          <div><Label>{t("lms.fileUrl")}</Label><Input value={fileUrl} onChange={(e) => setFileUrl(e.target.value)} placeholder="https://..." /></div>
+          <div>
+            <Label>{t("lms.fileUrl")}</Label>
+            <FileUpload
+              bucket={MEDIA_BUCKET}
+              folder={`course/${courseId}`}
+              value={fileUrl}
+              onChange={setFileUrl}
+            />
+          </div>
         )}
         {(type === "video" || type === "mixed") && (
-          <div><Label>{t("lms.videoUrl")}</Label><Input value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} placeholder="https://..." /></div>
+          <div>
+            <Label>{t("lms.videoUrl")}</Label>
+            <FileUpload
+              bucket={MEDIA_BUCKET}
+              folder={`course/${courseId}`}
+              value={videoUrl}
+              onChange={setVideoUrl}
+              accept="video/mp4"
+            />
+          </div>
         )}
+
       </div>
       <DialogFooter>
         <Button disabled={pending || !titleAr} onClick={() => onSubmit({
