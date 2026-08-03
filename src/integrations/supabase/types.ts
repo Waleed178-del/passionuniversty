@@ -2211,28 +2211,37 @@ export type Database = {
           action: string
           actor_id: string | null
           created_at: string
+          decision: string | null
+          from_stage: string | null
           id: string
           note: string | null
           request_id: string
           stage: string
+          to_stage: string | null
         }
         Insert: {
           action: string
           actor_id?: string | null
           created_at?: string
+          decision?: string | null
+          from_stage?: string | null
           id?: string
           note?: string | null
           request_id: string
           stage: string
+          to_stage?: string | null
         }
         Update: {
           action?: string
           actor_id?: string | null
           created_at?: string
+          decision?: string | null
+          from_stage?: string | null
           id?: string
           note?: string | null
           request_id?: string
           stage?: string
+          to_stage?: string | null
         }
         Relationships: [
           {
@@ -2291,44 +2300,113 @@ export type Database = {
           },
         ]
       }
+      request_stage_definitions: {
+        Row: {
+          approver_role: Database["public"]["Enums"]["app_role"]
+          created_at: string
+          id: string
+          is_terminal: boolean
+          label_ar: string
+          label_en: string
+          position: number
+          request_type: Database["public"]["Enums"]["request_type"]
+          requires_upload: boolean
+          sla_days: number
+          stage_key: string
+          updated_at: string
+        }
+        Insert: {
+          approver_role: Database["public"]["Enums"]["app_role"]
+          created_at?: string
+          id?: string
+          is_terminal?: boolean
+          label_ar: string
+          label_en: string
+          position: number
+          request_type: Database["public"]["Enums"]["request_type"]
+          requires_upload?: boolean
+          sla_days?: number
+          stage_key: string
+          updated_at?: string
+        }
+        Update: {
+          approver_role?: Database["public"]["Enums"]["app_role"]
+          created_at?: string
+          id?: string
+          is_terminal?: boolean
+          label_ar?: string
+          label_en?: string
+          position?: number
+          request_type?: Database["public"]["Enums"]["request_type"]
+          requires_upload?: boolean
+          sla_days?: number
+          stage_key?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       requests: {
         Row: {
+          assigned_to: string | null
           created_at: string
           current_stage: string
           description: string | null
+          due_at: string | null
           id: string
           metadata: Json | null
           requester_id: string
           status: Database["public"]["Enums"]["request_status"]
+          student_id: string | null
           title: string
           type: Database["public"]["Enums"]["request_type"]
           updated_at: string
         }
         Insert: {
+          assigned_to?: string | null
           created_at?: string
           current_stage?: string
           description?: string | null
+          due_at?: string | null
           id?: string
           metadata?: Json | null
           requester_id: string
           status?: Database["public"]["Enums"]["request_status"]
+          student_id?: string | null
           title: string
           type: Database["public"]["Enums"]["request_type"]
           updated_at?: string
         }
         Update: {
+          assigned_to?: string | null
           created_at?: string
           current_stage?: string
           description?: string | null
+          due_at?: string | null
           id?: string
           metadata?: Json | null
           requester_id?: string
           status?: Database["public"]["Enums"]["request_status"]
+          student_id?: string | null
           title?: string
           type?: Database["public"]["Enums"]["request_type"]
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "requests_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "content_visibility"
+            referencedColumns: ["student_id"]
+          },
+          {
+            foreignKeyName: "requests_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       roles_permissions: {
         Row: {
@@ -2755,21 +2833,42 @@ export type Database = {
           created_at: string
           id: string
           role: Database["public"]["Enums"]["app_role"]
+          scope_faculty_id: string | null
+          scope_program_id: string | null
           user_id: string
         }
         Insert: {
           created_at?: string
           id?: string
           role: Database["public"]["Enums"]["app_role"]
+          scope_faculty_id?: string | null
+          scope_program_id?: string | null
           user_id: string
         }
         Update: {
           created_at?: string
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
+          scope_faculty_id?: string | null
+          scope_program_id?: string | null
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "user_roles_scope_faculty_id_fkey"
+            columns: ["scope_faculty_id"]
+            isOneToOne: false
+            referencedRelation: "faculties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_roles_scope_program_id_fkey"
+            columns: ["scope_program_id"]
+            isOneToOne: false
+            referencedRelation: "programs"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
@@ -2807,6 +2906,9 @@ export type Database = {
         | "trainer"
         | "company"
         | "super_admin"
+        | "registrar"
+        | "department_head"
+        | "dean"
       attendance_status: "present" | "absent" | "late" | "excused"
       content_type: "text" | "file" | "video" | "mixed"
       fee_category:
@@ -3024,6 +3126,9 @@ export const Constants = {
         "trainer",
         "company",
         "super_admin",
+        "registrar",
+        "department_head",
+        "dean",
       ],
       attendance_status: ["present", "absent", "late", "excused"],
       content_type: ["text", "file", "video", "mixed"],

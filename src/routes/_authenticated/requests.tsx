@@ -1,36 +1,34 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
-import { db } from "@/lib/db";
 import { useAuth } from "@/contexts/AuthContext";
 import { PageHeader } from "@/components/common/PageHeader";
 import { EmptyState } from "@/components/common/EmptyState";
+import { ListSkeleton } from "@/components/common/DataState";
 import { FileUpload, FileLink } from "@/components/common/FileUpload";
 import { DOCS_BUCKET } from "@/lib/storage";
+import { StageTimeline } from "@/components/requests/StageTimeline";
+import { useRealtimeRefresh } from "@/hooks/useRealtimeRefresh";
+import {
+  submitRequest,
+  decideRequest,
+  assignRequest,
+  getRequestWorkflow,
+} from "@/lib/requests-workflow.functions";
+import { canActOnStage, type StageDef } from "@/lib/requests-workflow.server";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Dialog,
   DialogContent,
@@ -45,6 +43,9 @@ import { Plus } from "lucide-react";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/_authenticated/requests")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    request: typeof search.request === "string" ? search.request : undefined,
+  }),
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
   component: RequestsPage,
@@ -56,6 +57,9 @@ type RequestStatus = "open" | "in_review" | "approved" | "rejected" | "closed";
 type RequestRow = {
   id: string;
   requester_id: string;
+  student_id: string | null;
+  assigned_to: string | null;
+  due_at: string | null;
   type: RequestType;
   status: RequestStatus;
   current_stage: string;
@@ -66,14 +70,9 @@ type RequestRow = {
 };
 
 type CourseRow = { id: string; code: string; title_ar: string; title_en: string };
+type Assignee = { id: string; roles: string[]; profile: { full_name_ar: string | null; full_name_en: string | null; email: string | null } | null };
 
-const REQUEST_TYPES: RequestType[] = [
-  "document",
-  "grade_objection",
-  "grievance",
-  "scholarship",
-  "other",
-];
+const REQUEST_TYPES: RequestType[] = ["document", "grade_objection", "grievance", "scholarship", "other"];
 const STATUSES: RequestStatus[] = ["open", "in_review", "approved", "rejected", "closed"];
 
 function statusVariant(s: RequestStatus): "default" | "secondary" | "destructive" | "outline" {
@@ -84,19 +83,30 @@ function statusVariant(s: RequestStatus): "default" | "secondary" | "destructive
   return "outline";
 }
 
+/** Everything the page needs about the configured chains and possible assignees. */
+function useWorkflow() {
+  const fetchWorkflow = useServerFn(getRequestWorkflow);
+  return useQuery<{ roles: string[]; stageDefinitions: StageDef[]; assignees: Assignee[] }>({
+    queryKey: ["request-workflow"],
+    queryFn: () => fetchWorkflow({}) as Promise<any>,
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
 function RequestsPage() {
   const { hasAnyRole } = useAuth();
-  const isStaff = hasAnyRole(["staff", "super_admin"]);
+  const isStaff = hasAnyRole(["staff", "super_admin", "registrar", "dean", "department_head", "teacher"]);
   return isStaff ? <StaffQueue /> : <StudentRequests />;
 }
 
-/* -------------------- Student -------------------- */
+/* ------------------------------- student ------------------------------- */
 
 function StudentRequests() {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const navigate = useNavigate();
+  const { request: openId } = Route.useSearch();
   const [open, setOpen] = useState(false);
-  const [selected, setSelected] = useState<RequestRow | null>(null);
 
   const { data = [], isLoading } = useQuery({
     queryKey: ["my-requests", user?.id],
@@ -108,9 +118,17 @@ function StudentRequests() {
         .eq("requester_id", user!.id)
         .order("created_at", { ascending: false });
       if (error) throw error;
-      return data as RequestRow[];
+      return data as unknown as RequestRow[];
     },
   });
+
+  useRealtimeRefresh("my-requests", [
+    { table: "requests", invalidate: [["my-requests"]] },
+    { table: "request_history", invalidate: [["request-history"]] },
+  ]);
+
+  const selected = data.find((r) => r.id === openId) ?? null;
+  const closeDetails = () => navigate({ to: "/requests", search: {}, replace: true });
 
   return (
     <>
@@ -128,7 +146,9 @@ function StudentRequests() {
           </Dialog>
         }
       />
-      {isLoading ? null : data.length === 0 ? (
+      {isLoading ? (
+        <ListSkeleton rows={4} />
+      ) : data.length === 0 ? (
         <EmptyState title={t("requests.noRequests")} description="" />
       ) : (
         <Card>
@@ -138,6 +158,7 @@ function StudentRequests() {
                 <TableRow>
                   <TableHead>{t("requests.title")}</TableHead>
                   <TableHead>{t("requests.type")}</TableHead>
+                  <TableHead>{t("requests.stage")}</TableHead>
                   <TableHead>{t("requests.status")}</TableHead>
                   <TableHead>{t("requests.createdAt")}</TableHead>
                   <TableHead></TableHead>
@@ -148,14 +169,17 @@ function StudentRequests() {
                   <TableRow key={r.id}>
                     <TableCell className="font-medium">{r.title}</TableCell>
                     <TableCell>{t(`requestType.${r.type}`)}</TableCell>
+                    <TableCell className="text-xs text-muted-foreground">{r.current_stage}</TableCell>
                     <TableCell>
-                      <Badge variant={statusVariant(r.status)}>
-                        {t(`requestStatus.${r.status}`)}
-                      </Badge>
+                      <Badge variant={statusVariant(r.status)}>{t(`requestStatus.${r.status}`)}</Badge>
                     </TableCell>
                     <TableCell>{new Date(r.created_at).toLocaleDateString()}</TableCell>
                     <TableCell>
-                      <Button size="sm" variant="outline" onClick={() => setSelected(r)}>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => navigate({ to: "/requests", search: { request: r.id } })}
+                      >
                         {t("requests.openDetails")}
                       </Button>
                     </TableCell>
@@ -167,8 +191,8 @@ function StudentRequests() {
         </Card>
       )}
 
-      <Dialog open={!!selected} onOpenChange={(o) => !o && setSelected(null)}>
-        {selected ? <RequestDetailsDialog request={selected} canManage={false} /> : null}
+      <Dialog open={!!selected} onOpenChange={(o) => !o && closeDetails()}>
+        {selected ? <RequestDetailsDialog request={selected} /> : null}
       </Dialog>
     </>
   );
@@ -179,6 +203,7 @@ function NewRequestDialog({ onClose }: { onClose: () => void }) {
   const { user } = useAuth();
   const qc = useQueryClient();
   const pick = useLocaleName();
+  const create = useServerFn(submitRequest);
 
   const [type, setType] = useState<RequestType>("document");
   const [title, setTitle] = useState("");
@@ -189,37 +214,25 @@ function NewRequestDialog({ onClose }: { onClose: () => void }) {
   const { data: courses = [] } = useQuery({
     queryKey: ["courses-picker"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("courses")
-        .select("id, code, title_ar, title_en")
-        .order("code");
+      const { data, error } = await supabase.from("courses").select("id, code, title_ar, title_en").order("code");
       if (error) throw error;
       return data as CourseRow[];
     },
   });
 
-  const create = useMutation({
+  const submit = useMutation({
     mutationFn: async () => {
       const metadata: Record<string, unknown> = {};
       if (courseId) metadata.course_id = courseId;
       if (attachmentUrl) metadata.attachment_url = attachmentUrl;
-      const { error } = await db("requests").insert({
-        requester_id: user!.id,
-        type,
-        status: "open" as RequestStatus,
-        current_stage: "submitted",
-        title,
-        description: description || null,
-        metadata: metadata as never,
-      });
-      if (error) throw error;
+      return create({ data: { type, title, description: description || undefined, metadata } });
     },
     onSuccess: () => {
       toast.success(t("requests.submitted"));
       qc.invalidateQueries({ queryKey: ["my-requests"] });
       onClose();
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(t(`errors.${e.message}`, { defaultValue: e.message })),
   });
 
   return (
@@ -285,7 +298,7 @@ function NewRequestDialog({ onClose }: { onClose: () => void }) {
         </div>
       </div>
       <DialogFooter>
-        <Button onClick={() => create.mutate()} disabled={!title.trim() || create.isPending}>
+        <Button onClick={() => submit.mutate()} disabled={title.trim().length < 3 || submit.isPending}>
           {t("requests.submit")}
         </Button>
       </DialogFooter>
@@ -293,15 +306,20 @@ function NewRequestDialog({ onClose }: { onClose: () => void }) {
   );
 }
 
-/* -------------------- Staff -------------------- */
+/* -------------------------------- staff -------------------------------- */
 
 function StaffQueue() {
   const { t } = useTranslation();
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const { request: openId } = Route.useSearch();
+  const pick = useLocaleName();
+  const workflow = useWorkflow();
+  const [scope, setScope] = useState<"mine" | "all">("mine");
   const [statusFilter, setStatusFilter] = useState<RequestStatus | "all">("all");
   const [typeFilter, setTypeFilter] = useState<RequestType | "all">("all");
-  const [selected, setSelected] = useState<RequestRow | null>(null);
 
-  const { data = [] } = useQuery({
+  const { data = [], isLoading } = useQuery({
     queryKey: ["requests-queue", statusFilter, typeFilter],
     queryFn: async () => {
       let q = supabase.from("requests").select("*").order("created_at", { ascending: false });
@@ -309,9 +327,14 @@ function StaffQueue() {
       if (typeFilter !== "all") q = q.eq("type", typeFilter);
       const { data, error } = await q;
       if (error) throw error;
-      return data as RequestRow[];
+      return data as unknown as RequestRow[];
     },
   });
+
+  useRealtimeRefresh("requests-queue", [
+    { table: "requests", invalidate: [["requests-queue"]] },
+    { table: "request_history", invalidate: [["request-history"]] },
+  ]);
 
   const requesterIds = useMemo(() => Array.from(new Set(data.map((r) => r.requester_id))), [data]);
 
@@ -324,29 +347,52 @@ function StaffQueue() {
         .select("id, full_name_ar, full_name_en, email")
         .in("id", requesterIds);
       if (error) throw error;
-      return data as {
-        id: string;
-        full_name_ar: string | null;
-        full_name_en: string | null;
-        email: string | null;
-      }[];
+      return data;
     },
   });
-  const nameOf = (uid: string) => {
-    const p = profiles.find((x) => x.id === uid);
-    return p?.full_name_ar || p?.full_name_en || p?.email || uid.slice(0, 8);
+
+  const nameOf = (uid: string | null | undefined) => {
+    if (!uid) return "—";
+    const p = profiles.find((x: any) => x.id === uid);
+    const a = workflow.data?.assignees.find((x) => x.id === uid);
+    return (
+      p?.full_name_ar ||
+      p?.full_name_en ||
+      p?.email ||
+      (a?.profile ? pick(a.profile) : null) ||
+      uid.slice(0, 8)
+    );
   };
+
+  const roles = workflow.data?.roles ?? [];
+  const defs = workflow.data?.stageDefinitions ?? [];
+  const nowMs = Date.now();
+
+  const rows = data.filter((r) => {
+    if (scope === "all") return true;
+    if (r.assigned_to === user?.id) return true;
+    const stage = defs.find((d) => d.request_type === r.type && d.stage_key === r.current_stage);
+    return canActOnStage(roles, stage) && (r.status === "open" || r.status === "in_review");
+  });
+
+  const selected = data.find((r) => r.id === openId) ?? null;
+  const closeDetails = () => navigate({ to: "/requests", search: {}, replace: true });
 
   return (
     <>
       <PageHeader title={t("requests.queue")} />
+
+      <Tabs value={scope} onValueChange={(v) => setScope(v as typeof scope)}>
+        <TabsList>
+          <TabsTrigger value="mine">{t("requests.actionable")}</TabsTrigger>
+          <TabsTrigger value="all">{t("requests.allRequests")}</TabsTrigger>
+        </TabsList>
+      </Tabs>
+
       <div className="flex flex-wrap items-end gap-3">
         <div className="w-48">
           <Label>{t("requests.status")}</Label>
-          <Select
-            value={statusFilter}
-            onValueChange={(v) => setStatusFilter(v as typeof statusFilter)}
-          >
+          <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as typeof statusFilter)}>
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
@@ -378,7 +424,9 @@ function StaffQueue() {
         </div>
       </div>
 
-      {data.length === 0 ? (
+      {isLoading ? (
+        <ListSkeleton rows={5} columns={6} />
+      ) : rows.length === 0 ? (
         <EmptyState title={t("requests.noRequests")} description="" />
       ) : (
         <Card>
@@ -389,58 +437,69 @@ function StaffQueue() {
                   <TableHead>{t("requests.title")}</TableHead>
                   <TableHead>{t("requests.type")}</TableHead>
                   <TableHead>{t("requests.requester")}</TableHead>
-                  <TableHead>{t("requests.status")}</TableHead>
                   <TableHead>{t("requests.stage")}</TableHead>
-                  <TableHead>{t("requests.createdAt")}</TableHead>
+                  <TableHead>{t("requests.assignedTo")}</TableHead>
+                  <TableHead>{t("requests.dueAt")}</TableHead>
+                  <TableHead>{t("requests.status")}</TableHead>
                   <TableHead></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {data.map((r) => (
-                  <TableRow key={r.id}>
-                    <TableCell className="font-medium">{r.title}</TableCell>
-                    <TableCell>{t(`requestType.${r.type}`)}</TableCell>
-                    <TableCell>{nameOf(r.requester_id)}</TableCell>
-                    <TableCell>
-                      <Badge variant={statusVariant(r.status)}>
-                        {t(`requestStatus.${r.status}`)}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-xs text-muted-foreground">
-                      {r.current_stage}
-                    </TableCell>
-                    <TableCell>{new Date(r.created_at).toLocaleDateString()}</TableCell>
-                    <TableCell>
-                      <Button size="sm" variant="outline" onClick={() => setSelected(r)}>
-                        {t("requests.openDetails")}
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
+                {rows.map((r) => {
+                  const def = defs.find((d) => d.request_type === r.type && d.stage_key === r.current_stage);
+                  const overdue = r.due_at && new Date(r.due_at).getTime() < nowMs;
+                  return (
+                    <TableRow key={r.id}>
+                      <TableCell className="font-medium">{r.title}</TableCell>
+                      <TableCell>{t(`requestType.${r.type}`)}</TableCell>
+                      <TableCell>{nameOf(r.requester_id)}</TableCell>
+                      <TableCell className="text-sm">
+                        {def ? pick({ name_ar: def.label_ar, name_en: def.label_en }) : r.current_stage}
+                      </TableCell>
+                      <TableCell className="text-sm">{nameOf(r.assigned_to)}</TableCell>
+                      <TableCell className={overdue ? "text-sm text-destructive" : "text-sm"}>
+                        {r.due_at ? new Date(r.due_at).toLocaleDateString() : "—"}
+                        {overdue ? ` · ${t("requests.overdue")}` : ""}
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={statusVariant(r.status)}>{t(`requestStatus.${r.status}`)}</Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => navigate({ to: "/requests", search: { request: r.id } })}
+                        >
+                          {t("requests.openDetails")}
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
               </TableBody>
             </Table>
           </CardContent>
         </Card>
       )}
 
-      <Dialog open={!!selected} onOpenChange={(o) => !o && setSelected(null)}>
-        {selected ? <RequestDetailsDialog request={selected} canManage /> : null}
+      <Dialog open={!!selected} onOpenChange={(o) => !o && closeDetails()}>
+        {selected ? <RequestDetailsDialog request={selected} /> : null}
       </Dialog>
     </>
   );
 }
 
-/* -------------------- Details / History -------------------- */
+/* ------------------------------- details ------------------------------- */
 
-function RequestDetailsDialog({ request, canManage }: { request: RequestRow; canManage: boolean }) {
+function RequestDetailsDialog({ request }: { request: RequestRow }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
-  const { user } = useAuth();
   const pick = useLocaleName();
-
-  const [status, setStatus] = useState<RequestStatus>(request.status);
-  const [stage, setStage] = useState(request.current_stage);
+  const workflow = useWorkflow();
+  const decide = useServerFn(decideRequest);
+  const reassign = useServerFn(assignRequest);
   const [note, setNote] = useState("");
+  const [assignee, setAssignee] = useState<string>(request.assigned_to ?? "");
 
   const { data: history = [] } = useQuery({
     queryKey: ["request-history", request.id],
@@ -451,13 +510,7 @@ function RequestDetailsDialog({ request, canManage }: { request: RequestRow; can
         .eq("request_id", request.id)
         .order("created_at", { ascending: true });
       if (error) throw error;
-      return data as {
-        id: string;
-        stage: string;
-        action: string;
-        note: string | null;
-        created_at: string;
-      }[];
+      return data as any[];
     },
   });
 
@@ -478,52 +531,66 @@ function RequestDetailsDialog({ request, canManage }: { request: RequestRow; can
     },
   });
 
-  const update = useMutation({
-    mutationFn: async (payload: {
-      newStatus: RequestStatus;
-      newStage: string;
-      action: string;
-      note?: string;
-    }) => {
-      const { error: e1 } = await supabase
-        .from("requests")
-        .update({ status: payload.newStatus, current_stage: payload.newStage })
-        .eq("id", request.id);
-      if (e1) throw e1;
-      const { error: e2 } = await db("request_history").insert({
-        request_id: request.id,
-        stage: payload.newStage,
-        action: payload.action,
-        note: payload.note || null,
-        actor_id: user!.id,
-      });
-      if (e2) throw e2;
-    },
+  const roles = workflow.data?.roles ?? [];
+  const chain = (workflow.data?.stageDefinitions ?? []).filter((d) => d.request_type === request.type);
+  const currentDef = chain.find((d) => d.stage_key === request.current_stage);
+  const isFinal = request.status === "approved" || request.status === "rejected" || request.status === "closed";
+  const canDecide = !isFinal && canActOnStage(roles, currentDef);
+  const canAssign = ["registrar", "super_admin", "staff"].some((r) => roles.includes(r));
+  const assignees = workflow.data?.assignees ?? [];
+
+  const invalidate = () => {
+    qc.invalidateQueries({ queryKey: ["requests-queue"] });
+    qc.invalidateQueries({ queryKey: ["my-requests"] });
+    qc.invalidateQueries({ queryKey: ["request-history", request.id] });
+    qc.invalidateQueries({ queryKey: ["dashboard"] });
+  };
+
+  const act = useMutation({
+    mutationFn: (decision: "approve" | "reject" | "return" | "comment") =>
+      decide({ data: { requestId: request.id, decision, note: note || undefined } }),
     onSuccess: () => {
       toast.success(t("requests.statusUpdated"));
-      qc.invalidateQueries({ queryKey: ["requests-queue"] });
-      qc.invalidateQueries({ queryKey: ["my-requests"] });
-      qc.invalidateQueries({ queryKey: ["request-history", request.id] });
       setNote("");
+      invalidate();
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(t(`errors.${e.message}`, { defaultValue: e.message })),
   });
 
+  const assign = useMutation({
+    mutationFn: () => reassign({ data: { requestId: request.id, assigneeId: assignee || null } }),
+    onSuccess: () => {
+      toast.success(t("requests.assigned"));
+      invalidate();
+    },
+    onError: (e: Error) => toast.error(t(`errors.${e.message}`, { defaultValue: e.message })),
+  });
+
+  const nameOf = (uid: string | null | undefined) => {
+    if (!uid) return "—";
+    const a = assignees.find((x) => x.id === uid);
+    return a?.profile ? pick(a.profile) || a.profile.email || uid.slice(0, 8) : uid.slice(0, 8);
+  };
+
   return (
-    <DialogContent className="max-w-2xl">
+    <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
       <DialogHeader>
         <DialogTitle>{request.title}</DialogTitle>
       </DialogHeader>
       <div className="space-y-4">
-        <div className="flex flex-wrap gap-2 text-sm">
+        <div className="flex flex-wrap items-center gap-2 text-sm">
           <Badge variant="outline">{t(`requestType.${request.type}`)}</Badge>
-          <Badge variant={statusVariant(request.status)}>
-            {t(`requestStatus.${request.status}`)}
-          </Badge>
-          <span className="text-muted-foreground">
-            {new Date(request.created_at).toLocaleString()}
-          </span>
+          <Badge variant={statusVariant(request.status)}>{t(`requestStatus.${request.status}`)}</Badge>
+          {currentDef && (
+            <Badge variant="secondary">{pick({ name_ar: currentDef.label_ar, name_en: currentDef.label_en })}</Badge>
+          )}
+          {request.due_at && (
+            <span className="text-muted-foreground">
+              {t("requests.dueAt")}: {new Date(request.due_at).toLocaleDateString()}
+            </span>
+          )}
         </div>
+
         {request.description && (
           <p className="whitespace-pre-wrap text-sm text-foreground">{request.description}</p>
         )}
@@ -535,137 +602,68 @@ function RequestDetailsDialog({ request, canManage }: { request: RequestRow; can
         )}
         {attachment && <FileLink value={attachment}>{t("requests.attachmentUrl")}</FileLink>}
 
-        <Card>
-          <CardHeader className="py-3">
-            <CardTitle className="text-base">{t("requests.history")}</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2 pb-4">
-            {history.length === 0 ? (
-              <p className="text-sm text-muted-foreground">—</p>
-            ) : (
-              history.map((h) => (
-                <div key={h.id} className="rounded-md border border-border p-2 text-sm">
-                  <div className="flex justify-between text-xs text-muted-foreground">
-                    <span>
-                      {h.action} · {h.stage}
-                    </span>
-                    <span>{new Date(h.created_at).toLocaleString()}</span>
-                  </div>
-                  {h.note && <p className="mt-1">{h.note}</p>}
-                </div>
-              ))
-            )}
-          </CardContent>
-        </Card>
+        <StageTimeline
+          chain={chain}
+          currentStage={request.current_stage}
+          status={request.status}
+          history={history}
+          nameOf={nameOf}
+        />
 
-        {canManage && (
+        {(canDecide || canAssign) && (
           <div className="space-y-3 rounded-md border border-border p-3">
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <Label>{t("requests.status")}</Label>
-                <Select value={status} onValueChange={(v) => setStatus(v as RequestStatus)}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {STATUSES.map((s) => (
-                      <SelectItem key={s} value={s}>
-                        {t(`requestStatus.${s}`)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+            {canAssign && (
+              <div className="flex flex-wrap items-end gap-2">
+                <div className="min-w-56 flex-1">
+                  <Label>{t("requests.assignedTo")}</Label>
+                  <Select value={assignee} onValueChange={setAssignee}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="—" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {assignees.map((a) => (
+                        <SelectItem key={a.id} value={a.id}>
+                          {(a.profile ? pick(a.profile) : "") || a.profile?.email || a.id.slice(0, 8)} ·{" "}
+                          {a.roles.map((r) => t(`roles.${r}`)).join(", ")}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <Button size="sm" variant="secondary" onClick={() => assign.mutate()} disabled={assign.isPending}>
+                  {t("requests.assign")}
+                </Button>
               </div>
-              <div>
-                <Label>{t("requests.stage")}</Label>
-                <Input value={stage} onChange={(e) => setStage(e.target.value)} />
-              </div>
-            </div>
+            )}
+
             <div>
               <Label>{t("requests.note")}</Label>
-              <Textarea
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                rows={2}
-                maxLength={1000}
-              />
+              <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={2000} />
             </div>
-            <div className="flex flex-wrap gap-2">
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() =>
-                  update.mutate({
-                    newStatus: "in_review",
-                    newStage: "review",
-                    action: "review",
-                    note,
-                  })
-                }
-                disabled={update.isPending}
-              >
-                {t("requests.review")}
-              </Button>
-              <Button
-                size="sm"
-                onClick={() =>
-                  update.mutate({
-                    newStatus: "approved",
-                    newStage: "approved",
-                    action: "approve",
-                    note,
-                  })
-                }
-                disabled={update.isPending}
-              >
-                {t("requests.approve")}
-              </Button>
-              <Button
-                size="sm"
-                variant="destructive"
-                onClick={() =>
-                  update.mutate({
-                    newStatus: "rejected",
-                    newStage: "rejected",
-                    action: "reject",
-                    note,
-                  })
-                }
-                disabled={update.isPending}
-              >
-                {t("requests.reject")}
-              </Button>
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={() =>
-                  update.mutate({
-                    newStatus: "closed",
-                    newStage: "closed",
-                    action: "close",
-                    note,
-                  })
-                }
-                disabled={update.isPending}
-              >
-                {t("requests.close")}
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() =>
-                  update.mutate({
-                    newStatus: status,
-                    newStage: stage,
-                    action: "update",
-                    note,
-                  })
-                }
-                disabled={update.isPending}
-              >
-                {t("requests.log")}
-              </Button>
-            </div>
+
+            {canDecide ? (
+              <div className="flex flex-wrap gap-2">
+                <Button size="sm" onClick={() => act.mutate("approve")} disabled={act.isPending}>
+                  {currentDef?.is_terminal ? t("requests.finalApprove") : t("requests.approveAdvance")}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="destructive"
+                  onClick={() => act.mutate("reject")}
+                  disabled={act.isPending}
+                >
+                  {t("requests.reject")}
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => act.mutate("return")} disabled={act.isPending}>
+                  {t("requests.returnBack")}
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => act.mutate("comment")} disabled={act.isPending}>
+                  {t("requests.addNote")}
+                </Button>
+              </div>
+            ) : (
+              <p className="text-xs text-muted-foreground">{t("requests.notYourStage")}</p>
+            )}
           </div>
         )}
       </div>
