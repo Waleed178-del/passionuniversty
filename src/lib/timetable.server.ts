@@ -355,19 +355,20 @@ export async function roomUsageReport(ctx: Ctx, termId: string) {
   const [rooms, entries] = await Promise.all([listRooms(ctx), termSchedules(ctx, termId)]);
   const meetings = entries.map(({ row, instructorIds }) => toMeeting(row, instructorIds));
 
-  return rooms
-    .map((room: any) => ({
-      room: {
-        id: room.id,
-        roomNumber: room.room_number,
-        capacity: room.capacity,
-        kind: room.kind,
-        isActive: room.is_active,
-        buildingCode: room.buildings?.code ?? null,
-      },
-      usage: roomUtilization(room.id, meetings),
-    }))
-    .sort((a, b) => b.usage.percent - a.usage.percent);
+  const report = (rooms as any[]).map((room) => ({
+    room: {
+      id: room.id as string,
+      roomNumber: room.room_number as string,
+      capacity: room.capacity as number,
+      kind: room.kind as string,
+      isActive: room.is_active as boolean,
+      buildingCode: (room.buildings?.code as string | undefined) ?? null,
+    },
+    usage: roomUtilization(room.id as string, meetings),
+  }));
+
+  return report.sort((a, b) => b.usage.percent - a.usage.percent);
+
 }
 
 /** The signed-in student's or instructor's own weekly meetings. */
