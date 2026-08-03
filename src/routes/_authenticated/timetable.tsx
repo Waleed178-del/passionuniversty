@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarClock, DoorOpen, Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -132,7 +132,7 @@ function TimetablePage() {
       <PageHeader
         title={t("timetable.title")}
         description={t("timetable.subtitle")}
-        icon={CalendarClock}
+
       />
 
       <Card>
@@ -645,7 +645,6 @@ function RoomManager({ termId }: { termId: string }) {
         <EmptyState
           title={t("timetable.noRooms")}
           description={t("timetable.noRoomsHint")}
-          icon={DoorOpen}
         />
       ) : (
         <Card>
