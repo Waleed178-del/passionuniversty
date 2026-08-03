@@ -12,26 +12,28 @@ export async function notifyAssessmentRelease(kind: "exam" | "assignment", id: s
     const { notifyAndEmail } = await import("@/lib/email.server");
 
     const table = kind === "exam" ? "exams" : "assignments";
-    const { data: assessment } = await admin
+    const { data } = await admin
       .from(table)
-      .select("id, title, course_id, courses(code,title_en)")
+      .select("id, title_ar, title_en, course_id, courses(code,title_en)")
       .eq("id", id)
       .maybeSingle();
+    const assessment = data as any;
     if (!assessment) return;
 
     const recipients = await courseStudents(admin, assessment.course_id as string);
     const courseLabel =
-      (assessment as any).courses?.code ?? (assessment as any).courses?.title_en ?? "your course";
+      assessment.courses?.code ?? assessment.courses?.title_en ?? "your course";
+    const assessmentLabel = assessment.title_en || assessment.title_ar || "an assessment";
 
     for (const userId of recipients) {
       await notifyAndEmail(admin, {
         userId,
         sourceSystem: "lms",
         title: "Grades released",
-        message: `${assessment.title} — ${courseLabel}`,
+        message: `${assessmentLabel} — ${courseLabel}`,
         link: kind === "exam" ? "/exams" : "/assignments",
         template: "grades_released",
-        vars: { course: String(courseLabel), assessment: String(assessment.title) },
+        vars: { course: String(courseLabel), assessment: String(assessmentLabel) },
       });
     }
   } catch {
