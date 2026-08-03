@@ -277,23 +277,31 @@ function PermissionsTab() {
 
 function AuditTab() {
   const { t } = useTranslation();
-  const [page, setPage] = useState(0);
+  const { page, limit, setPage, setLimit, reset, from, to } = usePagination();
   const [filter, setFilter] = useState("");
+  const debouncedFilter = useDebouncedValue(filter, 300);
 
-  const { data = [] } = useQuery({
-    queryKey: ["admin-audit", page, filter],
+  useEffect(() => {
+    reset();
+  }, [debouncedFilter, reset]);
+
+  const { data, isFetching } = useQuery({
+    queryKey: ["admin-audit", page, limit, debouncedFilter],
+    placeholderData: keepPreviousData,
     queryFn: async () => {
       let q = supabase
         .from("audit_log")
-        .select("*")
+        .select("*", { count: "exact" })
         .order("created_at", { ascending: false })
-        .range(page * PAGE, page * PAGE + PAGE - 1);
-      if (filter) q = q.ilike("action", `%${filter}%`);
-      const { data, error } = await q;
+        .range(from, to);
+      if (debouncedFilter) q = q.ilike("action", `%${debouncedFilter}%`);
+      const { data, error, count } = await q;
       if (error) throw error;
-      return data;
+      return { rows: data ?? [], meta: paginationMeta(page, limit, count ?? 0) };
     },
   });
+
+  const rows = data?.rows ?? [];
 
   return (
     <Card>
@@ -302,13 +310,10 @@ function AuditTab() {
           className="max-w-sm"
           placeholder={t("admin.filterAction")}
           value={filter}
-          onChange={(e) => {
-            setFilter(e.target.value);
-            setPage(0);
-          }}
+          onChange={(e) => setFilter(e.target.value)}
         />
         <div className="divide-y divide-border rounded-md border border-border">
-          {data.map((row) => (
+          {rows.map((row) => (
             <div key={row.id} className="p-3 text-sm">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="outline">{row.action}</Badge>
@@ -324,35 +329,18 @@ function AuditTab() {
               ) : null}
             </div>
           ))}
-          {data.length === 0 && (
+          {rows.length === 0 && (
             <p className="p-3 text-sm text-muted-foreground">{t("admin.noAudit")}</p>
           )}
         </div>
-        <Pager page={page} setPage={setPage} count={data.length} />
+        <Pagination
+          meta={data?.meta}
+          onPageChange={setPage}
+          onLimitChange={setLimit}
+          isFetching={isFetching}
+        />
       </CardContent>
     </Card>
   );
 }
 
-function Pager({
-  page,
-  setPage,
-  count,
-}: {
-  page: number;
-  setPage: (n: number) => void;
-  count: number;
-}) {
-  const { t } = useTranslation();
-  return (
-    <div className="flex items-center justify-end gap-2">
-      <Button size="sm" variant="outline" disabled={page === 0} onClick={() => setPage(page - 1)}>
-        {t("admin.prev")}
-      </Button>
-      <span className="text-xs text-muted-foreground">{page + 1}</span>
-      <Button size="sm" variant="outline" disabled={count < PAGE} onClick={() => setPage(page + 1)}>
-        {t("admin.next")}
-      </Button>
-    </div>
-  );
-}
