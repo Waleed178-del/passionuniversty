@@ -59,6 +59,7 @@ function AdministrationPage() {
           <TabsTrigger value="users">{t("admin.users")}</TabsTrigger>
           <TabsTrigger value="perms">{t("admin.permissions")}</TabsTrigger>
           <TabsTrigger value="audit">{t("admin.audit")}</TabsTrigger>
+          <TabsTrigger value="emails">{t("admin.emails")}</TabsTrigger>
         </TabsList>
         <TabsContent value="users" className="mt-4">
           <UsersTab />
@@ -68,6 +69,9 @@ function AdministrationPage() {
         </TabsContent>
         <TabsContent value="audit" className="mt-4">
           <AuditTab />
+        </TabsContent>
+        <TabsContent value="emails" className="mt-4">
+          <EmailsTab />
         </TabsContent>
       </Tabs>
     </>
@@ -355,6 +359,70 @@ function AuditTab() {
           onLimitChange={setLimit}
           isFetching={isFetching}
         />
+      </CardContent>
+    </Card>
+  );
+}
+
+/**
+ * Outgoing transactional email log. Rows appear even before a sender domain is
+ * configured (status "skipped"), so staff can see exactly what would be sent.
+ */
+function EmailsTab() {
+  const { t } = useTranslation();
+  const { data = [], isLoading } = useQuery({
+    queryKey: ["email-outbox"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("email_outbox")
+        .select("id, to_email, template, locale, subject, status, error, created_at")
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const skipped = data.filter((r) => r.status === "skipped").length;
+
+  return (
+    <Card>
+      <CardContent className="pt-6">
+        {skipped > 0 ? (
+          <p className="mb-4 rounded-md bg-muted p-3 text-sm text-muted-foreground">
+            {t("admin.emailsPending")}
+          </p>
+        ) : null}
+        {isLoading ? null : data.length === 0 ? (
+          <EmptyState title={t("admin.noEmails")} />
+        ) : (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("admin.emailTo")}</TableHead>
+                <TableHead>{t("admin.emailTemplate")}</TableHead>
+                <TableHead>{t("admin.emailSubject")}</TableHead>
+                <TableHead>{t("admin.emailStatus")}</TableHead>
+                <TableHead>{t("admin.emailSent")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {data.map((row) => (
+                <TableRow key={row.id}>
+                  <TableCell className="font-medium">{row.to_email}</TableCell>
+                  <TableCell>{row.template}</TableCell>
+                  <TableCell className="max-w-[260px] truncate">{row.subject}</TableCell>
+                  <TableCell>
+                    <Badge variant={row.status === "sent" ? "default" : "secondary"}>
+                      {row.status}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>{new Date(row.created_at).toLocaleString()}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
       </CardContent>
     </Card>
   );
