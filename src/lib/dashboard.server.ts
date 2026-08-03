@@ -21,7 +21,7 @@ export type DashboardRole =
 
 export type Widget = {
   type: string;
-  data: unknown;
+  data: any;
   updatedAt: string;
 };
 
@@ -56,7 +56,7 @@ export function dashboardRolesFor(roles: string[]): DashboardRole[] {
 }
 
 const now = () => new Date().toISOString();
-const widget = (type: string, data: unknown): Widget => ({ type, data, updatedAt: now() });
+const widget = (type: string, data: any): Widget => ({ type, data, updatedAt: now() });
 
 async function activeTerm(ctx: Ctx) {
   const { data } = await ctx.supabase
