@@ -75,22 +75,28 @@ function UsersTab() {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const [search, setSearch] = useState("");
-  const [page, setPage] = useState(0);
+  const debouncedSearch = useDebouncedValue(search, 300);
+  const { page, limit, setPage, setLimit, reset, from, to } = usePagination();
   const grant = useServerFn(setUserRole);
 
-  const { data, isLoading } = useQuery({
-    queryKey: ["admin-users", search, page],
+  useEffect(() => {
+    reset();
+  }, [debouncedSearch, reset]);
+
+  const { data, isLoading, isFetching } = useQuery({
+    queryKey: ["admin-users", debouncedSearch, page, limit],
+    placeholderData: keepPreviousData,
     queryFn: async () => {
       let q = supabase
         .from("profiles")
-        .select("id, email, full_name_ar, full_name_en")
+        .select("id, email, full_name_ar, full_name_en", { count: "exact" })
         .order("created_at", { ascending: false })
-        .range(page * PAGE, page * PAGE + PAGE - 1);
-      if (search)
+        .range(from, to);
+      if (debouncedSearch)
         q = q.or(
-          `email.ilike.%${search}%,full_name_ar.ilike.%${search}%,full_name_en.ilike.%${search}%`,
+          `email.ilike.%${debouncedSearch}%,full_name_ar.ilike.%${debouncedSearch}%,full_name_en.ilike.%${debouncedSearch}%`,
         );
-      const { data: profiles, error } = await q;
+      const { data: profiles, error, count } = await q;
       if (error) throw error;
       const ids = (profiles ?? []).map((p) => p.id);
       const map = new Map<string, AppRole[]>();
@@ -103,9 +109,13 @@ function UsersTab() {
           map.set(r.user_id, [...(map.get(r.user_id) ?? []), r.role]);
         });
       }
-      return (profiles ?? []).map((p) => ({ ...p, roles: map.get(p.id) ?? [] }));
+      return {
+        rows: (profiles ?? []).map((p) => ({ ...p, roles: map.get(p.id) ?? [] })),
+        meta: paginationMeta(page, limit, count ?? 0),
+      };
     },
   });
+
 
   const mutate = useMutation({
     mutationFn: (v: { userId: string; role: AppRole; grant: boolean }) => grant({ data: v }),
