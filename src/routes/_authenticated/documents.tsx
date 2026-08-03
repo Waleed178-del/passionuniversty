@@ -10,7 +10,7 @@ import { generateTranscript } from "@/lib/admin.functions";
 import { PageHeader } from "@/components/common/PageHeader";
 import { EmptyState } from "@/components/common/EmptyState";
 import { FileUpload, FileLink } from "@/components/common/FileUpload";
-import { DOCS_BUCKET } from "@/lib/storage";
+import { DOCS_BUCKET, deleteStoredFile } from "@/lib/storage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
