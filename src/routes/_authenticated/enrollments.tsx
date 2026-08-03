@@ -79,7 +79,21 @@ function EnrollmentsPage() {
   );
 }
 
+type StudentEnrollmentRow = {
+  id: string;
+  grade: number | null;
+  grade_letter: string | null;
+  courses?: {
+    code: string;
+    title_ar: string;
+    title_en: string;
+    credits: number | null;
+  } | null;
+  academic_terms?: { name_ar: string; name_en: string } | null;
+};
+
 function StudentView() {
+
   const { t } = useTranslation();
   const pick = useLocaleName();
   const { data: studentId } = useStudentId();
