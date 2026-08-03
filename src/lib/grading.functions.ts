@@ -208,6 +208,11 @@ export const releaseAssessmentGrades = createServerFn({ method: "POST" })
       metadata: { released: data.released } as never,
     });
 
+    if (data.released) {
+      const { notifyAssessmentRelease } = await import("@/lib/grade-release.server");
+      await notifyAssessmentRelease(data.kind, data.id);
+    }
+
     return { ok: true };
   });
 
@@ -378,6 +383,10 @@ export const releaseFinalGrades = createServerFn({ method: "POST" })
       entity_id: data.courseId,
       metadata: { released: data.released } as never,
     });
+    if (data.released) {
+      const { notifyFinalRelease } = await import("@/lib/grade-release.server");
+      await notifyFinalRelease(data.courseId);
+    }
     return { ok: true };
   });
 
