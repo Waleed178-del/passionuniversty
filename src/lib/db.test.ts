@@ -5,10 +5,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  * and chaining, and must record exactly one audit entry per awaited write.
  */
 
-const recordAudit = vi.fn(async () => ({ ok: true }));
+type AuditArg = { data: { entity: string; action: string; entityId: string | null } };
+const recordAudit = vi.fn(async (_args: AuditArg) => ({ ok: true }));
 
 vi.mock("@/lib/admin.functions", () => ({
-  recordAudit: (args: unknown) => recordAudit(args as never),
+  recordAudit: (args: unknown) => recordAudit(args as AuditArg),
 }));
 
 interface Call {
@@ -64,7 +65,7 @@ describe("db()", () => {
   it("records one audit entry for an awaited insert", async () => {
     await db("programs" as never).insert({ name_en: "CS" } as never);
     expect(recordAudit).toHaveBeenCalledTimes(1);
-    const payload = recordAudit.mock.calls[0]![0] as { data: Record<string, unknown> };
+    const payload = recordAudit.mock.calls[0]![0]!;
     expect(payload.data.entity).toBe("programs");
     expect(payload.data.action).toBe("programs.create");
     expect(payload.data.entityId).toBe("row-1");
@@ -74,9 +75,7 @@ describe("db()", () => {
     await db("courses" as never).update({ credits: 3 } as never).eq("id", "c1");
     await db("courses" as never).delete().eq("id", "c1");
     await db("courses" as never).upsert({ id: "c1" } as never);
-    const actions = recordAudit.mock.calls.map(
-      (c) => (c[0] as { data: { action: string } }).data.action,
-    );
+    const actions = recordAudit.mock.calls.map((c) => c[0]!.data.action);
     expect(actions).toEqual(["courses.update", "courses.delete", "courses.update"]);
   });
 
@@ -103,7 +102,7 @@ describe("db()", () => {
   it("handles array results by auditing the first row id", async () => {
     result = { data: [{ id: "a" }, { id: "b" }], error: null };
     await db("exams" as never).insert([{}, {}] as never);
-    const payload = recordAudit.mock.calls[0]![0] as { data: { entityId: string | null } };
+    const payload = recordAudit.mock.calls[0]![0]!;
     expect(payload.data.entityId).toBe("a");
   });
 
