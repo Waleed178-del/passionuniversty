@@ -24,7 +24,11 @@
     "comingSoon": "Coming soon",
     "delete": "Delete",
     "all": "All",
-    "view": "View"
+    "view": "View",
+    "yes": "Yes",
+    "no": "No",
+    "edit": "Edit",
+    "saved": "Saved"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -54,7 +58,8 @@
     "gradebook": "Gradebook",
     "calendar": "Calendar",
     "fees": "Fees & Billing",
-    "attendance": "Attendance"
+    "attendance": "Attendance",
+    "curriculum": "Curriculum"
   },
   "auth": {
     "title": "Sign in to your account",
@@ -1441,5 +1446,71 @@
       "tutorial": "Tutorial",
       "exam": "Exam"
     }
+  },
+  "curric": {
+    "title": "Curriculum & Degree Audit",
+    "subtitle": "Program requirements, prerequisite rules and progress toward the degree.",
+    "requirements": "Requirements",
+    "prereqs": "Prerequisites",
+    "audit": "Degree audit",
+    "category": "Category",
+    "required": "Required",
+    "term": "Term",
+    "creditsToward": "Credits toward degree",
+    "recommendedTerm": "Recommended term",
+    "addRequirement": "Add requirement",
+    "totalCredits": "{{count}} credits total",
+    "noRequirements": "No requirements yet",
+    "noRequirementsBody": "Add the courses this program requires to build its degree audit.",
+    "categories": {
+      "core": "Core",
+      "major": "Major",
+      "elective": "Elective",
+      "general": "General education",
+      "capstone": "Capstone"
+    },
+    "prereqHelp": "Each group must be satisfied. Use \"all\" when every course is needed, \"any\" when one of them is enough.",
+    "noPrereqs": "No prerequisites",
+    "noPrereqsBody": "This course is open to any eligible student.",
+    "addGroup": "Add group",
+    "group": "Group {{n}}",
+    "groupLabel": "Label (optional)",
+    "logicLabel": "Logic",
+    "logic": {
+      "all": "All of these",
+      "any": "Any one of these"
+    },
+    "minCredits": "Min {{count}} credits",
+    "minStanding": "Term {{count}}+",
+    "minCreditsLabel": "Minimum credits completed",
+    "minStandingLabel": "Minimum term standing",
+    "noItems": "No courses in this group yet",
+    "addCourse": "Add course",
+    "minGrade": "Minimum grade",
+    "anyPass": "Any passing grade",
+    "corequisite": "Corequisite",
+    "corequisiteHelp": "Can be taken at the same time (corequisite)",
+    "selectCourse": "Select a course",
+    "status": "Status",
+    "statuses": {
+      "completed": "Completed",
+      "in_progress": "In progress",
+      "failed": "Not passed",
+      "remaining": "Remaining"
+    },
+    "creditsEarned": "Credits earned",
+    "creditsInProgress": "In progress",
+    "creditsRemaining": "Remaining",
+    "creditsRequired": "Required",
+    "progress": "Progress",
+    "noProgram": "No program assigned",
+    "noProgramBody": "A degree audit appears once a program is assigned to this student.",
+    "pickStudent": "Look up a student",
+    "pickStudentBody": "Enter a student number to view their degree audit.",
+    "studentNotFound": "No student with that number",
+    "blocked": "Prerequisites not met: {{missing}}",
+    "overrideReason": "Waiver reason",
+    "overrideEnroll": "Enroll with waiver",
+    "overrideDone": "Enrolled with a prerequisite waiver"
   }
 }

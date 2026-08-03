@@ -43,7 +43,9 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { toast } from "sonner";
-import { Plus, Trash2 } from "lucide-react";
+import { AlertTriangle, Plus, Trash2 } from "lucide-react";
+import { enrollWithPrerequisiteCheck } from "@/lib/curriculum.functions";
+
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/_authenticated/enrollments")({
@@ -365,11 +367,18 @@ function StaffView() {
   );
 }
 
+/**
+ * Enrolment goes through the server function so the prerequisite engine decides
+ * eligibility. A refusal is shown with the exact missing course codes, and a
+ * registrar may waive it — the waiver and its reason are written to the audit log.
+ */
 function EnrollDialog({ courseId, termId }: { courseId: string; termId: string }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const [blocked, setBlocked] = useState<{ studentId: string; missing: string } | null>(null);
+  const [reason, setReason] = useState("");
 
   const { data: students = [] } = useQuery({
     queryKey: ["enroll-students", search],
@@ -388,21 +397,44 @@ function EnrollDialog({ courseId, termId }: { courseId: string; termId: string }
   });
 
   const enroll = useMutation({
-    mutationFn: async (studentId: string) => {
-      const { error } = await supabase
-        .from("enrollments")
-        .insert({ student_id: studentId, course_id: courseId, term_id: termId });
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      toast.success(t("enroll.enrolled"));
+    mutationFn: (vars: { studentId: string; override: boolean }) =>
+      enrollWithPrerequisiteCheck({
+        data: {
+          studentId: vars.studentId,
+          courseId,
+          termId,
+          override: vars.override,
+          overrideReason: vars.override ? reason || null : null,
+        },
+      }) as Promise<{ overridden: boolean }>,
+    onSuccess: (result) => {
+      toast.success(result?.overridden ? t("curric.overrideDone") : t("enroll.enrolled"));
+      setBlocked(null);
+      setReason("");
       qc.invalidateQueries({ queryKey: ["roster"] });
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error, vars) => {
+      if (e.message.startsWith("prerequisites_not_met")) {
+        const missing = e.message.split(":").slice(1).join(":").trim();
+        setBlocked({ studentId: vars.studentId, missing });
+        toast.error(t("curric.blocked", { missing }));
+        return;
+      }
+      toast.error(t(`errors.${e.message}`, { defaultValue: e.message }));
+    },
   });
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(v) => {
+        setOpen(v);
+        if (!v) {
+          setBlocked(null);
+          setReason("");
+        }
+      }}
+    >
       <DialogTrigger asChild>
         <Button>
           <Plus className="me-2 h-4 w-4" />
@@ -422,12 +454,41 @@ function EnrollDialog({ courseId, termId }: { courseId: string; termId: string }
             {students.map((s) => (
               <div key={s.id} className="flex items-center justify-between p-2 text-sm">
                 <span>{s.student_number}</span>
-                <Button size="sm" variant="outline" onClick={() => enroll.mutate(s.id)}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={enroll.isPending}
+                  onClick={() => {
+                    setBlocked(null);
+                    enroll.mutate({ studentId: s.id, override: false });
+                  }}
+                >
                   {t("enroll.add")}
                 </Button>
               </div>
             ))}
           </div>
+
+          {blocked ? (
+            <div className="space-y-2 rounded-md border border-destructive/40 bg-destructive/5 p-3">
+              <p className="flex items-center gap-2 text-sm font-medium text-destructive">
+                <AlertTriangle className="h-4 w-4" />
+                {t("curric.blocked", { missing: blocked.missing })}
+              </p>
+              <div>
+                <Label>{t("curric.overrideReason")}</Label>
+                <Input value={reason} onChange={(e) => setReason(e.target.value)} />
+              </div>
+              <Button
+                size="sm"
+                variant="destructive"
+                disabled={reason.trim().length < 3 || enroll.isPending}
+                onClick={() => enroll.mutate({ studentId: blocked.studentId, override: true })}
+              >
+                {t("curric.overrideEnroll")}
+              </Button>
+            </div>
+          ) : null}
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)}>
@@ -438,3 +499,4 @@ function EnrollDialog({ courseId, termId }: { courseId: string; termId: string }
     </Dialog>
   );
 }
+

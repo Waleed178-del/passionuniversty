@@ -3168,7 +3168,12 @@ export type Database = {
       }
     }
     Functions: {
-      [_ in never]: never
+      grade_points_for_letter: { Args: { _letter: string }; Returns: number }
+      student_credits_earned: { Args: { _student_id: string }; Returns: number }
+      unmet_prerequisites: {
+        Args: { _course_id: string; _student_id: string }
+        Returns: string[]
+      }
     }
     Enums: {
       admission_decision: "admit" | "reject" | "conditional"

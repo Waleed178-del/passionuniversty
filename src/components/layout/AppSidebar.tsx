@@ -81,6 +81,8 @@ const NAV: { section: string; items: NavItem[] }[] = [
       { to: "/faculties", labelKey: "nav.faculties", icon: Landmark },
       { to: "/courses", labelKey: "nav.courses", icon: BookOpen },
       { to: "/enrollments", labelKey: "nav.enrollments", icon: ClipboardList },
+      { to: "/curriculum", labelKey: "nav.curriculum", icon: FolderTree },
+
     ],
   },
   {
