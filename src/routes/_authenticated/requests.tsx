@@ -424,17 +424,30 @@ function StaffQueue() {
   const [statusFilter, setStatusFilter] = useState<RequestStatus | "all">("all");
   const [typeFilter, setTypeFilter] = useState<RequestType | "all">("all");
 
-  const { data = [], isLoading } = useQuery({
-    queryKey: ["requests-queue", statusFilter, typeFilter],
+  const { page, limit, setPage, setLimit, reset, from, to } = usePagination();
+
+  const {
+    data: pageData,
+    isLoading,
+    isFetching,
+  } = useQuery({
+    queryKey: ["requests-queue", statusFilter, typeFilter, page, limit],
     queryFn: async () => {
-      let q = supabase.from("requests").select("*").order("created_at", { ascending: false });
+      let q = supabase
+        .from("requests")
+        .select("*", { count: "exact" })
+        .order("created_at", { ascending: false })
+        .range(from, to);
       if (statusFilter !== "all") q = q.eq("status", statusFilter);
       if (typeFilter !== "all") q = q.eq("type", typeFilter);
-      const { data, error } = await q;
+      const { data, error, count } = await q;
       if (error) throw error;
-      return data as unknown as RequestRow[];
+      return { rows: data as unknown as RequestRow[], total: count ?? 0 };
     },
   });
+  const data = pageData?.rows ?? [];
+  const meta = paginationMeta(page, limit, pageData?.total ?? 0);
+
 
   useRealtimeRefresh("requests-queue", [
     { table: "requests", invalidate: [["requests-queue"]] },
