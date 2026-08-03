@@ -99,6 +99,8 @@ const NAV: { section: string; items: NavItem[] }[] = [
         icon: BookMarked,
         roles: ["teacher", "staff", "super_admin"],
       },
+      { to: "/attendance", labelKey: "nav.attendance", icon: UserCheck },
+
     ],
   },
   {
