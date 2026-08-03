@@ -20,7 +20,7 @@ import { useLocaleName } from "@/lib/sis";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 import { ListSkeleton } from "@/components/common/DataState";
 
-export const Route = createFileRoute("/_authenticated/students")({
+export const Route = createFileRoute("/_authenticated/students/")({
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
   component: StudentsPage,
