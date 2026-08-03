@@ -52,14 +52,8 @@ function wrapBuilder(builder: AnyBuilder, entity: string, op: AuditOp): AnyBuild
   });
 }
 
-type TableName = keyof Database["public"]["Tables"] & string;
-
-/**
- * Audited replacement for `supabase.from(table)`. Types are preserved exactly,
- * so call sites keep full inference on rows and payloads.
- */
-export function db<T extends TableName>(table: T) {
-  const from = supabase.from(table);
+function makeAudited(table: string) {
+  const from = supabase.from(table as never);
   const raw = from as unknown as Record<string, (...args: unknown[]) => AnyBuilder>;
 
   const audited: Record<string, (...args: unknown[]) => AnyBuilder> = {
@@ -76,6 +70,13 @@ export function db<T extends TableName>(table: T) {
       const value = Reflect.get(target, prop, receiver);
       return typeof value === "function" ? value.bind(target) : value;
     },
-  }) as typeof from;
+  });
 }
+
+/**
+ * Audited replacement for `supabase.from(table)`. Typed as the real `from`, so
+ * call sites keep full inference on table names, rows and payloads.
+ */
+export const db = makeAudited as unknown as typeof supabase.from;
+
 
