@@ -29,6 +29,17 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
 import { useLocaleName } from "@/lib/sis";
+import { useServerFn } from "@tanstack/react-start";
+import { decideAdmission } from "@/lib/admissions-workflow.functions";
+import { ApplicantInterviews } from "@/components/admissions/ApplicantInterviews";
+import { InterviewAdmin } from "@/components/admissions/InterviewAdmin";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/_authenticated/admissions")({
@@ -59,6 +70,10 @@ type Admission = {
   notes: string | null;
   created_at: string;
   decision_date: string | null;
+  decision: "admit" | "reject" | "conditional" | null;
+  conditions: string | null;
+  decision_reason: string | null;
+  offer_response: "accepted" | "declined" | null;
 };
 
 function statusVariant(s: AdmissionStatus): "default" | "secondary" | "destructive" | "outline" {
@@ -183,6 +198,12 @@ function StudentApply({ userId }: { userId: string }) {
             )}
           </CardContent>
         </Card>
+        <ApplicantInterviews
+          admissionId={admission?.id ?? null}
+          decision={admission?.decision ?? null}
+          conditions={admission?.conditions ?? null}
+          offerResponse={admission?.offer_response ?? null}
+        />
       </>
     );
   }
@@ -245,31 +266,37 @@ function StaffReview() {
     },
   });
 
-  const decide = useMutation({
-    mutationFn: async ({
-      id,
-      studentId,
-      status,
-    }: {
-      id: string;
-      studentId: string;
-      status: AdmissionStatus;
-    }) => {
-      const { error: e1 } = await db("admissions")
-        .update({ status, decision_date: new Date().toISOString() })
-        .eq("id", id);
-      if (e1) throw e1;
-      const { error: e2 } = await db("students")
-        .update({
-          admission_status: status,
-          enrolled_at: status === "final_accept" ? new Date().toISOString().slice(0, 10) : null,
-        })
-        .eq("id", studentId);
-      if (e2) throw e2;
+  const decideFn = useServerFn(decideAdmission);
+  const [decideFor, setDecideFor] = useState<(Admission & { students: Student }) | null>(null);
+  const [decision, setDecision] = useState<"admit" | "reject" | "conditional">("admit");
+  const [conditions, setConditions] = useState("");
+  const [reason, setReason] = useState("");
+
+  const markReviewing = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await db("admissions").update({ status: "under_review" as const }).eq("id", id);
+      if (error) throw error;
     },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["admissions"] }),
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const decide = useMutation({
+    mutationFn: () =>
+      decideFn({
+        data: {
+          admissionId: decideFor!.id,
+          decision,
+          conditions: decision === "conditional" ? conditions || null : null,
+          reason: reason || null,
+        },
+      }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["admissions"] });
-      toast.success(t("common.save"));
+      setDecideFor(null);
+      setConditions("");
+      setReason("");
+      toast.success(t("admissions.decisionRecorded"));
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -342,49 +369,20 @@ function StaffReview() {
                       <Button
                         size="sm"
                         variant="outline"
-                        onClick={() =>
-                          decide.mutate({
-                            id: a.id,
-                            studentId: a.student_id,
-                            status: "under_review",
-                          })
-                        }
+                        onClick={() => markReviewing.mutate(a.id)}
                       >
                         {t("sis.review")}
                       </Button>
                       <Button
                         size="sm"
-                        onClick={() =>
-                          decide.mutate({
-                            id: a.id,
-                            studentId: a.student_id,
-                            status: "final_accept",
-                          })
-                        }
+                        onClick={() => {
+                          setDecideFor(a);
+                          setDecision("admit");
+                          setConditions(a.conditions ?? "");
+                          setReason(a.decision_reason ?? "");
+                        }}
                       >
-                        {t("sis.approve")}
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        onClick={() =>
-                          decide.mutate({
-                            id: a.id,
-                            studentId: a.student_id,
-                            status: "conditional_accept",
-                          })
-                        }
-                      >
-                        {t("sis.conditionalAccept")}
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="destructive"
-                        onClick={() =>
-                          decide.mutate({ id: a.id, studentId: a.student_id, status: "rejected" })
-                        }
-                      >
-                        {t("sis.reject")}
+                        {t("admissions.decide")}
                       </Button>
                     </div>
                   </TableCell>
@@ -394,6 +392,55 @@ function StaffReview() {
           </TableBody>
         </Table>
       </div>
+
+      <InterviewAdmin />
+
+      <Dialog open={!!decideFor} onOpenChange={(v) => !v && setDecideFor(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {t("admissions.decide")} — {decideFor?.students.student_number}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div>
+              <Label>{t("admissions.decisionLabel")}</Label>
+              <Select value={decision} onValueChange={(v) => setDecision(v as typeof decision)}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="admit">{t("admissions.decisionAdmit")}</SelectItem>
+                  <SelectItem value="conditional">{t("admissions.decisionConditional")}</SelectItem>
+                  <SelectItem value="reject">{t("admissions.decisionReject")}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            {decision === "conditional" ? (
+              <div>
+                <Label>{t("admissions.conditions")}</Label>
+                <Textarea
+                  value={conditions}
+                  onChange={(e) => setConditions(e.target.value)}
+                  rows={3}
+                />
+              </div>
+            ) : null}
+            <div>
+              <Label>{t("admissions.reason")}</Label>
+              <Textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={3} />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              disabled={decide.isPending || (decision === "conditional" && !conditions.trim())}
+              onClick={() => decide.mutate()}
+            >
+              {t("common.save")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
