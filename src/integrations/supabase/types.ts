@@ -46,28 +46,43 @@ export type Database = {
       }
       admissions: {
         Row: {
+          conditions: string | null
           created_at: string
+          decision: Database["public"]["Enums"]["admission_decision"] | null
           decision_date: string | null
+          decision_reason: string | null
           id: string
           notes: string | null
+          offer_responded_at: string | null
+          offer_response: Database["public"]["Enums"]["offer_response"] | null
           status: Database["public"]["Enums"]["admission_status"]
           student_id: string
           updated_at: string
         }
         Insert: {
+          conditions?: string | null
           created_at?: string
+          decision?: Database["public"]["Enums"]["admission_decision"] | null
           decision_date?: string | null
+          decision_reason?: string | null
           id?: string
           notes?: string | null
+          offer_responded_at?: string | null
+          offer_response?: Database["public"]["Enums"]["offer_response"] | null
           status?: Database["public"]["Enums"]["admission_status"]
           student_id: string
           updated_at?: string
         }
         Update: {
+          conditions?: string | null
           created_at?: string
+          decision?: Database["public"]["Enums"]["admission_decision"] | null
           decision_date?: string | null
+          decision_reason?: string | null
           id?: string
           notes?: string | null
+          offer_responded_at?: string | null
+          offer_response?: Database["public"]["Enums"]["offer_response"] | null
           status?: Database["public"]["Enums"]["admission_status"]
           student_id?: string
           updated_at?: string
@@ -423,31 +438,64 @@ export type Database = {
         Row: {
           body_ar: string | null
           body_en: string | null
+          created_at: string
+          excerpt_ar: string | null
+          excerpt_en: string | null
+          featured_image_url: string | null
           id: string
           is_published: boolean
+          meta_description_ar: string | null
+          meta_description_en: string | null
+          meta_title_ar: string | null
+          meta_title_en: string | null
+          published_at: string | null
           slug: string
+          sort_order: number
           title_ar: string
           title_en: string
+          type: Database["public"]["Enums"]["cms_page_type"]
           updated_at: string
         }
         Insert: {
           body_ar?: string | null
           body_en?: string | null
+          created_at?: string
+          excerpt_ar?: string | null
+          excerpt_en?: string | null
+          featured_image_url?: string | null
           id?: string
           is_published?: boolean
+          meta_description_ar?: string | null
+          meta_description_en?: string | null
+          meta_title_ar?: string | null
+          meta_title_en?: string | null
+          published_at?: string | null
           slug: string
+          sort_order?: number
           title_ar: string
           title_en: string
+          type?: Database["public"]["Enums"]["cms_page_type"]
           updated_at?: string
         }
         Update: {
           body_ar?: string | null
           body_en?: string | null
+          created_at?: string
+          excerpt_ar?: string | null
+          excerpt_en?: string | null
+          featured_image_url?: string | null
           id?: string
           is_published?: boolean
+          meta_description_ar?: string | null
+          meta_description_en?: string | null
+          meta_title_ar?: string | null
+          meta_title_en?: string | null
+          published_at?: string | null
           slug?: string
+          sort_order?: number
           title_ar?: string
           title_en?: string
+          type?: Database["public"]["Enums"]["cms_page_type"]
           updated_at?: string
         }
         Relationships: []
@@ -600,6 +648,7 @@ export type Database = {
           title_ar: string
           title_en: string | null
           type: Database["public"]["Enums"]["content_type"]
+          unit: string | null
           video_url: string | null
         }
         Insert: {
@@ -613,6 +662,7 @@ export type Database = {
           title_ar: string
           title_en?: string | null
           type: Database["public"]["Enums"]["content_type"]
+          unit?: string | null
           video_url?: string | null
         }
         Update: {
@@ -626,6 +676,7 @@ export type Database = {
           title_ar?: string
           title_en?: string | null
           type?: Database["public"]["Enums"]["content_type"]
+          unit?: string | null
           video_url?: string | null
         }
         Relationships: [
@@ -1468,6 +1519,140 @@ export type Database = {
             columns: ["offering_id"]
             isOneToOne: false
             referencedRelation: "course_offerings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      interview_slots: {
+        Row: {
+          booked_by_student_id: string | null
+          created_at: string
+          ends_at: string
+          id: string
+          interviewer_id: string
+          is_available: boolean
+          location_or_url: string | null
+          mode: Database["public"]["Enums"]["interview_mode"]
+          starts_at: string
+          updated_at: string
+        }
+        Insert: {
+          booked_by_student_id?: string | null
+          created_at?: string
+          ends_at: string
+          id?: string
+          interviewer_id: string
+          is_available?: boolean
+          location_or_url?: string | null
+          mode?: Database["public"]["Enums"]["interview_mode"]
+          starts_at: string
+          updated_at?: string
+        }
+        Update: {
+          booked_by_student_id?: string | null
+          created_at?: string
+          ends_at?: string
+          id?: string
+          interviewer_id?: string
+          is_available?: boolean
+          location_or_url?: string | null
+          mode?: Database["public"]["Enums"]["interview_mode"]
+          starts_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "interview_slots_booked_by_student_id_fkey"
+            columns: ["booked_by_student_id"]
+            isOneToOne: false
+            referencedRelation: "content_visibility"
+            referencedColumns: ["student_id"]
+          },
+          {
+            foreignKeyName: "interview_slots_booked_by_student_id_fkey"
+            columns: ["booked_by_student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      interviews: {
+        Row: {
+          admission_id: string | null
+          created_at: string
+          ends_at: string | null
+          id: string
+          interviewer_id: string | null
+          location_or_url: string | null
+          mode: Database["public"]["Enums"]["interview_mode"]
+          notes: string | null
+          result: Database["public"]["Enums"]["interview_result"] | null
+          slot_id: string | null
+          starts_at: string
+          status: Database["public"]["Enums"]["interview_status"]
+          student_id: string
+          updated_at: string
+        }
+        Insert: {
+          admission_id?: string | null
+          created_at?: string
+          ends_at?: string | null
+          id?: string
+          interviewer_id?: string | null
+          location_or_url?: string | null
+          mode?: Database["public"]["Enums"]["interview_mode"]
+          notes?: string | null
+          result?: Database["public"]["Enums"]["interview_result"] | null
+          slot_id?: string | null
+          starts_at: string
+          status?: Database["public"]["Enums"]["interview_status"]
+          student_id: string
+          updated_at?: string
+        }
+        Update: {
+          admission_id?: string | null
+          created_at?: string
+          ends_at?: string | null
+          id?: string
+          interviewer_id?: string | null
+          location_or_url?: string | null
+          mode?: Database["public"]["Enums"]["interview_mode"]
+          notes?: string | null
+          result?: Database["public"]["Enums"]["interview_result"] | null
+          slot_id?: string | null
+          starts_at?: string
+          status?: Database["public"]["Enums"]["interview_status"]
+          student_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "interviews_admission_id_fkey"
+            columns: ["admission_id"]
+            isOneToOne: false
+            referencedRelation: "admissions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interviews_slot_id_fkey"
+            columns: ["slot_id"]
+            isOneToOne: false
+            referencedRelation: "interview_slots"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interviews_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "content_visibility"
+            referencedColumns: ["student_id"]
+          },
+          {
+            foreignKeyName: "interviews_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
             referencedColumns: ["id"]
           },
         ]
@@ -2893,6 +3078,7 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
+      admission_decision: "admit" | "reject" | "conditional"
       admission_status:
         | "submitted"
         | "under_review"
@@ -2910,6 +3096,7 @@ export type Database = {
         | "department_head"
         | "dean"
       attendance_status: "present" | "absent" | "late" | "excused"
+      cms_page_type: "page" | "news"
       content_type: "text" | "file" | "video" | "mixed"
       fee_category:
         | "tuition"
@@ -2923,6 +3110,9 @@ export type Database = {
         | "scholarship"
         | "discount"
         | "other"
+      interview_mode: "in_person" | "online"
+      interview_result: "pass" | "fail" | "inconclusive"
+      interview_status: "scheduled" | "completed" | "cancelled"
       invoice_status:
         | "draft"
         | "issued"
@@ -2938,6 +3128,7 @@ export type Database = {
         | "requests"
         | "system"
         | "mail"
+      offer_response: "accepted" | "declined"
       offering_enrollment_status:
         | "draft"
         | "open"
@@ -3112,6 +3303,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      admission_decision: ["admit", "reject", "conditional"],
       admission_status: [
         "submitted",
         "under_review",
@@ -3131,6 +3323,7 @@ export const Constants = {
         "dean",
       ],
       attendance_status: ["present", "absent", "late", "excused"],
+      cms_page_type: ["page", "news"],
       content_type: ["text", "file", "video", "mixed"],
       fee_category: [
         "tuition",
@@ -3145,6 +3338,9 @@ export const Constants = {
         "discount",
         "other",
       ],
+      interview_mode: ["in_person", "online"],
+      interview_result: ["pass", "fail", "inconclusive"],
+      interview_status: ["scheduled", "completed", "cancelled"],
       invoice_status: [
         "draft",
         "issued",
@@ -3162,6 +3358,7 @@ export const Constants = {
         "system",
         "mail",
       ],
+      offer_response: ["accepted", "declined"],
       offering_enrollment_status: [
         "draft",
         "open",
