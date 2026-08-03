@@ -196,24 +196,46 @@ function CmsPage() {
 function PageDialog({ page, onDone }: { page: Page | null; onDone: () => void }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
-  const [slug, setSlug] = useState(page?.slug ?? "");
-  const [titleAr, setTitleAr] = useState(page?.title_ar ?? "");
-  const [titleEn, setTitleEn] = useState(page?.title_en ?? "");
-  const [bodyAr, setBodyAr] = useState(page?.body_ar ?? "");
-  const [bodyEn, setBodyEn] = useState(page?.body_en ?? "");
-  const [isPublished, setIsPublished] = useState(page?.is_published ?? false);
+
+  const form = useForm<CmsPageValues>({
+    resolver: zodResolver(cmsPageSchema),
+    defaultValues: {
+      slug: page?.slug ?? "",
+      type: page?.type ?? "page",
+      title_ar: page?.title_ar ?? "",
+      title_en: page?.title_en ?? "",
+      excerpt_ar: page?.excerpt_ar ?? "",
+      excerpt_en: page?.excerpt_en ?? "",
+      body_ar: page?.body_ar ?? "",
+      body_en: page?.body_en ?? "",
+      is_published: page?.is_published ?? false,
+      sort_order: page?.sort_order ?? 0,
+    },
+    mode: "onSubmit",
+  });
+  const {
+    register,
+    handleSubmit,
+    watch,
+    setValue,
+    formState: { errors },
+  } = form;
 
   const save = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (values: CmsPageValues) => {
       // Bodies are sanitized on write as well as on render, so stored CMS
       // content can never carry executable markup.
       const payload = {
-        slug,
-        title_ar: titleAr,
-        title_en: titleEn,
-        body_ar: sanitizeRichText(bodyAr) || null,
-        body_en: sanitizeRichText(bodyEn) || null,
-        is_published: isPublished,
+        slug: values.slug,
+        type: values.type as Page["type"],
+        title_ar: values.title_ar,
+        title_en: values.title_en,
+        excerpt_ar: values.excerpt_ar || null,
+        excerpt_en: values.excerpt_en || null,
+        body_ar: sanitizeRichText(values.body_ar ?? "") || null,
+        body_en: sanitizeRichText(values.body_en ?? "") || null,
+        is_published: values.is_published,
+        sort_order: values.sort_order,
       };
       if (page) {
         const { error } = await db("cms_pages").update(payload).eq("id", page.id);
@@ -231,55 +253,113 @@ function PageDialog({ page, onDone }: { page: Page | null; onDone: () => void })
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const err = (key: keyof CmsPageValues) =>
+    errors[key]?.message ? (
+      <p className="mt-1 text-xs text-destructive">{t(String(errors[key]?.message))}</p>
+    ) : null;
+
   return (
     <DialogContent className="max-w-2xl">
       <DialogHeader>
         <DialogTitle>{page ? t("sis.edit") : t("cms.new")}</DialogTitle>
       </DialogHeader>
-      <div className="space-y-3">
-        <div>
-          <Label>{t("cms.slug")}</Label>
-          <Input
-            value={slug}
-            onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"))}
-            placeholder="about-us"
-          />
+      <form
+        id="cms-page-form"
+        noValidate
+        onSubmit={handleSubmit((values) => save.mutate(values))}
+        className="space-y-3"
+      >
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <Label htmlFor="cms-slug">{t("cms.slug")}</Label>
+            <Input
+              id="cms-slug"
+              placeholder="about-us"
+              {...register("slug", {
+                onChange: (e) =>
+                  setValue("slug", e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-")),
+              })}
+            />
+            {err("slug")}
+          </div>
+          <div>
+            <Label>{t("cms.type")}</Label>
+            <Select
+              value={watch("type")}
+              onValueChange={(v) => setValue("type", v, { shouldValidate: true })}
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {PAGE_TYPES.map((pt) => (
+                  <SelectItem key={pt} value={pt}>
+                    {t(`cms.pageType.${pt}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {err("type")}
+          </div>
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <Label>{t("cms.titleAr")}</Label>
-            <Input dir="rtl" value={titleAr} onChange={(e) => setTitleAr(e.target.value)} />
+            <Label htmlFor="cms-title-ar">{t("cms.titleAr")}</Label>
+            <Input id="cms-title-ar" dir="rtl" {...register("title_ar")} />
+            {err("title_ar")}
           </div>
           <div>
-            <Label>{t("cms.titleEn")}</Label>
-            <Input value={titleEn} onChange={(e) => setTitleEn(e.target.value)} />
+            <Label htmlFor="cms-title-en">{t("cms.titleEn")}</Label>
+            <Input id="cms-title-en" {...register("title_en")} />
+            {err("title_en")}
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <Label htmlFor="cms-excerpt-ar">{t("cms.excerptAr")}</Label>
+            <Textarea id="cms-excerpt-ar" dir="rtl" rows={2} {...register("excerpt_ar")} />
+            {err("excerpt_ar")}
+          </div>
+          <div>
+            <Label htmlFor="cms-excerpt-en">{t("cms.excerptEn")}</Label>
+            <Textarea id="cms-excerpt-en" rows={2} {...register("excerpt_en")} />
+            {err("excerpt_en")}
           </div>
         </div>
         <div>
-          <Label>{t("cms.bodyAr")}</Label>
-          <Textarea dir="rtl" rows={5} value={bodyAr} onChange={(e) => setBodyAr(e.target.value)} />
+          <Label htmlFor="cms-body-ar">{t("cms.bodyAr")}</Label>
+          <Textarea id="cms-body-ar" dir="rtl" rows={5} {...register("body_ar")} />
+          {err("body_ar")}
         </div>
         <div>
-          <Label>{t("cms.bodyEn")}</Label>
-          <Textarea rows={5} value={bodyEn} onChange={(e) => setBodyEn(e.target.value)} />
+          <Label htmlFor="cms-body-en">{t("cms.bodyEn")}</Label>
+          <Textarea id="cms-body-en" rows={5} {...register("body_en")} />
+          {err("body_en")}
         </div>
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={isPublished}
-            onChange={(e) => setIsPublished(e.target.checked)}
-          />
-          {t("cms.published")}
-        </label>
-      </div>
+        <div className="flex flex-wrap items-end gap-4">
+          <div className="w-32">
+            <Label htmlFor="cms-sort">{t("cms.sortOrder")}</Label>
+            <Input
+              id="cms-sort"
+              type="number"
+              min={0}
+              max={9999}
+              {...register("sort_order")}
+            />
+            {err("sort_order")}
+          </div>
+          <label className="flex items-center gap-2 pb-2 text-sm">
+            <input type="checkbox" {...register("is_published")} />
+            {t("cms.published")}
+          </label>
+        </div>
+      </form>
       <DialogFooter>
-        <Button
-          onClick={() => save.mutate()}
-          disabled={!slug || !titleAr || !titleEn || save.isPending}
-        >
+        <Button type="submit" form="cms-page-form" disabled={save.isPending}>
           {t("common.save")}
         </Button>
       </DialogFooter>
     </DialogContent>
   );
 }
+
