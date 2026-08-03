@@ -52,7 +52,7 @@ function wrapBuilder(builder: AnyBuilder, entity: string, op: AuditOp): AnyBuild
   });
 }
 
-type TableName = Parameters<typeof supabase.from>[0];
+type TableName = keyof Database["public"]["Tables"] & string;
 
 /**
  * Audited replacement for `supabase.from(table)`. Types are preserved exactly,
