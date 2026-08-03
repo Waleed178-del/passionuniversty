@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { LanguageToggle } from "./LanguageToggle";
 import { NotificationBell } from "./NotificationBell";
 import { ThemeToggle } from "./ThemeToggle";
+import { GlobalSearch } from "@/components/search/GlobalSearch";
+
 import { useAuth } from "@/contexts/AuthContext";
 
 export function AppHeader() {
