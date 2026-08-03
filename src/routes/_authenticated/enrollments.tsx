@@ -5,6 +5,8 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLocaleName } from "@/lib/sis";
+import { letterForGrade } from "@/lib/grading";
+
 import { useAccessibleCourses, useStudentId } from "@/lib/lms";
 import { PageHeader } from "@/components/common/PageHeader";
 import { EmptyState } from "@/components/common/EmptyState";
@@ -137,15 +139,14 @@ function StaffView() {
 
   const setGrade = useMutation({
     mutationFn: async ({ id, grade }: { id: string; grade: number | null }) => {
-      const letter = grade == null ? null
-        : grade >= 90 ? "A" : grade >= 80 ? "B+" : grade >= 70 ? "B"
-        : grade >= 60 ? "C" : grade >= 50 ? "D" : "F";
+      const letter = grade == null ? null : letterForGrade(grade);
       const { error } = await supabase
         .from("enrollments")
         .update({ grade, grade_letter: letter })
         .eq("id", id);
       if (error) throw error;
     },
+
     onSuccess: () => {
       toast.success(t("enroll.gradeSaved"));
       qc.invalidateQueries({ queryKey: ["roster"] });
