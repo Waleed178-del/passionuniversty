@@ -27,6 +27,7 @@ import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedRequestsRouteImport } from './routes/_authenticated/requests'
 import { Route as AuthenticatedReportsRouteImport } from './routes/_authenticated/reports'
 import { Route as AuthenticatedProgramsRouteImport } from './routes/_authenticated/programs'
+import { Route as AuthenticatedProctoringRouteImport } from './routes/_authenticated/proctoring'
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as AuthenticatedMessagingRouteImport } from './routes/_authenticated/messaging'
 import { Route as AuthenticatedLearningRouteImport } from './routes/_authenticated/learning'
@@ -142,6 +143,11 @@ const AuthenticatedReportsRoute = AuthenticatedReportsRouteImport.update({
 const AuthenticatedProgramsRoute = AuthenticatedProgramsRouteImport.update({
   id: '/programs',
   path: '/programs',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedProctoringRoute = AuthenticatedProctoringRouteImport.update({
+  id: '/proctoring',
+  path: '/proctoring',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedNotificationsRoute =
@@ -323,6 +329,7 @@ export interface FileRoutesByFullPath {
   '/learning': typeof AuthenticatedLearningRoute
   '/messaging': typeof AuthenticatedMessagingRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
+  '/proctoring': typeof AuthenticatedProctoringRoute
   '/programs': typeof AuthenticatedProgramsRoute
   '/reports': typeof AuthenticatedReportsRoute
   '/requests': typeof AuthenticatedRequestsRoute
@@ -368,6 +375,7 @@ export interface FileRoutesByTo {
   '/learning': typeof AuthenticatedLearningRoute
   '/messaging': typeof AuthenticatedMessagingRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
+  '/proctoring': typeof AuthenticatedProctoringRoute
   '/programs': typeof AuthenticatedProgramsRoute
   '/reports': typeof AuthenticatedReportsRoute
   '/requests': typeof AuthenticatedRequestsRoute
@@ -415,6 +423,7 @@ export interface FileRoutesById {
   '/_authenticated/learning': typeof AuthenticatedLearningRoute
   '/_authenticated/messaging': typeof AuthenticatedMessagingRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
+  '/_authenticated/proctoring': typeof AuthenticatedProctoringRoute
   '/_authenticated/programs': typeof AuthenticatedProgramsRoute
   '/_authenticated/reports': typeof AuthenticatedReportsRoute
   '/_authenticated/requests': typeof AuthenticatedRequestsRoute
@@ -463,6 +472,7 @@ export interface FileRouteTypes {
     | '/learning'
     | '/messaging'
     | '/notifications'
+    | '/proctoring'
     | '/programs'
     | '/reports'
     | '/requests'
@@ -508,6 +518,7 @@ export interface FileRouteTypes {
     | '/learning'
     | '/messaging'
     | '/notifications'
+    | '/proctoring'
     | '/programs'
     | '/reports'
     | '/requests'
@@ -554,6 +565,7 @@ export interface FileRouteTypes {
     | '/_authenticated/learning'
     | '/_authenticated/messaging'
     | '/_authenticated/notifications'
+    | '/_authenticated/proctoring'
     | '/_authenticated/programs'
     | '/_authenticated/reports'
     | '/_authenticated/requests'
@@ -709,6 +721,13 @@ declare module '@tanstack/react-router' {
       path: '/programs'
       fullPath: '/programs'
       preLoaderRoute: typeof AuthenticatedProgramsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/proctoring': {
+      id: '/_authenticated/proctoring'
+      path: '/proctoring'
+      fullPath: '/proctoring'
+      preLoaderRoute: typeof AuthenticatedProctoringRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/notifications': {
@@ -953,6 +972,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedLearningRoute: typeof AuthenticatedLearningRoute
   AuthenticatedMessagingRoute: typeof AuthenticatedMessagingRoute
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
+  AuthenticatedProctoringRoute: typeof AuthenticatedProctoringRoute
   AuthenticatedProgramsRoute: typeof AuthenticatedProgramsRoute
   AuthenticatedReportsRoute: typeof AuthenticatedReportsRoute
   AuthenticatedRequestsRoute: typeof AuthenticatedRequestsRoute
@@ -986,6 +1006,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedLearningRoute: AuthenticatedLearningRoute,
   AuthenticatedMessagingRoute: AuthenticatedMessagingRoute,
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
+  AuthenticatedProctoringRoute: AuthenticatedProctoringRoute,
   AuthenticatedProgramsRoute: AuthenticatedProgramsRoute,
   AuthenticatedReportsRoute: AuthenticatedReportsRoute,
   AuthenticatedRequestsRoute: AuthenticatedRequestsRoute,

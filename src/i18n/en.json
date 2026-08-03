@@ -28,7 +28,10 @@
     "yes": "Yes",
     "no": "No",
     "edit": "Edit",
-    "saved": "Saved"
+    "saved": "Saved",
+    "previous": "Previous",
+    "next": "Next",
+    "noPermission": "You do not have permission"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -60,7 +63,8 @@
     "fees": "Fees & Billing",
     "attendance": "Attendance",
     "curriculum": "Curriculum",
-    "timetable": "Timetable & Rooms"
+    "timetable": "Timetable & Rooms",
+    "proctoring": "Proctoring"
   },
   "auth": {
     "title": "Sign in to your account",
@@ -173,23 +177,9 @@
   "programsInfo": {
     "title": "Programs designed for real-world impact",
     "sub": "Choose from undergraduate degrees, master's tracks, doctoral research, and professional certificates.",
-    "undergradList": [
-      "Business Administration",
-      "Computer Science",
-      "Law",
-      "Engineering"
-    ],
-    "masterList": [
-      "MBA",
-      "Data Science",
-      "Public Policy",
-      "International Law"
-    ],
-    "doctorateList": [
-      "PhD in Management",
-      "PhD in Computer Science",
-      "PhD in Law"
-    ],
+    "undergradList": ["Business Administration", "Computer Science", "Law", "Engineering"],
+    "masterList": ["MBA", "Data Science", "Public Policy", "International Law"],
+    "doctorateList": ["PhD in Management", "PhD in Computer Science", "PhD in Law"],
     "certificatesList": [
       "Digital Marketing",
       "Project Management",
@@ -1603,5 +1593,50 @@
     "buildingSaved": "Building saved",
     "roomRemoved": "Room removed",
     "roomInUse": "This room has scheduled meetings — deactivate it instead"
+  },
+  "proctoring": {
+    "title": "Proctoring overview",
+    "subtitle": "Every integrity event across all exams, with locked attempts and flagged students.",
+    "staffOnly": "Only teaching and registrar staff can view proctoring data.",
+    "totalEvents": "Recorded events",
+    "countedViolations": "Counted violations",
+    "lockedAttempts": "Locked attempts",
+    "flaggedStudents": "Flagged students",
+    "filters": "Filters",
+    "exam": "Exam",
+    "allExams": "All exams",
+    "severity": "Severity",
+    "allSeverities": "All severities",
+    "student": "Student",
+    "studentPlaceholder": "Search name or student number",
+    "events": "Events",
+    "when": "When",
+    "kind": "Event",
+    "attemptState": "Attempt",
+    "violation": "Violation",
+    "warning": "Warning",
+    "locked": "Locked",
+    "voided": "Voided",
+    "viewAttempt": "View attempt",
+    "attemptDetail": "Attempt integrity",
+    "started": "Started",
+    "submitted": "Submitted",
+    "mfaVerified": "MFA verified",
+    "noEvents": "No integrity events",
+    "noEventsHint": "Nothing has been flagged for the selected filters.",
+    "pageOf": "Page {{page}} of {{total}}",
+    "goToExams": "Go to exams",
+    "kinds": {
+      "fullscreen_exit": "Left fullscreen",
+      "tab_blur": "Switched tab",
+      "visibility_hidden": "Hid the exam window",
+      "copy": "Copy attempt",
+      "paste": "Paste attempt",
+      "cut": "Cut attempt",
+      "context_menu": "Right click",
+      "devtools": "Developer tools",
+      "print": "Print attempt",
+      "other": "Other"
+    }
   }
 }

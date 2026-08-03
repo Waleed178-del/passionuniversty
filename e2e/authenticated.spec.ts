@@ -45,6 +45,14 @@ test.describe("authenticated routes", () => {
     "/learning",
     "/assignments",
     "/exams",
+    "/grading",
+    "/gradebook",
+    "/proctoring",
+    "/attendance",
+    "/curriculum",
+    "/timetable",
+    "/calendar",
+    "/fees",
     "/requests",
     "/documents",
     "/cms",
@@ -76,4 +84,21 @@ test.describe("authenticated routes", () => {
       expect(text.length, `${path} rendered an empty body`).toBeGreaterThan(0);
     });
   }
+
+
+  // The sign-in form itself is part of the contract: CI runs this with
+  // E2E_EMAIL/E2E_PASSWORD so a broken auth screen fails the pipeline even when
+  // a pre-minted session would have skipped past it.
+  test("email sign-in reaches the dashboard", async ({ page }) => {
+    test.skip(!email || !password, "no form credentials configured");
+    await page.context().clearCookies();
+    await page.goto("/auth", { waitUntil: "domcontentloaded" });
+    await page.evaluate(() => window.localStorage.clear());
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.locator("input#email").fill(email!);
+    await page.locator("input#password").fill(password!);
+    await page.locator('form button[type="submit"]').click();
+    await page.waitForURL(/\/dashboard/, { timeout: 20_000 });
+    await expect(page.locator("body")).not.toContainText("Something went wrong");
+  });
 });

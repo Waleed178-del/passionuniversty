@@ -20,9 +20,11 @@ export default tseslint.config(
     },
     rules: {
       ...reactHooks.configs.recommended.rules,
-      // Existing Supabase row shapes rely on `any` in several routes; keep this
-      // visible as a warning so CI lint stays green while the debt is paid down.
-      "@typescript-eslint/no-explicit-any": "warn",
+      // New code must use the generated database row types. The legacy files
+      // listed in the override block below are still allowed `any` while that
+      // debt is paid down; everywhere else this is a hard error so it cannot
+      // regress into freshly written screens.
+      "@typescript-eslint/no-explicit-any": "error",
 
       "no-restricted-imports": [
         "error",
@@ -50,6 +52,51 @@ export default tseslint.config(
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
       "@typescript-eslint/no-unused-vars": "off",
     },
+  },
+  {
+    // Legacy `any` debt, tracked deliberately rather than silenced globally.
+    files: [
+      "src/lib/dashboard.server.ts",
+      "src/lib/student-record.server.ts",
+      "src/lib/courses.server.ts",
+      "src/lib/calendar.server.ts",
+      "src/lib/seed-demo.server.ts",
+      "src/lib/requests-workflow.server.ts",
+      "src/lib/admissions-workflow.server.ts",
+      "src/lib/attendance.server.ts",
+      "src/lib/curriculum.server.ts",
+      "src/lib/fees.server.ts",
+      "src/lib/timetable.server.ts",
+      "src/lib/proctoring.server.ts",
+      "src/lib/timetable.functions.ts",
+      "src/lib/grading.functions.ts",
+      "src/components/dashboard/widgets.tsx",
+      "src/components/admissions/ApplicantInterviews.tsx",
+      "src/routes/_authenticated/fees.tsx",
+      "src/routes/_authenticated/curriculum.tsx",
+      "src/routes/_authenticated/students.$studentId.tsx",
+      "src/routes/_authenticated/courses.$courseId.tsx",
+      "src/routes/_authenticated/attendance.tsx",
+      "src/routes/_authenticated/timetable.tsx",
+      "src/routes/_authenticated/calendar.tsx",
+      "src/lib/curriculum.functions.ts",
+      "src/lib/admissions-workflow.functions.ts",
+      "src/lib/attendance.functions.ts",
+      "src/components/admissions/InterviewAdmin.tsx",
+      "src/lib/fees.functions.ts",
+      "src/lib/admin.functions.ts",
+      "src/lib/requests-workflow.functions.ts",
+      "src/lib/search.server.ts",
+      "src/routes/_authenticated/requests.tsx",
+      "src/lib/exams.functions.ts",
+      "src/components/requests/StageTimeline.tsx",
+      "src/lib/calendar.functions.ts",
+      "src/lib/courses.functions.ts",
+      "src/lib/curriculum.test.ts",
+      "src/lib/student-record.functions.ts",
+      "src/lib/proctoring.functions.ts",
+    ],
+    rules: { "@typescript-eslint/no-explicit-any": "warn" },
   },
   eslintPluginPrettier,
 );
