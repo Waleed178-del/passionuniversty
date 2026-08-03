@@ -37,7 +37,7 @@ const QUICK_ACTIONS: Record<string, Array<{ to: string; key: string }>> = {
     { to: "/requests", key: "dash.actionNewRequest" },
     { to: "/learning", key: "dash.actionCourses" },
     { to: "/exams", key: "dash.actionExams" },
-    { to: "/fees", key: "dash.actionFees" },
+    { to: "/documents", key: "dash.actionDocuments" },
   ],
   teacher: [
     { to: "/grading", key: "dash.actionGrading" },
