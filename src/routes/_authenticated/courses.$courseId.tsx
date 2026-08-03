@@ -78,7 +78,6 @@ function CourseDetailPage() {
   if (error || !data) {
     return (
       <EmptyState
-        icon={BookOpen}
         title={t("course.notFound")}
         description={t("course.notFoundHint")}
       />
@@ -189,7 +188,6 @@ function CourseDetailPage() {
         <TabsContent value="content" className="space-y-4">
           {lessons.length === 0 ? (
             <EmptyState
-              icon={BookOpen}
               title={t("course.noContent")}
               description={t("course.noContentHint")}
             />
@@ -197,7 +195,7 @@ function CourseDetailPage() {
             units.map((unit) => (
               <Card key={String(unit)}>
                 <CardHeader>
-                  <CardTitle className="text-base">{unit || t("course.generalUnit")}</CardTitle>
+                  <CardTitle className="text-base">{String(unit || t("course.generalUnit"))}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
                   {lessons
