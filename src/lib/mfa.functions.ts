@@ -233,7 +233,7 @@ export const startExamAttempt = createServerFn({ method: "POST" })
         exam_id: data.examId,
         student_id: data.studentId,
         mfa_verified: exam.requires_mfa ? aal === "aal2" : true,
-        biometric_verified: false,
+
       })
       .select("*")
       .single();
