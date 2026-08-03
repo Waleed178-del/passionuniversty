@@ -51,16 +51,24 @@ export const Route = createFileRoute("/_authenticated/cms")({
   component: CmsPage,
 });
 
+const PAGE_TYPES = ["page", "news"] as const;
+type PageType = (typeof PAGE_TYPES)[number];
+
 type Page = {
   id: string;
   slug: string;
+  type: PageType;
   title_ar: string;
   title_en: string;
+  excerpt_ar: string | null;
+  excerpt_en: string | null;
   body_ar: string | null;
   body_en: string | null;
   is_published: boolean;
+  sort_order: number;
   updated_at: string;
 };
+
 
 function CmsPage() {
   const { t } = useTranslation();
