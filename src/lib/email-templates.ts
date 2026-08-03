@@ -1,0 +1,156 @@
+/**
+ * Transactional email templates.
+ *
+ * Pure functions: given a template key, a locale and typed variables they return
+ * subject + html + text. No I/O, no environment access, so they are unit
+ * testable and the sending layer stays the only place that talks to a provider.
+ *
+ * Every template is bilingual (Arabic first for `ar`, English otherwise) and
+ * carries the university branding wrapper.
+ */
+
+export type EmailLocale = "ar" | "en";
+
+export type EmailTemplateKey =
+  | "admission_decision"
+  | "request_status"
+  | "invoice_issued"
+  | "grades_released";
+
+export type EmailVars = Record<string, string>;
+
+export type RenderedEmail = {
+  subject: string;
+  html: string;
+  text: string;
+};
+
+const BRAND = "Passion University";
+const BRAND_AR = "جامعة الشغف";
+
+type Copy = {
+  subject: { ar: string; en: string };
+  heading: { ar: string; en: string };
+  body: { ar: string[]; en: string[] };
+  cta?: { ar: string; en: string };
+};
+
+const COPY: Record<EmailTemplateKey, Copy> = {
+  admission_decision: {
+    subject: { ar: "قرار القبول - {{program}}", en: "Admission decision - {{program}}" },
+    heading: { ar: "قرار القبول", en: "Admission decision" },
+    body: {
+      ar: [
+        "عزيزنا {{name}}،",
+        "تم تحديث حالة طلب التقديم الخاص بك على برنامج {{program}} إلى: {{status}}.",
+        "{{note}}",
+      ],
+      en: [
+        "Dear {{name}},",
+        "The status of your application to {{program}} has been updated to: {{status}}.",
+        "{{note}}",
+      ],
+    },
+    cta: { ar: "عرض الطلب", en: "View application" },
+  },
+  request_status: {
+    subject: { ar: "تحديث على طلبك: {{title}}", en: "Update on your request: {{title}}" },
+    heading: { ar: "تحديث حالة الطلب", en: "Request status update" },
+    body: {
+      ar: [
+        "عزيزنا {{name}}،",
+        'طلبك "{{title}}" أصبح في الحالة: {{status}} (المرحلة: {{stage}}).',
+        "{{note}}",
+      ],
+      en: [
+        "Dear {{name}},",
+        'Your request "{{title}}" is now: {{status}} (stage: {{stage}}).',
+        "{{note}}",
+      ],
+    },
+    cta: { ar: "عرض الطلب", en: "View request" },
+  },
+  invoice_issued: {
+    subject: { ar: "فاتورة جديدة {{invoiceNumber}}", en: "New invoice {{invoiceNumber}}" },
+    heading: { ar: "تم إصدار فاتورة", en: "An invoice was issued" },
+    body: {
+      ar: [
+        "عزيزنا {{name}}،",
+        "تم إصدار الفاتورة {{invoiceNumber}} بمبلغ {{amount}} {{currency}}.",
+        "تاريخ الاستحقاق: {{dueDate}}.",
+      ],
+      en: [
+        "Dear {{name}},",
+        "Invoice {{invoiceNumber}} has been issued for {{amount}} {{currency}}.",
+        "Due date: {{dueDate}}.",
+      ],
+    },
+    cta: { ar: "عرض الفواتير", en: "View invoices" },
+  },
+  grades_released: {
+    subject: { ar: "تم نشر الدرجات - {{course}}", en: "Grades released - {{course}}" },
+    heading: { ar: "تم نشر الدرجات", en: "Grades released" },
+    body: {
+      ar: ["عزيزنا {{name}}،", "أصبحت درجات {{assessment}} في مقرر {{course}} متاحة للعرض."],
+      en: [
+        "Dear {{name}},",
+        "Your grades for {{assessment}} in {{course}} are now available to view.",
+      ],
+    },
+    cta: { ar: "عرض الدرجات", en: "View grades" },
+  },
+};
+
+/** Replaces `{{key}}` placeholders; unknown keys collapse to an empty string. */
+export function fillTemplate(template: string, vars: EmailVars): string {
+  return template.replace(/\{\{(\w+)\}\}/g, (_m, key: string) => vars[key] ?? "");
+}
+
+export function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function wrap(locale: EmailLocale, heading: string, paragraphs: string[], link?: string, cta?: string) {
+  const dir = locale === "ar" ? "rtl" : "ltr";
+  const brand = locale === "ar" ? BRAND_AR : BRAND;
+  const body = paragraphs
+    .map((p) => `<p style="margin:0 0 12px;line-height:1.6">${escapeHtml(p)}</p>`)
+    .join("");
+  const button =
+    link && cta
+      ? `<p style="margin:24px 0 0"><a href="${escapeHtml(link)}" style="background:#7c1d2e;color:#ffffff;padding:12px 20px;border-radius:8px;text-decoration:none;display:inline-block">${escapeHtml(cta)}</a></p>`
+      : "";
+  return `<!doctype html><html dir="${dir}"><body style="margin:0;background:#f6f5f2;font-family:Segoe UI,Tahoma,Arial,sans-serif;color:#1c1917">
+<div style="max-width:600px;margin:0 auto;padding:32px 20px">
+  <div style="font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#7c1d2e;margin-bottom:20px">${escapeHtml(brand)}</div>
+  <div style="background:#ffffff;border-radius:14px;padding:28px">
+    <h1 style="margin:0 0 16px;font-size:22px">${escapeHtml(heading)}</h1>
+    ${body}${button}
+  </div>
+  <p style="margin:20px 0 0;font-size:12px;color:#78716c">${escapeHtml(brand)}</p>
+</div></body></html>`;
+}
+
+/** Renders one template. `link` is turned into an absolute CTA when provided. */
+export function renderEmail(
+  key: EmailTemplateKey,
+  locale: EmailLocale,
+  vars: EmailVars,
+  link?: string,
+): RenderedEmail {
+  const copy = COPY[key];
+  const lang: "ar" | "en" = locale === "ar" ? "ar" : "en";
+  const subject = fillTemplate(copy.subject[lang], vars).trim();
+  const heading = fillTemplate(copy.heading[lang], vars);
+  const paragraphs = copy.body[lang]
+    .map((p) => fillTemplate(p, vars).trim())
+    .filter((p) => p.length > 0);
+  const cta = copy.cta ? fillTemplate(copy.cta[lang], vars) : undefined;
+  const text = [heading, "", ...paragraphs, link ? `\n${link}` : ""].join("\n").trim();
+  return { subject, html: wrap(lang, heading, paragraphs, link, cta), text };
+}
