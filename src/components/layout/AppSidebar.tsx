@@ -83,6 +83,19 @@ const NAV: { section: string; items: NavItem[] }[] = [
       { to: "/learning", labelKey: "nav.learning", icon: BookMarked },
       { to: "/assignments", labelKey: "nav.assignments", icon: ClipboardList },
       { to: "/exams", labelKey: "nav.exams", icon: GraduationCap },
+      {
+        to: "/grading",
+        labelKey: "nav.grading",
+        icon: ClipboardList,
+        roles: ["teacher", "staff", "super_admin"],
+      },
+      {
+        to: "/gradebook",
+        labelKey: "nav.gradebook",
+        icon: BookMarked,
+        roles: ["teacher", "staff", "super_admin"],
+      },
+
     ],
   },
   {
