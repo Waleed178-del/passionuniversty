@@ -4,8 +4,11 @@ import { useAuth } from "@/contexts/AuthContext";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { AppHeader } from "@/components/layout/AppHeader";
+import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/_authenticated")({
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
   component: AuthenticatedLayout,
 });
 

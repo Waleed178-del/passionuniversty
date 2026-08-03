@@ -17,18 +17,35 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
 import {
-  Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
 } from "@/components/ui/dialog";
 import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from "@/components/ui/table";
 import { toast } from "sonner";
 import { Plus, Trash2 } from "lucide-react";
+import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/_authenticated/enrollments")({
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
   component: EnrollmentsPage,
 });
 
@@ -70,7 +87,9 @@ function StudentView() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("enrollments")
-        .select("id, grade, grade_letter, courses(code,title_ar,title_en,credits), academic_terms:term_id(name_ar,name_en)")
+        .select(
+          "id, grade, grade_letter, courses(code,title_ar,title_en,credits), academic_terms:term_id(name_ar,name_en)",
+        )
         .eq("student_id", studentId!)
         .limit(200);
       if (error) throw error;
@@ -78,7 +97,8 @@ function StudentView() {
     },
   });
 
-  if (!studentId && !isLoading) return <EmptyState title={t("documents.noStudentRecord")} description="" />;
+  if (!studentId && !isLoading)
+    return <EmptyState title={t("documents.noStudentRecord")} description="" />;
   if (data.length === 0) return <EmptyState title={t("enroll.none")} description="" />;
 
   return (
@@ -96,12 +116,19 @@ function StudentView() {
           <TableBody>
             {data.map((r) => (
               <TableRow key={r.id}>
-                <TableCell>{r.courses?.code} — {pick(r.courses ?? {})}</TableCell>
+                <TableCell>
+                  {r.courses?.code} — {pick(r.courses ?? {})}
+                </TableCell>
                 <TableCell>{pick(r.academic_terms ?? {})}</TableCell>
                 <TableCell>{r.courses?.credits}</TableCell>
                 <TableCell>
-                  {r.grade_letter ? <Badge variant="secondary">{r.grade_letter}</Badge>
-                    : r.grade != null ? r.grade : "—"}
+                  {r.grade_letter ? (
+                    <Badge variant="secondary">{r.grade_letter}</Badge>
+                  ) : r.grade != null ? (
+                    r.grade
+                  ) : (
+                    "—"
+                  )}
                 </TableCell>
               </TableRow>
             ))}
@@ -168,24 +195,30 @@ function StaffView() {
     <div className="mt-4 space-y-4">
       <div className="flex flex-wrap items-center gap-2">
         <Select value={courseId} onValueChange={setCourseId}>
-          <SelectTrigger className="w-64"><SelectValue placeholder={t("lms.selectCourse")} /></SelectTrigger>
+          <SelectTrigger className="w-64">
+            <SelectValue placeholder={t("lms.selectCourse")} />
+          </SelectTrigger>
           <SelectContent>
             {courses.map((c) => (
-              <SelectItem key={c.id} value={c.id}>{c.code} — {pick(c)}</SelectItem>
+              <SelectItem key={c.id} value={c.id}>
+                {c.code} — {pick(c)}
+              </SelectItem>
             ))}
           </SelectContent>
         </Select>
         <Select value={termId} onValueChange={setTermId}>
-          <SelectTrigger className="w-56"><SelectValue placeholder={t("sis.term")} /></SelectTrigger>
+          <SelectTrigger className="w-56">
+            <SelectValue placeholder={t("sis.term")} />
+          </SelectTrigger>
           <SelectContent>
             {terms.map((tm) => (
-              <SelectItem key={tm.id} value={tm.id}>{pick(tm)}</SelectItem>
+              <SelectItem key={tm.id} value={tm.id}>
+                {pick(tm)}
+              </SelectItem>
             ))}
           </SelectContent>
         </Select>
-        {canEnroll && courseId && termId && (
-          <EnrollDialog courseId={courseId} termId={termId} />
-        )}
+        {canEnroll && courseId && termId && <EnrollDialog courseId={courseId} termId={termId} />}
       </div>
 
       {!courseId || !termId ? (
@@ -223,7 +256,12 @@ function StaffView() {
                     </TableCell>
                     <TableCell className="text-end">
                       {canEnroll && (
-                        <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => remove.mutate(r.id)}>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="h-8 w-8"
+                          onClick={() => remove.mutate(r.id)}
+                        >
                           <Trash2 className="h-4 w-4" />
                         </Button>
                       )}
@@ -249,7 +287,11 @@ function EnrollDialog({ courseId, termId }: { courseId: string; termId: string }
     queryKey: ["enroll-students", search],
     enabled: open,
     queryFn: async () => {
-      let q = supabase.from("students").select("id, student_number").order("student_number").limit(20);
+      let q = supabase
+        .from("students")
+        .select("id, student_number")
+        .order("student_number")
+        .limit(20);
       if (search) q = q.ilike("student_number", `%${search}%`);
       const { data, error } = await q;
       if (error) throw error;
@@ -274,10 +316,15 @@ function EnrollDialog({ courseId, termId }: { courseId: string; termId: string }
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button><Plus className="me-2 h-4 w-4" />{t("enroll.add")}</Button>
+        <Button>
+          <Plus className="me-2 h-4 w-4" />
+          {t("enroll.add")}
+        </Button>
       </DialogTrigger>
       <DialogContent>
-        <DialogHeader><DialogTitle>{t("enroll.add")}</DialogTitle></DialogHeader>
+        <DialogHeader>
+          <DialogTitle>{t("enroll.add")}</DialogTitle>
+        </DialogHeader>
         <div className="space-y-3">
           <div>
             <Label>{t("sis.search")}</Label>
@@ -295,7 +342,9 @@ function EnrollDialog({ courseId, termId }: { courseId: string; termId: string }
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => setOpen(false)}>{t("common.back")}</Button>
+          <Button variant="outline" onClick={() => setOpen(false)}>
+            {t("common.back")}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

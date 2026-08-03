@@ -2,15 +2,25 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { CheckCircle2, Target, Compass } from "lucide-react";
 import { PublicShell, PublicHero } from "@/components/public/PublicShell";
+import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/about")({
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
   component: AboutPage,
   head: () => ({
     meta: [
       { title: "About PIU Syria & Gulf — Vision, Mission, Goals" },
-      { name: "description", content: "Passion International University Syria & Gulf: vision, mission, and seven strategic goals." },
+      {
+        name: "description",
+        content:
+          "Passion International University Syria & Gulf: vision, mission, and seven strategic goals.",
+      },
       { property: "og:title", content: "About PIU Syria & Gulf" },
-      { property: "og:description", content: "Vision, mission, and strategic goals of PIU Syria & Gulf." },
+      {
+        property: "og:description",
+        content: "Vision, mission, and strategic goals of PIU Syria & Gulf.",
+      },
     ],
   }),
 });
@@ -22,7 +32,11 @@ function AboutPage() {
 
   return (
     <PublicShell>
-      <PublicHero eyebrow={t("piu.about.eyebrow")} title={t("piu.about.title")} subtitle={t("piu.about.sub")} />
+      <PublicHero
+        eyebrow={t("piu.about.eyebrow")}
+        title={t("piu.about.title")}
+        subtitle={t("piu.about.sub")}
+      />
 
       <section className="bg-white py-20 text-[#0b1226] md:py-28">
         <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-6 lg:grid-cols-2">
@@ -56,8 +70,13 @@ function AboutPage() {
           <h2 className="text-3xl font-bold md:text-4xl">{t("piu.about.goalsTitle")}</h2>
           <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
             {goalsList.map((g, i) => (
-              <div key={g} className="flex items-start gap-4 rounded-xl bg-white p-5 ring-1 ring-black/5">
-                <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-[#003366] font-bold text-white">{i + 1}</div>
+              <div
+                key={g}
+                className="flex items-start gap-4 rounded-xl bg-white p-5 ring-1 ring-black/5"
+              >
+                <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-[#003366] font-bold text-white">
+                  {i + 1}
+                </div>
                 <p className="text-sm leading-relaxed text-[#0b1226]/80">{g}</p>
               </div>
             ))}

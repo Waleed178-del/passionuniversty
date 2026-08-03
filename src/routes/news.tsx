@@ -6,15 +6,24 @@ import { PublicShell, PublicHero } from "@/components/public/PublicShell";
 import { RichText } from "@/components/common/RichText";
 import { supabase } from "@/integrations/supabase/client";
 import i18n from "@/i18n/config";
+import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/news")({
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
   component: NewsPage,
   head: () => ({
     meta: [
       { title: "News — PIU Syria & Gulf" },
-      { name: "description", content: "Latest announcements and activities from PIU Syria & Gulf." },
+      {
+        name: "description",
+        content: "Latest announcements and activities from PIU Syria & Gulf.",
+      },
       { property: "og:title", content: "News — PIU Syria & Gulf" },
-      { property: "og:description", content: "University announcements, ministerial meetings, and admission cycles." },
+      {
+        property: "og:description",
+        content: "University announcements, ministerial meetings, and admission cycles.",
+      },
     ],
   }),
 });
@@ -39,7 +48,11 @@ function NewsPage() {
 
   return (
     <PublicShell>
-      <PublicHero eyebrow={t("piu.nav.news")} title={t("piu.news.title")} subtitle={t("piu.news.sub")} />
+      <PublicHero
+        eyebrow={t("piu.nav.news")}
+        title={t("piu.news.title")}
+        subtitle={t("piu.news.sub")}
+      />
 
       <section className="bg-white py-20 text-[#0b1226] md:py-28">
         <div className="mx-auto max-w-4xl space-y-6 px-6">

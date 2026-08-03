@@ -8,16 +8,18 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { LanguageToggle } from "@/components/layout/LanguageToggle";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
+import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/reset-password")({
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
   component: ResetPasswordPage,
   head: () => ({
     meta: [
       { title: "Reset password | PIU Syria" },
       {
         name: "description",
-        content:
-          "Choose a new password for your Private International University portal account.",
+        content: "Choose a new password for your Private International University portal account.",
       },
       { property: "og:title", content: "Reset password | PIU Syria" },
       {

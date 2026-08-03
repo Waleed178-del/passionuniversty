@@ -2,15 +2,24 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { Award } from "lucide-react";
 import { PublicShell, PublicHero } from "@/components/public/PublicShell";
+import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/accreditations")({
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
   component: AccreditationsPage,
   head: () => ({
     meta: [
       { title: "Accreditations & Memberships — PIU Syria & Gulf" },
-      { name: "description", content: "ASIC, CHEA, INQAAHE, and AAU accreditations and memberships at PIU Syria & Gulf." },
+      {
+        name: "description",
+        content: "ASIC, CHEA, INQAAHE, and AAU accreditations and memberships at PIU Syria & Gulf.",
+      },
       { property: "og:title", content: "PIU Accreditations & Memberships" },
-      { property: "og:description", content: "International recognition of academic quality and institutional governance." },
+      {
+        property: "og:description",
+        content: "International recognition of academic quality and institutional governance.",
+      },
     ],
   }),
 });
@@ -23,7 +32,11 @@ function AccreditationsPage() {
 
   return (
     <PublicShell>
-      <PublicHero eyebrow={t("piu.nav.accreditations")} title={t("piu.accreditations.title")} subtitle={t("piu.accreditations.sub")} />
+      <PublicHero
+        eyebrow={t("piu.nav.accreditations")}
+        title={t("piu.accreditations.title")}
+        subtitle={t("piu.accreditations.sub")}
+      />
 
       <section className="bg-white py-20 text-[#0b1226] md:py-28">
         <div className="mx-auto max-w-6xl px-6">
@@ -34,7 +47,9 @@ function AccreditationsPage() {
                   <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#c9a84c] text-[#0b1226]">
                     <Award className="h-5 w-5" />
                   </div>
-                  <span className="rounded-full bg-[#003366] px-3 py-1 text-xs font-semibold text-white">{i.date}</span>
+                  <span className="rounded-full bg-[#003366] px-3 py-1 text-xs font-semibold text-white">
+                    {i.date}
+                  </span>
                 </div>
                 <h3 className="text-lg font-bold">{i.name}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-[#0b1226]/75">{i.body}</p>

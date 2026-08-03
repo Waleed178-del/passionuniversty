@@ -42,17 +42,15 @@ import {
 import { toast } from "sonner";
 import { useLocaleName } from "@/lib/sis";
 import { Plus } from "lucide-react";
+import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/_authenticated/requests")({
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
   component: RequestsPage,
 });
 
-type RequestType =
-  | "document"
-  | "grade_objection"
-  | "grievance"
-  | "scholarship"
-  | "other";
+type RequestType = "document" | "grade_objection" | "grievance" | "scholarship" | "other";
 type RequestStatus = "open" | "in_review" | "approved" | "rejected" | "closed";
 
 type RequestRow = {
@@ -76,13 +74,7 @@ const REQUEST_TYPES: RequestType[] = [
   "scholarship",
   "other",
 ];
-const STATUSES: RequestStatus[] = [
-  "open",
-  "in_review",
-  "approved",
-  "rejected",
-  "closed",
-];
+const STATUSES: RequestStatus[] = ["open", "in_review", "approved", "rejected", "closed"];
 
 function statusVariant(s: RequestStatus): "default" | "secondary" | "destructive" | "outline" {
   if (s === "approved") return "default";
@@ -161,15 +153,9 @@ function StudentRequests() {
                         {t(`requestStatus.${r.status}`)}
                       </Badge>
                     </TableCell>
+                    <TableCell>{new Date(r.created_at).toLocaleDateString()}</TableCell>
                     <TableCell>
-                      {new Date(r.created_at).toLocaleDateString()}
-                    </TableCell>
-                    <TableCell>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => setSelected(r)}
-                      >
+                      <Button size="sm" variant="outline" onClick={() => setSelected(r)}>
                         {t("requests.openDetails")}
                       </Button>
                     </TableCell>
@@ -182,9 +168,7 @@ function StudentRequests() {
       )}
 
       <Dialog open={!!selected} onOpenChange={(o) => !o && setSelected(null)}>
-        {selected ? (
-          <RequestDetailsDialog request={selected} canManage={false} />
-        ) : null}
+        {selected ? <RequestDetailsDialog request={selected} canManage={false} /> : null}
       </Dialog>
     </>
   );
@@ -299,13 +283,9 @@ function NewRequestDialog({ onClose }: { onClose: () => void }) {
             allowUrl={false}
           />
         </div>
-
       </div>
       <DialogFooter>
-        <Button
-          onClick={() => create.mutate()}
-          disabled={!title.trim() || create.isPending}
-        >
+        <Button onClick={() => create.mutate()} disabled={!title.trim() || create.isPending}>
           {t("requests.submit")}
         </Button>
       </DialogFooter>
@@ -324,10 +304,7 @@ function StaffQueue() {
   const { data = [] } = useQuery({
     queryKey: ["requests-queue", statusFilter, typeFilter],
     queryFn: async () => {
-      let q = supabase
-        .from("requests")
-        .select("*")
-        .order("created_at", { ascending: false });
+      let q = supabase.from("requests").select("*").order("created_at", { ascending: false });
       if (statusFilter !== "all") q = q.eq("status", statusFilter);
       if (typeFilter !== "all") q = q.eq("type", typeFilter);
       const { data, error } = await q;
@@ -336,10 +313,7 @@ function StaffQueue() {
     },
   });
 
-  const requesterIds = useMemo(
-    () => Array.from(new Set(data.map((r) => r.requester_id))),
-    [data],
-  );
+  const requesterIds = useMemo(() => Array.from(new Set(data.map((r) => r.requester_id))), [data]);
 
   const { data: profiles = [] } = useQuery({
     queryKey: ["requesters", requesterIds],
@@ -388,10 +362,7 @@ function StaffQueue() {
         </div>
         <div className="w-48">
           <Label>{t("requests.type")}</Label>
-          <Select
-            value={typeFilter}
-            onValueChange={(v) => setTypeFilter(v as typeof typeFilter)}
-          >
+          <Select value={typeFilter} onValueChange={(v) => setTypeFilter(v as typeof typeFilter)}>
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
@@ -438,15 +409,9 @@ function StaffQueue() {
                     <TableCell className="text-xs text-muted-foreground">
                       {r.current_stage}
                     </TableCell>
+                    <TableCell>{new Date(r.created_at).toLocaleDateString()}</TableCell>
                     <TableCell>
-                      {new Date(r.created_at).toLocaleDateString()}
-                    </TableCell>
-                    <TableCell>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => setSelected(r)}
-                      >
+                      <Button size="sm" variant="outline" onClick={() => setSelected(r)}>
                         {t("requests.openDetails")}
                       </Button>
                     </TableCell>
@@ -459,9 +424,7 @@ function StaffQueue() {
       )}
 
       <Dialog open={!!selected} onOpenChange={(o) => !o && setSelected(null)}>
-        {selected ? (
-          <RequestDetailsDialog request={selected} canManage />
-        ) : null}
+        {selected ? <RequestDetailsDialog request={selected} canManage /> : null}
       </Dialog>
     </>
   );
@@ -469,13 +432,7 @@ function StaffQueue() {
 
 /* -------------------- Details / History -------------------- */
 
-function RequestDetailsDialog({
-  request,
-  canManage,
-}: {
-  request: RequestRow;
-  canManage: boolean;
-}) {
+function RequestDetailsDialog({ request, canManage }: { request: RequestRow; canManage: boolean }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const { user } = useAuth();
@@ -505,8 +462,7 @@ function RequestDetailsDialog({
   });
 
   const courseId = (request.metadata as { course_id?: string } | null)?.course_id;
-  const attachment = (request.metadata as { attachment_url?: string } | null)
-    ?.attachment_url;
+  const attachment = (request.metadata as { attachment_url?: string } | null)?.attachment_url;
 
   const { data: course } = useQuery({
     queryKey: ["request-course", courseId],
@@ -569,9 +525,7 @@ function RequestDetailsDialog({
           </span>
         </div>
         {request.description && (
-          <p className="whitespace-pre-wrap text-sm text-foreground">
-            {request.description}
-          </p>
+          <p className="whitespace-pre-wrap text-sm text-foreground">{request.description}</p>
         )}
         {course && (
           <div className="text-sm">
@@ -580,7 +534,6 @@ function RequestDetailsDialog({
           </div>
         )}
         {attachment && <FileLink value={attachment}>{t("requests.attachmentUrl")}</FileLink>}
-
 
         <Card>
           <CardHeader className="py-3">
@@ -591,10 +544,7 @@ function RequestDetailsDialog({
               <p className="text-sm text-muted-foreground">—</p>
             ) : (
               history.map((h) => (
-                <div
-                  key={h.id}
-                  className="rounded-md border border-border p-2 text-sm"
-                >
+                <div key={h.id} className="rounded-md border border-border p-2 text-sm">
                   <div className="flex justify-between text-xs text-muted-foreground">
                     <span>
                       {h.action} · {h.stage}
@@ -613,10 +563,7 @@ function RequestDetailsDialog({
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <Label>{t("requests.status")}</Label>
-                <Select
-                  value={status}
-                  onValueChange={(v) => setStatus(v as RequestStatus)}
-                >
+                <Select value={status} onValueChange={(v) => setStatus(v as RequestStatus)}>
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>

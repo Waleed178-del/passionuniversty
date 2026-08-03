@@ -12,8 +12,11 @@ import { Label } from "@/components/ui/label";
 import { LanguageToggle } from "@/components/layout/LanguageToggle";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import piusadLogo from "@/assets/piusad-logo.jpg.asset.json";
+import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/auth")({
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
   component: AuthPage,
 });
 
@@ -157,7 +160,11 @@ function AuthPage() {
       </div>
       <div className="w-full max-w-sm rounded-lg border border-border bg-card p-6 shadow-sm">
         <Link to="/" className="mb-6 flex items-center justify-center gap-2">
-          <img src={piusadLogo.url} alt="PIUSAD" className="h-12 w-12 rounded-md object-contain bg-white" />
+          <img
+            src={piusadLogo.url}
+            alt="PIUSAD"
+            className="h-12 w-12 rounded-md object-contain bg-white"
+          />
           <div className="text-sm font-semibold">{t("app.shortName")}</div>
         </Link>
         <h1 className="mb-1 text-center text-xl font-semibold">{title}</h1>
@@ -174,14 +181,23 @@ function AuthPage() {
             </p>
             <p className="text-xs text-muted-foreground">{email}</p>
             {sent === "verify" ? (
-              <Button variant="outline" size="sm" className="w-full" onClick={resendVerification} disabled={loading}>
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full"
+                onClick={resendVerification}
+                disabled={loading}
+              >
                 {t("auth.resendVerification")}
               </Button>
             ) : null}
             <button
               type="button"
               className="w-full text-center text-xs text-muted-foreground hover:text-foreground"
-              onClick={() => { setSent(null); setMode("signin"); }}
+              onClick={() => {
+                setSent(null);
+                setMode("signin");
+              }}
             >
               {t("auth.backToSignIn")}
             </button>
@@ -241,17 +257,29 @@ function AuthPage() {
                 </button>
               ) : null}
               {mode !== "forgot" ? (
-                <button type="button" className="w-full hover:text-foreground" onClick={() => setMode("forgot")}>
+                <button
+                  type="button"
+                  className="w-full hover:text-foreground"
+                  onClick={() => setMode("forgot")}
+                >
                   {t("auth.forgotLink")}
                 </button>
               ) : null}
               {mode !== "magic" ? (
-                <button type="button" className="w-full hover:text-foreground" onClick={() => setMode("magic")}>
+                <button
+                  type="button"
+                  className="w-full hover:text-foreground"
+                  onClick={() => setMode("magic")}
+                >
                   {t("auth.magicLink")}
                 </button>
               ) : null}
               {mode === "forgot" || mode === "magic" ? (
-                <button type="button" className="w-full hover:text-foreground" onClick={() => setMode("signin")}>
+                <button
+                  type="button"
+                  className="w-full hover:text-foreground"
+                  onClick={() => setMode("signin")}
+                >
                   {t("auth.backToSignIn")}
                 </button>
               ) : null}

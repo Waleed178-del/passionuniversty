@@ -6,10 +6,22 @@ import { useAuth } from "@/contexts/AuthContext";
 import { PageHeader } from "@/components/common/PageHeader";
 import { EmptyState } from "@/components/common/EmptyState";
 import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Printer } from "lucide-react";
+import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
-export const Route = createFileRoute("/_authenticated/reports")({ component: ReportsPage });
+export const Route = createFileRoute("/_authenticated/reports")({
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
+  component: ReportsPage,
+});
 
 async function count(table: string, filter?: (q: ReturnType<typeof supabase.from>) => unknown) {
   let q = supabase.from(table as never).select("*", { count: "exact", head: true });
@@ -29,61 +41,126 @@ function ReportsPage() {
     staleTime: 5 * 60 * 1000,
     queryFn: async () => {
       const [
-        users, students, teacherRoles, faculties, programs, courses, enrollments,
-        assignments, submissions, graded, exams, attempts, requests, openReq,
+        users,
+        students,
+        teacherRoles,
+        faculties,
+        programs,
+        courses,
+        enrollments,
+        assignments,
+        submissions,
+        graded,
+        exams,
+        attempts,
+        requests,
+        openReq,
       ] = await Promise.all([
         count("profiles"),
         count("students"),
-        supabase.from("user_roles").select("*", { count: "exact", head: true }).eq("role", "teacher").then(r => r.count ?? 0),
+        supabase
+          .from("user_roles")
+          .select("*", { count: "exact", head: true })
+          .eq("role", "teacher")
+          .then((r) => r.count ?? 0),
         count("faculties"),
         count("programs"),
         count("courses"),
         count("enrollments"),
         count("assignments"),
         count("assignment_submissions"),
-        supabase.from("assignment_submissions").select("*", { count: "exact", head: true }).not("score", "is", null).then(r => r.count ?? 0),
+        supabase
+          .from("assignment_submissions")
+          .select("*", { count: "exact", head: true })
+          .not("score", "is", null)
+          .then((r) => r.count ?? 0),
         count("exams"),
         count("exam_attempts"),
         count("requests"),
-        supabase.from("requests").select("*", { count: "exact", head: true }).in("status", ["open", "in_review"]).then(r => r.count ?? 0),
+        supabase
+          .from("requests")
+          .select("*", { count: "exact", head: true })
+          .in("status", ["open", "in_review"])
+          .then((r) => r.count ?? 0),
       ]);
-      return { users, students, teacherRoles, faculties, programs, courses, enrollments, assignments, submissions, graded, exams, attempts, requests, openReq };
+      return {
+        users,
+        students,
+        teacherRoles,
+        faculties,
+        programs,
+        courses,
+        enrollments,
+        assignments,
+        submissions,
+        graded,
+        exams,
+        attempts,
+        requests,
+        openReq,
+      };
     },
   });
 
-  if (!canView) return (<><PageHeader title={t("reports.title")} /><EmptyState title={t("analytics.restricted")} /></>);
-  if (isLoading || !data) return (<><PageHeader title={t("reports.title")} description={t("reports.subtitle")} /><div className="p-6 text-muted-foreground">{t("common.loading")}</div></>);
+  if (!canView)
+    return (
+      <>
+        <PageHeader title={t("reports.title")} />
+        <EmptyState title={t("analytics.restricted")} />
+      </>
+    );
+  if (isLoading || !data)
+    return (
+      <>
+        <PageHeader title={t("reports.title")} description={t("reports.subtitle")} />
+        <div className="p-6 text-muted-foreground">{t("common.loading")}</div>
+      </>
+    );
 
   const sections = [
-    { title: t("reports.sections.population"), rows: [
-      [t("reports.rows.totalUsers"), data.users],
-      [t("reports.rows.totalStudents"), data.students],
-      [t("reports.rows.totalTeachers"), data.teacherRoles],
-    ]},
-    { title: t("reports.sections.academic"), rows: [
-      [t("reports.rows.totalFaculties"), data.faculties],
-      [t("reports.rows.totalPrograms"), data.programs],
-      [t("reports.rows.totalCourses"), data.courses],
-      [t("reports.rows.totalEnrollments"), data.enrollments],
-      [t("reports.rows.totalAssignments"), data.assignments],
-      [t("reports.rows.totalSubmissions"), data.submissions],
-      [t("reports.rows.gradedSubmissions"), data.graded],
-      [t("reports.rows.totalExams"), data.exams],
-      [t("reports.rows.totalAttempts"), data.attempts],
-    ]},
-    { title: t("reports.sections.services"), rows: [
-      [t("reports.rows.totalRequests"), data.requests],
-      [t("reports.rows.openRequests"), data.openReq],
-    ]},
+    {
+      title: t("reports.sections.population"),
+      rows: [
+        [t("reports.rows.totalUsers"), data.users],
+        [t("reports.rows.totalStudents"), data.students],
+        [t("reports.rows.totalTeachers"), data.teacherRoles],
+      ],
+    },
+    {
+      title: t("reports.sections.academic"),
+      rows: [
+        [t("reports.rows.totalFaculties"), data.faculties],
+        [t("reports.rows.totalPrograms"), data.programs],
+        [t("reports.rows.totalCourses"), data.courses],
+        [t("reports.rows.totalEnrollments"), data.enrollments],
+        [t("reports.rows.totalAssignments"), data.assignments],
+        [t("reports.rows.totalSubmissions"), data.submissions],
+        [t("reports.rows.gradedSubmissions"), data.graded],
+        [t("reports.rows.totalExams"), data.exams],
+        [t("reports.rows.totalAttempts"), data.attempts],
+      ],
+    },
+    {
+      title: t("reports.sections.services"),
+      rows: [
+        [t("reports.rows.totalRequests"), data.requests],
+        [t("reports.rows.openRequests"), data.openReq],
+      ],
+    },
   ];
 
   return (
     <>
-      <PageHeader title={t("reports.title")} description={t("reports.subtitle")} actions={
-        <Button size="sm" variant="outline" onClick={() => window.print()}>
-          <Printer className="h-4 w-4 me-1" />{t("reports.print")}
-        </Button>
-      } />
+      <PageHeader
+        title={t("reports.title")}
+        description={t("reports.subtitle")}
+        actions={
+          <Button size="sm" variant="outline" onClick={() => window.print()}>
+            <Printer className="h-4 w-4 me-1" />
+            {t("reports.print")}
+          </Button>
+        }
+      />
       <div className="mb-4 text-xs text-muted-foreground">
         {t("reports.generatedAt")}: {new Date().toLocaleString(i18n.language)}
       </div>

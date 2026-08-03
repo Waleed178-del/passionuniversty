@@ -19,8 +19,11 @@ import { LanguageToggle } from "@/components/layout/LanguageToggle";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { toast } from "sonner";
 import { Plus } from "lucide-react";
+import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/_authenticated/settings")({
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
   component: SettingsPage,
 });
 
@@ -108,7 +111,6 @@ function ProfileCard() {
   // MFA is no longer a profile flag the browser can flip: enrollment happens in
   // MfaSettingsCard against Supabase Auth, and the flag is mirrored server-side.
 
-
   return (
     <Card>
       <CardHeader>
@@ -138,7 +140,6 @@ function ProfileCard() {
           <FileUpload
             bucket={AVATAR_BUCKET}
             folder={`${user?.id}`}
-
             value={avatar}
             onChange={setAvatar}
             accept="image/*"
@@ -211,7 +212,10 @@ function TermsCard() {
       if (error) throw error;
     },
     onSuccess: () => {
-      setNameAr(""); setNameEn(""); setStart(""); setEnd("");
+      setNameAr("");
+      setNameEn("");
+      setStart("");
+      setEnd("");
       toast.success(t("settings.saved"));
       qc.invalidateQueries({ queryKey: ["academic-terms-admin"] });
     },
@@ -237,8 +241,16 @@ function TermsCard() {
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="grid gap-2 sm:grid-cols-5">
-          <Input placeholder={t("settings.nameAr")} value={nameAr} onChange={(e) => setNameAr(e.target.value)} />
-          <Input placeholder={t("settings.nameEn")} value={nameEn} onChange={(e) => setNameEn(e.target.value)} />
+          <Input
+            placeholder={t("settings.nameAr")}
+            value={nameAr}
+            onChange={(e) => setNameAr(e.target.value)}
+          />
+          <Input
+            placeholder={t("settings.nameEn")}
+            value={nameEn}
+            onChange={(e) => setNameEn(e.target.value)}
+          />
           <Input type="date" value={start} onChange={(e) => setStart(e.target.value)} />
           <Input type="date" value={end} onChange={(e) => setEnd(e.target.value)} />
           <Button

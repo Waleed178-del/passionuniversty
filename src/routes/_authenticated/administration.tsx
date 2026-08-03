@@ -16,11 +16,19 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from "@/components/ui/table";
 import { toast } from "sonner";
+import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/_authenticated/administration")({
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
   component: AdministrationPage,
 });
 
@@ -49,9 +57,15 @@ function AdministrationPage() {
           <TabsTrigger value="perms">{t("admin.permissions")}</TabsTrigger>
           <TabsTrigger value="audit">{t("admin.audit")}</TabsTrigger>
         </TabsList>
-        <TabsContent value="users" className="mt-4"><UsersTab /></TabsContent>
-        <TabsContent value="perms" className="mt-4"><PermissionsTab /></TabsContent>
-        <TabsContent value="audit" className="mt-4"><AuditTab /></TabsContent>
+        <TabsContent value="users" className="mt-4">
+          <UsersTab />
+        </TabsContent>
+        <TabsContent value="perms" className="mt-4">
+          <PermissionsTab />
+        </TabsContent>
+        <TabsContent value="audit" className="mt-4">
+          <AuditTab />
+        </TabsContent>
       </Tabs>
     </>
   );
@@ -72,7 +86,10 @@ function UsersTab() {
         .select("id, email, full_name_ar, full_name_en")
         .order("created_at", { ascending: false })
         .range(page * PAGE, page * PAGE + PAGE - 1);
-      if (search) q = q.or(`email.ilike.%${search}%,full_name_ar.ilike.%${search}%,full_name_en.ilike.%${search}%`);
+      if (search)
+        q = q.or(
+          `email.ilike.%${search}%,full_name_ar.ilike.%${search}%,full_name_en.ilike.%${search}%`,
+        );
       const { data: profiles, error } = await q;
       if (error) throw error;
       const ids = (profiles ?? []).map((p) => p.id);
@@ -91,8 +108,7 @@ function UsersTab() {
   });
 
   const mutate = useMutation({
-    mutationFn: (v: { userId: string; role: AppRole; grant: boolean }) =>
-      grant({ data: v }),
+    mutationFn: (v: { userId: string; role: AppRole; grant: boolean }) => grant({ data: v }),
     onSuccess: () => {
       toast.success(t("admin.roleUpdated"));
       qc.invalidateQueries({ queryKey: ["admin-users"] });
@@ -108,7 +124,10 @@ function UsersTab() {
           className="max-w-sm"
           placeholder={t("sis.search")}
           value={search}
-          onChange={(e) => { setSearch(e.target.value); setPage(0); }}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPage(0);
+          }}
         />
         <div className="overflow-x-auto">
           <Table>
@@ -117,7 +136,9 @@ function UsersTab() {
                 <TableHead>{t("common.email")}</TableHead>
                 <TableHead>{t("common.fullName")}</TableHead>
                 {ROLES.map((r) => (
-                  <TableHead key={r} className="text-center text-xs">{t(`roles.${r}`)}</TableHead>
+                  <TableHead key={r} className="text-center text-xs">
+                    {t(`roles.${r}`)}
+                  </TableHead>
                 ))}
               </TableRow>
             </TableHeader>
@@ -125,7 +146,9 @@ function UsersTab() {
               {(data ?? []).map((u) => (
                 <TableRow key={u.id}>
                   <TableCell className="text-xs">{u.email}</TableCell>
-                  <TableCell className="text-xs">{u.full_name_en || u.full_name_ar || "—"}</TableCell>
+                  <TableCell className="text-xs">
+                    {u.full_name_en || u.full_name_ar || "—"}
+                  </TableCell>
                   {ROLES.map((r) => (
                     <TableCell key={r} className="text-center">
                       <Checkbox
@@ -141,7 +164,10 @@ function UsersTab() {
               ))}
               {!isLoading && (data ?? []).length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={ROLES.length + 2} className="text-center text-sm text-muted-foreground">
+                  <TableCell
+                    colSpan={ROLES.length + 2}
+                    className="text-center text-sm text-muted-foreground"
+                  >
                     {t("empty.title")}
                   </TableCell>
                 </TableRow>
@@ -177,13 +203,12 @@ function PermissionsTab() {
 
   const add = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase
-        .from("roles_permissions")
-        .insert({ role, resource, action });
+      const { error } = await supabase.from("roles_permissions").insert({ role, resource, action });
       if (error) throw error;
     },
     onSuccess: () => {
-      setResource(""); setAction("");
+      setResource("");
+      setAction("");
       qc.invalidateQueries({ queryKey: ["admin-perms"] });
     },
     onError: (e: Error) => toast.error(e.message),
@@ -207,10 +232,22 @@ function PermissionsTab() {
             value={role}
             onChange={(e) => setRole(e.target.value as AppRole)}
           >
-            {ROLES.map((r) => <option key={r} value={r}>{t(`roles.${r}`)}</option>)}
+            {ROLES.map((r) => (
+              <option key={r} value={r}>
+                {t(`roles.${r}`)}
+              </option>
+            ))}
           </select>
-          <Input placeholder={t("admin.resource")} value={resource} onChange={(e) => setResource(e.target.value)} />
-          <Input placeholder={t("admin.action")} value={action} onChange={(e) => setAction(e.target.value)} />
+          <Input
+            placeholder={t("admin.resource")}
+            value={resource}
+            onChange={(e) => setResource(e.target.value)}
+          />
+          <Input
+            placeholder={t("admin.action")}
+            value={action}
+            onChange={(e) => setAction(e.target.value)}
+          />
           <Button onClick={() => add.mutate()} disabled={!resource || !action || add.isPending}>
             {t("common.save")}
           </Button>
@@ -220,14 +257,18 @@ function PermissionsTab() {
             <div key={p.id} className="flex items-center justify-between p-2 text-sm">
               <div className="flex items-center gap-2">
                 <Badge variant="secondary">{t(`roles.${p.role}`)}</Badge>
-                <span className="font-mono text-xs">{p.resource}.{p.action}</span>
+                <span className="font-mono text-xs">
+                  {p.resource}.{p.action}
+                </span>
               </div>
               <Button size="sm" variant="ghost" onClick={() => remove.mutate(p.id)}>
                 {t("admin.remove")}
               </Button>
             </div>
           ))}
-          {data.length === 0 && <p className="p-3 text-sm text-muted-foreground">{t("empty.title")}</p>}
+          {data.length === 0 && (
+            <p className="p-3 text-sm text-muted-foreground">{t("empty.title")}</p>
+          )}
         </div>
       </CardContent>
     </Card>
@@ -261,7 +302,10 @@ function AuditTab() {
           className="max-w-sm"
           placeholder={t("admin.filterAction")}
           value={filter}
-          onChange={(e) => { setFilter(e.target.value); setPage(0); }}
+          onChange={(e) => {
+            setFilter(e.target.value);
+            setPage(0);
+          }}
         />
         <div className="divide-y divide-border rounded-md border border-border">
           {data.map((row) => (
@@ -280,7 +324,9 @@ function AuditTab() {
               ) : null}
             </div>
           ))}
-          {data.length === 0 && <p className="p-3 text-sm text-muted-foreground">{t("admin.noAudit")}</p>}
+          {data.length === 0 && (
+            <p className="p-3 text-sm text-muted-foreground">{t("admin.noAudit")}</p>
+          )}
         </div>
         <Pager page={page} setPage={setPage} count={data.length} />
       </CardContent>
@@ -288,7 +334,15 @@ function AuditTab() {
   );
 }
 
-function Pager({ page, setPage, count }: { page: number; setPage: (n: number) => void; count: number }) {
+function Pager({
+  page,
+  setPage,
+  count,
+}: {
+  page: number;
+  setPage: (n: number) => void;
+  count: number;
+}) {
   const { t } = useTranslation();
   return (
     <div className="flex items-center justify-end gap-2">

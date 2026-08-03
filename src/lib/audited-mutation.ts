@@ -30,6 +30,21 @@ function actionName(d: AuditDescriptor) {
 }
 
 /**
+ * A Postgrest call resolves with `{ data, error }` instead of rejecting, so a
+ * denied or failed write looks like a success to `await`. Treat any result that
+ * carries an `error` as a non-write: auditing it would fill the trail with
+ * changes that never happened.
+ */
+function isFailedResult(result: unknown): boolean {
+  return (
+    result != null &&
+    typeof result === "object" &&
+    "error" in result &&
+    (result as { error: unknown }).error != null
+  );
+}
+
+/**
  * Runs a write and records exactly one audit entry for it. Audit failures never
  * roll back or hide a successful write; they are reported to the console so the
  * gap is visible without breaking the user's action.
@@ -40,6 +55,7 @@ export async function auditedMutation<T>(
   resolveId?: (result: T) => string | null | undefined,
 ): Promise<T> {
   const result = await write();
+  if (isFailedResult(result)) return result;
   const entityId = resolveId ? resolveId(result) : descriptor.entityId;
   try {
     await recordAudit({
@@ -55,6 +71,7 @@ export async function auditedMutation<T>(
   }
   return result;
 }
+
 
 /**
  * React Query mutation that is audited by construction. Use this instead of

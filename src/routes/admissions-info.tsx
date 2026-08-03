@@ -3,15 +3,25 @@ import { useTranslation } from "react-i18next";
 import { ArrowUpRight } from "lucide-react";
 import { PublicShell, PublicHero } from "@/components/public/PublicShell";
 import { Button } from "@/components/ui/button";
+import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/admissions-info")({
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
   component: AdmissionsPage,
   head: () => ({
     meta: [
       { title: "Admissions — PIU Syria & Gulf" },
-      { name: "description", content: "Three-step admission, age-based Bachelor tracks, FA25/FAL25 cycles, and scholarships at PIU Syria & Gulf." },
+      {
+        name: "description",
+        content:
+          "Three-step admission, age-based Bachelor tracks, FA25/FAL25 cycles, and scholarships at PIU Syria & Gulf.",
+      },
       { property: "og:title", content: "Admissions at PIU Syria & Gulf" },
-      { property: "og:description", content: "Steps, tracks, cycles, and scholarships for prospective students." },
+      {
+        property: "og:description",
+        content: "Steps, tracks, cycles, and scholarships for prospective students.",
+      },
     ],
   }),
 });
@@ -26,14 +36,20 @@ function AdmissionsPage() {
 
   return (
     <PublicShell>
-      <PublicHero eyebrow={t("publicNav.admissions")} title={t("piu.admissions.title")} subtitle={t("piu.admissions.sub")} />
+      <PublicHero
+        eyebrow={t("publicNav.admissions")}
+        title={t("piu.admissions.title")}
+        subtitle={t("piu.admissions.sub")}
+      />
 
       <section className="bg-white py-20 text-[#0b1226] md:py-28">
         <div className="mx-auto max-w-6xl px-6">
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
             {steps.map((s, i) => (
               <div key={s.title} className="rounded-2xl bg-[#f6f4ef] p-6 ring-1 ring-black/5">
-                <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#003366] font-bold text-white">{i + 1}</div>
+                <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#003366] font-bold text-white">
+                  {i + 1}
+                </div>
                 <h3 className="text-lg font-bold">{s.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-[#0b1226]/70">{s.body}</p>
               </div>
@@ -76,7 +92,11 @@ function AdmissionsPage() {
               <h3 className="text-xl font-bold">{t("piu.admissions.scholarshipTitle")}</h3>
               <p className="mt-3 text-white/90">{t("piu.admissions.scholarshipBody")}</p>
             </div>
-            <Button asChild size="lg" className="w-full rounded-full bg-[#c9a84c] text-[#0b1226] hover:bg-[#d8b862]">
+            <Button
+              asChild
+              size="lg"
+              className="w-full rounded-full bg-[#c9a84c] text-[#0b1226] hover:bg-[#d8b862]"
+            >
               <Link to="/auth">
                 {t("admissionsInfo.startApp")} <ArrowUpRight className="ms-1 h-4 w-4" />
               </Link>

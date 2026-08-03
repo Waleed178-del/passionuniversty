@@ -30,8 +30,11 @@ import {
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { Send, CheckCheck } from "lucide-react";
+import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/_authenticated/notifications")({
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
   component: NotificationsPage,
 });
 
@@ -130,11 +133,7 @@ function NotificationsPage() {
                   </div>
                 </div>
                 {!n.read_at && (
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => markRead.mutate([n.id])}
-                  >
+                  <Button size="sm" variant="ghost" onClick={() => markRead.mutate([n.id])}>
                     {t("notifications.markRead")}
                   </Button>
                 )}
@@ -272,10 +271,7 @@ function ComposeDialog({ isAdmin }: { isAdmin: boolean }) {
           </div>
         </div>
         <DialogFooter>
-          <Button
-            onClick={() => send.mutate()}
-            disabled={!title || !message || send.isPending}
-          >
+          <Button onClick={() => send.mutate()} disabled={!title || !message || send.isPending}>
             {t("notifications.send")}
           </Button>
         </DialogFooter>
