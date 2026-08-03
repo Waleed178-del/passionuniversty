@@ -1,4 +1,11 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -14,6 +21,11 @@ interface AuthContextValue {
   hasRole: (role: AppRole) => boolean;
   hasAnyRole: (roles: AppRole[]) => boolean;
   signOut: () => Promise<void>;
+  /** True when the account has a verified TOTP factor but this session is still AAL1. */
+  mfaChallengeRequired: boolean;
+  /** True when the current session already passed an MFA challenge. */
+  mfaSatisfied: boolean;
+  refreshMfaState: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -21,6 +33,10 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+  const [aal, setAal] = useState<{ current: string | null; next: string | null }>({
+    current: null,
+    next: null,
+  });
 
   useEffect(() => {
     const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => {
@@ -33,6 +49,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
     return () => sub.subscription.unsubscribe();
   }, []);
+
+  const readAal = useCallback(async () => {
+    const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    setAal({ current: data?.currentLevel ?? null, next: data?.nextLevel ?? null });
+  }, []);
+
+  useEffect(() => {
+    if (!session) {
+      setAal({ current: null, next: null });
+      return;
+    }
+    void readAal();
+  }, [session, readAal]);
 
   const user = session?.user ?? null;
 
@@ -63,7 +92,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, session, loading, roles, hasRole, hasAnyRole, signOut }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        session,
+        loading,
+        roles,
+        hasRole,
+        hasAnyRole,
+        signOut,
+        mfaChallengeRequired: aal.next === "aal2" && aal.current !== "aal2",
+        mfaSatisfied: aal.current === "aal2",
+        refreshMfaState: readAal,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

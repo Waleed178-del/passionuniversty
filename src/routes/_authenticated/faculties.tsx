@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/lib/db";
 import { useAuth } from "@/contexts/AuthContext";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
@@ -39,10 +40,10 @@ function FacultiesPage() {
   const upsert = useMutation({
     mutationFn: async (row: Partial<Faculty>) => {
       if (editing) {
-        const { error } = await supabase.from("faculties").update(row).eq("id", editing.id);
+        const { error } = await db("faculties").update(row).eq("id", editing.id);
         if (error) throw error;
       } else {
-        const { error } = await supabase.from("faculties").insert(row as { name_ar: string; name_en: string });
+        const { error } = await db("faculties").insert(row as { name_ar: string; name_en: string });
         if (error) throw error;
       }
     },
@@ -56,7 +57,7 @@ function FacultiesPage() {
 
   const del = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from("faculties").delete().eq("id", id);
+      const { error } = await db("faculties").delete().eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["faculties"] }),

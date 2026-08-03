@@ -32,6 +32,17 @@ export default tseslint.config(
           ],
         },
       ],
+      "no-restricted-syntax": [
+        "warn",
+        {
+          // Writes should go through auditedMutation/useAuditedMutation so every
+          // change to user-facing data lands in audit_log.
+          selector:
+            "CallExpression > MemberExpression[property.name=/^(insert|upsert|delete)$/] > CallExpression > MemberExpression[property.name='from'][object.name='supabase']",
+          message:
+            "Route Supabase writes through auditedMutation/useAuditedMutation (src/lib/audited-mutation.ts) so they are recorded in audit_log.",
+        },
+      ],
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
       "@typescript-eslint/no-unused-vars": "off",
     },

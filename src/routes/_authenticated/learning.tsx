@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/lib/db";
 import { useAuth } from "@/contexts/AuthContext";
 import { PageHeader } from "@/components/common/PageHeader";
 import { EmptyState } from "@/components/common/EmptyState";
@@ -53,7 +54,7 @@ function LearningPage() {
 
   const create = useMutation({
     mutationFn: async (row: Omit<Content, "id">) => {
-      const { error } = await supabase.from("course_content").insert({ ...row, created_by: user?.id ?? null });
+      const { error } = await db("course_content").insert({ ...row, created_by: user?.id ?? null });
       if (error) throw error;
     },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["course-content", courseId] }); setOpen(false); toast.success(t("common.save")); },
@@ -61,7 +62,7 @@ function LearningPage() {
   });
 
   const del = useMutation({
-    mutationFn: async (id: string) => { const { error } = await supabase.from("course_content").delete().eq("id", id); if (error) throw error; },
+    mutationFn: async (id: string) => { const { error } = await db("course_content").delete().eq("id", id); if (error) throw error; },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["course-content", courseId] }),
     onError: (e: Error) => toast.error(e.message),
   });

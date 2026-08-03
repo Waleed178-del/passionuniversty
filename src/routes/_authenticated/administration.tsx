@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/lib/db";
 import { useAuth, type AppRole } from "@/contexts/AuthContext";
 import { setUserRole } from "@/lib/admin.functions";
 import { PageHeader } from "@/components/common/PageHeader";
@@ -190,7 +191,7 @@ function PermissionsTab() {
 
   const remove = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from("roles_permissions").delete().eq("id", id);
+      const { error } = await db("roles_permissions").delete().eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-perms"] }),

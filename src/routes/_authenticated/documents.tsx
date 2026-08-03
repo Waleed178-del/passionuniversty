@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/lib/db";
 import { useAuth } from "@/contexts/AuthContext";
 import { useStudentId } from "@/lib/lms";
 import { generateTranscript } from "@/lib/admin.functions";
@@ -228,7 +229,7 @@ function PersonalDocs({ studentId }: { studentId: string }) {
 
   const add = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from("student_documents").insert({
+      const { error } = await db("student_documents").insert({
         student_id: studentId,
         uploaded_by: user!.id,
         title,
@@ -250,7 +251,7 @@ function PersonalDocs({ studentId }: { studentId: string }) {
 
   const remove = useMutation({
     mutationFn: async (doc: { id: string; file_path: string | null }) => {
-      const { error } = await supabase.from("student_documents").delete().eq("id", doc.id);
+      const { error } = await db("student_documents").delete().eq("id", doc.id);
       if (error) throw error;
       // Row is gone, so drop the object too rather than orphaning it.
       if (doc.file_path) await deleteStoredFile(doc.file_path).catch(() => undefined);

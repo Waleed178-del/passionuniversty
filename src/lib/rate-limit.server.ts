@@ -1,0 +1,87 @@
+/**
+ * Single rolling-window rate limiter for the whole app.
+ *
+ * Every throttled action writes one row into `rate_limit_events` with the
+ * service role (callers must never be able to edit their own usage ledger) and
+ * the limiter counts rows inside the window before allowing the action.
+ *
+ * Adding a new throttled surface means adding a rule here — never a second
+ * counting implementation.
+ */
+import { ErrorCode, fail } from "@/lib/server-errors";
+
+export interface RateRule {
+  bucket: string;
+  /** Max events allowed inside the window. */
+  limit: number;
+  windowSeconds: number;
+}
+
+export const RATE_RULES = {
+  aiAsk: { bucket: "ai.ask", limit: 10, windowSeconds: 60 },
+  authSignIn: { bucket: "auth.sign_in", limit: 8, windowSeconds: 300 },
+  authSignUp: { bucket: "auth.sign_up", limit: 5, windowSeconds: 3600 },
+  authRecovery: { bucket: "auth.recovery", limit: 4, windowSeconds: 3600 },
+  authMagicLink: { bucket: "auth.magic_link", limit: 5, windowSeconds: 3600 },
+  authMfa: { bucket: "auth.mfa", limit: 10, windowSeconds: 300 },
+  upload: { bucket: "storage.upload", limit: 40, windowSeconds: 600 },
+  /** Total bytes a single user may push through uploads per window. */
+  uploadBytes: { bucket: "storage.upload_bytes", limit: 200 * 1024 * 1024, windowSeconds: 600 },
+} satisfies Record<string, RateRule>;
+
+export type RateRuleKey = keyof typeof RATE_RULES;
+
+interface EnforceOptions {
+  /** Weight of this event; used for byte budgets. Defaults to 1. */
+  weight?: number;
+  userId?: string | null;
+  metadata?: Record<string, unknown>;
+  /** When false, only checks the budget without recording an event. */
+  record?: boolean;
+}
+
+/**
+ * Throws `ErrorCode.RATE_LIMITED` when `subject` has exhausted `rule` inside
+ * its window, otherwise records the event and returns the remaining budget.
+ */
+export async function enforceRateLimit(
+  rule: RateRule,
+  subject: string,
+  options: EnforceOptions = {},
+): Promise<{ remaining: number }> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const weight = Math.max(1, Math.floor(options.weight ?? 1));
+  const since = new Date(Date.now() - rule.windowSeconds * 1000).toISOString();
+
+  const { data, error } = await supabaseAdmin
+    .from("rate_limit_events")
+    .select("weight")
+    .eq("bucket", rule.bucket)
+    .eq("subject", subject)
+    .gte("created_at", since);
+  if (error) fail(ErrorCode.INTERNAL, error);
+
+  const used = (data ?? []).reduce((n, row) => n + (row.weight ?? 1), 0);
+  if (used + weight > rule.limit) throw new Error(ErrorCode.RATE_LIMITED);
+
+  if (options.record !== false) {
+    await supabaseAdmin.from("rate_limit_events").insert({
+      bucket: rule.bucket,
+      subject,
+      user_id: options.userId ?? null,
+      weight,
+      metadata: (options.metadata ?? null) as never,
+    });
+  }
+
+  return { remaining: Math.max(0, rule.limit - used - weight) };
+}
+
+/** Stable, non-reversible key so raw emails are not stored in the ledger. */
+export async function hashSubject(value: string): Promise<string> {
+  const bytes = new TextEncoder().encode(value.trim().toLowerCase());
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}

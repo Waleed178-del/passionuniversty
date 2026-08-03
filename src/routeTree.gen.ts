@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ProgramsInfoRouteImport } from './routes/programs-info'
 import { Route as NewsRouteImport } from './routes/news'
 import { Route as FaqsRouteImport } from './routes/faqs'
@@ -44,6 +45,11 @@ import { Route as AuthenticatedAdministrationRouteImport } from './routes/_authe
 import { Route as AuthenticatedAssistantIndexRouteImport } from './routes/_authenticated/assistant/index'
 import { Route as AuthenticatedAssistantConversationIdRouteImport } from './routes/_authenticated/assistant/$conversationId'
 
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProgramsInfoRoute = ProgramsInfoRouteImport.update({
   id: '/programs-info',
   path: '/programs-info',
@@ -231,6 +237,7 @@ export interface FileRoutesByFullPath {
   '/faqs': typeof FaqsRoute
   '/news': typeof NewsRoute
   '/programs-info': typeof ProgramsInfoRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/administration': typeof AuthenticatedAdministrationRoute
   '/admissions': typeof AuthenticatedAdmissionsRoute
   '/ai': typeof AuthenticatedAiRoute
@@ -266,6 +273,7 @@ export interface FileRoutesByTo {
   '/faqs': typeof FaqsRoute
   '/news': typeof NewsRoute
   '/programs-info': typeof ProgramsInfoRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/administration': typeof AuthenticatedAdministrationRoute
   '/admissions': typeof AuthenticatedAdmissionsRoute
   '/ai': typeof AuthenticatedAiRoute
@@ -303,6 +311,7 @@ export interface FileRoutesById {
   '/faqs': typeof FaqsRoute
   '/news': typeof NewsRoute
   '/programs-info': typeof ProgramsInfoRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/administration': typeof AuthenticatedAdministrationRoute
   '/_authenticated/admissions': typeof AuthenticatedAdmissionsRoute
   '/_authenticated/ai': typeof AuthenticatedAiRoute
@@ -340,6 +349,7 @@ export interface FileRouteTypes {
     | '/faqs'
     | '/news'
     | '/programs-info'
+    | '/reset-password'
     | '/administration'
     | '/admissions'
     | '/ai'
@@ -375,6 +385,7 @@ export interface FileRouteTypes {
     | '/faqs'
     | '/news'
     | '/programs-info'
+    | '/reset-password'
     | '/administration'
     | '/admissions'
     | '/ai'
@@ -411,6 +422,7 @@ export interface FileRouteTypes {
     | '/faqs'
     | '/news'
     | '/programs-info'
+    | '/reset-password'
     | '/_authenticated/administration'
     | '/_authenticated/admissions'
     | '/_authenticated/ai'
@@ -448,10 +460,18 @@ export interface RootRouteChildren {
   FaqsRoute: typeof FaqsRoute
   NewsRoute: typeof NewsRoute
   ProgramsInfoRoute: typeof ProgramsInfoRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/programs-info': {
       id: '/programs-info'
       path: '/programs-info'
@@ -762,17 +782,8 @@ const rootRouteChildren: RootRouteChildren = {
   FaqsRoute: FaqsRoute,
   NewsRoute: NewsRoute,
   ProgramsInfoRoute: ProgramsInfoRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

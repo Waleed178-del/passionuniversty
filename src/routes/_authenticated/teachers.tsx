@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/lib/db";
 import { useAuth } from "@/contexts/AuthContext";
 import { PageHeader } from "@/components/common/PageHeader";
 import { EmptyState } from "@/components/common/EmptyState";
@@ -117,7 +118,7 @@ function TeachersPage() {
                               <span className="text-xs opacity-70">({a.academic_terms ? pick(a.academic_terms) : ""})</span>
                               <button onClick={async () => {
                                 if (!confirm(t("sis.confirmDelete"))) return;
-                                const { error } = await supabase.from("course_instructors").delete().eq("id", a.id);
+                                const { error } = await db("course_instructors").delete().eq("id", a.id);
                                 if (error) return toast.error(error.message);
                                 toast.success(t("teachers.unassigned"));
                                 qc.invalidateQueries({ queryKey: ["teacher-assignments"] });
@@ -170,7 +171,7 @@ function AssignDialog({ teacher, onClose }: { teacher: Profile; onClose: () => v
 
   const save = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from("course_instructors").insert({ teacher_id: teacher.id, course_id: courseId, term_id: termId });
+      const { error } = await db("course_instructors").insert({ teacher_id: teacher.id, course_id: courseId, term_id: termId });
       if (error) throw error;
     },
     onSuccess: () => {
@@ -220,7 +221,7 @@ function PromoteDialog({ onClose }: { onClose: () => void }) {
       const { data: prof, error: pe } = await supabase.from("profiles").select("id").eq("email", email.trim().toLowerCase()).maybeSingle();
       if (pe) throw pe;
       if (!prof) throw new Error(t("messaging.notFound"));
-      const { error } = await supabase.from("user_roles").insert({ user_id: prof.id, role: "teacher" });
+      const { error } = await db("user_roles").insert({ user_id: prof.id, role: "teacher" });
       if (error && !error.message.includes("duplicate")) throw error;
     },
     onSuccess: () => {

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/lib/db";
 import { useAuth } from "@/contexts/AuthContext";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
@@ -72,7 +73,7 @@ function StudentApply({ userId }: { userId: string }) {
   const apply = useMutation({
     mutationFn: async () => {
       const studentNumber = `APP-${Date.now().toString().slice(-8)}`;
-      const { data: sRow, error: sErr } = await supabase.from("students").insert({
+      const { data: sRow, error: sErr } = await db("students").insert({
         user_id: userId,
         student_number: studentNumber,
         program_id: programId || null,
@@ -80,7 +81,7 @@ function StudentApply({ userId }: { userId: string }) {
         nationality: nationality || null,
       }).select().single();
       if (sErr) throw sErr;
-      const { error: aErr } = await supabase.from("admissions").insert({
+      const { error: aErr } = await db("admissions").insert({
         student_id: (sRow as Student).id,
         status: "submitted" as const,
         notes: notes || null,
@@ -153,9 +154,9 @@ function StaffReview() {
 
   const decide = useMutation({
     mutationFn: async ({ id, studentId, status }: { id: string; studentId: string; status: AdmissionStatus }) => {
-      const { error: e1 } = await supabase.from("admissions").update({ status, decision_date: new Date().toISOString() }).eq("id", id);
+      const { error: e1 } = await db("admissions").update({ status, decision_date: new Date().toISOString() }).eq("id", id);
       if (e1) throw e1;
-      const { error: e2 } = await supabase.from("students").update({ admission_status: status, enrolled_at: status === "final_accept" ? new Date().toISOString().slice(0, 10) : null }).eq("id", studentId);
+      const { error: e2 } = await db("students").update({ admission_status: status, enrolled_at: status === "final_accept" ? new Date().toISOString().slice(0, 10) : null }).eq("id", studentId);
       if (e2) throw e2;
     },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["admissions"] }); toast.success(t("common.save")); },

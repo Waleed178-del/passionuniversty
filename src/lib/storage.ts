@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { guardUpload } from "@/lib/rate-limit.functions";
 
 export const MEDIA_BUCKET = "media";
 export const DOCS_BUCKET = "private-docs";
@@ -51,7 +52,11 @@ function sanitize(name: string) {
   return name.replace(/[^\w.\-]+/g, "_").slice(-90);
 }
 
-/** Uploads a file and returns a storage reference string to persist in the DB. */
+/**
+ * Uploads a file and returns a storage reference string to persist in the DB.
+ * Every upload surface in the app goes through here, so the server-side upload
+ * allowance (file count + total bytes per user) is enforced exactly once.
+ */
 export async function uploadFile(
   bucket: string,
   file: File,
@@ -62,6 +67,14 @@ export async function uploadFile(
   }
   if (file.type && !isAllowedUploadType(file.type)) {
     throw new Error("FILE_TYPE_NOT_ALLOWED");
+  }
+  try {
+    await guardUpload({ data: { bucket, bytes: file.size } });
+  } catch (e) {
+    if (e instanceof Error && e.message.includes("rate_limited")) {
+      throw new Error("UPLOAD_RATE_LIMITED");
+    }
+    throw e;
   }
   // randomUUID avoids collisions between two concurrent uploads of the same file.
   const unique =

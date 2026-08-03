@@ -6,8 +6,7 @@ import { ErrorCode, fail } from "@/lib/server-errors";
 const MAX_MESSAGES = 20;
 const MAX_MESSAGE_CHARS = 4000;
 const MAX_TOTAL_CHARS = 12000;
-const RATE_WINDOW_SECONDS = 60;
-const RATE_MAX_REQUESTS = 10;
+// Rate limits live in src/lib/rate-limit.server.ts (RATE_RULES.aiAsk).
 
 const ChatInput = z.object({
   locale: z.enum(["ar", "en"]),
@@ -64,16 +63,13 @@ export const askAssistant = createServerFn({ method: "POST" })
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    // Rolling-window rate limit. Enforced server-side with the service role
-    // because callers must not be able to edit their own usage ledger.
-    const since = new Date(Date.now() - RATE_WINDOW_SECONDS * 1000).toISOString();
-    const { count, error: rlErr } = await supabaseAdmin
-      .from("ai_usage")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", context.userId)
-      .gte("created_at", since);
-    if (rlErr) fail(ErrorCode.INTERNAL, rlErr);
-    if ((count ?? 0) >= RATE_MAX_REQUESTS) throw new Error(ErrorCode.RATE_LIMITED);
+    // Rolling-window rate limit via the single shared limiter (service role,
+    // because callers must not be able to edit their own usage ledger).
+    const { RATE_RULES, enforceRateLimit } = await import("@/lib/rate-limit.server");
+    await enforceRateLimit(RATE_RULES.aiAsk, `user:${context.userId}`, {
+      userId: context.userId,
+      metadata: { surface: "assistant" },
+    });
 
     // Knowledge base reads are restricted by RLS to staff, so grounding runs
     // server-side with a privileged client and returns only short snippets.

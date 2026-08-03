@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/lib/db";
 import { useAuth } from "@/contexts/AuthContext";
 import { PageHeader } from "@/components/common/PageHeader";
 import { EmptyState } from "@/components/common/EmptyState";
@@ -242,7 +243,7 @@ function ChatPanel({
     mutationFn: async () => {
       const text = body.trim();
       if (!text) return;
-      const { error } = await supabase.from("messages").insert({
+      const { error } = await db("messages").insert({
         conversation_id: conversationId,
         sender_id: user!.id,
         body: text,
@@ -340,7 +341,7 @@ function NewConversationDialog({ onCreated }: { onCreated: (id: string) => void 
         .single();
       if (ce) throw ce;
 
-      const { error: pe2 } = await supabase.from("conversation_participants").insert([
+      const { error: pe2 } = await db("conversation_participants").insert([
         { conversation_id: conv.id, user_id: user!.id },
         { conversation_id: conv.id, user_id: prof.id },
       ]);

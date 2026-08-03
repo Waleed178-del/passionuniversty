@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/lib/db";
 import { useAuth } from "@/contexts/AuthContext";
 import { PageHeader } from "@/components/common/PageHeader";
 import { EmptyState } from "@/components/common/EmptyState";
@@ -18,6 +19,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
+import { startExamAttempt } from "@/lib/mfa.functions";
+import { MfaChallenge } from "@/components/auth/MfaChallenge";
 import { Plus, Trash2, ClipboardList, ShieldCheck, Timer } from "lucide-react";
 import { useLocaleName } from "@/lib/sis";
 import { useAccessibleCourses, useStudentId } from "@/lib/lms";
@@ -94,7 +97,7 @@ function QuestionBankTab({ courseId }: { courseId: string }) {
 
   const create = useMutation({
     mutationFn: async (row: Omit<Question, "id">) => {
-      const { error } = await supabase.from("question_bank").insert({ ...row, correct_answer: row.correct_answer as never, created_by: user?.id ?? null });
+      const { error } = await db("question_bank").insert({ ...row, correct_answer: row.correct_answer as never, created_by: user?.id ?? null });
       if (error) throw error;
     },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["question-bank", courseId] }); setOpen(false); toast.success(t("common.save")); },
@@ -102,7 +105,7 @@ function QuestionBankTab({ courseId }: { courseId: string }) {
   });
 
   const del = useMutation({
-    mutationFn: async (id: string) => { const { error } = await supabase.from("question_bank").delete().eq("id", id); if (error) throw error; },
+    mutationFn: async (id: string) => { const { error } = await db("question_bank").delete().eq("id", id); if (error) throw error; },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["question-bank", courseId] }),
     onError: (e: Error) => toast.error(e.message),
   });
@@ -231,7 +234,7 @@ function ExamsTab({ courseId, canManage, isStudent }: { courseId: string; canMan
 
   const create = useMutation({
     mutationFn: async (row: Omit<Exam, "id">) => {
-      const { error } = await supabase.from("exams").insert(row);
+      const { error } = await db("exams").insert(row);
       if (error) throw error;
     },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["exams", courseId] }); setOpen(false); toast.success(t("common.save")); },
@@ -239,13 +242,13 @@ function ExamsTab({ courseId, canManage, isStudent }: { courseId: string; canMan
   });
 
   const del = useMutation({
-    mutationFn: async (id: string) => { const { error } = await supabase.from("exams").delete().eq("id", id); if (error) throw error; },
+    mutationFn: async (id: string) => { const { error } = await db("exams").delete().eq("id", id); if (error) throw error; },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["exams", courseId] }),
     onError: (e: Error) => toast.error(e.message),
   });
 
   const togglePublish = useMutation({
-    mutationFn: async (e: Exam) => { const { error } = await supabase.from("exams").update({ is_published: !e.is_published }).eq("id", e.id); if (error) throw error; },
+    mutationFn: async (e: Exam) => { const { error } = await db("exams").update({ is_published: !e.is_published }).eq("id", e.id); if (error) throw error; },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["exams", courseId] }),
     onError: (e: Error) => toast.error(e.message),
   });
@@ -388,10 +391,10 @@ function ManageExamQuestions({ exam }: { exam: Exam }) {
       if (attachedIds.has(qid)) {
         const row = attached.find((a) => a.question_id === qid);
         if (!row) return;
-        const { error } = await supabase.from("exam_questions").delete().eq("id", row.id);
+        const { error } = await db("exam_questions").delete().eq("id", row.id);
         if (error) throw error;
       } else {
-        const { error } = await supabase.from("exam_questions").insert({ exam_id: exam.id, question_id: qid, display_order: attached.length });
+        const { error } = await db("exam_questions").insert({ exam_id: exam.id, question_id: qid, display_order: attached.length });
         if (error) throw error;
       }
     },
@@ -457,11 +460,11 @@ function ManageAttempts({ exam }: { exam: Exam }) {
 
   const finalize = useMutation({
     mutationFn: async (attemptId: string) => {
-      const { error: uErr } = await supabase.from("exam_attempts").update({ locked: true }).eq("id", attemptId);
+      const { error: uErr } = await db("exam_attempts").update({ locked: true }).eq("id", attemptId);
       if (uErr) throw uErr;
       const existing = results.find((r) => r.attempt_id === attemptId);
       if (existing) {
-        const { error } = await supabase.from("exam_results").update({ finalized: true, graded_by: user?.id ?? null }).eq("id", existing.id);
+        const { error } = await db("exam_results").update({ finalized: true, graded_by: user?.id ?? null }).eq("id", existing.id);
         if (error) throw error;
       }
     },
@@ -569,18 +572,14 @@ function TakeExamDialog({ exam, studentId, existingAttempt, onDone }: {
     },
   });
 
-  // Ensure an attempt exists
-  const { data: attempt } = useQuery({
+  // The attempt is created server-side: `mfa_verified` is derived from the real
+  // session assurance level, the exam window is re-checked, and a locked or
+  // already-submitted attempt is never reopened.
+  const { data: attempt, error: attemptError } = useQuery({
     queryKey: ["ensure-attempt", exam.id, studentId],
-    queryFn: async (): Promise<Attempt> => {
-      if (existingAttempt && !existingAttempt.submitted_at) return existingAttempt;
-      const { data, error } = await supabase.from("exam_attempts").insert({
-        exam_id: exam.id, student_id: studentId,
-        mfa_verified: !exam.requires_mfa, biometric_verified: false,
-      }).select("*").single();
-      if (error) throw error;
-      return data as Attempt;
-    },
+    retry: false,
+    queryFn: async (): Promise<Attempt> =>
+      (await startExamAttempt({ data: { examId: exam.id, studentId } })) as Attempt,
   });
 
   const [answers, setAnswers] = useState<Record<string, unknown>>({});
@@ -616,7 +615,7 @@ function TakeExamDialog({ exam, studentId, existingAttempt, onDone }: {
       }
       const totalMax = questions.reduce((s, q) => s + Number(q.points), 0);
 
-      const { error: uErr } = await supabase.from("exam_attempts").update({
+      const { error: uErr } = await db("exam_attempts").update({
         submitted_at: new Date().toISOString(), answers: answers as never, locked: true,
       }).eq("id", attempt.id);
       if (uErr) throw uErr;
@@ -624,7 +623,7 @@ function TakeExamDialog({ exam, studentId, existingAttempt, onDone }: {
       // Insert preliminary result (teacher will finalize). Needs teacher role for insert per RLS.
       // Use upsert via delete-then-insert not needed; result is inserted by teacher usually.
       // Attempt insert; if RLS blocks, silently ignore (teacher will grade later).
-      await supabase.from("exam_results").insert({
+      await db("exam_results").insert({
         attempt_id: attempt.id, score: auto, max_score: totalMax || autoMax, finalized: !needsManual,
       });
     },
@@ -642,6 +641,39 @@ function TakeExamDialog({ exam, studentId, existingAttempt, onDone }: {
       submit.mutate();
     }
   }, [msLeft, attempt, submit]);
+
+  // The server refuses to open the attempt when the session lacks AAL2 or the
+  // previous attempt was locked; surface the step-up instead of a raw error.
+  if (attemptError) {
+    const reason = attemptError.message;
+    if (reason.includes("mfa_required")) {
+      return (
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>{exam.title_ar}</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-muted-foreground">{t("mfa.requiredForExam")}</p>
+          <MfaChallenge onVerified={() => qc.invalidateQueries({ queryKey: ["ensure-attempt", exam.id, studentId] })} />
+        </DialogContent>
+      );
+    }
+    return (
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>{exam.title_ar}</DialogTitle>
+        </DialogHeader>
+        <p className="text-sm text-destructive">
+          {reason.includes("attempt_locked")
+            ? t("mfa.examLocked")
+            : reason.includes("exam_not_open")
+              ? t("exams.notOpen")
+              : reason.includes("exam_closed")
+                ? t("exams.closed")
+                : t("auth.error")}
+        </p>
+      </DialogContent>
+    );
+  }
 
   return (
     <DialogContent className="max-w-2xl">
