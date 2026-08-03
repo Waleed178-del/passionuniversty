@@ -173,39 +173,52 @@ export type Database = {
       }
       assignments: {
         Row: {
+          category_id: string | null
           course_id: string
           created_at: string
           created_by: string | null
           description: string | null
           due_date: string
+          grades_released: boolean
           id: string
           max_score: number
           title_ar: string
           title_en: string | null
         }
         Insert: {
+          category_id?: string | null
           course_id: string
           created_at?: string
           created_by?: string | null
           description?: string | null
           due_date: string
+          grades_released?: boolean
           id?: string
           max_score?: number
           title_ar: string
           title_en?: string | null
         }
         Update: {
+          category_id?: string | null
           course_id?: string
           created_at?: string
           created_by?: string | null
           description?: string | null
           due_date?: string
+          grades_released?: boolean
           id?: string
           max_score?: number
           title_ar?: string
           title_en?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "assignments_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "course_grade_categories"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "assignments_course_id_fkey"
             columns: ["course_id"]
@@ -384,6 +397,47 @@ export type Database = {
           },
         ]
       }
+      course_grade_categories: {
+        Row: {
+          course_id: string
+          created_at: string
+          id: string
+          name_ar: string
+          name_en: string | null
+          position: number
+          updated_at: string
+          weight: number
+        }
+        Insert: {
+          course_id: string
+          created_at?: string
+          id?: string
+          name_ar: string
+          name_en?: string | null
+          position?: number
+          updated_at?: string
+          weight: number
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          id?: string
+          name_ar?: string
+          name_en?: string | null
+          position?: number
+          updated_at?: string
+          weight?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_grade_categories_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       course_instructors: {
         Row: {
           course_id: string
@@ -499,27 +553,39 @@ export type Database = {
       }
       enrollments: {
         Row: {
+          computed_at: string | null
+          computed_total: number | null
           course_id: string
           created_at: string
+          final_released: boolean
           grade: number | null
+          grade_code: string | null
           grade_letter: string | null
           id: string
           student_id: string
           term_id: string
         }
         Insert: {
+          computed_at?: string | null
+          computed_total?: number | null
           course_id: string
           created_at?: string
+          final_released?: boolean
           grade?: number | null
+          grade_code?: string | null
           grade_letter?: string | null
           id?: string
           student_id: string
           term_id: string
         }
         Update: {
+          computed_at?: string | null
+          computed_total?: number | null
           course_id?: string
           created_at?: string
+          final_released?: boolean
           grade?: number | null
+          grade_code?: string | null
           grade_letter?: string | null
           id?: string
           student_id?: string
@@ -556,36 +622,166 @@ export type Database = {
           },
         ]
       }
+      exam_answer_grades: {
+        Row: {
+          attempt_id: string
+          comment: string | null
+          created_at: string
+          graded_at: string | null
+          graded_by: string | null
+          id: string
+          is_auto: boolean
+          max_score: number
+          question_id: string
+          released: boolean
+          score: number | null
+          updated_at: string
+        }
+        Insert: {
+          attempt_id: string
+          comment?: string | null
+          created_at?: string
+          graded_at?: string | null
+          graded_by?: string | null
+          id?: string
+          is_auto?: boolean
+          max_score?: number
+          question_id: string
+          released?: boolean
+          score?: number | null
+          updated_at?: string
+        }
+        Update: {
+          attempt_id?: string
+          comment?: string | null
+          created_at?: string
+          graded_at?: string | null
+          graded_by?: string | null
+          id?: string
+          is_auto?: boolean
+          max_score?: number
+          question_id?: string
+          released?: boolean
+          score?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exam_answer_grades_attempt_id_fkey"
+            columns: ["attempt_id"]
+            isOneToOne: false
+            referencedRelation: "exam_attempts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "exam_answer_grades_question_id_fkey"
+            columns: ["question_id"]
+            isOneToOne: false
+            referencedRelation: "question_bank"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      exam_attempt_questions: {
+        Row: {
+          attempt_id: string
+          created_at: string
+          id: string
+          points: number
+          position: number
+          question_id: string
+          section_id: string | null
+        }
+        Insert: {
+          attempt_id: string
+          created_at?: string
+          id?: string
+          points?: number
+          position?: number
+          question_id: string
+          section_id?: string | null
+        }
+        Update: {
+          attempt_id?: string
+          created_at?: string
+          id?: string
+          points?: number
+          position?: number
+          question_id?: string
+          section_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exam_attempt_questions_attempt_id_fkey"
+            columns: ["attempt_id"]
+            isOneToOne: false
+            referencedRelation: "exam_attempts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "exam_attempt_questions_question_id_fkey"
+            columns: ["question_id"]
+            isOneToOne: false
+            referencedRelation: "question_bank"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "exam_attempt_questions_section_id_fkey"
+            columns: ["section_id"]
+            isOneToOne: false
+            referencedRelation: "exam_sections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       exam_attempts: {
         Row: {
           answers: Json | null
           exam_id: string
+          graded_at: string | null
           id: string
           locked: boolean
+          locked_at: string | null
+          locked_reason: string | null
           mfa_verified: boolean
           started_at: string
           student_id: string
           submitted_at: string | null
+          violation_count: number
+          void_reason: string | null
+          voided: boolean
         }
         Insert: {
           answers?: Json | null
           exam_id: string
+          graded_at?: string | null
           id?: string
           locked?: boolean
+          locked_at?: string | null
+          locked_reason?: string | null
           mfa_verified?: boolean
           started_at?: string
           student_id: string
           submitted_at?: string | null
+          violation_count?: number
+          void_reason?: string | null
+          voided?: boolean
         }
         Update: {
           answers?: Json | null
           exam_id?: string
+          graded_at?: string | null
           id?: string
           locked?: boolean
+          locked_at?: string | null
+          locked_reason?: string | null
           mfa_verified?: boolean
           started_at?: string
           student_id?: string
           submitted_at?: string | null
+          violation_count?: number
+          void_reason?: string | null
+          voided?: boolean
         }
         Relationships: [
           {
@@ -617,18 +813,21 @@ export type Database = {
           exam_id: string
           id: string
           question_id: string
+          section_id: string | null
         }
         Insert: {
           display_order?: number
           exam_id: string
           id?: string
           question_id: string
+          section_id?: string | null
         }
         Update: {
           display_order?: number
           exam_id?: string
           id?: string
           question_id?: string
+          section_id?: string | null
         }
         Relationships: [
           {
@@ -643,6 +842,13 @@ export type Database = {
             columns: ["question_id"]
             isOneToOne: false
             referencedRelation: "question_bank"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "exam_questions_section_id_fkey"
+            columns: ["section_id"]
+            isOneToOne: false
+            referencedRelation: "exam_sections"
             referencedColumns: ["id"]
           },
         ]
@@ -685,47 +891,154 @@ export type Database = {
           },
         ]
       }
-      exams: {
+      exam_sections: {
         Row: {
-          course_id: string
           created_at: string
-          duration_minutes: number
-          ends_at: string | null
+          difficulty: Database["public"]["Enums"]["question_difficulty"] | null
+          draw_count: number | null
+          exam_id: string
           id: string
-          is_published: boolean
-          requires_mfa: boolean
-          starts_at: string | null
-          term_id: string
+          points_per_question: number | null
+          position: number
+          shuffle: boolean
           title_ar: string
           title_en: string | null
         }
         Insert: {
-          course_id: string
           created_at?: string
-          duration_minutes?: number
-          ends_at?: string | null
+          difficulty?: Database["public"]["Enums"]["question_difficulty"] | null
+          draw_count?: number | null
+          exam_id: string
           id?: string
-          is_published?: boolean
-          requires_mfa?: boolean
-          starts_at?: string | null
-          term_id: string
+          points_per_question?: number | null
+          position?: number
+          shuffle?: boolean
           title_ar: string
           title_en?: string | null
         }
         Update: {
-          course_id?: string
           created_at?: string
-          duration_minutes?: number
-          ends_at?: string | null
+          difficulty?: Database["public"]["Enums"]["question_difficulty"] | null
+          draw_count?: number | null
+          exam_id?: string
           id?: string
-          is_published?: boolean
-          requires_mfa?: boolean
-          starts_at?: string | null
-          term_id?: string
+          points_per_question?: number | null
+          position?: number
+          shuffle?: boolean
           title_ar?: string
           title_en?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "exam_sections_exam_id_fkey"
+            columns: ["exam_id"]
+            isOneToOne: false
+            referencedRelation: "exams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      exam_violations: {
+        Row: {
+          attempt_id: string
+          created_at: string
+          detail: Json | null
+          id: string
+          kind: string
+          severity: string
+        }
+        Insert: {
+          attempt_id: string
+          created_at?: string
+          detail?: Json | null
+          id?: string
+          kind: string
+          severity?: string
+        }
+        Update: {
+          attempt_id?: string
+          created_at?: string
+          detail?: Json | null
+          id?: string
+          kind?: string
+          severity?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exam_violations_attempt_id_fkey"
+            columns: ["attempt_id"]
+            isOneToOne: false
+            referencedRelation: "exam_attempts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      exams: {
+        Row: {
+          category_id: string | null
+          course_id: string
+          created_at: string
+          duration_minutes: number
+          ends_at: string | null
+          enforce_lock: boolean
+          grades_released: boolean
+          id: string
+          is_published: boolean
+          require_fullscreen: boolean
+          requires_mfa: boolean
+          shuffle_questions: boolean
+          starts_at: string | null
+          term_id: string
+          title_ar: string
+          title_en: string | null
+          violation_threshold: number
+        }
+        Insert: {
+          category_id?: string | null
+          course_id: string
+          created_at?: string
+          duration_minutes?: number
+          ends_at?: string | null
+          enforce_lock?: boolean
+          grades_released?: boolean
+          id?: string
+          is_published?: boolean
+          require_fullscreen?: boolean
+          requires_mfa?: boolean
+          shuffle_questions?: boolean
+          starts_at?: string | null
+          term_id: string
+          title_ar: string
+          title_en?: string | null
+          violation_threshold?: number
+        }
+        Update: {
+          category_id?: string | null
+          course_id?: string
+          created_at?: string
+          duration_minutes?: number
+          ends_at?: string | null
+          enforce_lock?: boolean
+          grades_released?: boolean
+          id?: string
+          is_published?: boolean
+          require_fullscreen?: boolean
+          requires_mfa?: boolean
+          shuffle_questions?: boolean
+          starts_at?: string | null
+          term_id?: string
+          title_ar?: string
+          title_en?: string | null
+          violation_threshold?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exams_category_fk"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "course_grade_categories"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "exams_course_id_fkey"
             columns: ["course_id"]
