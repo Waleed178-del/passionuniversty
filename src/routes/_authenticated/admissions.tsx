@@ -40,7 +40,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { usePagination, paginationMeta } from "@/hooks/usePagination";
+import { Pagination } from "@/components/common/Pagination";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
+
 
 export const Route = createFileRoute("/_authenticated/admissions")({
   errorComponent: RouteError,
@@ -249,22 +252,35 @@ function StaffReview() {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const [filter, setFilter] = useState<AdmissionStatus | "all">("submitted");
+  const { page, limit, setPage, setLimit, reset, from, to } = usePagination();
 
-  const { data = [], isLoading } = useQuery({
-    queryKey: ["admissions", filter],
+  const {
+    data: pageData,
+    isLoading,
+    isFetching,
+  } = useQuery({
+    queryKey: ["admissions", filter, page, limit],
     queryFn: async () => {
       let q = supabase
         .from("admissions")
         .select(
           "*, students!inner(id,student_number,nationality,program_id,user_id,admission_status)",
+          { count: "exact" },
         )
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .range(from, to);
       if (filter !== "all") q = q.eq("status", filter);
-      const { data, error } = await q;
+      const { data, error, count } = await q;
       if (error) throw error;
-      return (data ?? []) as unknown as (Admission & { students: Student })[];
+      return {
+        rows: (data ?? []) as unknown as (Admission & { students: Student })[],
+        total: count ?? 0,
+      };
     },
   });
+  const data = pageData?.rows ?? [];
+  const meta = paginationMeta(page, limit, pageData?.total ?? 0);
+
 
   const decideFn = useServerFn(decideAdmission);
   const [decideFor, setDecideFor] = useState<(Admission & { students: Student }) | null>(null);
@@ -308,7 +324,14 @@ function StaffReview() {
       <PageHeader
         title={t("nav.admissions")}
         actions={
-          <Select value={filter} onValueChange={(v) => setFilter(v as AdmissionStatus | "all")}>
+          <Select
+            value={filter}
+            onValueChange={(v) => {
+              setFilter(v as AdmissionStatus | "all");
+              reset();
+            }}
+          >
+
             <SelectTrigger className="w-48">
               <SelectValue />
             </SelectTrigger>
@@ -393,7 +416,14 @@ function StaffReview() {
             )}
           </TableBody>
         </Table>
+        <Pagination
+          meta={meta}
+          onPageChange={setPage}
+          onLimitChange={setLimit}
+          isFetching={isFetching}
+        />
       </div>
+
 
       <InterviewAdmin />
 

@@ -1,7 +1,13 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { requestSubmissionSchema, type RequestSubmissionValues } from "@/schemas/requests";
+import { usePagination, paginationMeta } from "@/hooks/usePagination";
+import { Pagination } from "@/components/common/Pagination";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -141,20 +147,28 @@ function StudentRequests() {
   const navigate = useNavigate();
   const { request: openId } = Route.useSearch();
   const [open, setOpen] = useState(false);
+  const { page, limit, setPage, setLimit, from, to } = usePagination();
 
-  const { data = [], isLoading } = useQuery({
-    queryKey: ["my-requests", user?.id],
+  const {
+    data: pageData,
+    isLoading,
+    isFetching,
+  } = useQuery({
+    queryKey: ["my-requests", user?.id, page, limit],
     enabled: !!user,
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error, count } = await supabase
         .from("requests")
-        .select("*")
+        .select("*", { count: "exact" })
         .eq("requester_id", user!.id)
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .range(from, to);
       if (error) throw error;
-      return data as unknown as RequestRow[];
+      return { rows: data as unknown as RequestRow[], total: count ?? 0 };
     },
   });
+  const data = pageData?.rows ?? [];
+  const meta = paginationMeta(page, limit, pageData?.total ?? 0);
 
   useRealtimeRefresh("my-requests", [
     { table: "requests", invalidate: [["my-requests"]] },
@@ -225,6 +239,12 @@ function StudentRequests() {
                 ))}
               </TableBody>
             </Table>
+            <Pagination
+              meta={meta}
+              onPageChange={setPage}
+              onLimitChange={setLimit}
+              isFetching={isFetching}
+            />
           </CardContent>
         </Card>
       )}
@@ -243,11 +263,25 @@ function NewRequestDialog({ onClose }: { onClose: () => void }) {
   const pick = useLocaleName();
   const create = useServerFn(submitRequest);
 
-  const [type, setType] = useState<RequestType>("document");
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [courseId, setCourseId] = useState<string>("");
-  const [attachmentUrl, setAttachmentUrl] = useState("");
+  const form = useForm<RequestSubmissionValues>({
+    resolver: zodResolver(requestSubmissionSchema),
+    defaultValues: {
+      type: "document",
+      title: "",
+      description: "",
+      courseId: "",
+      attachmentUrl: "",
+    },
+    mode: "onSubmit",
+  });
+  const {
+    register,
+    handleSubmit,
+    watch,
+    setValue,
+    formState: { errors },
+  } = form;
+  const type = watch("type");
 
   const { data: courses = [] } = useQuery({
     queryKey: ["courses-picker"],
@@ -255,18 +289,26 @@ function NewRequestDialog({ onClose }: { onClose: () => void }) {
       const { data, error } = await supabase
         .from("courses")
         .select("id, code, title_ar, title_en")
-        .order("code");
+        .order("code")
+        .limit(500);
       if (error) throw error;
       return data as CourseRow[];
     },
   });
 
   const submit = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (values: RequestSubmissionValues) => {
       const metadata: Record<string, unknown> = {};
-      if (courseId) metadata.course_id = courseId;
-      if (attachmentUrl) metadata.attachment_url = attachmentUrl;
-      return create({ data: { type, title, description: description || undefined, metadata } });
+      if (values.courseId) metadata.course_id = values.courseId;
+      if (values.attachmentUrl) metadata.attachment_url = values.attachmentUrl;
+      return create({
+        data: {
+          type: values.type,
+          title: values.title,
+          description: values.description || undefined,
+          metadata,
+        },
+      });
     },
     onSuccess: () => {
       toast.success(t("requests.submitted"));
@@ -276,16 +318,29 @@ function NewRequestDialog({ onClose }: { onClose: () => void }) {
     onError: (e: Error) => toast.error(t(`errors.${e.message}`, { defaultValue: e.message })),
   });
 
+  const err = (key: keyof RequestSubmissionValues) =>
+    errors[key]?.message ? (
+      <p className="mt-1 text-xs text-destructive">{t(String(errors[key]?.message))}</p>
+    ) : null;
+
   return (
     <DialogContent>
       <DialogHeader>
         <DialogTitle>{t("requests.new")}</DialogTitle>
       </DialogHeader>
-      <div className="space-y-4">
+      <form
+        id="new-request-form"
+        onSubmit={handleSubmit((values) => submit.mutate(values))}
+        noValidate
+        className="space-y-4"
+      >
         <div>
-          <Label>{t("requests.type")}</Label>
-          <Select value={type} onValueChange={(v) => setType(v as RequestType)}>
-            <SelectTrigger>
+          <Label htmlFor="request-type">{t("requests.type")}</Label>
+          <Select
+            value={type}
+            onValueChange={(v) => setValue("type", v as RequestType, { shouldValidate: true })}
+          >
+            <SelectTrigger id="request-type">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -296,24 +351,25 @@ function NewRequestDialog({ onClose }: { onClose: () => void }) {
               ))}
             </SelectContent>
           </Select>
+          {err("type")}
         </div>
         <div>
-          <Label>{t("requests.title")}</Label>
-          <Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} />
+          <Label htmlFor="request-title">{t("requests.title")}</Label>
+          <Input id="request-title" maxLength={200} {...register("title")} />
+          {err("title")}
         </div>
         <div>
-          <Label>{t("requests.description")}</Label>
-          <Textarea
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            maxLength={2000}
-            rows={4}
-          />
+          <Label htmlFor="request-description">{t("requests.description")}</Label>
+          <Textarea id="request-description" rows={4} {...register("description")} />
+          {err("description")}
         </div>
         {(type === "grade_objection" || type === "document") && (
           <div>
             <Label>{t("requests.relatedCourse")}</Label>
-            <Select value={courseId} onValueChange={setCourseId}>
+            <Select
+              value={watch("courseId") || ""}
+              onValueChange={(v) => setValue("courseId", v, { shouldValidate: true })}
+            >
               <SelectTrigger>
                 <SelectValue placeholder="—" />
               </SelectTrigger>
@@ -325,6 +381,7 @@ function NewRequestDialog({ onClose }: { onClose: () => void }) {
                 ))}
               </SelectContent>
             </Select>
+            {err("courseId")}
           </div>
         )}
         <div>
@@ -332,17 +389,15 @@ function NewRequestDialog({ onClose }: { onClose: () => void }) {
           <FileUpload
             bucket={DOCS_BUCKET}
             folder={`${user?.id}/requests`}
-            value={attachmentUrl}
-            onChange={setAttachmentUrl}
+            value={watch("attachmentUrl") || ""}
+            onChange={(v) => setValue("attachmentUrl", v, { shouldValidate: true })}
             allowUrl={false}
           />
+          {err("attachmentUrl")}
         </div>
-      </div>
+      </form>
       <DialogFooter>
-        <Button
-          onClick={() => submit.mutate()}
-          disabled={title.trim().length < 3 || submit.isPending}
-        >
+        <Button type="submit" form="new-request-form" disabled={submit.isPending}>
           {t("requests.submit")}
         </Button>
       </DialogFooter>
@@ -363,17 +418,29 @@ function StaffQueue() {
   const [statusFilter, setStatusFilter] = useState<RequestStatus | "all">("all");
   const [typeFilter, setTypeFilter] = useState<RequestType | "all">("all");
 
-  const { data = [], isLoading } = useQuery({
-    queryKey: ["requests-queue", statusFilter, typeFilter],
+  const { page, limit, setPage, setLimit, reset, from, to } = usePagination();
+
+  const {
+    data: pageData,
+    isLoading,
+    isFetching,
+  } = useQuery({
+    queryKey: ["requests-queue", statusFilter, typeFilter, page, limit],
     queryFn: async () => {
-      let q = supabase.from("requests").select("*").order("created_at", { ascending: false });
+      let q = supabase
+        .from("requests")
+        .select("*", { count: "exact" })
+        .order("created_at", { ascending: false })
+        .range(from, to);
       if (statusFilter !== "all") q = q.eq("status", statusFilter);
       if (typeFilter !== "all") q = q.eq("type", typeFilter);
-      const { data, error } = await q;
+      const { data, error, count } = await q;
       if (error) throw error;
-      return data as unknown as RequestRow[];
+      return { rows: data as unknown as RequestRow[], total: count ?? 0 };
     },
   });
+  const data = pageData?.rows ?? [];
+  const meta = paginationMeta(page, limit, pageData?.total ?? 0);
 
   useRealtimeRefresh("requests-queue", [
     { table: "requests", invalidate: [["requests-queue"]] },
@@ -438,7 +505,10 @@ function StaffQueue() {
           <Label>{t("requests.status")}</Label>
           <Select
             value={statusFilter}
-            onValueChange={(v) => setStatusFilter(v as typeof statusFilter)}
+            onValueChange={(v) => {
+              setStatusFilter(v as typeof statusFilter);
+              reset();
+            }}
           >
             <SelectTrigger>
               <SelectValue />
@@ -455,7 +525,13 @@ function StaffQueue() {
         </div>
         <div className="w-48">
           <Label>{t("requests.type")}</Label>
-          <Select value={typeFilter} onValueChange={(v) => setTypeFilter(v as typeof typeFilter)}>
+          <Select
+            value={typeFilter}
+            onValueChange={(v) => {
+              setTypeFilter(v as typeof typeFilter);
+              reset();
+            }}
+          >
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
@@ -531,6 +607,12 @@ function StaffQueue() {
                 })}
               </TableBody>
             </Table>
+            <Pagination
+              meta={meta}
+              onPageChange={setPage}
+              onLimitChange={setLimit}
+              isFetching={isFetching}
+            />
           </CardContent>
         </Card>
       )}

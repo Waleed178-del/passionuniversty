@@ -55,6 +55,9 @@ import {
 } from "lucide-react";
 import { useLocaleName } from "@/lib/sis";
 import { useAccessibleCourses, useStudentId } from "@/lib/lms";
+import { usePagination, paginationMeta } from "@/hooks/usePagination";
+import { Pagination } from "@/components/common/Pagination";
+
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/_authenticated/exams")({
@@ -185,18 +188,28 @@ function QuestionBankTab({ courseId }: { courseId: string }) {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
 
-  const { data: questions = [], isLoading } = useQuery({
-    queryKey: ["question-bank", courseId],
+  const { page, limit, setPage, setLimit, from, to } = usePagination();
+
+  const {
+    data: bankPage,
+    isLoading,
+    isFetching,
+  } = useQuery({
+    queryKey: ["question-bank", courseId, page, limit],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error, count } = await supabase
         .from("question_bank")
-        .select("*")
+        .select("*", { count: "exact" })
         .eq("course_id", courseId)
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .range(from, to);
       if (error) throw error;
-      return data as Question[];
+      return { rows: data as Question[], total: count ?? 0 };
     },
   });
+  const questions = bankPage?.rows ?? [];
+  const bankMeta = paginationMeta(page, limit, bankPage?.total ?? 0);
+
 
   const create = useMutation({
     mutationFn: async (row: Omit<Question, "id">) => {
@@ -209,6 +222,7 @@ function QuestionBankTab({ courseId }: { courseId: string }) {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["question-bank", courseId] });
+      qc.invalidateQueries({ queryKey: ["question-bank-picker", courseId] });
       setOpen(false);
       toast.success(t("common.save"));
     },
@@ -220,9 +234,13 @@ function QuestionBankTab({ courseId }: { courseId: string }) {
       const { error } = await db("question_bank").delete().eq("id", id);
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["question-bank", courseId] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["question-bank", courseId] });
+      qc.invalidateQueries({ queryKey: ["question-bank-picker", courseId] });
+    },
     onError: (e: Error) => toast.error(e.message),
   });
+
 
   return (
     <div className="space-y-3">
@@ -246,37 +264,46 @@ function QuestionBankTab({ courseId }: { courseId: string }) {
       ) : questions.length === 0 ? (
         <EmptyState title={t("exams.noQuestions")} />
       ) : (
-        questions.map((q) => (
-          <div key={q.id} className="rounded-lg border border-border bg-card p-4">
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex-1">
-                <div className="flex flex-wrap gap-2 mb-2">
-                  <Badge variant="secondary">{t(`questionType.${q.type}`)}</Badge>
-                  <Badge variant="outline">{t(`difficulty.${q.difficulty}`)}</Badge>
-                  <Badge>{q.points} pt</Badge>
+        <>
+          {questions.map((q) => (
+            <div key={q.id} className="rounded-lg border border-border bg-card p-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex-1">
+                  <div className="flex flex-wrap gap-2 mb-2">
+                    <Badge variant="secondary">{t(`questionType.${q.type}`)}</Badge>
+                    <Badge variant="outline">{t(`difficulty.${q.difficulty}`)}</Badge>
+                    <Badge>{q.points} pt</Badge>
+                  </div>
+                  <p className="whitespace-pre-wrap text-sm">{q.prompt}</p>
+                  {q.choices && q.choices.length > 0 && (
+                    <ol className="mt-2 list-decimal ps-5 text-xs text-muted-foreground">
+                      {q.choices.map((c, i) => (
+                        <li key={i}>{c}</li>
+                      ))}
+                    </ol>
+                  )}
                 </div>
-                <p className="whitespace-pre-wrap text-sm">{q.prompt}</p>
-                {q.choices && q.choices.length > 0 && (
-                  <ol className="mt-2 list-decimal ps-5 text-xs text-muted-foreground">
-                    {q.choices.map((c, i) => (
-                      <li key={i}>{c}</li>
-                    ))}
-                  </ol>
-                )}
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  onClick={() => {
+                    if (confirm(t("sis.confirmDelete"))) del.mutate(q.id);
+                  }}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
               </div>
-              <Button
-                size="icon"
-                variant="ghost"
-                onClick={() => {
-                  if (confirm(t("sis.confirmDelete"))) del.mutate(q.id);
-                }}
-              >
-                <Trash2 className="h-4 w-4" />
-              </Button>
             </div>
-          </div>
-        ))
+          ))}
+          <Pagination
+            meta={bankMeta}
+            onPageChange={setPage}
+            onLimitChange={setLimit}
+            isFetching={isFetching}
+          />
+        </>
       )}
+
     </div>
   );
 }
@@ -418,18 +445,28 @@ function ExamsTab({
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
 
-  const { data: exams = [], isLoading } = useQuery({
-    queryKey: ["exams", courseId],
+  const { page, limit, setPage, setLimit, from, to } = usePagination();
+
+  const {
+    data: examPage,
+    isLoading,
+    isFetching,
+  } = useQuery({
+    queryKey: ["exams", courseId, page, limit],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error, count } = await supabase
         .from("exams")
-        .select("*")
+        .select("*", { count: "exact" })
         .eq("course_id", courseId)
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .range(from, to);
       if (error) throw error;
-      return data as Exam[];
+      return { rows: data as Exam[], total: count ?? 0 };
     },
   });
+  const exams = examPage?.rows ?? [];
+  const examsMeta = paginationMeta(page, limit, examPage?.total ?? 0);
+
 
   const { data: terms = [] } = useQuery({
     queryKey: ["academic-terms"],
@@ -500,19 +537,28 @@ function ExamsTab({
       ) : exams.length === 0 ? (
         <EmptyState title={t("exams.noExams")} />
       ) : (
-        exams.map((e) => (
-          <ExamCard
-            key={e.id}
-            exam={e}
-            canManage={canManage}
-            isStudent={isStudent}
-            onDelete={() => {
-              if (confirm(t("sis.confirmDelete"))) del.mutate(e.id);
-            }}
-            onTogglePublish={() => togglePublish.mutate(e)}
+        <>
+          {exams.map((e) => (
+            <ExamCard
+              key={e.id}
+              exam={e}
+              canManage={canManage}
+              isStudent={isStudent}
+              onDelete={() => {
+                if (confirm(t("sis.confirmDelete"))) del.mutate(e.id);
+              }}
+              onTogglePublish={() => togglePublish.mutate(e)}
+            />
+          ))}
+          <Pagination
+            meta={examsMeta}
+            onPageChange={setPage}
+            onLimitChange={setLimit}
+            isFetching={isFetching}
           />
-        ))
+        </>
       )}
+
     </div>
   );
 }
@@ -937,16 +983,20 @@ function ManageExamQuestions({ exam }: { exam: Exam }) {
   });
 
   const { data: bank = [] } = useQuery({
-    queryKey: ["question-bank", exam.course_id],
+    queryKey: ["question-bank-picker", exam.course_id],
     queryFn: async () => {
+      // Bounded read: the picker shows the most recent questions, not the whole bank.
       const { data, error } = await supabase
         .from("question_bank")
         .select("*")
-        .eq("course_id", exam.course_id);
+        .eq("course_id", exam.course_id)
+        .order("created_at", { ascending: false })
+        .limit(200);
       if (error) throw error;
       return data as Question[];
     },
   });
+
 
   const attachedIds = new Set(attached.map((a) => a.question_id));
 
