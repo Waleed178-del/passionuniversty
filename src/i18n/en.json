@@ -22,7 +22,9 @@
     "save": "Save",
     "back": "Back",
     "comingSoon": "Coming soon",
-    "delete": "Delete"
+    "delete": "Delete",
+    "all": "All",
+    "view": "View"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -50,7 +52,8 @@
     "knowledgeBase": "Knowledge Base",
     "grading": "Grading queue",
     "gradebook": "Gradebook",
-    "calendar": "Calendar"
+    "calendar": "Calendar",
+    "fees": "Fees & Billing"
   },
   "auth": {
     "title": "Sign in to your account",
@@ -163,9 +166,23 @@
   "programsInfo": {
     "title": "Programs designed for real-world impact",
     "sub": "Choose from undergraduate degrees, master's tracks, doctoral research, and professional certificates.",
-    "undergradList": ["Business Administration", "Computer Science", "Law", "Engineering"],
-    "masterList": ["MBA", "Data Science", "Public Policy", "International Law"],
-    "doctorateList": ["PhD in Management", "PhD in Computer Science", "PhD in Law"],
+    "undergradList": [
+      "Business Administration",
+      "Computer Science",
+      "Law",
+      "Engineering"
+    ],
+    "masterList": [
+      "MBA",
+      "Data Science",
+      "Public Policy",
+      "International Law"
+    ],
+    "doctorateList": [
+      "PhD in Management",
+      "PhD in Computer Science",
+      "PhD in Law"
+    ],
     "certificatesList": [
       "Digital Marketing",
       "Project Management",
@@ -1301,5 +1318,71 @@
     "titleMin": "Enter at least 3 characters",
     "creditsRange": "Credits must be between 0 and 30",
     "fixErrors": "Please fix the highlighted fields"
+  },
+  "fees": {
+    "title": "Fees & Billing",
+    "subtitle": "Invoices, balances and recorded payments.",
+    "invoice": "Invoice",
+    "invoiceNumber": "Invoice #",
+    "searchInvoice": "Search invoice",
+    "student": "Student",
+    "studentSearch": "Student number",
+    "selectStudent": "Select a student",
+    "status": "Status",
+    "total": "Total",
+    "subtotal": "Subtotal",
+    "discount": "Discount",
+    "paid": "Paid",
+    "billed": "Billed",
+    "outstanding": "Outstanding",
+    "dueAt": "Due date",
+    "notes": "Notes",
+    "lines": "Invoice lines",
+    "addLine": "Add line",
+    "feeItem": "Fee item",
+    "description": "Description",
+    "quantity": "Qty",
+    "unitAmount": "Unit price",
+    "lineTotal": "Line total",
+    "newInvoice": "New invoice",
+    "invoiceCreated": "Invoice created",
+    "issue": "Issue invoice",
+    "issued": "Invoice issued",
+    "cancel": "Cancel invoice",
+    "cancelled": "Invoice cancelled",
+    "recordPayment": "Record payment",
+    "paymentRecorded": "Payment recorded",
+    "payments": "Payments",
+    "noPayments": "No payments recorded yet.",
+    "amount": "Amount",
+    "method": "Payment method",
+    "reference": "Reference",
+    "catalogue": "Fee catalogue",
+    "noFeeItems": "No fee items",
+    "noFeeItemsBody": "Add fee items to reuse them on invoices.",
+    "noInvoices": "No invoices",
+    "noInvoicesBody": "Create an invoice to start billing a student.",
+    "myInvoices": "My invoices",
+    "statuses": {
+      "draft": "Draft",
+      "issued": "Issued",
+      "sent": "Sent",
+      "partial": "Partially paid",
+      "paid": "Paid",
+      "overdue": "Overdue",
+      "cancelled": "Cancelled"
+    },
+    "methods": {
+      "cash": "Cash",
+      "bank_transfer": "Bank transfer",
+      "cheque": "Cheque",
+      "card": "Card",
+      "other": "Other"
+    },
+    "errors": {
+      "not_found": "Invoice not found",
+      "invoice_not_payable": "This invoice cannot accept payments",
+      "exceeds_outstanding": "Amount exceeds the outstanding balance"
+    }
   }
 }
