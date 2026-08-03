@@ -32,6 +32,8 @@ import { EmptyState } from "@/components/common/EmptyState";
 import { ListSkeleton } from "@/components/common/DataState";
 import { Pagination } from "@/components/common/Pagination";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
+import { PdfDownloadButton } from "@/components/common/PdfDownloadButton";
+import { rosterPdfDocument } from "@/lib/pdf-docs.functions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -168,8 +170,7 @@ function SessionsPanel({ offeringId }: { offeringId: string }) {
   const { data, isLoading, isFetching } = useQuery({
     queryKey: ["offering-sessions", offeringId, page, limit],
     placeholderData: keepPreviousData,
-    queryFn: () =>
-      getOfferingSessions({ data: { offeringId, page, limit } }) as Promise<any>,
+    queryFn: () => getOfferingSessions({ data: { offeringId, page, limit } }) as Promise<any>,
   });
 
   const toggle = useMutation({
@@ -455,6 +456,12 @@ function RollCallDialog({
         <DialogHeader>
           <DialogTitle>{t("attend.rollCall")}</DialogTitle>
         </DialogHeader>
+        <div className="flex justify-end">
+          <PdfDownloadButton
+            label={t("attend.rosterPdf")}
+            fetchPdf={() => rosterPdfDocument({ data: { sessionId } })}
+          />
+        </div>
 
         {isLoading ? (
           <ListSkeleton rows={6} columns={3} />
@@ -497,9 +504,7 @@ function RollCallDialog({
                               key={s}
                               size="sm"
                               variant={marks[r.studentId] === s ? "default" : "outline"}
-                              onClick={() =>
-                                setMarks((prev) => ({ ...prev, [r.studentId]: s }))
-                              }
+                              onClick={() => setMarks((prev) => ({ ...prev, [r.studentId]: s }))}
                             >
                               {t(`attend.statuses.${s}`)}
                             </Button>
@@ -615,8 +620,7 @@ export function StudentAttendanceView({ studentId }: { studentId?: string } = {}
 
   const { data, isLoading, error } = useQuery({
     queryKey: ["student-attendance", studentId ?? "me"],
-    queryFn: () =>
-      getStudentAttendance({ data: { studentId: studentId ?? null } }) as Promise<any>,
+    queryFn: () => getStudentAttendance({ data: { studentId: studentId ?? null } }) as Promise<any>,
     retry: false,
   });
 

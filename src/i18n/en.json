@@ -177,9 +177,23 @@
   "programsInfo": {
     "title": "Programs designed for real-world impact",
     "sub": "Choose from undergraduate degrees, master's tracks, doctoral research, and professional certificates.",
-    "undergradList": ["Business Administration", "Computer Science", "Law", "Engineering"],
-    "masterList": ["MBA", "Data Science", "Public Policy", "International Law"],
-    "doctorateList": ["PhD in Management", "PhD in Computer Science", "PhD in Law"],
+    "undergradList": [
+      "Business Administration",
+      "Computer Science",
+      "Law",
+      "Engineering"
+    ],
+    "masterList": [
+      "MBA",
+      "Data Science",
+      "Public Policy",
+      "International Law"
+    ],
+    "doctorateList": [
+      "PhD in Management",
+      "PhD in Computer Science",
+      "PhD in Law"
+    ],
     "certificatesList": [
       "Digital Marketing",
       "Project Management",
@@ -905,7 +919,15 @@
     "filterAction": "Filter by action",
     "noAudit": "No audit entries yet",
     "prev": "Previous",
-    "next": "Next"
+    "next": "Next",
+    "emails": "Emails",
+    "emailsPending": "Some emails are recorded but not sent yet because no sender domain is configured. Set one up and they will start going out automatically.",
+    "noEmails": "No emails yet",
+    "emailTo": "Recipient",
+    "emailTemplate": "Template",
+    "emailSubject": "Subject",
+    "emailStatus": "Status",
+    "emailSent": "Recorded"
   },
   "documents": {
     "subtitle": "Transcripts and personal documents",
@@ -929,7 +951,8 @@
       "certificate": "Certificate",
       "photo": "Photo",
       "other": "Other"
-    }
+    },
+    "downloadPdf": "Download PDF"
   },
   "enroll": {
     "title": "Enrollments",
@@ -1436,7 +1459,8 @@
       "seminar": "Seminar",
       "tutorial": "Tutorial",
       "exam": "Exam"
-    }
+    },
+    "rosterPdf": "Roster PDF"
   },
   "curric": {
     "title": "Curriculum & Degree Audit",

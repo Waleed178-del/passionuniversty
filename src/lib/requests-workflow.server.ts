@@ -238,13 +238,21 @@ export async function advanceRequest(
   });
 
   if (input.decision !== "comment") {
-    await notify(
-      admin,
-      request!.requester_id,
-      `Request ${nextStatus}`,
-      `${request!.title} — ${nextStage}`,
-      `/requests?request=${input.requestId}`,
-    );
+    const { notifyAndEmail } = await import("@/lib/email.server");
+    await notifyAndEmail(admin, {
+      userId: request!.requester_id,
+      sourceSystem: "requests",
+      title: `Request ${nextStatus}`,
+      message: `${request!.title} — ${nextStage}`,
+      link: `/requests?request=${input.requestId}`,
+      template: "request_status",
+      vars: {
+        title: request!.title,
+        status: String(nextStatus),
+        stage: String(nextStage),
+        note: input.note ?? "",
+      },
+    });
   }
   if (nextAssignee && nextAssignee !== ctx.userId) {
     await notify(

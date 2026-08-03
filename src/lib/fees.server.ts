@@ -97,6 +97,45 @@ export async function createInvoice(ctx: Ctx, input: CreateInvoiceInputValue) {
   return { id: invoice.id as string, invoiceNumber: invoice.invoice_number as string };
 }
 
+/**
+ * Tells the student their invoice is ready. Best effort: a mail problem must
+ * never roll back the issuing of an invoice.
+ */
+async function emailInvoiceIssued(invoiceId: string) {
+  try {
+    const { supabaseAdmin: admin } = await import("@/integrations/supabase/client.server");
+    const { notifyAndEmail } = await import("@/lib/email.server");
+    const { data: invoice } = await admin
+      .from("invoices")
+      .select("invoice_number, currency, total_amount, due_at, student_id")
+      .eq("id", invoiceId)
+      .maybeSingle();
+    if (!invoice) return;
+    const { data: student } = await admin
+      .from("students")
+      .select("user_id")
+      .eq("id", invoice.student_id)
+      .maybeSingle();
+    if (!student?.user_id) return;
+    await notifyAndEmail(admin, {
+      userId: student.user_id,
+      sourceSystem: "finance",
+      title: `Invoice ${invoice.invoice_number}`,
+      message: `An invoice of ${invoice.total_amount} ${invoice.currency} has been issued.`,
+      link: "/fees",
+      template: "invoice_issued",
+      vars: {
+        invoiceNumber: String(invoice.invoice_number),
+        amount: Number(invoice.total_amount ?? 0).toFixed(2),
+        currency: String(invoice.currency),
+        dueDate: invoice.due_at ? String(invoice.due_at).slice(0, 10) : "-",
+      },
+    });
+  } catch {
+    // swallowed on purpose: notification failure is not a billing failure
+  }
+}
+
 export async function setInvoiceStatus(ctx: Ctx, invoiceId: string, status: "issued" | "cancelled") {
   const patch: Record<string, unknown> = { status };
   if (status === "issued") patch.issued_at = new Date().toISOString();
@@ -104,6 +143,7 @@ export async function setInvoiceStatus(ctx: Ctx, invoiceId: string, status: "iss
   const { error } = await ctx.supabase.from("invoices").update(patch).eq("id", invoiceId);
   if (error) throw error;
   await writeAudit(ctx, `invoices.${status}`, "invoices", invoiceId, null);
+  if (status === "issued") await emailInvoiceIssued(invoiceId);
   return { ok: true };
 }
 

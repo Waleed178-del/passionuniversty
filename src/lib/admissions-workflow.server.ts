@@ -313,7 +313,7 @@ export async function decide(
 
   const { data: student } = await admin
     .from("students")
-    .select("id,user_id")
+    .select("id,user_id,programs(name_ar,name_en)")
     .eq("id", admission.student_id)
     .maybeSingle();
 
@@ -332,7 +332,20 @@ export async function decide(
         ? "Congratulations — your application has been accepted."
         : `Your application was not successful. ${input.reason ?? ""}`.trim();
 
-  await notify(admin, student?.user_id ?? null, "Admission decision", message, "/admissions");
+  const { notifyAndEmail } = await import("@/lib/email.server");
+  await notifyAndEmail(admin, {
+    userId: student?.user_id ?? null,
+    sourceSystem: "sis",
+    title: "Admission decision",
+    message,
+    link: "/admissions",
+    template: "admission_decision",
+    vars: {
+      program: (student as any)?.programs?.name_en ?? "your program",
+      status,
+      note: message,
+    },
+  });
   await audit(admin, ctx.userId, "admissions.decide", input.admissionId, {
     decision: input.decision,
   });
