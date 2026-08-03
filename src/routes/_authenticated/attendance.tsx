@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CalendarPlus, CheckCheck, Users } from "lucide-react";
@@ -161,7 +161,7 @@ function TeacherView() {
 function SessionsPanel({ offeringId }: { offeringId: string }) {
   const { t } = useTranslation();
   const pick = useLocaleName();
-  const { page, limit, setPage, setLimit, from: _from } = usePagination(10);
+  const { page, limit, setPage, setLimit } = usePagination(10);
   const [rollCallId, setRollCallId] = useState<string | null>(null);
   const qc = useQueryClient();
 
@@ -720,5 +720,3 @@ export function AttendanceStatusBadge({ status }: { status: string }) {
     </Badge>
   );
 }
-
-const _unused = useMemo;
