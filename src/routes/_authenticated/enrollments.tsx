@@ -270,9 +270,16 @@ function StaffView() {
                 ))}
               </TableBody>
             </Table>
+            <Pagination
+              meta={rosterQuery.data?.meta}
+              onPageChange={setPage}
+              onLimitChange={setLimit}
+              isFetching={rosterQuery.isFetching}
+            />
           </CardContent>
         </Card>
       )}
+
     </div>
   );
 }
