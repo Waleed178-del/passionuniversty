@@ -115,7 +115,7 @@ export default {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       const normalized = await normalizeCatastrophicSsrResponse(response);
-      return applyPublicCacheHeaders(request, normalized);
+      return applySecurityHeaders(applyPublicCacheHeaders(request, normalized));
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {
