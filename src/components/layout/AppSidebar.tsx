@@ -1,5 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
+  Bot,
+  Library,
   LayoutDashboard,
   GraduationCap,
   Users,
@@ -91,6 +93,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
       { to: "/notifications", labelKey: "nav.notifications", icon: Bell },
       { to: "/messaging", labelKey: "nav.messaging", icon: MessageSquare },
       { to: "/ai", labelKey: "nav.ai", icon: Sparkles },
+      { to: "/assistant", labelKey: "nav.assistant", icon: Bot },
     ],
   },
   {
@@ -105,6 +108,12 @@ const NAV: { section: string; items: NavItem[] }[] = [
       { to: "/reports", labelKey: "nav.reports", icon: BarChart3, roles: ["staff", "super_admin"] },
       { to: "/analytics", labelKey: "nav.analytics", icon: PieChart, roles: ["staff", "super_admin"] },
       { to: "/administration", labelKey: "nav.administration", icon: Shield, roles: ["super_admin"] },
+      {
+        to: "/knowledge-base",
+        labelKey: "nav.knowledgeBase",
+        icon: Library,
+        roles: ["staff", "super_admin", "teacher"],
+      },
       { to: "/settings", labelKey: "nav.settings", icon: Settings },
     ],
   },
