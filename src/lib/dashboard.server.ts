@@ -390,7 +390,7 @@ async function leadershipWidgets(
       attendanceBreaches: breaches,
       scoped: programFilter,
     }),
-    widget("programs_overview", perProgram.sort((a, b) => b.students - a.students)),
+    widget("programs_overview", perProgram.sort((a: any, b: any) => b.students - a.students)),
     widget("faculty_workload", Array.from(workload.values()).sort((a, b) => b.courses - a.courses).slice(0, 10)),
   ];
 }
