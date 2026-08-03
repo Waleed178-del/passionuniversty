@@ -831,6 +831,30 @@ export type Database = {
           },
         ]
       }
+      mfa_recovery_codes: {
+        Row: {
+          code_hash: string
+          created_at: string
+          id: string
+          used_at: string | null
+          user_id: string
+        }
+        Insert: {
+          code_hash: string
+          created_at?: string
+          id?: string
+          used_at?: string | null
+          user_id: string
+        }
+        Update: {
+          code_hash?: string
+          created_at?: string
+          id?: string
+          used_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
           created_at: string
@@ -987,6 +1011,36 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      rate_limit_events: {
+        Row: {
+          bucket: string
+          created_at: string
+          id: string
+          metadata: Json | null
+          subject: string
+          user_id: string | null
+          weight: number
+        }
+        Insert: {
+          bucket: string
+          created_at?: string
+          id?: string
+          metadata?: Json | null
+          subject: string
+          user_id?: string | null
+          weight?: number
+        }
+        Update: {
+          bucket?: string
+          created_at?: string
+          id?: string
+          metadata?: Json | null
+          subject?: string
+          user_id?: string | null
+          weight?: number
+        }
+        Relationships: []
       }
       request_history: {
         Row: {

@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/lib/db";
 import { useAuth } from "@/contexts/AuthContext";
 import { PageHeader } from "@/components/common/PageHeader";
 import { EmptyState } from "@/components/common/EmptyState";
@@ -218,7 +219,7 @@ function NewRequestDialog({ onClose }: { onClose: () => void }) {
       const metadata: Record<string, unknown> = {};
       if (courseId) metadata.course_id = courseId;
       if (attachmentUrl) metadata.attachment_url = attachmentUrl;
-      const { error } = await supabase.from("requests").insert({
+      const { error } = await db("requests").insert({
         requester_id: user!.id,
         type,
         status: "open" as RequestStatus,
@@ -533,7 +534,7 @@ function RequestDetailsDialog({
         .update({ status: payload.newStatus, current_stage: payload.newStage })
         .eq("id", request.id);
       if (e1) throw e1;
-      const { error: e2 } = await supabase.from("request_history").insert({
+      const { error: e2 } = await db("request_history").insert({
         request_id: request.id,
         stage: payload.newStage,
         action: payload.action,

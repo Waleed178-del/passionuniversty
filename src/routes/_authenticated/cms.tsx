@@ -3,6 +3,8 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/lib/db";
+import { sanitizeRichText } from "@/lib/sanitize";
 import { useAuth } from "@/contexts/AuthContext";
 import { PageHeader } from "@/components/common/PageHeader";
 import { EmptyState } from "@/components/common/EmptyState";
@@ -64,7 +66,7 @@ function CmsPage() {
 
   const remove = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from("cms_pages").delete().eq("id", id);
+      const { error } = await db("cms_pages").delete().eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -198,19 +200,21 @@ function PageDialog({ page, onDone }: { page: Page | null; onDone: () => void })
 
   const save = useMutation({
     mutationFn: async () => {
+      // Bodies are sanitized on write as well as on render, so stored CMS
+      // content can never carry executable markup.
       const payload = {
         slug,
         title_ar: titleAr,
         title_en: titleEn,
-        body_ar: bodyAr || null,
-        body_en: bodyEn || null,
+        body_ar: sanitizeRichText(bodyAr) || null,
+        body_en: sanitizeRichText(bodyEn) || null,
         is_published: isPublished,
       };
       if (page) {
-        const { error } = await supabase.from("cms_pages").update(payload).eq("id", page.id);
+        const { error } = await db("cms_pages").update(payload).eq("id", page.id);
         if (error) throw error;
       } else {
-        const { error } = await supabase.from("cms_pages").insert(payload);
+        const { error } = await db("cms_pages").insert(payload);
         if (error) throw error;
       }
     },

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/lib/db";
 import { useAuth } from "@/contexts/AuthContext";
 import { PageHeader } from "@/components/common/PageHeader";
 import { FileUpload } from "@/components/common/FileUpload";
@@ -11,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { MfaSettingsCard } from "@/components/auth/MfaSettingsCard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { LanguageToggle } from "@/components/layout/LanguageToggle";
@@ -103,17 +105,9 @@ function ProfileCard() {
     onError: (e: Error) => toast.error(e.message),
   });
 
-  const mfa = useMutation({
-    mutationFn: async (enabled: boolean) => {
-      const { error } = await supabase
-        .from("profiles")
-        .update({ mfa_enabled: enabled })
-        .eq("id", user!.id);
-      if (error) throw error;
-    },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["my-profile"] }),
-    onError: (e: Error) => toast.error(e.message),
-  });
+  // MFA is no longer a profile flag the browser can flip: enrollment happens in
+  // MfaSettingsCard against Supabase Auth, and the flag is mirrored server-side.
+
 
   return (
     <Card>
@@ -150,16 +144,8 @@ function ProfileCard() {
             accept="image/*"
           />
         </div>
-        <div className="flex items-center justify-between rounded-md border border-border p-3">
-          <div>
-            <p className="text-sm font-medium">{t("settings.mfa")}</p>
-            <p className="text-xs text-muted-foreground">{t("settings.mfaHint")}</p>
-          </div>
-          <Switch
-            checked={!!profile?.mfa_enabled}
-            onCheckedChange={(v) => mfa.mutate(v)}
-          />
-        </div>
+        <MfaSettingsCard />
+
         <div>
           <Button onClick={() => save.mutate()} disabled={save.isPending}>
             {t("common.save")}
@@ -215,7 +201,7 @@ function TermsCard() {
 
   const create = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from("academic_terms").insert({
+      const { error } = await db("academic_terms").insert({
         name_ar: nameAr,
         name_en: nameEn,
         start_date: start,

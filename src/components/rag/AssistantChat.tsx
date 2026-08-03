@@ -2,8 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
+import { RichText } from "@/components/common/RichText";
 import {
   ChevronDown,
   FileText,
@@ -331,9 +330,10 @@ function TurnBubble({
     <div className="flex justify-start">
       <div className="max-w-[85%] space-y-2 text-sm text-foreground">
         {turn.content ? (
-          <div className="prose prose-sm max-w-none dark:prose-invert prose-pre:bg-muted prose-pre:text-foreground">
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>{turn.content}</ReactMarkdown>
-          </div>
+          <RichText
+            value={turn.content}
+            className="prose prose-sm max-w-none dark:prose-invert prose-pre:bg-muted prose-pre:text-foreground"
+          />
         ) : streaming ? (
           <div className="flex items-center gap-2 text-muted-foreground">
             <Loader2 className="h-4 w-4 animate-spin" />

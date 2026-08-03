@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/lib/db";
 import { useAuth, type AppRole } from "@/contexts/AuthContext";
 import { PageHeader } from "@/components/common/PageHeader";
 import { EmptyState } from "@/components/common/EmptyState";
@@ -189,7 +190,7 @@ function ComposeDialog({ isAdmin }: { isAdmin: boolean }) {
         link: link || null,
         source_system: "system" as const,
       }));
-      const { error } = await supabase.from("notifications").insert(rows);
+      const { error } = await db("notifications").insert(rows);
       if (error) throw error;
     },
     onSuccess: () => {

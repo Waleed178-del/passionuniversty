@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/lib/db";
 import { useAuth } from "@/contexts/AuthContext";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
@@ -50,15 +51,15 @@ function CoursesPage() {
 
   const upsert = useMutation({
     mutationFn: async (row: Partial<Course>) => {
-      if (editing) { const { error } = await supabase.from("courses").update(row).eq("id", editing.id); if (error) throw error; }
-      else { const { error } = await supabase.from("courses").insert(row as { code: string; title_ar: string; title_en: string; program_id: string; credits: number }); if (error) throw error; }
+      if (editing) { const { error } = await db("courses").update(row).eq("id", editing.id); if (error) throw error; }
+      else { const { error } = await db("courses").insert(row as { code: string; title_ar: string; title_en: string; program_id: string; credits: number }); if (error) throw error; }
     },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["courses"] }); setOpen(false); setEditing(null); toast.success(t("common.save")); },
     onError: (e: Error) => toast.error(e.message),
   });
 
   const del = useMutation({
-    mutationFn: async (id: string) => { const { error } = await supabase.from("courses").delete().eq("id", id); if (error) throw error; },
+    mutationFn: async (id: string) => { const { error } = await db("courses").delete().eq("id", id); if (error) throw error; },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["courses"] }),
     onError: (e: Error) => toast.error(e.message),
   });

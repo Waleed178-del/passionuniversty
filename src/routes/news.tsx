@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { Newspaper } from "lucide-react";
 import { PublicShell, PublicHero } from "@/components/public/PublicShell";
+import { RichText } from "@/components/common/RichText";
 import { supabase } from "@/integrations/supabase/client";
 import i18n from "@/i18n/config";
 
@@ -56,9 +57,10 @@ function NewsPage() {
               <h2 className="text-xl font-bold leading-tight md:text-2xl">
                 {isAr ? post.title_ar : post.title_en}
               </h2>
-              <p className="mt-4 whitespace-pre-line leading-relaxed text-[#0b1226]/80">
-                {isAr ? post.body_ar : post.body_en}
-              </p>
+              <RichText
+                className="mt-4 leading-relaxed text-[#0b1226]/80"
+                value={isAr ? post.body_ar : post.body_en}
+              />
             </article>
           ))}
         </div>

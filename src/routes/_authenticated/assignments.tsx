@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/lib/db";
 import { useAuth } from "@/contexts/AuthContext";
 import { PageHeader } from "@/components/common/PageHeader";
 import { EmptyState } from "@/components/common/EmptyState";
@@ -57,7 +58,7 @@ function AssignmentsPage() {
 
   const create = useMutation({
     mutationFn: async (row: Omit<Assignment, "id" | "created_by">) => {
-      const { error } = await supabase.from("assignments").insert({ ...row, created_by: user?.id ?? null });
+      const { error } = await db("assignments").insert({ ...row, created_by: user?.id ?? null });
       if (error) throw error;
     },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["assignments", courseId] }); setOpen(false); toast.success(t("common.save")); },
@@ -65,7 +66,7 @@ function AssignmentsPage() {
   });
 
   const del = useMutation({
-    mutationFn: async (id: string) => { const { error } = await supabase.from("assignments").delete().eq("id", id); if (error) throw error; },
+    mutationFn: async (id: string) => { const { error } = await db("assignments").delete().eq("id", id); if (error) throw error; },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["assignments", courseId] }),
     onError: (e: Error) => toast.error(e.message),
   });
@@ -156,7 +157,7 @@ function StudentSubmission({ assignmentId, studentId, maxScore }: { assignmentId
 
   const submit = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from("assignment_submissions").insert({
+      const { error } = await db("assignment_submissions").insert({
         assignment_id: assignmentId, student_id: studentId, content: content || null, file_url: fileUrl || null,
       });
       if (error) throw error;
@@ -209,7 +210,7 @@ function TeacherSubmissions({ assignmentId, maxScore }: { assignmentId: string; 
 
   const grade = useMutation({
     mutationFn: async (v: { id: string; score: number; feedback: string }) => {
-      const { error } = await supabase.from("assignment_submissions").update({
+      const { error } = await db("assignment_submissions").update({
         score: v.score, feedback: v.feedback || null, graded_by: user?.id ?? null, graded_at: new Date().toISOString(),
       }).eq("id", v.id);
       if (error) throw error;

@@ -57,7 +57,27 @@
     "submit": "Continue",
     "error": "Something went wrong",
     "signedIn": "Signed in successfully",
-    "created": "Account created. Please sign in."
+    "created": "Account created. Please sign in.",
+    "forgotTitle": "Reset your password",
+    "magicTitle": "Sign in with a magic link",
+    "forgotLink": "Forgot your password?",
+    "magicLink": "Email me a sign-in link",
+    "backToSignIn": "Back to sign in",
+    "resetSent": "Password reset link sent. Check your inbox.",
+    "magicSent": "Sign-in link sent. Check your inbox.",
+    "checkEmail": "Confirm your email to finish creating your account.",
+    "notConfirmed": "Your email is not confirmed yet.",
+    "resendVerification": "Resend confirmation email",
+    "verificationResent": "Confirmation email sent again.",
+    "rateLimited": "Too many attempts. Please wait and try again.",
+    "resetTitle": "Choose a new password",
+    "resetHint": "Enter a new password for your account.",
+    "resetLinkNeeded": "Open the reset link from your email to continue.",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm password",
+    "savePassword": "Save password",
+    "passwordMismatch": "Passwords do not match",
+    "passwordUpdated": "Password updated"
   },
   "landing": {
     "welcome": "Welcome to",
@@ -891,7 +911,8 @@
     "done": "File uploaded",
     "failed": "Upload failed",
     "tooLarge": "File is larger than 20MB",
-    "badType": "This file type is not allowed"
+    "badType": "This file type is not allowed",
+    "rateLimited": "Upload limit reached. Please try again later."
   },
   "pay": {
     "fee": "Fee",
@@ -944,5 +965,34 @@
       "indexed": "Indexed",
       "failed": "Failed"
     }
+  },
+  "mfa": {
+    "hint": "Use an authenticator app for a second verification step. Required for proctored exams.",
+    "enable": "Enable",
+    "disable": "Disable",
+    "enabled": "Two-factor authentication enabled",
+    "disabled": "Two-factor authentication disabled",
+    "scanHint": "Scan this QR code with your authenticator app, then enter the 6-digit code.",
+    "qrAlt": "Two-factor setup QR code",
+    "manualKey": "Manual key",
+    "codeLabel": "6-digit code",
+    "verify": "Verify",
+    "invalidCode": "That code is not valid",
+    "verified": "Verification complete",
+    "recoveryTitle": "Recovery codes",
+    "recoveryHint": "Save these now. Each code works once and lets you regain access if you lose your device.",
+    "copy": "Copy codes",
+    "copied": "Codes copied",
+    "regenerate": "Generate new recovery codes",
+    "codesIssued": "New recovery codes generated",
+    "challengeTitle": "Two-factor verification",
+    "challengeHint": "Enter the 6-digit code from your authenticator app.",
+    "useRecovery": "Use a recovery code instead",
+    "useApp": "Use my authenticator app",
+    "recoveryCode": "Recovery code",
+    "recoveryPrompt": "Enter one of your saved recovery codes. This removes two-factor authentication so you can set it up again.",
+    "recoveryUsed": "Recovery code accepted. Two-factor authentication was reset.",
+    "requiredForExam": "This exam requires two-factor verification before you can start.",
+    "examLocked": "This attempt was locked for an integrity violation. Contact your instructor."
   }
 }
