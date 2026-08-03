@@ -1035,7 +1035,13 @@
     "releaseFinal": "Release final grades",
     "hideFinal": "Hide final grades",
     "gradeCode": "Grade code",
-    "weightsMustTotal": "Category weights cannot exceed 100%"
+    "weightsMustTotal": "Category weights cannot exceed 100%",
+    "invalidScore": "Score must be between 0 and {{max}}",
+    "invalidWeight": "Enter a weight above 0",
+    "saved": "Grade saved",
+    "noAnswer": "No answer submitted",
+    "noCategories": "No grade categories yet",
+    "recomputed": "{{count}} totals recomputed"
   },
   "proctor": {
     "settings": "Proctoring",

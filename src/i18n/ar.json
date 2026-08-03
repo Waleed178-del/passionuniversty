@@ -1035,7 +1035,13 @@
     "releaseFinal": "إصدار الدرجات النهائية",
     "hideFinal": "إخفاء الدرجات النهائية",
     "gradeCode": "رمز الدرجة",
-    "weightsMustTotal": "لا يمكن أن يتجاوز مجموع أوزان الفئات 100%"
+    "weightsMustTotal": "لا يمكن أن يتجاوز مجموع أوزان الفئات 100%",
+    "invalidScore": "يجب أن تكون الدرجة بين 0 و {{max}}",
+    "invalidWeight": "أدخل وزناً أكبر من 0",
+    "saved": "تم حفظ الدرجة",
+    "noAnswer": "لم يتم تسليم إجابة",
+    "noCategories": "لا توجد فئات درجات",
+    "recomputed": "تم إعادة حساب {{count}} مجموع"
   },
   "proctor": {
     "settings": "المراقبة",
