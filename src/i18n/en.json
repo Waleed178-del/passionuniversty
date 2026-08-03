@@ -994,5 +994,15 @@
     "recoveryUsed": "Recovery code accepted. Two-factor authentication was reset.",
     "requiredForExam": "This exam requires two-factor verification before you can start.",
     "examLocked": "This attempt was locked for an integrity violation. Contact your instructor."
+  },
+  "errors": {
+    "routeTitle": "Something went wrong",
+    "routeBody": "This section couldn't be loaded. The rest of the app is still available.",
+    "retry": "Try again",
+    "forbidden": "You do not have permission to view this.",
+    "unauthorized": "Please sign in again to continue.",
+    "notFound": "We could not find what you were looking for.",
+    "notFoundTitle": "Not found",
+    "rateLimited": "Too many requests. Please wait a moment and try again."
   }
 }
