@@ -1,0 +1,1 @@
+ALTER TABLE public.exam_attempts DROP COLUMN IF EXISTS biometric_verified;

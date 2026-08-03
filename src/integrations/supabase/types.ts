@@ -559,7 +559,6 @@ export type Database = {
       exam_attempts: {
         Row: {
           answers: Json | null
-          biometric_verified: boolean
           exam_id: string
           id: string
           locked: boolean
@@ -570,7 +569,6 @@ export type Database = {
         }
         Insert: {
           answers?: Json | null
-          biometric_verified?: boolean
           exam_id: string
           id?: string
           locked?: boolean
@@ -581,7 +579,6 @@ export type Database = {
         }
         Update: {
           answers?: Json | null
-          biometric_verified?: boolean
           exam_id?: string
           id?: string
           locked?: boolean
