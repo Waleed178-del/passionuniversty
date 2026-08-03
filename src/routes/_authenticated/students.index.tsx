@@ -1,7 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { usePagination, paginationMeta } from "@/hooks/usePagination";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import { Pagination } from "@/components/common/Pagination";
+
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { PageHeader } from "@/components/common/PageHeader";
@@ -48,25 +52,62 @@ type Row = {
   programs: { id: string; name_ar: string; name_en: string } | null;
 };
 
+/** Escapes a user term for a PostgREST `or()` filter value. */
+function escapeTerm(term: string) {
+  return term.replace(/[,()*]/g, " ").trim();
+}
+
 function StudentsPage() {
   const { t } = useTranslation();
   const { hasAnyRole } = useAuth();
   const pick = useLocaleName();
   const canView = hasAnyRole(["super_admin", "staff", "teacher"]);
   const [search, setSearch] = useState("");
+  const debounced = useDebouncedValue(search, 300);
+  const { page, limit, setPage, setLimit, reset, from, to } = usePagination();
 
-  const { data = [], isLoading } = useQuery({
-    queryKey: ["students-directory"],
+  // A new search term invalidates the current page position.
+  useEffect(() => {
+    reset();
+  }, [debounced, reset]);
+
+  const { data, isLoading, isFetching } = useQuery({
+    queryKey: ["students-directory", debounced, page, limit],
     enabled: canView,
+    placeholderData: keepPreviousData,
     queryFn: async () => {
-      const { data: students, error } = await supabase
+      const term = escapeTerm(debounced);
+      // Names live on `profiles`, so a name search resolves matching user ids
+      // first and then filters the paginated students query by them.
+      let userIdFilter: string[] | null = null;
+      if (term.length >= 2) {
+        const { data: profs, error: profErr } = await supabase
+          .from("profiles")
+          .select("id")
+          .or(`full_name_ar.ilike.%${term}%,full_name_en.ilike.%${term}%,email.ilike.%${term}%`)
+          .limit(500);
+        if (profErr) throw profErr;
+        userIdFilter = (profs ?? []).map((p) => p.id);
+      }
+
+      let query = supabase
         .from("students")
         .select(
           "id,user_id,student_number,program_id,admission_status,nationality,enrolled_at, programs(id,name_ar,name_en)",
+          { count: "exact" },
         )
-        .order("student_number")
-        .limit(500);
+        .order("student_number");
+
+      if (term.length >= 2) {
+        const ids = userIdFilter ?? [];
+        query = ids.length
+          ? query.or(`student_number.ilike.%${term}%,user_id.in.(${ids.join(",")})`)
+          : query.ilike("student_number", `%${term}%`);
+      }
+
+      const { data: students, error, count } = await query.range(from, to);
       if (error) throw error;
+
       const userIds = (students ?? []).map((s) => s.user_id);
       const profilesById = new Map<string, Row["profiles"]>();
       if (userIds.length) {
@@ -82,12 +123,15 @@ function StudentsPage() {
           }),
         );
       }
-      return (students ?? []).map((s) => ({
-        ...s,
-        profiles: profilesById.get(s.user_id) ?? null,
-      })) as unknown as Row[];
+      return {
+        rows: (students ?? []).map((s) => ({
+          ...s,
+          profiles: profilesById.get(s.user_id) ?? null,
+        })) as unknown as Row[],
+        meta: paginationMeta(page, limit, count ?? 0),
+      };
     },
-    staleTime: 60 * 1000,
+    staleTime: 30 * 1000,
   });
 
   if (!canView)
@@ -98,20 +142,7 @@ function StudentsPage() {
       </>
     );
 
-  const filtered = data.filter((r) => {
-    const q = search.toLowerCase();
-    if (!q) return true;
-    const name = [
-      r.profiles?.full_name_ar,
-      r.profiles?.full_name_en,
-      r.profiles?.email,
-      r.student_number,
-    ]
-      .filter(Boolean)
-      .join(" ")
-      .toLowerCase();
-    return name.includes(q);
-  });
+  const rows = data?.rows ?? [];
 
   return (
     <>
@@ -126,6 +157,7 @@ function StudentsPage() {
           />
         }
       />
+
       <div className="rounded-lg border border-border">
         <Table>
           <TableHeader>
@@ -144,14 +176,14 @@ function StudentsPage() {
                   <ListSkeleton rows={5} columns={5} />
                 </TableCell>
               </TableRow>
-            ) : filtered.length === 0 ? (
+            ) : rows.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={5} className="text-center text-muted-foreground">
                   {t("sis.noResults")}
                 </TableCell>
               </TableRow>
             ) : (
-              filtered.map((r) => (
+              rows.map((r) => (
                 <TableRow key={r.id}>
                   <TableCell className="font-mono text-sm">
                     <Link
@@ -163,7 +195,11 @@ function StudentsPage() {
                     </Link>
                   </TableCell>
                   <TableCell>
-                    <Link to="/students/$studentId" params={{ studentId: r.id }} className="hover:underline">
+                    <Link
+                      to="/students/$studentId"
+                      params={{ studentId: r.id }}
+                      className="hover:underline"
+                    >
                       <div className="font-medium">{r.profiles ? pick(r.profiles) : "—"}</div>
                       <div className="text-xs text-muted-foreground">{r.profiles?.email}</div>
                     </Link>
@@ -178,6 +214,12 @@ function StudentsPage() {
             )}
           </TableBody>
         </Table>
+        <Pagination
+          meta={data?.meta}
+          onPageChange={setPage}
+          onLimitChange={setLimit}
+          isFetching={isFetching}
+        />
       </div>
     </>
   );

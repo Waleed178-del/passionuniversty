@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { LanguageToggle } from "./LanguageToggle";
 import { NotificationBell } from "./NotificationBell";
 import { ThemeToggle } from "./ThemeToggle";
+import { GlobalSearch } from "@/components/search/GlobalSearch";
+
 import { useAuth } from "@/contexts/AuthContext";
 
 export function AppHeader() {
@@ -25,6 +27,7 @@ export function AppHeader() {
   return (
     <header className="sticky top-0 z-10 flex h-14 items-center gap-2 border-b border-border bg-background/95 px-3 backdrop-blur">
       <SidebarTrigger />
+      <GlobalSearch />
       <div className="flex flex-1 items-center justify-end gap-2">
         {user ? (
           <span className="hidden text-xs text-muted-foreground sm:inline">
@@ -40,7 +43,12 @@ export function AppHeader() {
         <LanguageToggle />
         <ThemeToggle />
         {user ? (
-          <Button variant="ghost" size="icon" onClick={handleSignOut} aria-label={t("common.signOut")}>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={handleSignOut}
+            aria-label={t("common.signOut")}
+          >
             <LogOut className="h-4 w-4" />
           </Button>
         ) : null}

@@ -1,0 +1,179 @@
+/**
+ * Global search aggregation.
+ *
+ * Every query runs through the caller's own Supabase client, so row-level rules
+ * still apply underneath. The role check here decides *which* groups are
+ * queried at all — a student never even asks for the student directory.
+ */
+
+export type SearchResultType = "student" | "course" | "program" | "request" | "exam" | "cms_page";
+
+export type SearchResult = {
+  type: SearchResultType;
+  id: string;
+  title: string;
+  subtitle: string | null;
+  /** In-app destination, already resolved server-side. */
+  url: string;
+};
+
+export type SearchPayload = { query: string; results: SearchResult[] };
+
+type Ctx = { supabase: any; userId: string };
+
+const PER_GROUP = 5;
+
+/** Escapes the PostgREST `or()` filter separators so a query can't break out. */
+function safe(term: string) {
+  return term.replace(/[,()*\\]/g, " ").trim();
+}
+
+function ilikeAny(columns: string[], term: string) {
+  return columns.map((c) => `${c}.ilike.%${term}%`).join(",");
+}
+
+async function roles(ctx: Ctx): Promise<string[]> {
+  const { data } = await ctx.supabase.from("user_roles").select("role").eq("user_id", ctx.userId);
+  return (data ?? []).map((r: { role: string }) => r.role);
+}
+
+export async function runSearch(ctx: Ctx, rawQuery: string): Promise<SearchPayload> {
+  const q = safe(rawQuery);
+  if (q.length < 2) return { query: rawQuery, results: [] };
+
+  const userRoles = await roles(ctx);
+  const isStaff = userRoles.some((r) =>
+    ["super_admin", "staff", "registrar", "dean", "department_head"].includes(r),
+  );
+  const isTeacher = userRoles.includes("teacher");
+  const results: SearchResult[] = [];
+
+  /* ------------------------------ students ------------------------------ */
+  if (isStaff || isTeacher) {
+    const { data: profs } = await ctx.supabase
+      .from("profiles")
+      .select("id,full_name_ar,full_name_en,email")
+      .or(ilikeAny(["full_name_ar", "full_name_en", "email"], q))
+      .limit(PER_GROUP * 4);
+    const profileIds = (profs ?? []).map((p: { id: string }) => p.id);
+
+    const byNumber = ctx.supabase
+      .from("students")
+      .select("id,user_id,student_number,programs(name_ar,name_en)")
+      .ilike("student_number", `%${q}%`)
+      .limit(PER_GROUP);
+    const byProfile = profileIds.length
+      ? ctx.supabase
+          .from("students")
+          .select("id,user_id,student_number,programs(name_ar,name_en)")
+          .in("user_id", profileIds)
+          .limit(PER_GROUP)
+      : null;
+
+    const [a, b] = await Promise.all([byNumber, byProfile ?? Promise.resolve({ data: [] })]);
+    const profileById = new Map(
+      (profs ?? []).map((p: any) => [p.id, p.full_name_en || p.full_name_ar || p.email]),
+    );
+    const seen = new Set<string>();
+    for (const s of [...(a.data ?? []), ...((b as any).data ?? [])]) {
+      if (seen.has(s.id) || results.filter((r) => r.type === "student").length >= PER_GROUP)
+        continue;
+      seen.add(s.id);
+      results.push({
+        type: "student",
+        id: s.id,
+        title: (profileById.get(s.user_id) as string) ?? s.student_number,
+        subtitle: s.programs
+          ? `${s.student_number} · ${s.programs.name_en || s.programs.name_ar}`
+          : s.student_number,
+        url: `/students/${s.id}`,
+      });
+    }
+  }
+
+  /* ------------------------------ courses ------------------------------- */
+  const { data: courses } = await ctx.supabase
+    .from("courses")
+    .select("id,code,title_ar,title_en,programs(name_ar,name_en)")
+    .or(ilikeAny(["code", "title_ar", "title_en"], q))
+    .limit(PER_GROUP);
+  for (const c of courses ?? []) {
+    results.push({
+      type: "course",
+      id: c.id,
+      title: `${c.code} — ${c.title_en || c.title_ar}`,
+      subtitle: c.programs ? c.programs.name_en || c.programs.name_ar : null,
+      url: `/courses/${c.id}`,
+    });
+  }
+
+  /* ------------------------------ programs ------------------------------ */
+  const { data: programs } = await ctx.supabase
+    .from("programs")
+    .select("id,code,name_ar,name_en,degree_level")
+    .or(ilikeAny(["code", "name_ar", "name_en"], q))
+    .limit(PER_GROUP);
+  for (const p of programs ?? []) {
+    results.push({
+      type: "program",
+      id: p.id,
+      title: p.name_en || p.name_ar,
+      subtitle: [p.code, p.degree_level].filter(Boolean).join(" · ") || null,
+      url: "/programs",
+    });
+  }
+
+  /* ------------------------------ requests ------------------------------ */
+  // RLS already limits a student to their own rows here.
+  const { data: requests } = await ctx.supabase
+    .from("requests")
+    .select("id,title,type,status,created_at")
+    .or(ilikeAny(["title", "description"], q))
+    .order("created_at", { ascending: false })
+    .limit(PER_GROUP);
+  for (const r of requests ?? []) {
+    results.push({
+      type: "request",
+      id: r.id,
+      title: r.title,
+      subtitle: `${r.type} · ${r.status}`,
+      url: "/requests",
+    });
+  }
+
+  /* -------------------------------- exams ------------------------------- */
+  const { data: exams } = await ctx.supabase
+    .from("exams")
+    .select("id,title_ar,title_en,course_id,courses(code)")
+    .or(ilikeAny(["title_ar", "title_en"], q))
+    .limit(PER_GROUP);
+  for (const e of exams ?? []) {
+    results.push({
+      type: "exam",
+      id: e.id,
+      title: e.title_en || e.title_ar,
+      subtitle: e.courses?.code ?? null,
+      url: "/exams",
+    });
+  }
+
+  /* ------------------------------ cms pages ----------------------------- */
+  if (isStaff) {
+    const { data: pages } = await ctx.supabase
+      .from("cms_pages")
+      .select("id,slug,title_ar,title_en,is_published")
+      .or(ilikeAny(["slug", "title_ar", "title_en"], q))
+      .limit(PER_GROUP);
+    for (const p of pages ?? []) {
+      results.push({
+        type: "cms_page",
+        id: p.id,
+        title: p.title_en || p.title_ar,
+        subtitle: `/${p.slug}${p.is_published ? "" : " · draft"}`,
+        url: "/cms",
+      });
+    }
+  }
+
+  return { query: rawQuery, results };
+}

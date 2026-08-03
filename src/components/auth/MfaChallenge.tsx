@@ -92,7 +92,10 @@ export function MfaChallenge({ onVerified }: { onVerified?: () => void }) {
       <button
         type="button"
         className="w-full text-center text-xs text-muted-foreground hover:text-foreground"
-        onClick={() => { setRecovery(!recovery); setCode(""); }}
+        onClick={() => {
+          setRecovery(!recovery);
+          setCode("");
+        }}
       >
         {recovery ? t("mfa.useApp") : t("mfa.useRecovery")}
       </button>

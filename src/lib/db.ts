@@ -78,5 +78,3 @@ function makeAudited(table: string) {
  * call sites keep full inference on table names, rows and payloads.
  */
 export const db = makeAudited as unknown as typeof supabase.from;
-
-

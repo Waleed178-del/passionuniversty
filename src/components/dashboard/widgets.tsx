@@ -8,7 +8,15 @@ import { Progress } from "@/components/ui/progress";
 import { useLocaleName } from "@/lib/sis";
 import type { Widget } from "@/lib/dashboard.server";
 
-function Panel({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
+function Panel({
+  title,
+  action,
+  children,
+}: {
+  title: string;
+  action?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 py-3">
@@ -83,10 +91,13 @@ export function WidgetView({ widget }: { widget: Widget }) {
               {d.map((e: any) => (
                 <li key={e.id} className="flex items-center justify-between py-2 text-sm">
                   <span>
-                    <span className="font-medium">{e.courses?.code}</span> — {e.courses ? pick(e.courses) : ""}
+                    <span className="font-medium">{e.courses?.code}</span> —{" "}
+                    {e.courses ? pick(e.courses) : ""}
                   </span>
                   <Badge variant={e.final_released ? "default" : "outline"}>
-                    {e.final_released ? (e.grade_code ?? e.grade_letter ?? num(e.grade)) : t("dash.inProgress")}
+                    {e.final_released
+                      ? (e.grade_code ?? e.grade_letter ?? num(e.grade))
+                      : t("dash.inProgress")}
                   </Badge>
                 </li>
               ))}
@@ -105,7 +116,9 @@ export function WidgetView({ widget }: { widget: Widget }) {
               {d.map((e: any, i: number) => (
                 <li key={i} className="flex justify-between">
                   <span>{e.courses?.code ?? "—"}</span>
-                  <span className="font-medium">{e.grade_code ?? e.grade_letter ?? num(e.grade)}</span>
+                  <span className="font-medium">
+                    {e.grade_code ?? e.grade_letter ?? num(e.grade)}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -195,7 +208,9 @@ export function WidgetView({ widget }: { widget: Widget }) {
             <ul className="space-y-2 text-sm">
               {d.map((p: any) => (
                 <li key={p.slug} className="flex justify-between gap-3">
-                  <span className="truncate">{pick({ name_ar: p.title_ar, name_en: p.title_en })}</span>
+                  <span className="truncate">
+                    {pick({ name_ar: p.title_ar, name_en: p.title_en })}
+                  </span>
                   <span className="shrink-0 text-xs text-muted-foreground">
                     {new Date(p.updated_at).toLocaleDateString()}
                   </span>
@@ -214,14 +229,20 @@ export function WidgetView({ widget }: { widget: Widget }) {
           ) : (
             <ul className="divide-y divide-border">
               {d.map((c: any) => (
-                <li key={c.course?.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+                <li
+                  key={c.course?.id}
+                  className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"
+                >
                   <span>
-                    <span className="font-medium">{c.course?.code}</span> — {c.course ? pick(c.course) : ""}
+                    <span className="font-medium">{c.course?.code}</span> —{" "}
+                    {c.course ? pick(c.course) : ""}
                   </span>
                   <span className="flex gap-2 text-xs">
                     <Badge variant="outline">{t("dash.enrolled", { count: c.enrolled })}</Badge>
                     {c.awaitingRelease > 0 && (
-                      <Badge variant="secondary">{t("dash.awaitingRelease", { count: c.awaitingRelease })}</Badge>
+                      <Badge variant="secondary">
+                        {t("dash.awaitingRelease", { count: c.awaitingRelease })}
+                      </Badge>
                     )}
                     {c.attendanceBreaches > 0 && (
                       <Badge variant="destructive">
@@ -291,7 +312,10 @@ export function WidgetView({ widget }: { widget: Widget }) {
                 <li key={i} className="flex justify-between">
                   <span className="truncate">{row.program ? pick(row.program) : "—"}</span>
                   <span className="shrink-0 text-muted-foreground">
-                    {t("dash.studentsAndEnrolments", { students: row.students, enrolments: row.enrolments })}
+                    {t("dash.studentsAndEnrolments", {
+                      students: row.students,
+                      enrolments: row.enrolments,
+                    })}
                   </span>
                 </li>
               ))}
@@ -308,7 +332,10 @@ export function WidgetView({ widget }: { widget: Widget }) {
           ) : (
             <ul className="divide-y divide-border">
               {d.map((s: any) => (
-                <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+                <li
+                  key={s.id}
+                  className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"
+                >
                   <Link
                     to="/students/$studentId"
                     params={{ studentId: s.id }}
@@ -322,7 +349,9 @@ export function WidgetView({ widget }: { widget: Widget }) {
                         {t("dash.attendanceRisk", { count: s.attendanceBreaches })}
                       </Badge>
                     )}
-                    {s.failing > 0 && <Badge variant="secondary">{t("dash.failing", { count: s.failing })}</Badge>}
+                    {s.failing > 0 && (
+                      <Badge variant="secondary">{t("dash.failing", { count: s.failing })}</Badge>
+                    )}
                     {s.outstanding > 0 && <Badge variant="outline">{money(s.outstanding)}</Badge>}
                   </span>
                 </li>
@@ -352,7 +381,9 @@ export function WidgetView({ widget }: { widget: Widget }) {
                   <span>
                     {s.count}
                     {s.overdue > 0 && (
-                      <span className="ms-2 text-destructive">{t("dash.overdueCount", { count: s.overdue })}</span>
+                      <span className="ms-2 text-destructive">
+                        {t("dash.overdueCount", { count: s.overdue })}
+                      </span>
                     )}
                   </span>
                 </li>
@@ -380,10 +411,12 @@ export function WidgetView({ widget }: { widget: Widget }) {
                 <li key={a.id} className="flex justify-between gap-2">
                   <span className="truncate">
                     {a.students?.student_number ?? "—"}
-                    {a.students?.profiles ? ` · ${pick({
-                      name_ar: a.students.profiles.full_name_ar,
-                      name_en: a.students.profiles.full_name_en,
-                    })}` : ""}
+                    {a.students?.profiles
+                      ? ` · ${pick({
+                          name_ar: a.students.profiles.full_name_ar,
+                          name_en: a.students.profiles.full_name_en,
+                        })}`
+                      : ""}
                   </span>
                   <Badge variant="outline">{t(`admissionStatus.${a.status}`)}</Badge>
                 </li>
@@ -396,7 +429,11 @@ export function WidgetView({ widget }: { widget: Widget }) {
     case "scope_summary":
       return (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Stat label={t("dash.programs")} value={num(d.programs)} hint={d.scoped ? t("dash.scoped") : undefined} />
+          <Stat
+            label={t("dash.programs")}
+            value={num(d.programs)}
+            hint={d.scoped ? t("dash.scoped") : undefined}
+          />
           <Stat label={t("dash.students")} value={num(d.students)} />
           <Stat label={t("dash.courses")} value={num(d.courses)} />
           <Stat label={t("dash.attendanceBreaches")} value={num(d.attendanceBreaches)} />
@@ -411,12 +448,21 @@ export function WidgetView({ widget }: { widget: Widget }) {
           ) : (
             <ul className="divide-y divide-border">
               {d.map((p: any, i: number) => (
-                <li key={i} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+                <li
+                  key={i}
+                  className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"
+                >
                   <span className="truncate">{pick(p.program)}</span>
                   <span className="flex gap-2 text-xs text-muted-foreground">
-                    <span>{t("dash.students")}: {p.students}</span>
-                    <span>{t("dash.courses")}: {p.courses}</span>
-                    <span>{t("dash.avgGrade")}: {p.averageGrade ?? "—"}</span>
+                    <span>
+                      {t("dash.students")}: {p.students}
+                    </span>
+                    <span>
+                      {t("dash.courses")}: {p.courses}
+                    </span>
+                    <span>
+                      {t("dash.avgGrade")}: {p.averageGrade ?? "—"}
+                    </span>
                   </span>
                 </li>
               ))}
@@ -436,7 +482,10 @@ export function WidgetView({ widget }: { widget: Widget }) {
                 <li key={i} className="flex justify-between">
                   <span>
                     {w.instructor
-                      ? pick({ name_ar: w.instructor.full_name_ar, name_en: w.instructor.full_name_en })
+                      ? pick({
+                          name_ar: w.instructor.full_name_ar,
+                          name_en: w.instructor.full_name_en,
+                        })
                       : "—"}
                   </span>
                   <span>{t("dash.coursesCount", { count: w.courses })}</span>

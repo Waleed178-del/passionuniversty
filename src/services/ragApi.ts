@@ -19,7 +19,8 @@ import {
 
 export * from "./ragApi.types";
 
-const BASE_URL = (import.meta.env.VITE_RAG_API_URL as string | undefined)?.replace(/\/+$/, "") ?? "";
+const BASE_URL =
+  (import.meta.env.VITE_RAG_API_URL as string | undefined)?.replace(/\/+$/, "") ?? "";
 const MOCK_FLAG = String(import.meta.env.VITE_RAG_MOCK ?? "").toLowerCase() === "true";
 
 /** Mock mode when explicitly enabled, or whenever no backend URL is configured. */
@@ -229,8 +230,7 @@ const httpRagClient: RagClient = {
   deleteDocument: async (id) => {
     await request(`/knowledge-base/documents/${encodeURIComponent(id)}`, { method: "DELETE" });
   },
-  getDocumentStatus: (id) =>
-    request(`/knowledge-base/documents/${encodeURIComponent(id)}/status`),
+  getDocumentStatus: (id) => request(`/knowledge-base/documents/${encodeURIComponent(id)}/status`),
   reindexDocument: async (id) => {
     await request(`/knowledge-base/documents/${encodeURIComponent(id)}/reindex`, {
       method: "POST",

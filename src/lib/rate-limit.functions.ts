@@ -35,9 +35,7 @@ export const guardAuthAction = createServerFn({ method: "POST" })
     return parsed.data;
   })
   .handler(async ({ data }) => {
-    const { RATE_RULES, enforceRateLimit, hashSubject } = await import(
-      "@/lib/rate-limit.server"
-    );
+    const { RATE_RULES, enforceRateLimit, hashSubject } = await import("@/lib/rate-limit.server");
     const rule = {
       sign_in: RATE_RULES.authSignIn,
       sign_up: RATE_RULES.authSignUp,
@@ -57,7 +55,11 @@ export const guardAuthAction = createServerFn({ method: "POST" })
 
 const UploadGuardInput = z.object({
   bucket: z.string().min(1).max(64),
-  bytes: z.number().int().min(0).max(1024 * 1024 * 1024),
+  bytes: z
+    .number()
+    .int()
+    .min(0)
+    .max(1024 * 1024 * 1024),
 });
 
 /**

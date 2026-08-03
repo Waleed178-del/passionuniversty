@@ -14,7 +14,6 @@ import {
   MAX_UPLOAD_BYTES,
 } from "@/lib/storage";
 
-
 interface Props {
   bucket: string;
   folder: string;
@@ -65,7 +64,6 @@ export function FileUpload({
       if (inputRef.current) inputRef.current.value = "";
     }
   }
-
 
   return (
     <div className="space-y-2">

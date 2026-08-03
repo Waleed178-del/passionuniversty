@@ -18,5 +18,9 @@ export const getCalendar = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }): Promise<any> => {
     const { buildCalendar } = await import("@/lib/calendar.server");
-    return buildCalendar({ supabase: context.supabase, userId: context.userId }, data.start, data.end);
+    return buildCalendar(
+      { supabase: context.supabase, userId: context.userId },
+      data.start,
+      data.end,
+    );
   });

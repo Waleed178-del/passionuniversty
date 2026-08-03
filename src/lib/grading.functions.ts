@@ -10,7 +10,10 @@ import { ErrorCode, fail } from "@/lib/server-errors";
 import { courseTotal, letterForGrade, type WeightedCategory } from "@/lib/grading";
 
 async function rolesOf(context: { supabase: any; userId: string }): Promise<string[]> {
-  const { data } = await context.supabase.from("user_roles").select("role").eq("user_id", context.userId);
+  const { data } = await context.supabase
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", context.userId);
   return (data ?? []).map((r: { role: string }) => r.role);
 }
 
@@ -78,11 +81,18 @@ export const gradeExamAnswer = createServerFn({ method: "POST" })
     const score = (all ?? []).reduce((s, r) => s + Number(r.score ?? 0), 0);
     const max = (all ?? []).reduce((s, r) => s + Number(r.max_score), 0);
 
-    await supabaseAdmin
-      .from("exam_results")
-      .upsert({ attempt_id: data.attemptId, score, max_score: max, graded_by: context.userId, graded_at: now } as never, {
+    await supabaseAdmin.from("exam_results").upsert(
+      {
+        attempt_id: data.attemptId,
+        score,
+        max_score: max,
+        graded_by: context.userId,
+        graded_at: now,
+      } as never,
+      {
         onConflict: "attempt_id",
-      });
+      },
+    );
 
     if (pending === 0) {
       await supabaseAdmin.from("exam_attempts").update({ graded_at: now }).eq("id", data.attemptId);
@@ -93,7 +103,11 @@ export const gradeExamAnswer = createServerFn({ method: "POST" })
       action: "exam_answer.grade",
       entity: "exam_answer_grades",
       entity_id: row.id,
-      metadata: { attempt_id: data.attemptId, question_id: data.questionId, score: data.score } as never,
+      metadata: {
+        attempt_id: data.attemptId,
+        question_id: data.questionId,
+        score: data.score,
+      } as never,
     });
 
     return { pending, score, max };
@@ -270,7 +284,10 @@ export const recomputeCourseTotals = createServerFn({ method: "POST" })
 
     const examCategory = new Map((exams ?? []).map((e) => [e.id, e.category_id]));
     const assignmentMeta = new Map(
-      (assignments ?? []).map((a) => [a.id, { categoryId: a.category_id, max: Number(a.max_score ?? 100) }]),
+      (assignments ?? []).map((a) => [
+        a.id,
+        { categoryId: a.category_id, max: Number(a.max_score ?? 100) },
+      ]),
     );
 
     let updated = 0;

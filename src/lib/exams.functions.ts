@@ -44,17 +44,17 @@ function shuffled<T>(arr: T[]): T[] {
 }
 
 async function assertGrader(context: { supabase: any; userId: string }) {
-  const { data } = await context.supabase.from("user_roles").select("role").eq("user_id", context.userId);
+  const { data } = await context.supabase
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", context.userId);
   const roles = (data ?? []).map((r: { role: string }) => r.role);
   if (!["teacher", "staff", "super_admin"].some((r) => roles.includes(r))) {
     throw new Error(ErrorCode.FORBIDDEN);
   }
 }
 
-async function assertOwnStudent(
-  context: { supabase: any; userId: string },
-  studentId: string,
-) {
+async function assertOwnStudent(context: { supabase: any; userId: string }, studentId: string) {
   const { data, error } = await context.supabase
     .from("students")
     .select("id, user_id")
@@ -95,7 +95,8 @@ export const openExamAttempt = createServerFn({ method: "POST" })
     if (!exam.is_published) throw new Error("exam_not_open");
 
     const now = Date.now();
-    if (exam.starts_at && new Date(exam.starts_at).getTime() > now) throw new Error("exam_not_open");
+    if (exam.starts_at && new Date(exam.starts_at).getTime() > now)
+      throw new Error("exam_not_open");
     if (exam.ends_at && new Date(exam.ends_at).getTime() < now) throw new Error("exam_closed");
 
     const aal = (context.claims as { aal?: string } | null)?.aal ?? "aal1";
@@ -174,7 +175,11 @@ export const openExamAttempt = createServerFn({ method: "POST" })
         points: number;
       }[] = [];
 
-      const pushFixed = (sectionId: string | null, pointsOverride: number | null, shuffle: boolean) => {
+      const pushFixed = (
+        sectionId: string | null,
+        pointsOverride: number | null,
+        shuffle: boolean,
+      ) => {
         const rows = (attached ?? []).filter((a) => a.section_id === sectionId);
         const ordered = shuffle ? shuffled(rows) : rows;
         for (const r of ordered) {
@@ -207,9 +212,11 @@ export const openExamAttempt = createServerFn({ method: "POST" })
       // Questions attached straight to the exam (no section) come last.
       pushFixed(null, null, exam.shuffle_questions);
 
-      if (picked.length === 0) return { attempt, exam, questions: [] as PaperQuestion[], violations: 0 };
+      if (picked.length === 0)
+        return { attempt, exam, questions: [] as PaperQuestion[], violations: 0 };
 
-      const ordered = exam.shuffle_questions && (sections ?? []).length === 0 ? shuffled(picked) : picked;
+      const ordered =
+        exam.shuffle_questions && (sections ?? []).length === 0 ? shuffled(picked) : picked;
       const insertRows = ordered.map((p, i) => ({
         attempt_id: attempt!.id,
         question_id: p.question_id,

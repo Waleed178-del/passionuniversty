@@ -1,7 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { usePagination, paginationMeta } from "@/hooks/usePagination";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import { Pagination } from "@/components/common/Pagination";
+
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { db } from "@/lib/db";
@@ -33,7 +37,6 @@ export const Route = createFileRoute("/_authenticated/administration")({
 });
 
 const ROLES: AppRole[] = ["student", "teacher", "staff", "trainer", "company", "super_admin"];
-const PAGE = 25;
 
 function AdministrationPage() {
   const { t } = useTranslation();
@@ -75,22 +78,28 @@ function UsersTab() {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const [search, setSearch] = useState("");
-  const [page, setPage] = useState(0);
+  const debouncedSearch = useDebouncedValue(search, 300);
+  const { page, limit, setPage, setLimit, reset, from, to } = usePagination();
   const grant = useServerFn(setUserRole);
 
-  const { data, isLoading } = useQuery({
-    queryKey: ["admin-users", search, page],
+  useEffect(() => {
+    reset();
+  }, [debouncedSearch, reset]);
+
+  const { data, isLoading, isFetching } = useQuery({
+    queryKey: ["admin-users", debouncedSearch, page, limit],
+    placeholderData: keepPreviousData,
     queryFn: async () => {
       let q = supabase
         .from("profiles")
-        .select("id, email, full_name_ar, full_name_en")
+        .select("id, email, full_name_ar, full_name_en", { count: "exact" })
         .order("created_at", { ascending: false })
-        .range(page * PAGE, page * PAGE + PAGE - 1);
-      if (search)
+        .range(from, to);
+      if (debouncedSearch)
         q = q.or(
-          `email.ilike.%${search}%,full_name_ar.ilike.%${search}%,full_name_en.ilike.%${search}%`,
+          `email.ilike.%${debouncedSearch}%,full_name_ar.ilike.%${debouncedSearch}%,full_name_en.ilike.%${debouncedSearch}%`,
         );
-      const { data: profiles, error } = await q;
+      const { data: profiles, error, count } = await q;
       if (error) throw error;
       const ids = (profiles ?? []).map((p) => p.id);
       const map = new Map<string, AppRole[]>();
@@ -103,7 +112,10 @@ function UsersTab() {
           map.set(r.user_id, [...(map.get(r.user_id) ?? []), r.role]);
         });
       }
-      return (profiles ?? []).map((p) => ({ ...p, roles: map.get(p.id) ?? [] }));
+      return {
+        rows: (profiles ?? []).map((p) => ({ ...p, roles: map.get(p.id) ?? [] })),
+        meta: paginationMeta(page, limit, count ?? 0),
+      };
     },
   });
 
@@ -117,6 +129,8 @@ function UsersTab() {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const rows = data?.rows ?? [];
+
   return (
     <Card>
       <CardContent className="space-y-4 p-4">
@@ -124,10 +138,7 @@ function UsersTab() {
           className="max-w-sm"
           placeholder={t("sis.search")}
           value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setPage(0);
-          }}
+          onChange={(e) => setSearch(e.target.value)}
         />
         <div className="overflow-x-auto">
           <Table>
@@ -143,7 +154,7 @@ function UsersTab() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {(data ?? []).map((u) => (
+              {rows.map((u) => (
                 <TableRow key={u.id}>
                   <TableCell className="text-xs">{u.email}</TableCell>
                   <TableCell className="text-xs">
@@ -162,7 +173,7 @@ function UsersTab() {
                   ))}
                 </TableRow>
               ))}
-              {!isLoading && (data ?? []).length === 0 && (
+              {!isLoading && rows.length === 0 && (
                 <TableRow>
                   <TableCell
                     colSpan={ROLES.length + 2}
@@ -175,7 +186,12 @@ function UsersTab() {
             </TableBody>
           </Table>
         </div>
-        <Pager page={page} setPage={setPage} count={data?.length ?? 0} />
+        <Pagination
+          meta={data?.meta}
+          onPageChange={setPage}
+          onLimitChange={setLimit}
+          isFetching={isFetching}
+        />
       </CardContent>
     </Card>
   );
@@ -277,23 +293,31 @@ function PermissionsTab() {
 
 function AuditTab() {
   const { t } = useTranslation();
-  const [page, setPage] = useState(0);
+  const { page, limit, setPage, setLimit, reset, from, to } = usePagination();
   const [filter, setFilter] = useState("");
+  const debouncedFilter = useDebouncedValue(filter, 300);
 
-  const { data = [] } = useQuery({
-    queryKey: ["admin-audit", page, filter],
+  useEffect(() => {
+    reset();
+  }, [debouncedFilter, reset]);
+
+  const { data, isFetching } = useQuery({
+    queryKey: ["admin-audit", page, limit, debouncedFilter],
+    placeholderData: keepPreviousData,
     queryFn: async () => {
       let q = supabase
         .from("audit_log")
-        .select("*")
+        .select("*", { count: "exact" })
         .order("created_at", { ascending: false })
-        .range(page * PAGE, page * PAGE + PAGE - 1);
-      if (filter) q = q.ilike("action", `%${filter}%`);
-      const { data, error } = await q;
+        .range(from, to);
+      if (debouncedFilter) q = q.ilike("action", `%${debouncedFilter}%`);
+      const { data, error, count } = await q;
       if (error) throw error;
-      return data;
+      return { rows: data ?? [], meta: paginationMeta(page, limit, count ?? 0) };
     },
   });
+
+  const rows = data?.rows ?? [];
 
   return (
     <Card>
@@ -302,13 +326,10 @@ function AuditTab() {
           className="max-w-sm"
           placeholder={t("admin.filterAction")}
           value={filter}
-          onChange={(e) => {
-            setFilter(e.target.value);
-            setPage(0);
-          }}
+          onChange={(e) => setFilter(e.target.value)}
         />
         <div className="divide-y divide-border rounded-md border border-border">
-          {data.map((row) => (
+          {rows.map((row) => (
             <div key={row.id} className="p-3 text-sm">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="outline">{row.action}</Badge>
@@ -324,35 +345,17 @@ function AuditTab() {
               ) : null}
             </div>
           ))}
-          {data.length === 0 && (
+          {rows.length === 0 && (
             <p className="p-3 text-sm text-muted-foreground">{t("admin.noAudit")}</p>
           )}
         </div>
-        <Pager page={page} setPage={setPage} count={data.length} />
+        <Pagination
+          meta={data?.meta}
+          onPageChange={setPage}
+          onLimitChange={setLimit}
+          isFetching={isFetching}
+        />
       </CardContent>
     </Card>
-  );
-}
-
-function Pager({
-  page,
-  setPage,
-  count,
-}: {
-  page: number;
-  setPage: (n: number) => void;
-  count: number;
-}) {
-  const { t } = useTranslation();
-  return (
-    <div className="flex items-center justify-end gap-2">
-      <Button size="sm" variant="outline" disabled={page === 0} onClick={() => setPage(page - 1)}>
-        {t("admin.prev")}
-      </Button>
-      <span className="text-xs text-muted-foreground">{page + 1}</span>
-      <Button size="sm" variant="outline" disabled={count < PAGE} onClick={() => setPage(page + 1)}>
-        {t("admin.next")}
-      </Button>
-    </div>
   );
 }

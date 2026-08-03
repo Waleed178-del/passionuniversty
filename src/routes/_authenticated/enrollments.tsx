@@ -1,7 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { usePagination, paginationMeta } from "@/hooks/usePagination";
+import { Pagination } from "@/components/common/Pagination";
+
 import { supabase } from "@/integrations/supabase/client";
 import { db } from "@/lib/db";
 import { useAuth } from "@/contexts/AuthContext";
@@ -76,6 +79,19 @@ function EnrollmentsPage() {
   );
 }
 
+type StudentEnrollmentRow = {
+  id: string;
+  grade: number | null;
+  grade_letter: string | null;
+  courses?: {
+    code: string;
+    title_ar: string;
+    title_en: string;
+    credits: number | null;
+  } | null;
+  academic_terms?: { name_ar: string; name_en: string } | null;
+};
+
 function StudentView() {
   const { t } = useTranslation();
   const pick = useLocaleName();
@@ -93,7 +109,7 @@ function StudentView() {
         .eq("student_id", studentId!)
         .limit(200);
       if (error) throw error;
-      return data as any[];
+      return (data ?? []) as unknown as StudentEnrollmentRow[];
     },
   });
 
@@ -149,21 +165,47 @@ function StaffView() {
   const { data: terms = [] } = useTerms();
   const [courseId, setCourseId] = useState("");
   const [termId, setTermId] = useState("");
+  const { page, limit, setPage, setLimit, reset, from, to } = usePagination();
 
-  const { data: roster = [] } = useQuery({
-    queryKey: ["roster", courseId, termId],
+  // Switching course/term restarts the roster from page 1.
+  useEffect(() => {
+    reset();
+  }, [courseId, termId, reset]);
+
+  type RosterRow = {
+    id: string;
+    grade: number | null;
+    grade_letter: string | null;
+    student_id: string;
+    students?: { student_number: string } | null;
+  };
+  type RosterPage = { rows: RosterRow[]; meta: ReturnType<typeof paginationMeta> };
+
+  const rosterKey = ["roster", courseId, termId, page, limit] as const;
+
+  const rosterQuery = useQuery({
+    queryKey: rosterKey,
     enabled: !!courseId && !!termId,
+    placeholderData: keepPreviousData,
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error, count } = await supabase
         .from("enrollments")
-        .select("id, grade, grade_letter, student_id, students(student_number)")
+        .select("id, grade, grade_letter, student_id, students(student_number)", {
+          count: "exact",
+        })
         .eq("course_id", courseId)
         .eq("term_id", termId)
-        .limit(500);
+        .order("created_at", { ascending: true })
+        .range(from, to);
       if (error) throw error;
-      return data as any[];
+      return {
+        rows: (data ?? []) as unknown as RosterRow[],
+        meta: paginationMeta(page, limit, count ?? 0),
+      } satisfies RosterPage;
     },
   });
+
+  const roster = rosterQuery.data?.rows ?? [];
 
   const setGrade = useMutation({
     mutationFn: async ({ id, grade }: { id: string; grade: number | null }) => {
@@ -174,12 +216,35 @@ function StaffView() {
         .eq("id", id);
       if (error) throw error;
     },
-
-    onSuccess: () => {
-      toast.success(t("enroll.gradeSaved"));
-      qc.invalidateQueries({ queryKey: ["roster"] });
+    // Optimistic: paint the new grade and its letter immediately, snapshot the
+    // page so a failed write can be rolled back exactly.
+    onMutate: async ({ id, grade }) => {
+      await qc.cancelQueries({ queryKey: rosterKey });
+      const previous = qc.getQueryData<RosterPage>(rosterKey);
+      qc.setQueryData<RosterPage>(rosterKey, (old) =>
+        old
+          ? {
+              ...old,
+              rows: old.rows.map((r) =>
+                r.id === id
+                  ? {
+                      ...r,
+                      grade,
+                      grade_letter: grade == null ? null : letterForGrade(grade),
+                    }
+                  : r,
+              ),
+            }
+          : old,
+      );
+      return { previous };
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error, _vars, ctx) => {
+      if (ctx?.previous) qc.setQueryData(rosterKey, ctx.previous);
+      toast.error(e.message);
+    },
+    onSuccess: () => toast.success(t("enroll.gradeSaved")),
+    onSettled: () => qc.invalidateQueries({ queryKey: ["roster"] }),
   });
 
   const remove = useMutation({
@@ -187,8 +252,25 @@ function StaffView() {
       const { error } = await db("enrollments").delete().eq("id", id);
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["roster"] }),
-    onError: (e: Error) => toast.error(e.message),
+    onMutate: async (id: string) => {
+      await qc.cancelQueries({ queryKey: rosterKey });
+      const previous = qc.getQueryData<RosterPage>(rosterKey);
+      qc.setQueryData<RosterPage>(rosterKey, (old) =>
+        old
+          ? {
+              ...old,
+              rows: old.rows.filter((r) => r.id !== id),
+              meta: { ...old.meta, total: Math.max(0, old.meta.total - 1) },
+            }
+          : old,
+      );
+      return { previous };
+    },
+    onError: (e: Error, _id, ctx) => {
+      if (ctx?.previous) qc.setQueryData(rosterKey, ctx.previous);
+      toast.error(e.message);
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: ["roster"] }),
   });
 
   return (
@@ -270,6 +352,12 @@ function StaffView() {
                 ))}
               </TableBody>
             </Table>
+            <Pagination
+              meta={rosterQuery.data?.meta}
+              onPageChange={setPage}
+              onLimitChange={setLimit}
+              isFetching={rosterQuery.isFetching}
+            />
           </CardContent>
         </Card>
       )}

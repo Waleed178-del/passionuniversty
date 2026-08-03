@@ -3,7 +3,15 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { CalendarDays, ChevronLeft, ChevronRight, Clock, FileText, GraduationCap, Flag } from "lucide-react";
+import {
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  FileText,
+  GraduationCap,
+  Flag,
+} from "lucide-react";
 import { getCalendar } from "@/lib/calendar.functions";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Badge } from "@/components/ui/badge";
@@ -23,7 +31,8 @@ export const Route = createFileRoute("/_authenticated/calendar")({
       { title: "Calendar — PIU Portal" },
       {
         name: "description",
-        content: "Your class sessions, assignment deadlines, exams and term milestones in one view.",
+        content:
+          "Your class sessions, assignment deadlines, exams and term milestones in one view.",
       },
       { property: "og:title", content: "Calendar — PIU Portal" },
       {
@@ -86,7 +95,9 @@ function CalendarPage() {
   const cells = useMemo(() => {
     const first = new Date(cursor.getFullYear(), cursor.getMonth(), 1);
     const offset = first.getDay();
-    const total = Math.ceil((offset + new Date(cursor.getFullYear(), cursor.getMonth() + 1, 0).getDate()) / 7) * 7;
+    const total =
+      Math.ceil((offset + new Date(cursor.getFullYear(), cursor.getMonth() + 1, 0).getDate()) / 7) *
+      7;
     return Array.from({ length: total }, (_, i) => {
       const d = new Date(cursor.getFullYear(), cursor.getMonth(), i - offset + 1);
       return { date: d, key: ymd(d), inMonth: d.getMonth() === cursor.getMonth() };
@@ -150,7 +161,10 @@ function CalendarPage() {
           return (
             <span
               key={k}
-              className={cn("inline-flex items-center gap-1 rounded-full px-2 py-1", TYPE_META[k].className)}
+              className={cn(
+                "inline-flex items-center gap-1 rounded-full px-2 py-1",
+                TYPE_META[k].className,
+              )}
             >
               <Icon className="h-3 w-3" />
               {t(`calendar.type.${k}`)}
@@ -191,7 +205,8 @@ function CalendarPage() {
                         <div
                           className={cn(
                             "text-xs font-medium",
-                            isToday && "inline-flex h-5 w-5 items-center justify-center rounded-full bg-primary text-primary-foreground",
+                            isToday &&
+                              "inline-flex h-5 w-5 items-center justify-center rounded-full bg-primary text-primary-foreground",
                           )}
                         >
                           {c.date.getDate()}

@@ -63,7 +63,8 @@ export async function buildCalendar(
   const events: CalendarEvent[] = [];
   const scope: string[] = [];
 
-  const courseFilter = <T>(q: any, fn: (q: any) => T) => (isStaff ? fn(q) : fn(q.in("course_id", courseIds)));
+  const courseFilter = <T>(q: any, fn: (q: any) => T) =>
+    isStaff ? fn(q) : fn(q.in("course_id", courseIds));
 
   if (isStaff || courseIds.length > 0) {
     scope.push("courses");

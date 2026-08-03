@@ -41,9 +41,17 @@ export async function resolveCourseAccess(ctx: Ctx, courseId: string) {
   );
 
   const [{ data: instructorRows }, { data: enrolRows }] = await Promise.all([
-    ctx.supabase.from("course_instructors").select("id").eq("course_id", courseId).eq("teacher_id", ctx.userId),
+    ctx.supabase
+      .from("course_instructors")
+      .select("id")
+      .eq("course_id", courseId)
+      .eq("teacher_id", ctx.userId),
     student?.id
-      ? ctx.supabase.from("enrollments").select("id").eq("course_id", courseId).eq("student_id", student.id)
+      ? ctx.supabase
+          .from("enrollments")
+          .select("id")
+          .eq("course_id", courseId)
+          .eq("student_id", student.id)
       : Promise.resolve({ data: [] }),
   ]);
 
@@ -82,8 +90,14 @@ export async function buildCourseOverview(
     .maybeSingle();
 
   const [instrRes, enrolCountRes, lessonRes, assignRes, examRes, catRes] = await Promise.all([
-    ctx.supabase.from("course_instructors").select("id,teacher_id,term_id").eq("course_id", courseId),
-    ctx.supabase.from("enrollments").select("id", { count: "exact", head: true }).eq("course_id", courseId),
+    ctx.supabase
+      .from("course_instructors")
+      .select("id,teacher_id,term_id")
+      .eq("course_id", courseId),
+    ctx.supabase
+      .from("enrollments")
+      .select("id", { count: "exact", head: true })
+      .eq("course_id", courseId),
     ctx.supabase
       .from("course_content")
       .select("id,unit,type,title_ar,title_en,body,file_url,video_url,order,created_at")

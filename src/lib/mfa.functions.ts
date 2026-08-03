@@ -35,9 +35,7 @@ async function verifiedFactorIds(userId: string): Promise<string[]> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data, error } = await supabaseAdmin.auth.admin.mfa.listFactors({ userId });
   if (error) fail(ErrorCode.INTERNAL, error);
-  return (data?.factors ?? [])
-    .filter((f) => f.status === "verified")
-    .map((f) => f.id);
+  return (data?.factors ?? []).filter((f) => f.status === "verified").map((f) => f.id);
 }
 
 /**
@@ -233,7 +231,6 @@ export const startExamAttempt = createServerFn({ method: "POST" })
         exam_id: data.examId,
         student_id: data.studentId,
         mfa_verified: exam.requires_mfa ? aal === "aal2" : true,
-
       })
       .select("*")
       .single();
@@ -250,7 +247,10 @@ export const startExamAttempt = createServerFn({ method: "POST" })
     return created!;
   });
 
-const UnlockInput = z.object({ attemptId: z.string().uuid(), reason: z.string().max(500).optional() });
+const UnlockInput = z.object({
+  attemptId: z.string().uuid(),
+  reason: z.string().max(500).optional(),
+});
 
 /** Staff/teacher override for an attempt locked by the integrity guard. */
 export const unlockExamAttempt = createServerFn({ method: "POST" })

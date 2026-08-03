@@ -274,7 +274,9 @@ function StaffReview() {
 
   const markReviewing = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await db("admissions").update({ status: "under_review" as const }).eq("id", id);
+      const { error } = await db("admissions")
+        .update({ status: "under_review" as const })
+        .eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["admissions"] }),

@@ -72,6 +72,8 @@ function NotificationsPage() {
     },
   });
 
+  const notifKey = ["notifications", user?.id] as const;
+
   const markRead = useMutation({
     mutationFn: async (ids: string[]) => {
       const { error } = await supabase
@@ -80,7 +82,25 @@ function NotificationsPage() {
         .in("id", ids);
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["notifications"] }),
+    // Optimistic: reading a notification should feel instant; roll the list
+    // back to its snapshot if the write fails.
+    onMutate: async (ids: string[]) => {
+      await qc.cancelQueries({ queryKey: notifKey });
+      const previous = qc.getQueryData<Notif[]>(notifKey);
+      const now = new Date().toISOString();
+      qc.setQueryData<Notif[]>(notifKey, (old) =>
+        (old ?? []).map((n) => (ids.includes(n.id) ? { ...n, read_at: n.read_at ?? now } : n)),
+      );
+      return { previous };
+    },
+    onError: (e: Error, _ids, ctx) => {
+      if (ctx?.previous) qc.setQueryData(notifKey, ctx.previous);
+      toast.error(e.message);
+    },
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: ["notifications"] });
+      qc.invalidateQueries({ queryKey: ["notifications-recent"] });
+    },
   });
 
   const unread = data.filter((n) => !n.read_at);

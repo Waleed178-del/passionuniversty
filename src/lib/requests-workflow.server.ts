@@ -57,11 +57,22 @@ export function canActOnStage(roles: string[], stage: StageDef | undefined): boo
 
 async function firstAssignee(admin: any, role: string): Promise<string | null> {
   if (role === "student") return null;
-  const { data } = await admin.from("user_roles").select("user_id").eq("role", role).limit(1).maybeSingle();
+  const { data } = await admin
+    .from("user_roles")
+    .select("user_id")
+    .eq("role", role)
+    .limit(1)
+    .maybeSingle();
   return data?.user_id ?? null;
 }
 
-async function notify(admin: any, userId: string | null, title: string, message: string, link: string) {
+async function notify(
+  admin: any,
+  userId: string | null,
+  title: string,
+  message: string,
+  link: string,
+) {
   if (!userId) return;
   await admin.from("notifications").insert({
     user_id: userId,
@@ -72,7 +83,13 @@ async function notify(admin: any, userId: string | null, title: string, message:
   });
 }
 
-async function audit(admin: any, actorId: string, action: string, entityId: string, metadata: unknown) {
+async function audit(
+  admin: any,
+  actorId: string,
+  action: string,
+  entityId: string,
+  metadata: unknown,
+) {
   await admin.from("audit_log").insert({
     actor_id: actorId,
     action,
@@ -136,7 +153,10 @@ export async function createRequest(
     input.title,
     `/requests?request=${created!.id}`,
   );
-  await audit(admin, ctx.userId, "request.create", created!.id, { type: input.type, stage: first.stage_key });
+  await audit(admin, ctx.userId, "request.create", created!.id, {
+    type: input.type,
+    stage: first.stage_key,
+  });
 
   return created;
 }
@@ -227,7 +247,13 @@ export async function advanceRequest(
     );
   }
   if (nextAssignee && nextAssignee !== ctx.userId) {
-    await notify(admin, nextAssignee, "Request awaiting your review", request!.title, `/requests?request=${input.requestId}`);
+    await notify(
+      admin,
+      nextAssignee,
+      "Request awaiting your review",
+      request!.title,
+      `/requests?request=${input.requestId}`,
+    );
   }
   await audit(admin, ctx.userId, `request.${input.decision}`, input.requestId, {
     from: request!.current_stage,
@@ -240,10 +266,14 @@ export async function advanceRequest(
 
 /* ------------------------------- reassign ------------------------------- */
 
-export async function reassignRequest(ctx: Ctx, input: { requestId: string; assigneeId: string | null }) {
+export async function reassignRequest(
+  ctx: Ctx,
+  input: { requestId: string; assigneeId: string | null },
+) {
   const { supabaseAdmin: admin } = await import("@/integrations/supabase/client.server");
   const roles = await rolesOf(ctx);
-  if (!["registrar", "super_admin", "staff"].some((r) => roles.includes(r))) fail(ErrorCode.FORBIDDEN, "not staff");
+  if (!["registrar", "super_admin", "staff"].some((r) => roles.includes(r)))
+    fail(ErrorCode.FORBIDDEN, "not staff");
 
   const { data: request } = await admin
     .from("requests")
@@ -267,7 +297,13 @@ export async function reassignRequest(ctx: Ctx, input: { requestId: string; assi
     actor_id: ctx.userId,
     note: null,
   });
-  await notify(admin, input.assigneeId, "Request assigned to you", request!.title, `/requests?request=${input.requestId}`);
+  await notify(
+    admin,
+    input.assigneeId,
+    "Request assigned to you",
+    request!.title,
+    `/requests?request=${input.requestId}`,
+  );
   await audit(admin, ctx.userId, "request.assign", input.requestId, { assignee: input.assigneeId });
   return { assignedTo: input.assigneeId };
 }
@@ -277,16 +313,28 @@ export async function reassignRequest(ctx: Ctx, input: { requestId: string; assi
 export async function loadWorkflowContext(ctx: Ctx) {
   const roles = await rolesOf(ctx);
   const [defs, staff] = await Promise.all([
-    ctx.supabase.from("request_stage_definitions").select("*").order("request_type").order("position"),
-    ["registrar", "super_admin", "staff", "dean", "department_head", "teacher"].some((r) => roles.includes(r))
-      ? ctx.supabase.from("user_roles").select("user_id,role,profiles:user_id(full_name_ar,full_name_en,email)")
+    ctx.supabase
+      .from("request_stage_definitions")
+      .select("*")
+      .order("request_type")
+      .order("position"),
+    ["registrar", "super_admin", "staff", "dean", "department_head", "teacher"].some((r) =>
+      roles.includes(r),
+    )
+      ? ctx.supabase
+          .from("user_roles")
+          .select("user_id,role,profiles:user_id(full_name_ar,full_name_en,email)")
       : Promise.resolve({ data: [] }),
   ]);
 
   const assignees = new Map<string, any>();
   for (const row of staff.data ?? []) {
     if (row.role === "student") continue;
-    const existing = assignees.get(row.user_id) ?? { id: row.user_id, profile: row.profiles ?? null, roles: [] };
+    const existing = assignees.get(row.user_id) ?? {
+      id: row.user_id,
+      profile: row.profiles ?? null,
+      roles: [],
+    };
     existing.roles.push(row.role);
     assignees.set(row.user_id, existing);
   }

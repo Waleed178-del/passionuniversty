@@ -1267,5 +1267,45 @@
       "fail": "Fail",
       "inconclusive": "Inconclusive"
     }
+  },
+  "search": {
+    "open": "Search",
+    "placeholder": "Search students, courses, programs, requests…",
+    "empty": "No results found",
+    "hint": "Type at least 2 characters",
+    "recents": "Recent",
+    "quickActions": "Quick actions",
+    "clearRecents": "Clear recent searches",
+    "groups": {
+      "people": "People",
+      "courses": "Courses",
+      "programs": "Programs",
+      "requests": "Requests",
+      "exams": "Exams",
+      "pages": "Pages"
+    }
+  },
+  "pagination": {
+    "summary": "Showing {{from}}–{{to}} of {{total}}",
+    "pageOf": "Page {{page}} of {{total}}",
+    "prev": "Previous page",
+    "next": "Next page",
+    "perPage": "Per page"
+  },
+  "validation": {
+    "required": "This field is required",
+    "email": "Enter a valid email address",
+    "passwordMin": "Password must be at least 8 characters",
+    "passwordMax": "Password is too long",
+    "passwordMatch": "Passwords do not match",
+    "nameMin": "Enter at least 2 characters",
+    "tooLong": "This value is too long",
+    "url": "Enter a valid URL",
+    "phone": "Enter a valid phone number",
+    "slug": "Use lowercase letters, numbers and hyphens only",
+    "courseCode": "Use letters, numbers and hyphens only",
+    "titleMin": "Enter at least 3 characters",
+    "creditsRange": "Credits must be between 0 and 30",
+    "fixErrors": "Please fix the highlighted fields"
   }
 }

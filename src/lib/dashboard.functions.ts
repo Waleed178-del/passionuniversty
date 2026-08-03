@@ -15,5 +15,8 @@ export const getDashboard = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }) => {
     const { buildDashboard } = await import("@/lib/dashboard.server");
-    return buildDashboard({ supabase: context.supabase, userId: context.userId }, data.role ?? null);
+    return buildDashboard(
+      { supabase: context.supabase, userId: context.userId },
+      data.role ?? null,
+    );
   });
