@@ -320,7 +320,7 @@ function PersonalDocs({ studentId }: { studentId: string }) {
                   </p>
                 </div>
                 <FileLink value={d.file_path} />
-                <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => remove.mutate(d.id)}>
+                <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => remove.mutate({ id: d.id, file_path: d.file_path })}>
                   <Trash2 className="h-4 w-4" />
                 </Button>
               </div>
