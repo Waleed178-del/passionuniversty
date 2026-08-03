@@ -243,8 +243,15 @@ function StudentRequests() {
                 ))}
               </TableBody>
             </Table>
+            <Pagination
+              meta={meta}
+              onPageChange={setPage}
+              onLimitChange={setLimit}
+              isFetching={isFetching}
+            />
           </CardContent>
         </Card>
+
       )}
 
       <Dialog open={!!selected} onOpenChange={(o) => !o && closeDetails()}>
