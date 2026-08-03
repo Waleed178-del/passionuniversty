@@ -60,6 +60,10 @@ function MessagingPage() {
   const { user } = useAuth();
   const [activeId, setActiveId] = useState<string | null>(null);
 
+  // The chat sidebar is a bounded working set: we cap every membership read so a
+  // heavy account can never pull an unbounded list into the browser.
+  const CONVERSATION_CAP = 200;
+
   const { data: participations = [] } = useQuery({
     queryKey: ["my-conversations", user?.id],
     enabled: !!user,
@@ -67,7 +71,9 @@ function MessagingPage() {
       const { data, error } = await supabase
         .from("conversation_participants")
         .select("conversation_id")
-        .eq("user_id", user!.id);
+        .eq("user_id", user!.id)
+        .order("created_at", { ascending: false })
+        .limit(CONVERSATION_CAP);
       if (error) throw error;
       return data as { conversation_id: string }[];
     },
@@ -83,7 +89,8 @@ function MessagingPage() {
         .from("conversations")
         .select("*")
         .in("id", convIds)
-        .order("updated_at", { ascending: false });
+        .order("updated_at", { ascending: false })
+        .limit(CONVERSATION_CAP);
       if (error) throw error;
       return data as Conversation[];
     },
@@ -96,7 +103,8 @@ function MessagingPage() {
       const { data, error } = await supabase
         .from("conversation_participants")
         .select("conversation_id, user_id")
-        .in("conversation_id", convIds);
+        .in("conversation_id", convIds)
+        .limit(CONVERSATION_CAP * 10);
       if (error) throw error;
       return data as Participant[];
     },
@@ -117,11 +125,13 @@ function MessagingPage() {
       const { data, error } = await supabase
         .from("profiles")
         .select("id, full_name_ar, full_name_en, email")
-        .in("id", otherIds);
+        .in("id", otherIds)
+        .limit(1000);
       if (error) throw error;
       return data as Profile[];
     },
   });
+
 
   const nameOf = (uid: string) => {
     const p = profiles.find((x) => x.id === uid);
