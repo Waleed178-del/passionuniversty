@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { Award } from "lucide-react";
 import { PublicShell, PublicHero } from "@/components/public/PublicShell";
+import { RichText } from "@/components/common/RichText";
+import { useCmsPage } from "@/lib/cms";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/accreditations")({
@@ -29,14 +31,23 @@ type Item = { name: string; date: string; body: string };
 function AccreditationsPage() {
   const { t } = useTranslation();
   const items = t("piu.accreditations.items", { returnObjects: true }) as Item[];
+  const cms = useCmsPage("accreditations");
 
   return (
     <PublicShell>
       <PublicHero
         eyebrow={t("piu.nav.accreditations")}
-        title={t("piu.accreditations.title")}
-        subtitle={t("piu.accreditations.sub")}
+        title={cms.title ?? t("piu.accreditations.title")}
+        subtitle={cms.excerpt ?? t("piu.accreditations.sub")}
       />
+
+      {cms.body ? (
+        <section className="bg-white py-20 text-[#0b1226] md:py-28">
+          <div className="mx-auto max-w-4xl px-6">
+            <RichText className="text-base leading-relaxed text-[#0b1226]/85" value={cms.body} />
+          </div>
+        </section>
+      ) : null}
 
       <section className="bg-white py-20 text-[#0b1226] md:py-28">
         <div className="mx-auto max-w-6xl px-6">

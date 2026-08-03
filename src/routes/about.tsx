@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { CheckCircle2, Target, Compass } from "lucide-react";
 import { PublicShell, PublicHero } from "@/components/public/PublicShell";
+import { RichText } from "@/components/common/RichText";
+import { useCmsPage } from "@/lib/cms";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/about")({
@@ -27,6 +29,8 @@ export const Route = createFileRoute("/about")({
 
 function AboutPage() {
   const { t } = useTranslation();
+  // CMS wins when an editor has published the page; the bundled copy is the fallback.
+  const cms = useCmsPage("about");
   const missionList = t("piu.about.missionList", { returnObjects: true }) as string[];
   const goalsList = t("piu.about.goalsList", { returnObjects: true }) as string[];
 
@@ -34,9 +38,18 @@ function AboutPage() {
     <PublicShell>
       <PublicHero
         eyebrow={t("piu.about.eyebrow")}
-        title={t("piu.about.title")}
-        subtitle={t("piu.about.sub")}
+        title={cms.title ?? t("piu.about.title")}
+        subtitle={cms.excerpt ?? t("piu.about.sub")}
       />
+
+      {cms.body ? (
+        <section className="bg-white py-20 text-[#0b1226] md:py-28">
+          <div className="mx-auto max-w-4xl px-6">
+            <RichText className="text-base leading-relaxed text-[#0b1226]/85" value={cms.body} />
+          </div>
+        </section>
+      ) : (
+        <>
 
       <section className="bg-white py-20 text-[#0b1226] md:py-28">
         <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-6 lg:grid-cols-2">
@@ -83,6 +96,8 @@ function AboutPage() {
           </div>
         </div>
       </section>
+        </>
+      )}
     </PublicShell>
   );
 }

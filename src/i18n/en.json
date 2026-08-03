@@ -21,7 +21,8 @@
     "cancel": "Cancel",
     "save": "Save",
     "back": "Back",
-    "comingSoon": "Coming soon"
+    "comingSoon": "Coming soon",
+    "delete": "Delete"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -38,7 +39,6 @@
     "documents": "Documents",
     "notifications": "Notifications",
     "messaging": "Messaging",
-    "ai": "AI Assistant",
     "cms": "CMS",
     "reports": "Reports",
     "analytics": "Analytics",
@@ -49,7 +49,8 @@
     "assistant": "Assistant",
     "knowledgeBase": "Knowledge Base",
     "grading": "Grading queue",
-    "gradebook": "Gradebook"
+    "gradebook": "Gradebook",
+    "calendar": "Calendar"
   },
   "auth": {
     "title": "Sign in to your account",
@@ -350,7 +351,8 @@
     "noContent": "No content yet",
     "noAssignments": "No assignments yet",
     "overdue": "Overdue",
-    "pending": "Pending"
+    "pending": "Pending",
+    "assignment": "Assignment"
   },
   "contentType": {
     "text": "Text",
@@ -416,7 +418,10 @@
     "anyDifficulty": "Any difficulty",
     "pointsPerQuestion": "Points per question",
     "shuffle": "Shuffle questions",
-    "addSection": "Add section"
+    "addSection": "Add section",
+    "title": "Exam",
+    "startsAt": "Starts at",
+    "minutes": "min"
   },
   "questionType": {
     "mcq_single": "Multiple choice (single)",
@@ -545,20 +550,6 @@
     "direct": "Direct",
     "group": "Group",
     "you": "You"
-  },
-  "ai": {
-    "title": "AI Assistant",
-    "subtitle": "Ask about admissions, courses, exams, and student services.",
-    "placeholder": "Type your question…",
-    "send": "Send",
-    "thinking": "Thinking…",
-    "empty": "How can I help you today?",
-    "sources": "Sources",
-    "clear": "New chat",
-    "disclaimer": "Grounded in the PIU knowledge base. Verify critical decisions with the relevant office.",
-    "error": "Something went wrong. Please try again.",
-    "rateLimited": "Too many requests. Try again in a moment.",
-    "creditsExhausted": "AI credits exhausted. Contact administration."
   },
   "analytics": {
     "title": "Analytics",
@@ -1179,5 +1170,102 @@
     "phone": "Phone",
     "stage": "Academic stage",
     "enrolledAt": "Enrolled"
+  },
+  "course": {
+    "notFound": "Course not available",
+    "notFoundHint": "This course does not exist, or you are not enrolled in it.",
+    "backToCourses": "All courses",
+    "noActiveTerm": "No active term",
+    "enrolled": "Enrolled",
+    "tabOverview": "Overview",
+    "tabContent": "Content",
+    "tabGrades": "Grades",
+    "description": "Description",
+    "instructors": "Instructors",
+    "noInstructors": "No instructor assigned yet.",
+    "noContent": "No content yet",
+    "noContentHint": "Lessons and materials will appear here once published.",
+    "generalUnit": "General",
+    "openFile": "Open file",
+    "openVideo": "Watch video",
+    "status": "Status",
+    "examOpen": "Open",
+    "examClosed": "Closed",
+    "goToExams": "Go to exams",
+    "weights": "Grade weights",
+    "noWeights": "No weighting configured for this course.",
+    "myGrade": "My grade",
+    "computedTotal": "Computed total",
+    "letter": "Grade",
+    "pending": "Pending release",
+    "sub": {
+      "not_submitted": "Not submitted",
+      "submitted": "Submitted",
+      "graded": "Graded"
+    }
+  },
+  "calendar": {
+    "title": "Calendar",
+    "subtitle": "Class sessions, deadlines, exams and academic milestones.",
+    "today": "Today",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "noEvents": "Nothing scheduled for this day.",
+    "allDay": "All day",
+    "type": {
+      "session": "Session",
+      "deadline": "Deadline",
+      "exam": "Exam",
+      "milestone": "Milestone"
+    }
+  },
+  "admissions": {
+    "interviews": "Interviews",
+    "noInterview": "No interview scheduled.",
+    "bookSlot": "Book an interview slot",
+    "book": "Book",
+    "noSlots": "No slots available right now.",
+    "slotBooked": "Interview booked",
+    "interviewCancelled": "Interview cancelled",
+    "publishSlot": "Publish an interview slot",
+    "publish": "Publish",
+    "slotCreated": "Slot published",
+    "startsAt": "Starts at",
+    "durationMinutes": "Duration (minutes)",
+    "modeLabel": "Mode",
+    "locationOrUrl": "Location or meeting link",
+    "booked": "Booked",
+    "open": "Open",
+    "scheduledInterviews": "Scheduled interviews",
+    "recordOutcome": "Record outcome",
+    "outcomeSaved": "Outcome recorded",
+    "resultLabel": "Result",
+    "decide": "Decide",
+    "decisionLabel": "Decision",
+    "decisionAdmit": "Admit",
+    "decisionConditional": "Conditional offer",
+    "decisionReject": "Reject",
+    "conditions": "Conditions",
+    "reason": "Reason / note to applicant",
+    "decisionRecorded": "Decision recorded and applicant notified",
+    "conditionalOffer": "Conditional offer",
+    "acceptOffer": "Accept offer",
+    "declineOffer": "Decline",
+    "offerRecorded": "Your response was recorded",
+    "mode": {
+      "online": "Online",
+      "in_person": "In person"
+    },
+    "interviewStatus": {
+      "scheduled": "Scheduled",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "no_show": "No show"
+    },
+    "result": {
+      "pass": "Pass",
+      "fail": "Fail",
+      "inconclusive": "Inconclusive"
+    }
   }
 }

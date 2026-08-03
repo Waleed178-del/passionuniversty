@@ -21,7 +21,8 @@
     "cancel": "إلغاء",
     "save": "حفظ",
     "back": "رجوع",
-    "comingSoon": "قريباً"
+    "comingSoon": "قريباً",
+    "delete": "حذف"
   },
   "nav": {
     "dashboard": "لوحة التحكم",
@@ -38,7 +39,6 @@
     "documents": "الوثائق",
     "notifications": "الإشعارات",
     "messaging": "المراسلة",
-    "ai": "المساعد الذكي",
     "cms": "إدارة المحتوى",
     "reports": "التقارير",
     "analytics": "التحليلات",
@@ -49,7 +49,8 @@
     "assistant": "المساعد الذكي",
     "knowledgeBase": "قاعدة المعرفة",
     "grading": "قائمة التصحيح",
-    "gradebook": "سجل الدرجات"
+    "gradebook": "سجل الدرجات",
+    "calendar": "التقويم"
   },
   "auth": {
     "title": "تسجيل الدخول إلى حسابك",
@@ -350,7 +351,8 @@
     "noContent": "لا يوجد محتوى بعد",
     "noAssignments": "لا توجد واجبات بعد",
     "overdue": "متأخر",
-    "pending": "قيد التسليم"
+    "pending": "قيد التسليم",
+    "assignment": "الواجب"
   },
   "contentType": {
     "text": "نص",
@@ -416,7 +418,10 @@
     "anyDifficulty": "أي مستوى",
     "pointsPerQuestion": "الدرجة لكل سؤال",
     "shuffle": "ترتيب عشوائي للأسئلة",
-    "addSection": "إضافة قسم"
+    "addSection": "إضافة قسم",
+    "title": "الامتحان",
+    "startsAt": "يبدأ في",
+    "minutes": "دقيقة"
   },
   "questionType": {
     "mcq_single": "اختيار من متعدد (إجابة واحدة)",
@@ -545,20 +550,6 @@
     "direct": "فردية",
     "group": "جماعية",
     "you": "أنت"
-  },
-  "ai": {
-    "title": "المساعد الذكي",
-    "subtitle": "اسأل عن القبول والمقررات والامتحانات وخدمات الطلاب.",
-    "placeholder": "اكتب سؤالك…",
-    "send": "إرسال",
-    "thinking": "يفكر…",
-    "empty": "كيف يمكنني مساعدتك اليوم؟",
-    "sources": "المصادر",
-    "clear": "محادثة جديدة",
-    "disclaimer": "الإجابات مبنية على قاعدة معرفة PIU. يرجى التحقق من القرارات المهمة مع الجهة المختصة.",
-    "error": "حدث خطأ. يرجى المحاولة مجددًا.",
-    "rateLimited": "طلبات كثيرة. حاول بعد قليل.",
-    "creditsExhausted": "نفدت رصيد الذكاء الاصطناعي. تواصل مع الإدارة."
   },
   "analytics": {
     "title": "التحليلات",
@@ -1179,5 +1170,102 @@
     "phone": "الهاتف",
     "stage": "المرحلة الأكاديمية",
     "enrolledAt": "تاريخ التسجيل"
+  },
+  "course": {
+    "notFound": "المقرر غير متاح",
+    "notFoundHint": "هذا المقرر غير موجود أو أنك غير مسجل فيه.",
+    "backToCourses": "كل المقررات",
+    "noActiveTerm": "لا يوجد فصل دراسي نشط",
+    "enrolled": "المسجلون",
+    "tabOverview": "نظرة عامة",
+    "tabContent": "المحتوى",
+    "tabGrades": "الدرجات",
+    "description": "الوصف",
+    "instructors": "المدرسون",
+    "noInstructors": "لم يتم تعيين مدرس بعد.",
+    "noContent": "لا يوجد محتوى",
+    "noContentHint": "ستظهر الدروس والمواد هنا بعد نشرها.",
+    "generalUnit": "عام",
+    "openFile": "فتح الملف",
+    "openVideo": "مشاهدة الفيديو",
+    "status": "الحالة",
+    "examOpen": "متاح",
+    "examClosed": "مغلق",
+    "goToExams": "الانتقال للامتحانات",
+    "weights": "أوزان الدرجات",
+    "noWeights": "لم يتم ضبط أوزان لهذا المقرر.",
+    "myGrade": "درجتي",
+    "computedTotal": "المجموع المحتسب",
+    "letter": "التقدير",
+    "pending": "بانتظار الإعلان",
+    "sub": {
+      "not_submitted": "لم يُسلَّم",
+      "submitted": "تم التسليم",
+      "graded": "تم التصحيح"
+    }
+  },
+  "calendar": {
+    "title": "التقويم",
+    "subtitle": "المحاضرات والمواعيد النهائية والامتحانات والمحطات الأكاديمية.",
+    "today": "اليوم",
+    "prevMonth": "الشهر السابق",
+    "nextMonth": "الشهر التالي",
+    "noEvents": "لا يوجد شيء في هذا اليوم.",
+    "allDay": "كل اليوم",
+    "type": {
+      "session": "محاضرة",
+      "deadline": "موعد نهائي",
+      "exam": "امتحان",
+      "milestone": "محطة"
+    }
+  },
+  "admissions": {
+    "interviews": "المقابلات",
+    "noInterview": "لا توجد مقابلة محددة.",
+    "bookSlot": "احجز موعد مقابلة",
+    "book": "حجز",
+    "noSlots": "لا توجد مواعيد متاحة حالياً.",
+    "slotBooked": "تم حجز المقابلة",
+    "interviewCancelled": "تم إلغاء المقابلة",
+    "publishSlot": "نشر موعد مقابلة",
+    "publish": "نشر",
+    "slotCreated": "تم نشر الموعد",
+    "startsAt": "يبدأ في",
+    "durationMinutes": "المدة (دقائق)",
+    "modeLabel": "النمط",
+    "locationOrUrl": "المكان أو رابط الاجتماع",
+    "booked": "محجوز",
+    "open": "متاح",
+    "scheduledInterviews": "المقابلات المجدولة",
+    "recordOutcome": "تسجيل النتيجة",
+    "outcomeSaved": "تم تسجيل النتيجة",
+    "resultLabel": "النتيجة",
+    "decide": "إصدار القرار",
+    "decisionLabel": "القرار",
+    "decisionAdmit": "قبول",
+    "decisionConditional": "قبول مشروط",
+    "decisionReject": "رفض",
+    "conditions": "الشروط",
+    "reason": "السبب / ملاحظة للمتقدم",
+    "decisionRecorded": "تم تسجيل القرار وإشعار المتقدم",
+    "conditionalOffer": "عرض مشروط",
+    "acceptOffer": "قبول العرض",
+    "declineOffer": "رفض",
+    "offerRecorded": "تم تسجيل ردك",
+    "mode": {
+      "online": "عن بعد",
+      "in_person": "حضوري"
+    },
+    "interviewStatus": {
+      "scheduled": "مجدولة",
+      "completed": "مكتملة",
+      "cancelled": "ملغاة",
+      "no_show": "لم يحضر"
+    },
+    "result": {
+      "pass": "ناجح",
+      "fail": "راسب",
+      "inconclusive": "غير محدد"
+    }
   }
 }

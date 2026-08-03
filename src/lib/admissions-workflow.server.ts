@@ -1,0 +1,367 @@
+/**
+ * Admissions workflow: interview slots, self-service booking, interview
+ * completion, decisions and conditional-offer responses.
+ *
+ * Reads use the caller's own client so row-level rules apply. Writes that must
+ * touch rows the caller cannot own (booking a staff-published slot, notifying
+ * another user, writing the audit trail) run with the admin client after the
+ * caller's authority has been checked here.
+ */
+import { ErrorCode, fail } from "@/lib/server-errors";
+
+type Ctx = { supabase: any; userId: string };
+
+export type Decision = "admit" | "reject" | "conditional";
+export type OfferResponse = "accepted" | "declined";
+
+const STAFF_ROLES = ["staff", "registrar", "super_admin", "dean", "department_head"];
+
+export async function rolesOf(ctx: Ctx): Promise<string[]> {
+  const { data } = await ctx.supabase.from("user_roles").select("role").eq("user_id", ctx.userId);
+  return (data ?? []).map((r: any) => r.role as string);
+}
+
+export async function isStaff(ctx: Ctx): Promise<boolean> {
+  const roles = await rolesOf(ctx);
+  return STAFF_ROLES.some((r) => roles.includes(r));
+}
+
+async function myStudentId(admin: any, userId: string): Promise<string | null> {
+  const { data } = await admin.from("students").select("id").eq("user_id", userId).maybeSingle();
+  return data?.id ?? null;
+}
+
+async function notify(
+  admin: any,
+  userId: string | null,
+  title: string,
+  message: string,
+  link: string,
+) {
+  if (!userId) return;
+  await admin.from("notifications").insert({
+    user_id: userId,
+    source_system: "sis",
+    title,
+    message,
+    link,
+  });
+}
+
+async function audit(admin: any, actorId: string, action: string, entityId: string | null, metadata: unknown) {
+  await admin.from("audit_log").insert({
+    actor_id: actorId,
+    action,
+    entity: "admissions",
+    entity_id: entityId,
+    metadata: metadata as never,
+  });
+}
+
+/* --------------------------------- reads --------------------------------- */
+
+/** Open future slots plus (for staff/interviewers) their own published slots. */
+export async function listSlots(ctx: Ctx) {
+  const staff = await isStaff(ctx);
+  let q = ctx.supabase
+    .from("interview_slots")
+    .select("*")
+    .gte("starts_at", new Date(Date.now() - 86_400_000).toISOString())
+    .order("starts_at");
+  if (!staff) q = q.eq("is_available", true).is("booked_by_student_id", null);
+  const { data, error } = await q;
+  if (error) fail(ErrorCode.INTERNAL, error);
+  return { slots: data ?? [], isStaff: staff };
+}
+
+/** Interviews the caller may see: own (applicant) or all (staff/interviewer). */
+export async function listInterviews(ctx: Ctx) {
+  const { data, error } = await ctx.supabase
+    .from("interviews")
+    .select(
+      "*, students(id,student_number,user_id,admission_status,program_id), interview_slots(starts_at,ends_at,mode,location_or_url)",
+    )
+    .order("starts_at", { ascending: false });
+  if (error) fail(ErrorCode.INTERNAL, error);
+  return { interviews: data ?? [] };
+}
+
+/* --------------------------------- writes -------------------------------- */
+
+export async function createSlots(
+  ctx: Ctx,
+  input: {
+    slots: Array<{ starts_at: string; ends_at: string; mode: "in_person" | "online"; location_or_url?: string | null }>;
+    interviewerId?: string | null;
+  },
+) {
+  const staff = await isStaff(ctx);
+  const interviewerId = staff ? (input.interviewerId ?? ctx.userId) : ctx.userId;
+  const { supabaseAdmin: admin } = await import("@/integrations/supabase/client.server");
+
+  if (!staff) {
+    // Non-staff may only publish slots for themselves and only if they teach.
+    const { data } = await admin.from("user_roles").select("role").eq("user_id", ctx.userId);
+    const roles = (data ?? []).map((r: any) => r.role as string);
+    if (!roles.includes("teacher")) fail(ErrorCode.FORBIDDEN, "not an interviewer");
+  }
+
+  const rows = input.slots.map((s) => ({
+    interviewer_id: interviewerId,
+    starts_at: s.starts_at,
+    ends_at: s.ends_at,
+    mode: s.mode,
+    location_or_url: s.location_or_url ?? null,
+    is_available: true,
+  }));
+  const { data: created, error } = await admin.from("interview_slots").insert(rows).select("id");
+  if (error) fail(ErrorCode.INTERNAL, error);
+  await audit(admin, ctx.userId, "interview_slots.create", null, { count: rows.length });
+  return { created: created?.length ?? 0 };
+}
+
+export async function deleteSlot(ctx: Ctx, slotId: string) {
+  const { supabaseAdmin: admin } = await import("@/integrations/supabase/client.server");
+  const { data: slot } = await admin.from("interview_slots").select("*").eq("id", slotId).maybeSingle();
+  if (!slot) fail(ErrorCode.NOT_FOUND, slotId);
+  const staff = await isStaff(ctx);
+  if (!staff && slot.interviewer_id !== ctx.userId) fail(ErrorCode.FORBIDDEN, slotId);
+  if (slot.booked_by_student_id) fail(ErrorCode.INVALID_INPUT, "slot already booked");
+  const { error } = await admin.from("interview_slots").delete().eq("id", slotId);
+  if (error) fail(ErrorCode.INTERNAL, error);
+  await audit(admin, ctx.userId, "interview_slots.delete", slotId, null);
+  return { deleted: true };
+}
+
+/** Applicant books an open slot; the interview row and notifications follow. */
+export async function bookSlot(ctx: Ctx, slotId: string) {
+  const { supabaseAdmin: admin } = await import("@/integrations/supabase/client.server");
+  const studentId = await myStudentId(admin, ctx.userId);
+  if (!studentId) fail(ErrorCode.FORBIDDEN, "no application on file");
+
+  const { data: slot } = await admin.from("interview_slots").select("*").eq("id", slotId).maybeSingle();
+  if (!slot) fail(ErrorCode.NOT_FOUND, slotId);
+  if (!slot.is_available || slot.booked_by_student_id) fail(ErrorCode.INVALID_INPUT, "slot taken");
+
+  // Conditional update: the first booker wins even under concurrent clicks.
+  const { data: claimed, error: claimErr } = await admin
+    .from("interview_slots")
+    .update({ is_available: false, booked_by_student_id: studentId })
+    .eq("id", slotId)
+    .is("booked_by_student_id", null)
+    .select("id")
+    .maybeSingle();
+  if (claimErr) fail(ErrorCode.INTERNAL, claimErr);
+  if (!claimed) fail(ErrorCode.INVALID_INPUT, "slot taken");
+
+  const { data: admission } = await admin
+    .from("admissions")
+    .select("id")
+    .eq("student_id", studentId)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  const { data: interview, error } = await admin
+    .from("interviews")
+    .insert({
+      admission_id: admission?.id ?? null,
+      student_id: studentId,
+      slot_id: slotId,
+      interviewer_id: slot.interviewer_id,
+      starts_at: slot.starts_at,
+      ends_at: slot.ends_at,
+      mode: slot.mode,
+      location_or_url: slot.location_or_url,
+      status: "scheduled",
+    })
+    .select("*")
+    .single();
+  if (error) fail(ErrorCode.INTERNAL, error);
+
+  const when = new Date(slot.starts_at).toLocaleString();
+  await notify(
+    admin,
+    ctx.userId,
+    "Interview scheduled",
+    `Your admission interview is on ${when}. ${slot.location_or_url ?? ""}`.trim(),
+    "/admissions",
+  );
+  await notify(
+    admin,
+    slot.interviewer_id,
+    "Interview booked",
+    `An applicant booked your slot on ${when}.`,
+    "/admissions",
+  );
+  await audit(admin, ctx.userId, "interviews.book", interview.id, { slotId });
+  return { interview };
+}
+
+export async function completeInterview(
+  ctx: Ctx,
+  input: { interviewId: string; notes?: string | null; result: "pass" | "fail" | "inconclusive" },
+) {
+  const { supabaseAdmin: admin } = await import("@/integrations/supabase/client.server");
+  const { data: interview } = await admin
+    .from("interviews")
+    .select("*")
+    .eq("id", input.interviewId)
+    .maybeSingle();
+  if (!interview) fail(ErrorCode.NOT_FOUND, input.interviewId);
+  const staff = await isStaff(ctx);
+  if (!staff && interview.interviewer_id !== ctx.userId) fail(ErrorCode.FORBIDDEN, input.interviewId);
+
+  const { data: updated, error } = await admin
+    .from("interviews")
+    .update({ status: "completed", result: input.result, notes: input.notes ?? null })
+    .eq("id", input.interviewId)
+    .select("*")
+    .single();
+  if (error) fail(ErrorCode.INTERNAL, error);
+  await audit(admin, ctx.userId, "interviews.complete", input.interviewId, { result: input.result });
+  return { interview: updated };
+}
+
+export async function cancelInterview(ctx: Ctx, interviewId: string) {
+  const { supabaseAdmin: admin } = await import("@/integrations/supabase/client.server");
+  const { data: interview } = await admin.from("interviews").select("*").eq("id", interviewId).maybeSingle();
+  if (!interview) fail(ErrorCode.NOT_FOUND, interviewId);
+  const staff = await isStaff(ctx);
+  const studentId = await myStudentId(admin, ctx.userId);
+  const isOwner = studentId && interview.student_id === studentId;
+  if (!staff && !isOwner && interview.interviewer_id !== ctx.userId) fail(ErrorCode.FORBIDDEN, interviewId);
+
+  await admin.from("interviews").update({ status: "cancelled" }).eq("id", interviewId);
+  if (interview.slot_id) {
+    await admin
+      .from("interview_slots")
+      .update({ is_available: true, booked_by_student_id: null })
+      .eq("id", interview.slot_id);
+  }
+  await audit(admin, ctx.userId, "interviews.cancel", interviewId, null);
+  return { cancelled: true };
+}
+
+const STATUS_FOR_DECISION = {
+  admit: "final_accept",
+  reject: "rejected",
+  conditional: "conditional_accept",
+} as const;
+
+/** Staff decision. Writes the admission, the student status, and notifies the applicant. */
+export async function decide(
+  ctx: Ctx,
+  input: { admissionId: string; decision: Decision; conditions?: string | null; reason?: string | null },
+) {
+  if (!(await isStaff(ctx))) fail(ErrorCode.FORBIDDEN, "not staff");
+  const { supabaseAdmin: admin } = await import("@/integrations/supabase/client.server");
+
+  const { data: admission } = await admin
+    .from("admissions")
+    .select("id,student_id")
+    .eq("id", input.admissionId)
+    .maybeSingle();
+  if (!admission) fail(ErrorCode.NOT_FOUND, input.admissionId);
+
+  const status = STATUS_FOR_DECISION[input.decision];
+  const { error } = await admin
+    .from("admissions")
+    .update({
+      status,
+      decision: input.decision,
+      decision_reason: input.reason ?? null,
+      conditions: input.decision === "conditional" ? (input.conditions ?? null) : null,
+      decision_date: new Date().toISOString(),
+      offer_response: null,
+      offer_responded_at: null,
+    })
+    .eq("id", input.admissionId);
+  if (error) fail(ErrorCode.INTERNAL, error);
+
+  const { data: student } = await admin
+    .from("students")
+    .select("id,user_id")
+    .eq("id", admission.student_id)
+    .maybeSingle();
+
+  await admin
+    .from("students")
+    .update({
+      admission_status: status,
+      enrolled_at: input.decision === "admit" ? new Date().toISOString().slice(0, 10) : null,
+    })
+    .eq("id", admission.student_id);
+
+  const message =
+    input.decision === "conditional"
+      ? `Your application received a conditional offer. Conditions: ${input.conditions ?? "—"}`
+      : input.decision === "admit"
+        ? "Congratulations — your application has been accepted."
+        : `Your application was not successful. ${input.reason ?? ""}`.trim();
+
+  await notify(admin, student?.user_id ?? null, "Admission decision", message, "/admissions");
+  await audit(admin, ctx.userId, "admissions.decide", input.admissionId, { decision: input.decision });
+  return { decision: input.decision, status };
+}
+
+/** Applicant accepts or declines a conditional offer; staff are notified. */
+export async function respondToOffer(
+  ctx: Ctx,
+  input: { admissionId: string; response: OfferResponse },
+) {
+  const { supabaseAdmin: admin } = await import("@/integrations/supabase/client.server");
+  const studentId = await myStudentId(admin, ctx.userId);
+  if (!studentId) fail(ErrorCode.FORBIDDEN, "no application on file");
+
+  const { data: admission } = await admin
+    .from("admissions")
+    .select("id,student_id,decision,status")
+    .eq("id", input.admissionId)
+    .maybeSingle();
+  if (!admission || admission.student_id !== studentId) fail(ErrorCode.FORBIDDEN, input.admissionId);
+  if (admission.decision !== "conditional") fail(ErrorCode.INVALID_INPUT, "no conditional offer");
+
+  const { error } = await admin
+    .from("admissions")
+    .update({
+      offer_response: input.response,
+      offer_responded_at: new Date().toISOString(),
+      status: input.response === "accepted" ? "final_accept" : "rejected",
+    })
+    .eq("id", input.admissionId);
+  if (error) fail(ErrorCode.INTERNAL, error);
+
+  await admin
+    .from("students")
+    .update({
+      admission_status: input.response === "accepted" ? "final_accept" : "rejected",
+      enrolled_at: input.response === "accepted" ? new Date().toISOString().slice(0, 10) : null,
+    })
+    .eq("id", studentId);
+
+  const { data: staffRows } = await admin
+    .from("user_roles")
+    .select("user_id")
+    .in("role", ["staff", "registrar"])
+    .limit(10);
+  const { data: student } = await admin
+    .from("students")
+    .select("student_number")
+    .eq("id", studentId)
+    .maybeSingle();
+
+  for (const row of staffRows ?? []) {
+    await notify(
+      admin,
+      row.user_id,
+      "Conditional offer response",
+      `Applicant ${student?.student_number ?? ""} ${input.response} the conditional offer.`,
+      "/admissions",
+    );
+  }
+  await audit(admin, ctx.userId, "admissions.offer_response", input.admissionId, {
+    response: input.response,
+  });
+  return { response: input.response };
+}
