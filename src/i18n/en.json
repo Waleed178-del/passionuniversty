@@ -45,7 +45,9 @@
     "administration": "Administration",
     "settings": "Settings",
     "profile": "Profile",
-    "enrollments": "Enrollments"
+    "enrollments": "Enrollments",
+    "assistant": "Assistant",
+    "knowledgeBase": "Knowledge Base"
   },
   "auth": {
     "title": "Sign in to your account",
@@ -899,5 +901,48 @@
     "markPaid": "Confirm payment",
     "reference": "Reference",
     "none": "No fee"
+  },
+  "assistant": {
+    "title": "PIU Assistant",
+    "subtitle": "Ask about admissions, programs, courses and academic regulations — answers cite their sources.",
+    "empty": "How can I help you today?",
+    "emptyHint": "Answers are generated from the university knowledge base. Always confirm critical details with the relevant office.",
+    "placeholder": "Type your question…",
+    "send": "Send",
+    "stop": "Stop",
+    "thinking": "Thinking…",
+    "sources": "Sources",
+    "newChat": "New conversation",
+    "noConversations": "No conversations yet",
+    "untitled": "Untitled",
+    "streamDropped": "The reply was interrupted before it finished.",
+    "regenerate": "Regenerate",
+    "mockMode": "Demo mode"
+  },
+  "kb": {
+    "title": "Knowledge Base",
+    "subtitle": "Documents uploaded here are indexed and used to ground the assistant's answers.",
+    "tabFiles": "Upload files",
+    "tabText": "Paste text",
+    "dropHere": "Drop files here or choose them",
+    "accepted": "PDF, Word, Excel, text, Markdown, CSV or images — up to 20 MB each",
+    "choose": "Choose files",
+    "clearList": "Clear list",
+    "textTitle": "Title (optional)",
+    "textBody": "Paste the text to index…",
+    "ingest": "Add to knowledge base",
+    "queued": "Queued for indexing",
+    "deleted": "Document removed",
+    "documents": "Indexed documents",
+    "noDocuments": "No documents yet",
+    "colName": "Document",
+    "colStatus": "Status",
+    "colUploaded": "Uploaded",
+    "status": {
+      "queued": "Queued",
+      "processing": "Processing",
+      "indexed": "Indexed",
+      "failed": "Failed"
+    }
   }
 }
