@@ -32,6 +32,16 @@ function absolute(link?: string): string | undefined {
   return `${siteUrl()}${link.startsWith("/") ? "" : "/"}${link}`;
 }
 
+/** Display name for greetings; falls back to a neutral greeting. */
+export async function recipientName(admin: Admin, userId: string): Promise<string> {
+  const { data } = await admin
+    .from("profiles")
+    .select("full_name_en, full_name_ar")
+    .eq("id", userId)
+    .maybeSingle();
+  return (data?.full_name_en || data?.full_name_ar || "student") as string;
+}
+
 export type Recipient = {
   userId?: string | null;
   email?: string | null;
@@ -138,6 +148,8 @@ export async function notifyAndEmail(
   },
 ): Promise<void> {
   if (!args.userId) return;
+  const vars = { ...args.vars };
+  if (!vars.name) vars.name = await recipientName(admin, args.userId);
   await admin.from("notifications").insert({
     user_id: args.userId,
     source_system: args.sourceSystem,
@@ -148,7 +160,7 @@ export async function notifyAndEmail(
   await dispatchEmail(admin, {
     to: { userId: args.userId },
     template: args.template,
-    vars: args.vars,
+    vars,
     link: args.link,
   });
 }
