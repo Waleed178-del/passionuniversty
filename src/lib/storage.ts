@@ -2,6 +2,33 @@ import { supabase } from "@/integrations/supabase/client";
 
 export const MEDIA_BUCKET = "media";
 export const DOCS_BUCKET = "private-docs";
+/** Profile pictures: readable by any signed-in user, writable only by the owner. */
+export const AVATAR_BUCKET = "avatars";
+/** Assignment submissions: owner + graders only. */
+export const SUBMISSION_BUCKET = "submissions";
+
+
+/** Server-enforced ceiling; also checked in the browser for fast feedback. */
+export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
+
+export const ALLOWED_UPLOAD_MIME = [
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "image/gif",
+  "application/pdf",
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.ms-excel",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "text/plain",
+  "video/mp4",
+];
+
+export function isAllowedUploadType(type: string): boolean {
+  return ALLOWED_UPLOAD_MIME.includes(type);
+}
+
 
 const REF = "::";
 
@@ -30,14 +57,37 @@ export async function uploadFile(
   file: File,
   folder: string,
 ): Promise<string> {
-  const path = `${folder}/${Date.now()}-${sanitize(file.name)}`;
+  if (file.size > MAX_UPLOAD_BYTES) {
+    throw new Error("FILE_TOO_LARGE");
+  }
+  if (file.type && !isAllowedUploadType(file.type)) {
+    throw new Error("FILE_TYPE_NOT_ALLOWED");
+  }
+  // randomUUID avoids collisions between two concurrent uploads of the same file.
+  const unique =
+    typeof crypto !== "undefined" && "randomUUID" in crypto
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const path = `${folder}/${unique}-${sanitize(file.name)}`;
   const { error } = await supabase.storage.from(bucket).upload(path, file, {
     cacheControl: "3600",
     upsert: false,
+    contentType: file.type || undefined,
   });
   if (error) throw error;
   return makeStorageRef(bucket, path);
 }
+
+/**
+ * Removes a stored object. Used both to clean up after a failed DB write and
+ * when the owning DB row is deleted, so storage never keeps orphans.
+ */
+export async function deleteStoredFile(value: string): Promise<void> {
+  const ref = parseStorageRef(value);
+  if (!ref) return;
+  await supabase.storage.from(ref.bucket).remove([ref.path]);
+}
+
 
 /** Resolves a stored value (storage ref or plain URL) into an openable URL. */
 export async function resolveFileUrl(value: string): Promise<string | null> {

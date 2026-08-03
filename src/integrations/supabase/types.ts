@@ -89,6 +89,27 @@ export type Database = {
           },
         ]
       }
+      ai_usage: {
+        Row: {
+          created_at: string
+          id: string
+          prompt_chars: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          prompt_chars?: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          prompt_chars?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       assignment_submissions: {
         Row: {
           assignment_id: string

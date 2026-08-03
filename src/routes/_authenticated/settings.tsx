@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { PageHeader } from "@/components/common/PageHeader";
 import { FileUpload } from "@/components/common/FileUpload";
-import { DOCS_BUCKET } from "@/lib/storage";
+import { AVATAR_BUCKET } from "@/lib/storage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -142,8 +142,9 @@ function ProfileCard() {
         <div>
           <Label>{t("settings.avatar")}</Label>
           <FileUpload
-            bucket={DOCS_BUCKET}
-            folder={`${user?.id}/avatar`}
+            bucket={AVATAR_BUCKET}
+            folder={`${user?.id}`}
+
             value={avatar}
             onChange={setAvatar}
             accept="image/*"

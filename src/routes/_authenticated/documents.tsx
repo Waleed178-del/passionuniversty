@@ -10,7 +10,7 @@ import { generateTranscript } from "@/lib/admin.functions";
 import { PageHeader } from "@/components/common/PageHeader";
 import { EmptyState } from "@/components/common/EmptyState";
 import { FileUpload, FileLink } from "@/components/common/FileUpload";
-import { DOCS_BUCKET } from "@/lib/storage";
+import { DOCS_BUCKET, deleteStoredFile } from "@/lib/storage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -235,7 +235,11 @@ function PersonalDocs({ studentId }: { studentId: string }) {
         kind,
         file_path: path,
       });
-      if (error) throw error;
+      // Compensating delete: never leave an uploaded object without a DB row.
+      if (error) {
+        await deleteStoredFile(path).catch(() => undefined);
+        throw error;
+      }
     },
     onSuccess: () => {
       setOpen(false); setTitle(""); setPath(""); setKind("other");
@@ -245,13 +249,16 @@ function PersonalDocs({ studentId }: { studentId: string }) {
   });
 
   const remove = useMutation({
-    mutationFn: async (id: string) => {
-      const { error } = await supabase.from("student_documents").delete().eq("id", id);
+    mutationFn: async (doc: { id: string; file_path: string | null }) => {
+      const { error } = await supabase.from("student_documents").delete().eq("id", doc.id);
       if (error) throw error;
+      // Row is gone, so drop the object too rather than orphaning it.
+      if (doc.file_path) await deleteStoredFile(doc.file_path).catch(() => undefined);
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["student-documents", studentId] }),
     onError: (e: Error) => toast.error(e.message),
   });
+
 
   return (
     <div className="space-y-4">
@@ -313,7 +320,7 @@ function PersonalDocs({ studentId }: { studentId: string }) {
                   </p>
                 </div>
                 <FileLink value={d.file_path} />
-                <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => remove.mutate(d.id)}>
+                <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => remove.mutate({ id: d.id, file_path: d.file_path })}>
                   <Trash2 className="h-4 w-4" />
                 </Button>
               </div>

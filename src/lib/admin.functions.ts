@@ -1,7 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { ErrorCode, fail } from "@/lib/server-errors";
+import { letterForGrade, pointsForLetter } from "@/lib/grading";
 
 type Ctx = { supabase: any; userId: string };
+
+const AppRole = z.enum(["student", "teacher", "staff", "super_admin"]);
 
 async function rolesOf(context: Ctx): Promise<string[]> {
   const { data } = await context.supabase
@@ -11,15 +16,23 @@ async function rolesOf(context: Ctx): Promise<string[]> {
   return (data ?? []).map((r: { role: string }) => r.role);
 }
 
+function parse<T extends z.ZodTypeAny>(schema: T, input: unknown): z.infer<T> {
+  const parsed = schema.safeParse(input);
+  if (!parsed.success) throw new Error(ErrorCode.INVALID_INPUT);
+  return parsed.data;
+}
+
+const AuditInput = z.object({
+  action: z.string().min(1).max(100),
+  entity: z.string().min(1).max(100),
+  entityId: z.string().uuid().nullish(),
+  metadata: z.record(z.unknown()).nullish(),
+});
+
 /** Writes an audit entry as the service role (audit_log inserts are locked down). */
 export const recordAudit = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: {
-    action: string;
-    entity: string;
-    entityId?: string | null;
-    metadata?: Record<string, unknown> | null;
-  }) => input)
+  .inputValidator((input: unknown) => parse(AuditInput, input))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("audit_log").insert({
@@ -29,33 +42,39 @@ export const recordAudit = createServerFn({ method: "POST" })
       entity_id: data.entityId ?? null,
       metadata: (data.metadata ?? null) as never,
     });
-    if (error) throw new Error(error.message);
+    if (error) fail(ErrorCode.INTERNAL, error);
     return { ok: true };
   });
+
+const SetRoleInput = z.object({
+  userId: z.string().uuid(),
+  role: AppRole,
+  grant: z.boolean(),
+});
 
 /** Grants or revokes a role. Super admin only. */
 export const setUserRole = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { userId: string; role: string; grant: boolean }) => input)
+  .inputValidator((input: unknown) => parse(SetRoleInput, input))
   .handler(async ({ data, context }) => {
     const roles = await rolesOf(context as Ctx);
-    if (!roles.includes("super_admin")) throw new Error("Forbidden");
+    if (!roles.includes("super_admin")) throw new Error(ErrorCode.FORBIDDEN);
     if (data.userId === context.userId && data.role === "super_admin" && !data.grant) {
-      throw new Error("You cannot revoke your own super admin role");
+      throw new Error("cannot_revoke_own_super_admin");
     }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     if (data.grant) {
       const { error } = await supabaseAdmin
         .from("user_roles")
         .upsert({ user_id: data.userId, role: data.role as never }, { onConflict: "user_id,role" });
-      if (error) throw new Error(error.message);
+      if (error) fail(ErrorCode.INTERNAL, error);
     } else {
       const { error } = await supabaseAdmin
         .from("user_roles")
         .delete()
         .eq("user_id", data.userId)
         .eq("role", data.role as never);
-      if (error) throw new Error(error.message);
+      if (error) fail(ErrorCode.INTERNAL, error);
     }
     await supabaseAdmin.from("audit_log").insert({
       actor_id: context.userId,
@@ -67,29 +86,12 @@ export const setUserRole = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-const POINTS: Record<string, number> = {
-  "A+": 4, A: 4, "A-": 3.7, "B+": 3.3, B: 3, "B-": 2.7,
-  "C+": 2.3, C: 2, "C-": 1.7, "D+": 1.3, D: 1, F: 0,
-};
-
-function letterFor(grade: number): string {
-  if (grade >= 95) return "A+";
-  if (grade >= 90) return "A";
-  if (grade >= 85) return "A-";
-  if (grade >= 80) return "B+";
-  if (grade >= 75) return "B";
-  if (grade >= 70) return "B-";
-  if (grade >= 65) return "C+";
-  if (grade >= 60) return "C";
-  if (grade >= 55) return "C-";
-  if (grade >= 50) return "D";
-  return "F";
-}
+const TranscriptInput = z.object({ studentId: z.string().uuid() });
 
 /** Snapshots a student's enrollments into transcripts and computes the GPA. */
 export const generateTranscript = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { studentId: string }) => input)
+  .inputValidator((input: unknown) => parse(TranscriptInput, input))
   .handler(async ({ data, context }) => {
     const roles = await rolesOf(context as Ctx);
     const privileged = roles.includes("staff") || roles.includes("super_admin");
@@ -99,7 +101,7 @@ export const generateTranscript = createServerFn({ method: "POST" })
         .select("id")
         .eq("user_id", context.userId)
         .maybeSingle();
-      if (!own || own.id !== data.studentId) throw new Error("Forbidden");
+      if (!own || own.id !== data.studentId) throw new Error(ErrorCode.FORBIDDEN);
     }
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -109,8 +111,8 @@ export const generateTranscript = createServerFn({ method: "POST" })
       .select("id, user_id, student_number, program_id, enrolled_at, programs(name_ar,name_en)")
       .eq("id", data.studentId)
       .maybeSingle();
-    if (sErr) throw new Error(sErr.message);
-    if (!student) throw new Error("Student not found");
+    if (sErr) fail(ErrorCode.INTERNAL, sErr);
+    if (!student) throw new Error(ErrorCode.NOT_FOUND);
 
     const { data: profile } = await supabaseAdmin
       .from("profiles")
@@ -122,16 +124,16 @@ export const generateTranscript = createServerFn({ method: "POST" })
       .from("enrollments")
       .select("grade, grade_letter, courses(code,title_ar,title_en,credits), academic_terms:term_id(name_ar,name_en,start_date)")
       .eq("student_id", data.studentId);
-    if (eErr) throw new Error(eErr.message);
+    if (eErr) fail(ErrorCode.INTERNAL, eErr);
 
     let credits = 0;
     let points = 0;
     const courses = (rows ?? []).map((r: any) => {
       const c = r.courses;
-      const letter = r.grade_letter || (r.grade != null ? letterFor(Number(r.grade)) : null);
+      const letter = r.grade_letter || (r.grade != null ? letterForGrade(Number(r.grade)) : null);
       if (letter && c?.credits) {
         credits += c.credits;
-        points += (POINTS[letter] ?? 0) * c.credits;
+        points += pointsForLetter(letter) * c.credits;
       }
       return {
         code: c?.code ?? "",
@@ -165,15 +167,15 @@ export const generateTranscript = createServerFn({ method: "POST" })
       .insert({ student_id: data.studentId, snapshot_json: snapshot as never })
       .select("id, generated_at, snapshot_json")
       .single();
-    if (tErr) throw new Error(tErr.message);
+    if (tErr) fail(ErrorCode.INTERNAL, tErr);
 
     await supabaseAdmin.from("audit_log").insert({
       actor_id: context.userId,
       action: "transcript.generate",
       entity: "transcripts",
-      entity_id: inserted.id,
+      entity_id: inserted!.id,
       metadata: { student_id: data.studentId, gpa } as never,
     });
 
-    return inserted;
+    return inserted!;
   });

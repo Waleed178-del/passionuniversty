@@ -888,7 +888,8 @@
     "open": "Open",
     "done": "File uploaded",
     "failed": "Upload failed",
-    "tooLarge": "File is larger than 20MB"
+    "tooLarge": "File is larger than 20MB",
+    "badType": "This file type is not allowed"
   },
   "pay": {
     "fee": "Fee",
