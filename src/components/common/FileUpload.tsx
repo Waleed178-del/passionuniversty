@@ -10,7 +10,10 @@ import {
   resolveFileUrl,
   displayFileName,
   isStorageRef,
+  isAllowedUploadType,
+  MAX_UPLOAD_BYTES,
 } from "@/lib/storage";
+
 
 interface Props {
   bucket: string;
