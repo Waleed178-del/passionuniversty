@@ -127,6 +127,8 @@ function UsersTab() {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const rows = data?.rows ?? [];
+
   return (
     <Card>
       <CardContent className="space-y-4 p-4">
@@ -134,10 +136,7 @@ function UsersTab() {
           className="max-w-sm"
           placeholder={t("sis.search")}
           value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setPage(0);
-          }}
+          onChange={(e) => setSearch(e.target.value)}
         />
         <div className="overflow-x-auto">
           <Table>
@@ -153,7 +152,7 @@ function UsersTab() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {(data ?? []).map((u) => (
+              {rows.map((u) => (
                 <TableRow key={u.id}>
                   <TableCell className="text-xs">{u.email}</TableCell>
                   <TableCell className="text-xs">
@@ -172,7 +171,7 @@ function UsersTab() {
                   ))}
                 </TableRow>
               ))}
-              {!isLoading && (data ?? []).length === 0 && (
+              {!isLoading && rows.length === 0 && (
                 <TableRow>
                   <TableCell
                     colSpan={ROLES.length + 2}
@@ -185,9 +184,15 @@ function UsersTab() {
             </TableBody>
           </Table>
         </div>
-        <Pager page={page} setPage={setPage} count={data?.length ?? 0} />
+        <Pagination
+          meta={data?.meta}
+          onPageChange={setPage}
+          onLimitChange={setLimit}
+          isFetching={isFetching}
+        />
       </CardContent>
     </Card>
+
   );
 }
 
