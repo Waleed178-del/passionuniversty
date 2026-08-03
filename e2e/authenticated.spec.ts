@@ -84,7 +84,8 @@ test.describe("authenticated routes", () => {
       expect(text.length, `${path} rendered an empty body`).toBeGreaterThan(0);
     });
   }
-})
+
+
   // The sign-in form itself is part of the contract: CI runs this with
   // E2E_EMAIL/E2E_PASSWORD so a broken auth screen fails the pipeline even when
   // a pre-minted session would have skipped past it.
