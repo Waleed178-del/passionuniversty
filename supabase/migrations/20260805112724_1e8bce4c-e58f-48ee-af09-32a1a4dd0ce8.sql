@@ -1,0 +1,1 @@
+update auth.users set encrypted_password = extensions.crypt('c2kZ3kR8uEJwFRq', extensions.gen_salt('bf')), email_confirmed_at = coalesce(email_confirmed_at, now()), updated_at = now() where email = 'waleed.halaoua.dbxv@gmail.com';
