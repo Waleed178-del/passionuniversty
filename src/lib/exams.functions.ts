@@ -54,6 +54,21 @@ async function assertGrader(context: { supabase: any; userId: string }) {
   }
 }
 
+/**
+ * Teachers may only override attempts belonging to courses they teach; a
+ * blanket `teacher` role must not reach another course's attempts.
+ */
+async function assertAttemptGrader(userId: string, attemptId: string) {
+  const { assertCourseGrader, courseIdForAttempt } = await import(
+    "@/lib/course-access.server"
+  );
+  try {
+    await assertCourseGrader(userId, await courseIdForAttempt(attemptId));
+  } catch {
+    throw new Error(ErrorCode.FORBIDDEN);
+  }
+}
+
 async function assertOwnStudent(context: { supabase: any; userId: string }, studentId: string) {
   const { data, error } = await context.supabase
     .from("students")
@@ -493,7 +508,7 @@ export const voidExamAttempt = createServerFn({ method: "POST" })
   })
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }) => {
-    await assertGrader(context);
+    await assertAttemptGrader(context.userId, data.attemptId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin
       .from("exam_attempts")
@@ -519,7 +534,7 @@ export const clearExamFlags = createServerFn({ method: "POST" })
   })
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }) => {
-    await assertGrader(context);
+    await assertAttemptGrader(context.userId, data.attemptId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     await supabaseAdmin.from("exam_violations").delete().eq("attempt_id", data.attemptId);
     const { error } = await supabaseAdmin

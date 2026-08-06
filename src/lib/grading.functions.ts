@@ -17,12 +17,24 @@ async function rolesOf(context: { supabase: any; userId: string }): Promise<stri
   return (data ?? []).map((r: { role: string }) => r.role);
 }
 
-async function assertGrader(context: { supabase: any; userId: string }) {
-  const roles = await rolesOf(context);
-  if (!["teacher", "staff", "super_admin"].some((r) => roles.includes(r))) {
+/**
+ * A blanket `teacher` role is not enough: teachers may only act on courses they
+ * are assigned to. Registrar-level roles keep institution-wide access.
+ */
+async function assertGradesCourse(userId: string, courseId: string | null) {
+  const { assertCourseGrader } = await import("@/lib/course-access.server");
+  try {
+    await assertCourseGrader(userId, courseId);
+  } catch {
     throw new Error(ErrorCode.FORBIDDEN);
   }
 }
+
+async function assertGradesAttempt(userId: string, attemptId: string) {
+  const { courseIdForAttempt } = await import("@/lib/course-access.server");
+  await assertGradesCourse(userId, await courseIdForAttempt(attemptId));
+}
+
 
 async function assertRegistrar(context: { supabase: any; userId: string }) {
   const roles = await rolesOf(context);
@@ -47,7 +59,7 @@ export const gradeExamAnswer = createServerFn({ method: "POST" })
   })
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }) => {
-    await assertGrader(context);
+    await assertGradesAttempt(context.userId, data.attemptId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: row } = await supabaseAdmin
@@ -128,7 +140,10 @@ export const gradeAssignmentSubmission = createServerFn({ method: "POST" })
   })
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }) => {
-    await assertGrader(context);
+    {
+      const { courseIdForSubmission } = await import("@/lib/course-access.server");
+      await assertGradesCourse(context.userId, await courseIdForSubmission(data.submissionId));
+    }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { error } = await supabaseAdmin
@@ -167,7 +182,16 @@ export const releaseAssessmentGrades = createServerFn({ method: "POST" })
   })
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }) => {
-    await assertGrader(context);
+    {
+      const { courseIdForExam, courseIdForAssignment } = await import(
+        "@/lib/course-access.server"
+      );
+      const courseId =
+        data.kind === "exam"
+          ? await courseIdForExam(data.id)
+          : await courseIdForAssignment(data.id);
+      await assertGradesCourse(context.userId, courseId);
+    }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     if (data.kind === "exam") {
@@ -234,7 +258,7 @@ export const recomputeCourseTotals = createServerFn({ method: "POST" })
   })
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }) => {
-    await assertGrader(context);
+    await assertGradesCourse(context.userId, data.courseId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: categories } = await supabaseAdmin
@@ -367,7 +391,7 @@ export const releaseFinalGrades = createServerFn({ method: "POST" })
   })
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }) => {
-    await assertGrader(context);
+    await assertGradesCourse(context.userId, data.courseId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { error } = await supabaseAdmin
