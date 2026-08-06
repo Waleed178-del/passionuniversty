@@ -59,7 +59,7 @@ export const gradeExamAnswer = createServerFn({ method: "POST" })
   })
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }) => {
-    await assertGrader(context);
+    await assertGradesAttempt(context.userId, data.attemptId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: row } = await supabaseAdmin
@@ -140,7 +140,10 @@ export const gradeAssignmentSubmission = createServerFn({ method: "POST" })
   })
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }) => {
-    await assertGrader(context);
+    {
+      const { courseIdForSubmission } = await import("@/lib/course-access.server");
+      await assertGradesCourse(context.userId, await courseIdForSubmission(data.submissionId));
+    }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { error } = await supabaseAdmin
@@ -179,7 +182,16 @@ export const releaseAssessmentGrades = createServerFn({ method: "POST" })
   })
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }) => {
-    await assertGrader(context);
+    {
+      const { courseIdForExam, courseIdForAssignment } = await import(
+        "@/lib/course-access.server"
+      );
+      const courseId =
+        data.kind === "exam"
+          ? await courseIdForExam(data.id)
+          : await courseIdForAssignment(data.id);
+      await assertGradesCourse(context.userId, courseId);
+    }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     if (data.kind === "exam") {
@@ -246,7 +258,7 @@ export const recomputeCourseTotals = createServerFn({ method: "POST" })
   })
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }) => {
-    await assertGrader(context);
+    await assertGradesCourse(context.userId, data.courseId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: categories } = await supabaseAdmin
@@ -379,7 +391,7 @@ export const releaseFinalGrades = createServerFn({ method: "POST" })
   })
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }) => {
-    await assertGrader(context);
+    await assertGradesCourse(context.userId, data.courseId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { error } = await supabaseAdmin
