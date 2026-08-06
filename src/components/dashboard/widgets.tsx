@@ -180,7 +180,7 @@ export function WidgetView({ widget }: { widget: Widget }) {
           title={t("dash.openRequests")}
           action={
             <Button asChild size="sm" variant="ghost">
-              <Link to="/requests">{t("dash.open")}</Link>
+              <Link to="/requests" search={{ request: undefined }}>{t("dash.open")}</Link>
             </Button>
           }
         >
@@ -367,7 +367,7 @@ export function WidgetView({ widget }: { widget: Widget }) {
           title={t("dash.approvalsByStage")}
           action={
             <Button asChild size="sm" variant="ghost">
-              <Link to="/requests">{t("dash.open")}</Link>
+              <Link to="/requests" search={{ request: undefined }}>{t("dash.open")}</Link>
             </Button>
           }
         >
