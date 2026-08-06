@@ -12,12 +12,20 @@ import { severityFor, type ViolationKind } from "@/lib/exam-integrity";
 type Ctx = { supabase: { from: (t: string) => any }; userId: string };
 
 const STAFF_ROLES = ["teacher", "staff", "registrar", "dean", "department_head", "super_admin"];
+const INSTITUTION_ROLES = ["staff", "registrar", "dean", "department_head", "super_admin"];
 
-async function requireStaff(ctx: Ctx) {
+/**
+ * Returns the caller's roles plus, for teachers without an institution-wide
+ * role, the exact set of course ids they are assigned to. `null` means
+ * unrestricted.
+ */
+async function requireStaff(ctx: Ctx): Promise<{ roles: string[]; courseIds: string[] | null }> {
   const { data } = await ctx.supabase.from("user_roles").select("role").eq("user_id", ctx.userId);
   const roles = (data ?? []).map((r: { role: string }) => r.role as string);
   if (!STAFF_ROLES.some((r) => roles.includes(r))) throw new Error("forbidden");
-  return roles;
+  if (INSTITUTION_ROLES.some((r) => roles.includes(r))) return { roles, courseIds: null };
+  const { taughtCourseIds } = await import("@/lib/course-access.server");
+  return { roles, courseIds: await taughtCourseIds(ctx.userId) };
 }
 
 export type ViolationRow = {
@@ -66,18 +74,32 @@ export async function getProctoringOverview(
   ctx: Ctx,
   filters: ProctoringFilters,
 ): Promise<ProctoringOverview> {
-  await requireStaff(ctx);
+  const scope = await requireStaff(ctx);
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
   const page = Math.max(1, filters.page ?? 1);
   const pageSize = Math.min(100, Math.max(5, filters.pageSize ?? 25));
 
   // Exams available as filter options (and to label rows).
-  const { data: examRows } = await supabaseAdmin
+  let examListQuery = supabaseAdmin
     .from("exams")
     .select("id, title_ar, title_en, violation_threshold, course_id, courses(code)")
     .order("starts_at", { ascending: false })
     .limit(200);
+  if (scope.courseIds) {
+    if (scope.courseIds.length === 0) {
+      return {
+        rows: [],
+        total: 0,
+        page,
+        pageSize,
+        summary: { totalEvents: 0, countedViolations: 0, lockedAttempts: 0, flaggedStudents: 0 },
+        exams: [],
+      };
+    }
+    examListQuery = examListQuery.in("course_id", scope.courseIds);
+  }
+  const { data: examRows } = await examListQuery;
 
   const exams = (examRows ?? []).map((e: any) => ({
     id: e.id as string,
@@ -97,6 +119,8 @@ export async function getProctoringOverview(
     .limit(2000);
   if (filters.examId) attemptQuery = attemptQuery.eq("exam_id", filters.examId);
   if (filters.studentId) attemptQuery = attemptQuery.eq("student_id", filters.studentId);
+  // Teachers only ever see attempts for exams in the courses they teach.
+  if (scope.courseIds) attemptQuery = attemptQuery.in("exam_id", [...examById.keys()]);
   const { data: attemptRows, error: attemptError } = await attemptQuery;
   if (attemptError) throw attemptError;
 
@@ -215,8 +239,14 @@ export async function getProctoringOverview(
 
 /** Everything recorded for one attempt, for the drill-down panel. */
 export async function getAttemptIntegrity(ctx: Ctx, attemptId: string) {
-  await requireStaff(ctx);
+  const scope = await requireStaff(ctx);
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+  if (scope.courseIds) {
+    const { courseIdForAttempt } = await import("@/lib/course-access.server");
+    const courseId = await courseIdForAttempt(attemptId);
+    if (!courseId || !scope.courseIds.includes(courseId)) throw new Error("forbidden");
+  }
 
   const { data: attempt, error } = await supabaseAdmin
     .from("exam_attempts")
