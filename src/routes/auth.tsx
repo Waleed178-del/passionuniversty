@@ -75,8 +75,13 @@ function AuthPage() {
   const msg = (key?: string) => (key ? t(key, { defaultValue: key }) : null);
 
   async function guard(action: "signIn" | "signUp" | "recovery" | "magicLink", email: string) {
-    await guardAuthAction({ data: { action, email } });
+    // The server contract uses snake_case action names.
+    const serverAction = (
+      { signIn: "sign_in", signUp: "sign_up", recovery: "recovery", magicLink: "magic_link" } as const
+    )[action];
+    await guardAuthAction({ data: { action: serverAction, email } });
   }
+
 
   const submit = handleSubmit(async (values) => {
     const email = values.email.trim();
