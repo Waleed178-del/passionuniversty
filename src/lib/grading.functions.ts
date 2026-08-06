@@ -17,12 +17,24 @@ async function rolesOf(context: { supabase: any; userId: string }): Promise<stri
   return (data ?? []).map((r: { role: string }) => r.role);
 }
 
-async function assertGrader(context: { supabase: any; userId: string }) {
-  const roles = await rolesOf(context);
-  if (!["teacher", "staff", "super_admin"].some((r) => roles.includes(r))) {
+/**
+ * A blanket `teacher` role is not enough: teachers may only act on courses they
+ * are assigned to. Registrar-level roles keep institution-wide access.
+ */
+async function assertGradesCourse(userId: string, courseId: string | null) {
+  const { assertCourseGrader } = await import("@/lib/course-access.server");
+  try {
+    await assertCourseGrader(userId, courseId);
+  } catch {
     throw new Error(ErrorCode.FORBIDDEN);
   }
 }
+
+async function assertGradesAttempt(userId: string, attemptId: string) {
+  const { courseIdForAttempt } = await import("@/lib/course-access.server");
+  await assertGradesCourse(userId, await courseIdForAttempt(attemptId));
+}
+
 
 async function assertRegistrar(context: { supabase: any; userId: string }) {
   const roles = await rolesOf(context);
