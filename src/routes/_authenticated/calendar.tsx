@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useDirection } from "@/hooks/useDirection";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -56,6 +57,7 @@ function ymd(d: Date) {
 
 function CalendarPage() {
   const { t, i18n } = useTranslation();
+  const { PrevIcon, NextIcon } = useDirection();
   const isAr = i18n.language.startsWith("ar");
   const [cursor, setCursor] = useState(() => {
     const d = new Date();

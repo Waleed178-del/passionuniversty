@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+import { useDirection } from "@/hooks/useDirection";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ClipboardList, FileText, GraduationCap, Users, Video } from "lucide-react";
@@ -38,6 +39,7 @@ function fmt(value?: string | null) {
 
 function CourseDetailPage() {
   const { t, i18n } = useTranslation();
+  const { BackIcon } = useDirection();
   const isAr = i18n.language.startsWith("ar");
   const { courseId } = Route.useParams();
   const fetchOverview = useServerFn(getCourseOverview);

@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+import { useDirection } from "@/hooks/useDirection";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 
@@ -46,6 +47,7 @@ function Stat({ label, value }: { label: string; value: React.ReactNode }) {
 function StudentDetail() {
   const { studentId } = Route.useParams();
   const { t } = useTranslation();
+  const { BackIcon } = useDirection();
   const pick = useLocaleName();
   const fetchRecord = useServerFn(getStudentRecord);
 
