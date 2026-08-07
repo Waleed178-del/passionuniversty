@@ -126,8 +126,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  // Direction is resolved from the request cookie so the very first painted
+  // frame is already RTL/LTR correct — no post-hydration layout flip.
+  const locale = Route.useLoaderData()?.locale ?? DEFAULT_LOCALE;
   return (
-    <html lang="ar" dir="rtl">
+    <html lang={locale} dir={isRtl(locale) ? "rtl" : "ltr"}>
       <head>
         <HeadContent />
       </head>
@@ -138,6 +141,7 @@ function RootShell({ children }: { children: ReactNode }) {
     </html>
   );
 }
+
 
 function AuthStateSync() {
   const { queryClient } = Route.useRouteContext();
@@ -155,10 +159,12 @@ function AuthStateSync() {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const locale = Route.useLoaderData()?.locale ?? DEFAULT_LOCALE;
 
   return (
     <QueryClientProvider client={queryClient}>
-      <I18nProvider>
+      <I18nProvider initialLocale={locale}>
+
         <AuthProvider>
           <AuthStateSync />
           <Outlet />
