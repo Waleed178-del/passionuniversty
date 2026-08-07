@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeft, ClipboardList, FileText, GraduationCap, Users, Video } from "lucide-react";
+import { ClipboardList, FileText, GraduationCap, Users, Video } from "lucide-react";
 import { getCourseOverview } from "@/lib/courses.functions";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Badge } from "@/components/ui/badge";
@@ -96,7 +96,7 @@ function CourseDetailPage() {
         actions={
           <Button asChild variant="outline" size="sm">
             <Link to="/courses">
-              <ArrowLeft className="me-2 h-4 w-4" />
+              <BackIcon className="me-2 h-4 w-4" />
               {t("course.backToCourses")}
             </Link>
           </Button>

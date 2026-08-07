@@ -5,8 +5,6 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
   CalendarDays,
-  ChevronLeft,
-  ChevronRight,
   Clock,
   FileText,
   GraduationCap,
@@ -129,7 +127,7 @@ function CalendarPage() {
               aria-label={t("calendar.prevMonth")}
               onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1))}
             >
-              <ChevronLeft className="h-4 w-4" />
+              <PrevIcon className="h-4 w-4" />
             </Button>
             <span className="min-w-40 text-center text-sm font-medium">{monthLabel}</span>
             <Button
@@ -138,7 +136,7 @@ function CalendarPage() {
               aria-label={t("calendar.nextMonth")}
               onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1))}
             >
-              <ChevronRight className="h-4 w-4" />
+              <NextIcon className="h-4 w-4" />
             </Button>
             <Button
               size="sm"
