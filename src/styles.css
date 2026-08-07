@@ -138,18 +138,50 @@
 }
 
 @layer base {
+  /*
+   * Font metric normalisation. Cairo has a taller x-height and shorter
+   * descenders than Roboto, so Arabic text needs slightly more leading and a
+   * fractionally smaller size to keep row heights identical between locales.
+   * Toggling the language must not shift vertical rhythm.
+   */
+  :root {
+    --text-scale: 1;
+    --leading-normalised: 1.5;
+    --leading-tight-normalised: 1.25;
+  }
+  [dir="rtl"] {
+    --text-scale: 0.97;
+    --leading-normalised: 1.7;
+    --leading-tight-normalised: 1.4;
+  }
+
   * {
     border-color: var(--color-border);
   }
   html {
     font-family: var(--font-sans);
+    font-size: calc(100% * var(--text-scale));
   }
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-feature-settings: "kern", "liga";
+    line-height: var(--leading-normalised);
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    line-height: var(--leading-tight-normalised);
   }
   [dir="rtl"] {
     font-family: "Cairo", "Tajawal", system-ui, sans-serif;
   }
+  /* Long numeric/Latin cells stay LTR inside an RTL page. */
+  [dir="rtl"] .force-ltr {
+    direction: ltr;
+    text-align: start;
+    unicode-bidi: embed;
+  }
 }
+
