@@ -243,7 +243,7 @@ function ProctoringPage() {
                           <Badge variant="secondary">{t("proctoring.voided")}</Badge>
                         )}
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className="text-end">
                         <Button
                           variant="ghost"
                           size="sm"

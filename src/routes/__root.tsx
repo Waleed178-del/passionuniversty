@@ -18,7 +18,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { getRequestLocale } from "@/lib/locale.functions";
 import { DEFAULT_LOCALE, isRtl } from "@/i18n/config";
 
-
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -142,7 +141,6 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
-
 function AuthStateSync() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
@@ -164,7 +162,6 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <I18nProvider initialLocale={locale}>
-
         <AuthProvider>
           <AuthStateSync />
           <Outlet />

@@ -4,13 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useDirection } from "@/hooks/useDirection";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import {
-  CalendarDays,
-  Clock,
-  FileText,
-  GraduationCap,
-  Flag,
-} from "lucide-react";
+import { CalendarDays, Clock, FileText, GraduationCap, Flag } from "lucide-react";
 import { getCalendar } from "@/lib/calendar.functions";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Badge } from "@/components/ui/badge";
