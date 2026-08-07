@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+import { useDirection } from "@/hooks/useDirection";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeft } from "lucide-react";
+
 import { PageHeader } from "@/components/common/PageHeader";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 import { EmptyState } from "@/components/common/EmptyState";
@@ -46,6 +47,7 @@ function Stat({ label, value }: { label: string; value: React.ReactNode }) {
 function StudentDetail() {
   const { studentId } = Route.useParams();
   const { t } = useTranslation();
+  const { BackIcon } = useDirection();
   const pick = useLocaleName();
   const fetchRecord = useServerFn(getStudentRecord);
 
@@ -98,7 +100,7 @@ function StudentDetail() {
         actions={
           <Button asChild size="sm" variant="outline">
             <Link to="/students">
-              <ArrowLeft className="me-1 h-4 w-4" />
+              <BackIcon className="me-1 h-4 w-4" />
               {t("common.back")}
             </Link>
           </Button>

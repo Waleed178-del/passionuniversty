@@ -49,6 +49,7 @@ export default tseslint.config(
             "Route Supabase writes through auditedMutation/useAuditedMutation (src/lib/audited-mutation.ts) so they are recorded in audit_log.",
         },
       ],
+
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
       "@typescript-eslint/no-unused-vars": "off",
     },
@@ -101,6 +102,31 @@ export default tseslint.config(
       "src/lib/grade-release.server.ts",
     ],
     rules: { "@typescript-eslint/no-explicit-any": "warn" },
+  },
+  {
+    // RTL safety: physical direction utilities do not mirror, so Arabic layouts
+    // break silently. Application code must use logical properties
+    // (ms-/me-/ps-/pe-/start-/end-/text-start/text-end). shadcn primitives in
+    // src/components/ui are vendored upstream and exempt.
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/components/ui/**"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "JSXAttribute[name.name='className'] Literal[value=/(^|[\\s:\\[])(ml|mr|pl|pr)-[a-z0-9.[]|(^|[\\s:\\[])(left|right)-[a-z0-9.[]|(^|[\\s:])text-(left|right)(\\s|$)/]",
+          message:
+            "Use logical Tailwind properties (ms-/me-/ps-/pe-/start-/end-/text-start/text-end) so the layout mirrors in RTL.",
+        },
+        {
+          selector:
+            "JSXAttribute[name.name='className'] TemplateElement[value.raw=/(^|[\\s:\\[])(ml|mr|pl|pr)-[a-z0-9.[]|(^|[\\s:\\[])(left|right)-[a-z0-9.[]|(^|[\\s:])text-(left|right)(\\s|$)/]",
+          message:
+            "Use logical Tailwind properties (ms-/me-/ps-/pe-/start-/end-/text-start/text-end) so the layout mirrors in RTL.",
+        },
+      ],
+    },
   },
   eslintPluginPrettier,
 );

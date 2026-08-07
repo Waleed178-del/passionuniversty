@@ -15,6 +15,8 @@ import { I18nProvider } from "@/contexts/I18nProvider";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { getRequestLocale } from "@/lib/locale.functions";
+import { DEFAULT_LOCALE, isRtl } from "@/i18n/config";
 
 function NotFoundComponent() {
   return (
@@ -77,6 +79,14 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  loader: async () => {
+    try {
+      return await getRequestLocale();
+    } catch {
+      return { locale: DEFAULT_LOCALE as string };
+    }
+  },
+
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -115,8 +125,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  // Direction is resolved from the request cookie so the very first painted
+  // frame is already RTL/LTR correct — no post-hydration layout flip.
+  const locale = Route.useLoaderData()?.locale ?? DEFAULT_LOCALE;
   return (
-    <html lang="ar" dir="rtl">
+    <html lang={locale} dir={isRtl(locale) ? "rtl" : "ltr"}>
       <head>
         <HeadContent />
       </head>
@@ -144,10 +157,11 @@ function AuthStateSync() {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const locale = Route.useLoaderData()?.locale ?? DEFAULT_LOCALE;
 
   return (
     <QueryClientProvider client={queryClient}>
-      <I18nProvider>
+      <I18nProvider initialLocale={locale}>
         <AuthProvider>
           <AuthStateSync />
           <Outlet />

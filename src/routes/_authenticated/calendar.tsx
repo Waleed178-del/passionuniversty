@@ -1,17 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useDirection } from "@/hooks/useDirection";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import {
-  CalendarDays,
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  FileText,
-  GraduationCap,
-  Flag,
-} from "lucide-react";
+import { CalendarDays, Clock, FileText, GraduationCap, Flag } from "lucide-react";
 import { getCalendar } from "@/lib/calendar.functions";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Badge } from "@/components/ui/badge";
@@ -58,6 +51,7 @@ function ymd(d: Date) {
 
 function CalendarPage() {
   const { t, i18n } = useTranslation();
+  const { PrevIcon, NextIcon } = useDirection();
   const isAr = i18n.language.startsWith("ar");
   const [cursor, setCursor] = useState(() => {
     const d = new Date();
@@ -129,7 +123,7 @@ function CalendarPage() {
               aria-label={t("calendar.prevMonth")}
               onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1))}
             >
-              <ChevronLeft className="h-4 w-4" />
+              <PrevIcon className="h-4 w-4" />
             </Button>
             <span className="min-w-40 text-center text-sm font-medium">{monthLabel}</span>
             <Button
@@ -138,7 +132,7 @@ function CalendarPage() {
               aria-label={t("calendar.nextMonth")}
               onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1))}
             >
-              <ChevronRight className="h-4 w-4" />
+              <NextIcon className="h-4 w-4" />
             </Button>
             <Button
               size="sm"
