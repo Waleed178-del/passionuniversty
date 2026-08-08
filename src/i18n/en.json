@@ -536,7 +536,60 @@
     "pageType": {
       "page": "Page",
       "news": "News"
-    }
+    },
+    "blocks": {
+      "title": "Content blocks",
+      "add": "Add block",
+      "addItem": "Add item",
+      "save": "Save blocks",
+      "saved": "Blocks saved",
+      "empty": "No blocks yet. Add one to build the page.",
+      "incomplete": "Some blocks are incomplete",
+      "media": "Image",
+      "pickMedia": "Choose an image",
+      "noMedia": "No image",
+      "upload": "Upload image",
+      "uploaded": "Image added to the library",
+      "altRequired": "Arabic and English alt text are required before uploading",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "type": {
+        "hero": "Hero",
+        "rich_text": "Rich text",
+        "image": "Image",
+        "list": "List",
+        "cta": "Call to action"
+      },
+      "layout": {
+        "full": "Full width",
+        "inline": "Inline"
+      },
+      "field": {
+        "eyebrowAr": "Eyebrow (Arabic)",
+        "eyebrowEn": "Eyebrow (English)",
+        "subtitleAr": "Subtitle (Arabic)",
+        "subtitleEn": "Subtitle (English)",
+        "headingAr": "Heading (Arabic)",
+        "headingEn": "Heading (English)",
+        "itemAr": "Item (Arabic)",
+        "itemEn": "Item (English)",
+        "labelAr": "Button label (Arabic)",
+        "labelEn": "Button label (English)",
+        "href": "Link",
+        "layout": "Layout",
+        "altAr": "Alt text (Arabic)",
+        "altEn": "Alt text (English)"
+      },
+      "error": {
+        "generic": "Could not save the blocks",
+        "media_not_found": "A referenced image no longer exists",
+        "media_missing_alt": "A referenced image is missing Arabic or English alt text",
+        "forbidden": "You do not have permission to edit content",
+        "invalid_input": "Some blocks are incomplete"
+      }
+    },
+    "tabDetails": "Details",
+    "tabBlocks": "Blocks"
   },
   "notifications": {
     "title": "Notifications",
