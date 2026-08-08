@@ -67,6 +67,8 @@ type Page = {
   is_published: boolean;
   sort_order: number;
   updated_at: string;
+  blocks: unknown;
+
 };
 
 function CmsPage() {
