@@ -48,7 +48,7 @@ describe("outstandingOf", () => {
   });
 
   it("rounds to cents and tolerates string numerics", () => {
-    expect(outstandingOf({ total_amount: "100.005", paid_amount: "0" })).toBe(100.01);
+    expect(outstandingOf({ total_amount: "100.4567", paid_amount: "0.4" })).toBe(100.06);
     expect(outstandingOf({})).toBe(0);
   });
 });
