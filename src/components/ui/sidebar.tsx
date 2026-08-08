@@ -187,6 +187,8 @@ const Sidebar = React.forwardRef<
     }
 
     if (isMobile) {
+      const rtl = typeof document !== "undefined" && document.documentElement.dir === "rtl";
+      const physicalSide = rtl ? (side === "left" ? "right" : "left") : side;
       return (
         <Sheet open={openMobile} onOpenChange={setOpenMobile} {...props}>
           <SheetContent
@@ -198,7 +200,7 @@ const Sidebar = React.forwardRef<
                 "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
               } as React.CSSProperties
             }
-            side={side}
+            side={physicalSide}
           >
             <SheetHeader className="sr-only">
               <SheetTitle>Sidebar</SheetTitle>
@@ -278,7 +280,7 @@ const SidebarTrigger = React.forwardRef<
       }}
       {...props}
     >
-      <PanelLeft />
+      <PanelLeft className="rtl:rotate-180" />
       <span className="sr-only">Toggle Sidebar</span>
     </Button>
   );
