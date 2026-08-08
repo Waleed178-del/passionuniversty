@@ -1715,5 +1715,43 @@
       "print": "Print attempt",
       "other": "Other"
     }
+  },
+  "dcr": {
+    "queue": "Data change requests",
+    "myRequests": "My data change requests",
+    "request": "Request change",
+    "requestTitle": "Request a data change",
+    "requestHint": "Legal names and email are official records. Student affairs must approve any change.",
+    "lockedHint": "Legal names and email can only be changed through an approved request.",
+    "currentValue": "Current value",
+    "requestedValue": "Requested value",
+    "reason": "Reason",
+    "submit": "Submit request",
+    "submitted": "Request submitted for review",
+    "cancel": "Withdraw",
+    "cancelled": "Request withdrawn",
+    "approve": "Approve",
+    "reject": "Reject",
+    "decided": "Decision recorded",
+    "notePlaceholder": "Review note (optional)",
+    "none": "No requests",
+    "field": {
+      "full_name_ar": "Full name (Arabic)",
+      "full_name_en": "Full name (English)",
+      "email": "Email"
+    },
+    "status": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "cancelled": "Withdrawn"
+    },
+    "error": {
+      "generic": "Could not complete the request",
+      "already_pending": "You already have a pending request for this field",
+      "no_change": "The requested value matches the current one",
+      "forbidden": "You are not allowed to decide this request",
+      "already_decided": "This request was already decided"
+    }
   }
 }

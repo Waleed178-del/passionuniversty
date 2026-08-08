@@ -873,6 +873,51 @@ export type Database = {
           },
         ]
       }
+      data_change_requests: {
+        Row: {
+          created_at: string
+          current_value: string | null
+          decided_at: string | null
+          field: Database["public"]["Enums"]["profile_change_field"]
+          id: string
+          reason: string | null
+          requested_value: string
+          review_note: string | null
+          reviewed_by: string | null
+          status: Database["public"]["Enums"]["data_change_status"]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          current_value?: string | null
+          decided_at?: string | null
+          field: Database["public"]["Enums"]["profile_change_field"]
+          id?: string
+          reason?: string | null
+          requested_value: string
+          review_note?: string | null
+          reviewed_by?: string | null
+          status?: Database["public"]["Enums"]["data_change_status"]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          current_value?: string | null
+          decided_at?: string | null
+          field?: Database["public"]["Enums"]["profile_change_field"]
+          id?: string
+          reason?: string | null
+          requested_value?: string
+          review_note?: string | null
+          reviewed_by?: string | null
+          status?: Database["public"]["Enums"]["data_change_status"]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       email_outbox: {
         Row: {
           created_at: string
@@ -3267,6 +3312,29 @@ export type Database = {
       }
     }
     Functions: {
+      decide_profile_change: {
+        Args: { _approve: boolean; _note?: string; _request_id: string }
+        Returns: {
+          created_at: string
+          current_value: string | null
+          decided_at: string | null
+          field: Database["public"]["Enums"]["profile_change_field"]
+          id: string
+          reason: string | null
+          requested_value: string
+          review_note: string | null
+          reviewed_by: string | null
+          status: Database["public"]["Enums"]["data_change_status"]
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "data_change_requests"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       grade_points_for_letter: { Args: { _letter: string }; Returns: number }
       student_credits_earned: { Args: { _student_id: string }; Returns: number }
       unmet_prerequisites: {
@@ -3292,9 +3360,13 @@ export type Database = {
         | "registrar"
         | "department_head"
         | "dean"
+        | "student_affairs"
+        | "exam_board"
+        | "finance_staff"
       attendance_status: "present" | "absent" | "late" | "excused"
       cms_page_type: "page" | "news"
       content_type: "text" | "file" | "video" | "mixed"
+      data_change_status: "pending" | "approved" | "rejected" | "cancelled"
       email_status: "queued" | "sent" | "failed" | "skipped"
       fee_category:
         | "tuition"
@@ -3340,6 +3412,7 @@ export type Database = {
         | "refunded"
         | "cancelled"
       prerequisite_logic: "all" | "any"
+      profile_change_field: "full_name_ar" | "full_name_en" | "email"
       question_difficulty: "easy" | "medium" | "hard"
       question_type:
         | "mcq_single"
@@ -3519,10 +3592,14 @@ export const Constants = {
         "registrar",
         "department_head",
         "dean",
+        "student_affairs",
+        "exam_board",
+        "finance_staff",
       ],
       attendance_status: ["present", "absent", "late", "excused"],
       cms_page_type: ["page", "news"],
       content_type: ["text", "file", "video", "mixed"],
+      data_change_status: ["pending", "approved", "rejected", "cancelled"],
       email_status: ["queued", "sent", "failed", "skipped"],
       fee_category: [
         "tuition",
@@ -3573,6 +3650,7 @@ export const Constants = {
         "cancelled",
       ],
       prerequisite_logic: ["all", "any"],
+      profile_change_field: ["full_name_ar", "full_name_en", "email"],
       question_difficulty: ["easy", "medium", "hard"],
       question_type: [
         "mcq_single",
