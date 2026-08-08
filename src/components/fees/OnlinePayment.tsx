@@ -146,8 +146,7 @@ export function PaymentAttempts({ invoiceId }: { invoiceId: string }) {
   };
 
   const cancel = useMutation({
-    mutationFn: (attemptId: string) =>
-      cancelCheckout({ data: { attemptId } }) as Promise<unknown>,
+    mutationFn: (attemptId: string) => cancelCheckout({ data: { attemptId } }) as Promise<unknown>,
     onSuccess: () => {
       toast.success(t("pay.cancelled"));
       invalidate();

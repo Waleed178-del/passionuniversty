@@ -49,10 +49,7 @@ export function attemptStatusVariant(
 }
 
 /** A pending attempt is only reusable while it has not timed out. */
-export function isReusable(attempt: {
-  status: string;
-  expires_at?: string | null;
-}): boolean {
+export function isReusable(attempt: { status: string; expires_at?: string | null }): boolean {
   if (attempt.status !== "pending") return false;
   if (!attempt.expires_at) return true;
   return new Date(attempt.expires_at).getTime() > Date.now();
