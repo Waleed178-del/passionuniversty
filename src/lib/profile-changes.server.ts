@@ -117,7 +117,7 @@ export async function decideRequest(ctx: Ctx, input: DecideChangeRequestValue) {
   const { data, error } = await ctx.supabase.rpc("decide_profile_change", {
     _request_id: input.requestId,
     _approve: input.approve,
-    _note: input.note || null,
+    _note: input.note || undefined,
   });
   if (error) {
     if (error.message.includes("forbidden")) throw new Error("forbidden");
