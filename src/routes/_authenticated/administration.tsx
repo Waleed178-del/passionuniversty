@@ -19,6 +19,9 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PROFILE_REVIEWER_ROLES } from "@/lib/roles";
+import { ProfileChangeReview } from "@/components/admin/ProfileChangeReview";
+
 import {
   Table,
   TableBody,
