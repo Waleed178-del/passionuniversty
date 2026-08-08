@@ -88,13 +88,13 @@ function ProfileCard() {
     setAvatar(profile.avatar_url ?? "");
   }, [profile]);
 
+  // Legal names and email are locked by the database: they only change through
+  // an approved data-change request, so this form saves contact fields only.
   const save = useMutation({
     mutationFn: async () => {
       const { error } = await supabase
         .from("profiles")
         .update({
-          full_name_ar: nameAr || null,
-          full_name_en: nameEn || null,
           phone: phone || null,
           avatar_url: avatar || null,
         })
@@ -112,50 +112,68 @@ function ProfileCard() {
   // MfaSettingsCard against Supabase Auth, and the flag is mirrored server-side.
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t("settings.profile")}</CardTitle>
-      </CardHeader>
-      <CardContent className="grid max-w-2xl gap-4">
-        <div>
-          <Label>{t("common.email")}</Label>
-          <Input value={user?.email ?? ""} disabled />
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid gap-4">
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("settings.profile")}</CardTitle>
+        </CardHeader>
+        <CardContent className="grid max-w-2xl gap-4">
+          <p className="text-sm text-muted-foreground">{t("dcr.lockedHint")}</p>
           <div>
-            <Label>{t("settings.nameAr")}</Label>
-            <Input value={nameAr} onChange={(e) => setNameAr(e.target.value)} />
+            <Label>{t("common.email")}</Label>
+            <Input value={profile?.email ?? user?.email ?? ""} disabled />
+            <RequestFieldChangeDialog
+              field="email"
+              currentValue={profile?.email ?? user?.email ?? ""}
+            />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <Label>{t("settings.nameAr")}</Label>
+              <Input value={nameAr} disabled />
+              <RequestFieldChangeDialog field="full_name_ar" currentValue={nameAr} />
+            </div>
+            <div>
+              <Label>{t("settings.nameEn")}</Label>
+              <Input value={nameEn} disabled />
+              <RequestFieldChangeDialog field="full_name_en" currentValue={nameEn} />
+            </div>
           </div>
           <div>
-            <Label>{t("settings.nameEn")}</Label>
-            <Input value={nameEn} onChange={(e) => setNameEn(e.target.value)} />
+            <Label>{t("settings.phone")}</Label>
+            <Input value={phone} onChange={(e) => setPhone(e.target.value)} />
           </div>
-        </div>
-        <div>
-          <Label>{t("settings.phone")}</Label>
-          <Input value={phone} onChange={(e) => setPhone(e.target.value)} />
-        </div>
-        <div>
-          <Label>{t("settings.avatar")}</Label>
-          <FileUpload
-            bucket={AVATAR_BUCKET}
-            folder={`${user?.id}`}
-            value={avatar}
-            onChange={setAvatar}
-            accept="image/*"
-          />
-        </div>
-        <MfaSettingsCard />
+          <div>
+            <Label>{t("settings.avatar")}</Label>
+            <FileUpload
+              bucket={AVATAR_BUCKET}
+              folder={`${user?.id}`}
+              value={avatar}
+              onChange={setAvatar}
+              accept="image/*"
+            />
+          </div>
+          <MfaSettingsCard />
 
-        <div>
-          <Button onClick={() => save.mutate()} disabled={save.isPending}>
-            {t("common.save")}
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
+          <div>
+            <Button onClick={() => save.mutate()} disabled={save.isPending}>
+              {t("common.save")}
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("dcr.myRequests")}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <MyChangeRequests />
+        </CardContent>
+      </Card>
+    </div>
   );
 }
+
 
 function PreferencesCard() {
   const { t } = useTranslation();
