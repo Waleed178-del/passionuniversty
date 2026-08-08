@@ -368,6 +368,15 @@ function PageDialog({ page, onDone }: { page: Page | null; onDone: () => void })
           </label>
         </div>
       </form>
+        </TabsContent>
+        <TabsContent value="blocks" className="mt-4">
+          {page ? (
+            <BlockEditor pageId={page.id} value={page.blocks} />
+          ) : (
+            <p className="text-sm text-muted-foreground">{t("cms.blocks.empty")}</p>
+          )}
+        </TabsContent>
+      </Tabs>
       <DialogFooter>
         <Button type="submit" form="cms-page-form" disabled={save.isPending}>
           {t("common.save")}
