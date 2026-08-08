@@ -61,6 +61,7 @@ export function useCmsPage(slug: string) {
         ? page.excerpt_ar || page.excerpt_en
         : page.excerpt_en || page.excerpt_ar
       : null,
+    blocks: page?.blocks ?? null,
   };
 }
 
