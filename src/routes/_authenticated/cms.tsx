@@ -44,6 +44,8 @@ import {
 import { toast } from "sonner";
 import { Plus, Trash2, Pencil } from "lucide-react";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { BlockEditor } from "@/components/cms/BlockEditor";
 
 export const Route = createFileRoute("/_authenticated/cms")({
   errorComponent: RouteError,
