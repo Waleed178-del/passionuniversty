@@ -35,7 +35,6 @@ async function assertGradesAttempt(userId: string, attemptId: string) {
   await assertGradesCourse(userId, await courseIdForAttempt(attemptId));
 }
 
-
 async function assertRegistrar(context: { supabase: any; userId: string }) {
   const roles = await rolesOf(context);
   if (!["staff", "super_admin"].some((r) => roles.includes(r))) {
@@ -183,9 +182,7 @@ export const releaseAssessmentGrades = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }) => {
     {
-      const { courseIdForExam, courseIdForAssignment } = await import(
-        "@/lib/course-access.server"
-      );
+      const { courseIdForExam, courseIdForAssignment } = await import("@/lib/course-access.server");
       const courseId =
         data.kind === "exam"
           ? await courseIdForExam(data.id)

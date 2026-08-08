@@ -25,7 +25,6 @@ import {
   RequestFieldChangeDialog,
 } from "@/components/profile/ProfileChangeRequests";
 
-
 export const Route = createFileRoute("/_authenticated/settings")({
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
@@ -178,7 +177,6 @@ function ProfileCard() {
     </div>
   );
 }
-
 
 function PreferencesCard() {
   const { t } = useTranslation();

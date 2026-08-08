@@ -115,7 +115,13 @@ export function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
-function wrap(locale: EmailLocale, heading: string, paragraphs: string[], link?: string, cta?: string) {
+function wrap(
+  locale: EmailLocale,
+  heading: string,
+  paragraphs: string[],
+  link?: string,
+  cta?: string,
+) {
   const dir = locale === "ar" ? "rtl" : "ltr";
   const brand = locale === "ar" ? BRAND_AR : BRAND;
   const body = paragraphs

@@ -44,7 +44,6 @@ import { usePagination, paginationMeta } from "@/hooks/usePagination";
 import { Pagination } from "@/components/common/Pagination";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
-
 export const Route = createFileRoute("/_authenticated/admissions")({
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
@@ -281,7 +280,6 @@ function StaffReview() {
   const data = pageData?.rows ?? [];
   const meta = paginationMeta(page, limit, pageData?.total ?? 0);
 
-
   const decideFn = useServerFn(decideAdmission);
   const [decideFor, setDecideFor] = useState<(Admission & { students: Student }) | null>(null);
   const [decision, setDecision] = useState<"admit" | "reject" | "conditional">("admit");
@@ -331,7 +329,6 @@ function StaffReview() {
               reset();
             }}
           >
-
             <SelectTrigger className="w-48">
               <SelectValue />
             </SelectTrigger>
@@ -423,7 +420,6 @@ function StaffReview() {
           isFetching={isFetching}
         />
       </div>
-
 
       <InterviewAdmin />
 

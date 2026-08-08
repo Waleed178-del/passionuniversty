@@ -217,7 +217,10 @@ function RequirementsPanel() {
             </div>
           ) : requirements.length === 0 ? (
             <div className="p-4">
-              <EmptyState title={t("curric.noRequirements")} description={t("curric.noRequirementsBody")} />
+              <EmptyState
+                title={t("curric.noRequirements")}
+                description={t("curric.noRequirementsBody")}
+              />
             </div>
           ) : (
             <Table>
@@ -242,9 +245,7 @@ function RequirementsPanel() {
                     </TableCell>
                     <TableCell>{r.creditsTowardDegree || r.course?.credits || 0}</TableCell>
                     <TableCell>{r.recommendedTermNumber ?? "—"}</TableCell>
-                    <TableCell>
-                      {r.isRequired ? t("common.yes") : t("common.no")}
-                    </TableCell>
+                    <TableCell>{r.isRequired ? t("common.yes") : t("common.no")}</TableCell>
                     <TableCell className="text-end">
                       <div className="flex justify-end gap-1">
                         <RequirementDialog programId={programId} existing={r} />
@@ -269,13 +270,7 @@ function RequirementsPanel() {
   );
 }
 
-function RequirementDialog({
-  programId,
-  existing,
-}: {
-  programId: string;
-  existing?: any;
-}) {
+function RequirementDialog({ programId, existing }: { programId: string; existing?: any }) {
   const { t } = useTranslation();
   const pick = useLocaleName();
   const qc = useQueryClient();
@@ -371,19 +366,11 @@ function RequirementDialog({
             </div>
             <div>
               <Label>{t("curric.recommendedTerm")}</Label>
-              <Input
-                type="number"
-                min={1}
-                value={term}
-                onChange={(e) => setTerm(e.target.value)}
-              />
+              <Input type="number" min={1} value={term} onChange={(e) => setTerm(e.target.value)} />
             </div>
           </div>
           <label className="flex items-center gap-2 text-sm">
-            <Checkbox
-              checked={isRequired}
-              onCheckedChange={(v) => setIsRequired(v === true)}
-            />
+            <Checkbox checked={isRequired} onCheckedChange={(v) => setIsRequired(v === true)} />
             {t("curric.required")}
           </label>
         </div>
@@ -805,14 +792,15 @@ export function DegreeAuditView({ studentId }: { studentId?: string } = {}) {
       </Card>
 
       {categories.length === 0 ? (
-        <EmptyState title={t("curric.noRequirements")} description={t("curric.noRequirementsBody")} />
+        <EmptyState
+          title={t("curric.noRequirements")}
+          description={t("curric.noRequirementsBody")}
+        />
       ) : (
         categories.map((cat) => (
           <Card key={cat.category}>
             <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle className="text-base">
-                {t(`curric.categories.${cat.category}`)}
-              </CardTitle>
+              <CardTitle className="text-base">{t(`curric.categories.${cat.category}`)}</CardTitle>
               <Badge variant="secondary">
                 {cat.creditsEarned}/{cat.creditsRequired}
               </Badge>
@@ -836,9 +824,7 @@ export function DegreeAuditView({ studentId }: { studentId?: string } = {}) {
                       <TableCell>
                         <StatusChip status={row.status} />
                       </TableCell>
-                      <TableCell>
-                        {row.gradeCode ?? row.gradeLetter ?? "—"}
-                      </TableCell>
+                      <TableCell>{row.gradeCode ?? row.gradeLetter ?? "—"}</TableCell>
                       <TableCell>
                         {row.creditsEarned}/{row.creditsRequired}
                       </TableCell>

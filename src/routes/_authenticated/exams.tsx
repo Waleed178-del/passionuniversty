@@ -210,7 +210,6 @@ function QuestionBankTab({ courseId }: { courseId: string }) {
   const questions = bankPage?.rows ?? [];
   const bankMeta = paginationMeta(page, limit, bankPage?.total ?? 0);
 
-
   const create = useMutation({
     mutationFn: async (row: Omit<Question, "id">) => {
       const { error } = await db("question_bank").insert({
@@ -240,7 +239,6 @@ function QuestionBankTab({ courseId }: { courseId: string }) {
     },
     onError: (e: Error) => toast.error(e.message),
   });
-
 
   return (
     <div className="space-y-3">
@@ -303,7 +301,6 @@ function QuestionBankTab({ courseId }: { courseId: string }) {
           />
         </>
       )}
-
     </div>
   );
 }
@@ -467,7 +464,6 @@ function ExamsTab({
   const exams = examPage?.rows ?? [];
   const examsMeta = paginationMeta(page, limit, examPage?.total ?? 0);
 
-
   const { data: terms = [] } = useQuery({
     queryKey: ["academic-terms"],
     enabled: canManage,
@@ -558,7 +554,6 @@ function ExamsTab({
           />
         </>
       )}
-
     </div>
   );
 }
@@ -996,7 +991,6 @@ function ManageExamQuestions({ exam }: { exam: Exam }) {
       return data as Question[];
     },
   });
-
 
   const attachedIds = new Set(attached.map((a) => a.question_id));
 

@@ -499,4 +499,3 @@ function EnrollDialog({ courseId, termId }: { courseId: string; termId: string }
     </Dialog>
   );
 }
-

@@ -60,10 +60,7 @@ export const createClassSession = createServerFn({ method: "POST" })
   .handler(async ({ data, context }): Promise<any> => {
     const mod = await import("@/lib/attendance.server");
     try {
-      return await mod.createSession(
-        { supabase: context.supabase, userId: context.userId },
-        data,
-      );
+      return await mod.createSession({ supabase: context.supabase, userId: context.userId }, data);
     } catch (error) {
       mapError(error);
     }

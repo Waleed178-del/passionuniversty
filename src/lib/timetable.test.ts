@@ -47,20 +47,25 @@ describe("time parsing", () => {
   it("normalizes display time", () => {
     expect(formatTime("9:05:00")).toBe("09:05");
     expect(formatTime("not a time")).toBe("not a time");
-
   });
 });
 
 describe("meetingsCollide", () => {
   it("treats an end time as freeing the slot", () => {
     expect(
-      meetingsCollide(meeting({ startTime: "09:00", endTime: "10:00" }), meeting({ startTime: "10:00", endTime: "11:00" })),
+      meetingsCollide(
+        meeting({ startTime: "09:00", endTime: "10:00" }),
+        meeting({ startTime: "10:00", endTime: "11:00" }),
+      ),
     ).toBe(false);
   });
 
   it("collides on partial overlap of the same weekday", () => {
     expect(
-      meetingsCollide(meeting({ startTime: "09:00", endTime: "10:00" }), meeting({ startTime: "09:30", endTime: "11:00" })),
+      meetingsCollide(
+        meeting({ startTime: "09:00", endTime: "10:00" }),
+        meeting({ startTime: "09:30", endTime: "11:00" }),
+      ),
     ).toBe(true);
   });
 

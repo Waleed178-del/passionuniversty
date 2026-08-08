@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  ABSENCE_THRESHOLD,
-  computeAttendanceStats,
-} from "@/lib/attendance-calc";
+import { ABSENCE_THRESHOLD, computeAttendanceStats } from "@/lib/attendance-calc";
 
 describe("computeAttendanceStats", () => {
   it("returns a neutral result with no records", () => {

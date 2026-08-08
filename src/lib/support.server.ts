@@ -28,7 +28,12 @@ const TICKET_ROW =
   "id,requester_id,category,priority,subject,status,assigned_to,last_activity_at,created_at";
 const MESSAGE_ROW = "id,ticket_id,author_id,body,internal_note,attachment_path,created_at";
 
-type Person = { id: string; full_name_ar: string | null; full_name_en: string | null; email: string | null };
+type Person = {
+  id: string;
+  full_name_ar: string | null;
+  full_name_en: string | null;
+  email: string | null;
+};
 
 async function rolesOf(ctx: Ctx): Promise<string[]> {
   const { data } = await ctx.supabase.from("user_roles").select("role").eq("user_id", ctx.userId);
@@ -108,7 +113,10 @@ export async function listTickets(ctx: Ctx, input: ListTicketsValue) {
 
   const rows = data ?? [];
   const people = agent
-    ? await peopleById(ctx, rows.flatMap((r) => [r.requester_id, r.assigned_to ?? ""]))
+    ? await peopleById(
+        ctx,
+        rows.flatMap((r) => [r.requester_id, r.assigned_to ?? ""]),
+      )
     : new Map<string, Person>();
 
   return {

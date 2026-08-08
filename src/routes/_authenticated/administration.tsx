@@ -92,7 +92,6 @@ function AdministrationPage() {
   );
 }
 
-
 function UsersTab() {
   const { t } = useTranslation();
   const qc = useQueryClient();

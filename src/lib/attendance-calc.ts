@@ -9,12 +9,7 @@
 
 export type AttendanceStatus = "present" | "absent" | "late" | "excused";
 
-export const ATTENDANCE_STATUSES: AttendanceStatus[] = [
-  "present",
-  "absent",
-  "late",
-  "excused",
-];
+export const ATTENDANCE_STATUSES: AttendanceStatus[] = ["present", "absent", "late", "excused"];
 
 /** Absence rate above this share of countable sessions puts a student at risk. */
 export const ABSENCE_THRESHOLD = 0.25;

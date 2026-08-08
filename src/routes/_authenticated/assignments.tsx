@@ -38,7 +38,6 @@ import { usePagination, paginationMeta } from "@/hooks/usePagination";
 import { Pagination } from "@/components/common/Pagination";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
-
 export const Route = createFileRoute("/_authenticated/assignments")({
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
@@ -98,8 +97,6 @@ function AssignmentsPage() {
   const assignments = data?.rows ?? [];
   const meta = paginationMeta(page, limit, data?.total ?? 0);
 
-
-
   const create = useMutation({
     mutationFn: async (row: Omit<Assignment, "id" | "created_by">) => {
       const { error } = await db("assignments").insert({ ...row, created_by: user?.id ?? null });
@@ -144,7 +141,6 @@ function AssignmentsPage() {
                 reset();
               }}
             >
-
               <SelectTrigger className="w-64">
                 <SelectValue placeholder={t("lms.selectCourse")} />
               </SelectTrigger>
@@ -202,7 +198,6 @@ function AssignmentsPage() {
             isFetching={isFetching}
           />
         </div>
-
       )}
     </>
   );

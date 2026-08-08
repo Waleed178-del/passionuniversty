@@ -177,11 +177,7 @@ function IdCardsAdminPage() {
           />
           {t("idCards.includeRevoked")}
         </label>
-        <Button
-          variant="outline"
-          disabled={selected.length === 0 || bulkBusy}
-          onClick={runBulk}
-        >
+        <Button variant="outline" disabled={selected.length === 0 || bulkBusy} onClick={runBulk}>
           <Printer className="me-2 h-4 w-4" />
           {t("idCards.bulkPrint", { count: selected.length })}
         </Button>

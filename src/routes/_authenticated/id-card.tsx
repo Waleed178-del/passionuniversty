@@ -51,9 +51,7 @@ function MyIdCardPage() {
           {/* Preview mirrors the CR80 geometry of the generated PDF. */}
           <Card className="max-w-sm overflow-hidden">
             <div className="bg-primary px-4 py-3 text-primary-foreground">
-              <p className="text-[10px] font-semibold tracking-wide">
-                {t("idCard.institution")}
-              </p>
+              <p className="text-[10px] font-semibold tracking-wide">{t("idCard.institution")}</p>
             </div>
             <CardContent className="space-y-3 pt-4">
               <p className="text-lg font-semibold">
@@ -67,9 +65,7 @@ function MyIdCardPage() {
                 <dt className="text-muted-foreground">{t("idCard.issued")}</dt>
                 <dd>{new Date(card.issued_at).toLocaleDateString()}</dd>
                 <dt className="text-muted-foreground">{t("idCard.expires")}</dt>
-                <dd>
-                  {card.expires_at ? new Date(card.expires_at).toLocaleDateString() : "—"}
-                </dd>
+                <dd>{card.expires_at ? new Date(card.expires_at).toLocaleDateString() : "—"}</dd>
               </dl>
               <Badge variant="secondary">
                 <IdCard className="me-1 h-3 w-3" />

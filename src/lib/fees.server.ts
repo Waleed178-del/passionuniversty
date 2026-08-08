@@ -9,10 +9,7 @@
  * The `provider_*` columns on `payment_records` stay untouched here — they are
  * the seam an online gateway fills in later without changing any of this.
  */
-import type {
-  CreateInvoiceInputValue,
-  RecordPaymentInputValue,
-} from "@/lib/fees.schemas";
+import type { CreateInvoiceInputValue, RecordPaymentInputValue } from "@/lib/fees.schemas";
 
 type Ctx = { supabase: any; userId: string };
 
@@ -136,7 +133,11 @@ async function emailInvoiceIssued(invoiceId: string) {
   }
 }
 
-export async function setInvoiceStatus(ctx: Ctx, invoiceId: string, status: "issued" | "cancelled") {
+export async function setInvoiceStatus(
+  ctx: Ctx,
+  invoiceId: string,
+  status: "issued" | "cancelled",
+) {
   const patch: Record<string, unknown> = { status };
   if (status === "issued") patch.issued_at = new Date().toISOString();
 

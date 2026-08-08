@@ -70,6 +70,7 @@ async function assertOfficer(ctx: Ctx) {
 /** Standard PDF fonts are WinAnsi-only; drop what they cannot encode. */
 function latin(value: unknown): string {
   const s = value == null ? "" : String(value);
+  // eslint-disable-next-line no-control-regex
   return s.replace(/[^\u0009\u000A\u0020-\u00FF]/g, "").trim();
 }
 

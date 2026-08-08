@@ -189,10 +189,7 @@ function SupportPage() {
             {listQuery.isLoading ? (
               <ListSkeleton rows={4} />
             ) : rows.length === 0 ? (
-              <EmptyState
-                title={t("support.emptyTitle")}
-                description={t("support.emptyBody")}
-              />
+              <EmptyState title={t("support.emptyTitle")} description={t("support.emptyBody")} />
             ) : (
               rows.map((ticket) => (
                 <button
@@ -397,7 +394,8 @@ function NewTicketDialog({
   const [body, setBody] = useState("");
   const [category, setCategory] = useState<TicketCategory>("other");
   const [priority, setPriority] = useState<TicketPriority>("normal");
-  const key = useMemo(() => crypto.randomUUID(), [open]);
+  // A fresh key per dialog session so a double submit cannot open two tickets.
+  const key = useMemo(() => crypto.randomUUID(), []);
 
   const valid = subject.trim().length >= 4 && body.trim().length >= 4;
 

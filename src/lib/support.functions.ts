@@ -45,7 +45,10 @@ export const getSupportTicket = createServerFn({ method: "GET" })
   .handler(async ({ data, context }): Promise<Awaited<ReturnType<Mod["getTicketThread"]>>> => {
     const mod = await import("@/lib/support.server");
     try {
-      return await mod.getTicketThread({ supabase: context.supabase, userId: context.userId }, data);
+      return await mod.getTicketThread(
+        { supabase: context.supabase, userId: context.userId },
+        data,
+      );
     } catch (error) {
       mapError(error);
     }

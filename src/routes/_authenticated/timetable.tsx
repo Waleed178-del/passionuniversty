@@ -129,11 +129,7 @@ function TimetablePage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title={t("timetable.title")}
-        description={t("timetable.subtitle")}
-
-      />
+      <PageHeader title={t("timetable.title")} description={t("timetable.subtitle")} />
 
       <Card>
         <CardContent className="flex flex-wrap items-end gap-3 pt-6">
@@ -221,7 +217,9 @@ function WeekGrid({ entries, emptyLabel }: { entries: MeetingEntry[]; emptyLabel
                         {entry.course?.code ?? "—"}
                         {entry.sectionNumber ? ` · ${entry.sectionNumber}` : ""}
                       </span>
-                      <Badge variant="secondary">{t(`timetable.sessionType.${entry.sessionType}`)}</Badge>
+                      <Badge variant="secondary">
+                        {t(`timetable.sessionType.${entry.sessionType}`)}
+                      </Badge>
                     </div>
                     <p className="text-muted-foreground">
                       {entry.course ? pick(entry.course as never) : ""}
@@ -317,7 +315,11 @@ function ScheduleManager({ termId }: { termId: string }) {
         <ScheduleDialog termId={termId} rooms={rooms ?? []} onSaved={invalidate} />
       </div>
 
-      {isLoading ? <ListSkeleton /> : <WeekGrid entries={entries ?? []} emptyLabel={t("timetable.emptyGrid")} />}
+      {isLoading ? (
+        <ListSkeleton />
+      ) : (
+        <WeekGrid entries={entries ?? []} emptyLabel={t("timetable.emptyGrid")} />
+      )}
 
       {(entries ?? []).length > 0 && (
         <Card>
@@ -591,10 +593,7 @@ function ScheduleDialog({
         </div>
 
         <DialogFooter>
-          <Button
-            disabled={!offeringId || save.isPending}
-            onClick={() => save.mutate()}
-          >
+          <Button disabled={!offeringId || save.isPending} onClick={() => save.mutate()}>
             {t("common.save")}
           </Button>
         </DialogFooter>
@@ -642,10 +641,7 @@ function RoomManager({ termId }: { termId: string }) {
       {isLoading ? (
         <ListSkeleton />
       ) : (usage ?? []).length === 0 ? (
-        <EmptyState
-          title={t("timetable.noRooms")}
-          description={t("timetable.noRoomsHint")}
-        />
+        <EmptyState title={t("timetable.noRooms")} description={t("timetable.noRoomsHint")} />
       ) : (
         <Card>
           <CardHeader>
@@ -752,15 +748,27 @@ function BuildingDialog({ onSaved }: { onSaved: () => void }) {
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="building-name-ar">{t("timetable.nameAr")}</Label>
-            <Input id="building-name-ar" value={nameAr} onChange={(e) => setNameAr(e.target.value)} />
+            <Input
+              id="building-name-ar"
+              value={nameAr}
+              onChange={(e) => setNameAr(e.target.value)}
+            />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="building-name-en">{t("timetable.nameEn")}</Label>
-            <Input id="building-name-en" value={nameEn} onChange={(e) => setNameEn(e.target.value)} />
+            <Input
+              id="building-name-en"
+              value={nameEn}
+              onChange={(e) => setNameEn(e.target.value)}
+            />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="building-address">{t("timetable.address")}</Label>
-            <Input id="building-address" value={address} onChange={(e) => setAddress(e.target.value)} />
+            <Input
+              id="building-address"
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+            />
           </div>
         </div>
         <DialogFooter>
@@ -834,7 +842,11 @@ function RoomDialog({ buildings, onSaved }: { buildings: any[]; onSaved: () => v
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="room-number">{t("timetable.roomNumber")}</Label>
-            <Input id="room-number" value={roomNumber} onChange={(e) => setRoomNumber(e.target.value)} />
+            <Input
+              id="room-number"
+              value={roomNumber}
+              onChange={(e) => setRoomNumber(e.target.value)}
+            />
           </div>
           <div className="space-y-1.5">
             <Label>{t("timetable.kind")}</Label>

@@ -98,7 +98,12 @@ export async function upsertRequirement(ctx: Ctx, input: UpsertRequirementValue)
   };
 
   const query = input.id
-    ? ctx.supabase.from("program_requirements").update(payload).eq("id", input.id).select("id").single()
+    ? ctx.supabase
+        .from("program_requirements")
+        .update(payload)
+        .eq("id", input.id)
+        .select("id")
+        .single()
     : ctx.supabase.from("program_requirements").insert(payload).select("id").single();
   const { data, error } = await query;
   if (error) throw error;
@@ -181,7 +186,12 @@ export async function upsertPrereqGroup(ctx: Ctx, input: UpsertPrereqGroupValue)
     min_standing_term: input.minStandingTerm ?? null,
   };
   const query = input.id
-    ? ctx.supabase.from("prerequisite_groups").update(payload).eq("id", input.id).select("id").single()
+    ? ctx.supabase
+        .from("prerequisite_groups")
+        .update(payload)
+        .eq("id", input.id)
+        .select("id")
+        .single()
     : ctx.supabase.from("prerequisite_groups").insert(payload).select("id").single();
   const { data, error } = await query;
   if (error) throw error;
@@ -227,7 +237,13 @@ export async function deletePrereqItem(ctx: Ctx, itemId: string) {
   await requireStaff(ctx);
   const { error } = await ctx.supabase.from("prerequisite_group_items").delete().eq("id", itemId);
   if (error) throw error;
-  await writeAudit(ctx, "prerequisite_group_items.delete", "prerequisite_group_items", itemId, null);
+  await writeAudit(
+    ctx,
+    "prerequisite_group_items.delete",
+    "prerequisite_group_items",
+    itemId,
+    null,
+  );
   return { ok: true };
 }
 

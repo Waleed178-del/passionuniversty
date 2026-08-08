@@ -104,7 +104,6 @@ function LearningPage() {
     },
   });
 
-
   const create = useMutation({
     mutationFn: async (row: Omit<Content, "id">) => {
       const { error } = await db("course_content").insert({ ...row, created_by: user?.id ?? null });
@@ -130,7 +129,6 @@ function LearningPage() {
     },
     onError: (e: Error) => toast.error(e.message),
   });
-
 
   if (coursesLoading) return <div className="p-4 text-muted-foreground">{t("common.loading")}</div>;
   if (courses.length === 0)
@@ -211,7 +209,6 @@ function LearningPage() {
             isFetching={isFetching}
           />
         </div>
-
       )}
     </>
   );
