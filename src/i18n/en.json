@@ -1030,13 +1030,35 @@
     "rateLimited": "Upload limit reached. Please try again later."
   },
   "pay": {
-    "fee": "Fee",
-    "status": "Payment",
-    "pending": "Payment pending",
-    "paid": "Paid",
-    "markPaid": "Confirm payment",
-    "reference": "Reference",
-    "none": "No fee"
+    "title": "Online payments",
+    "payOnline": "Pay online",
+    "description": "You will be redirected to ShamCash to complete the payment. Retrying is safe — the same checkout is re-used.",
+    "continue": "Continue to ShamCash",
+    "started": "Checkout started",
+    "resumed": "Existing checkout resumed",
+    "resume": "Resume payment",
+    "cancelled": "Checkout cancelled",
+    "attempts": "Payment attempts",
+    "markPaid": "Mark as paid (sandbox)",
+    "simulated": "Payment settled",
+    "reconcile": "Reconcile pending",
+    "reconciled": "Pending checkouts reconciled",
+    "statuses": {
+      "pending": "Pending",
+      "succeeded": "Paid",
+      "failed": "Failed",
+      "expired": "Expired",
+      "cancelled": "Cancelled"
+    },
+    "errors": {
+      "not_found": "Invoice not found",
+      "invoice_not_payable": "This invoice cannot accept payments",
+      "exceeds_outstanding": "Amount exceeds the outstanding balance",
+      "nothing_due": "Nothing left to pay",
+      "forbidden": "You cannot pay this invoice",
+      "attempt_already_settled": "This checkout was already completed",
+      "internal_error": "Something went wrong"
+    }
   },
   "assistant": {
     "title": "PIU Assistant",

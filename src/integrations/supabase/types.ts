@@ -2155,6 +2155,98 @@ export type Database = {
         }
         Relationships: []
       }
+      payment_attempts: {
+        Row: {
+          amount: number
+          checkout_url: string | null
+          created_at: string
+          created_by: string | null
+          currency: string
+          expires_at: string
+          failure_reason: string | null
+          id: string
+          idempotency_key: string
+          invoice_id: string
+          payment_record_id: string | null
+          provider_code: string
+          provider_payload: Json
+          provider_ref: string | null
+          settled_at: string | null
+          status: Database["public"]["Enums"]["payment_attempt_status"]
+          student_id: string
+          updated_at: string
+        }
+        Insert: {
+          amount: number
+          checkout_url?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          expires_at?: string
+          failure_reason?: string | null
+          id?: string
+          idempotency_key: string
+          invoice_id: string
+          payment_record_id?: string | null
+          provider_code?: string
+          provider_payload?: Json
+          provider_ref?: string | null
+          settled_at?: string | null
+          status?: Database["public"]["Enums"]["payment_attempt_status"]
+          student_id: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          checkout_url?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          expires_at?: string
+          failure_reason?: string | null
+          id?: string
+          idempotency_key?: string
+          invoice_id?: string
+          payment_record_id?: string | null
+          provider_code?: string
+          provider_payload?: Json
+          provider_ref?: string | null
+          settled_at?: string | null
+          status?: Database["public"]["Enums"]["payment_attempt_status"]
+          student_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_attempts_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_attempts_payment_record_id_fkey"
+            columns: ["payment_record_id"]
+            isOneToOne: false
+            referencedRelation: "payment_records"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_attempts_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "content_visibility"
+            referencedColumns: ["student_id"]
+          },
+          {
+            foreignKeyName: "payment_attempts_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payment_providers: {
         Row: {
           code: string
@@ -2269,6 +2361,42 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      payment_webhook_events: {
+        Row: {
+          created_at: string
+          event_ref: string
+          id: string
+          payload: Json
+          processed_at: string | null
+          provider_code: string
+          provider_ref: string | null
+          result: string | null
+          signature_verified: boolean
+        }
+        Insert: {
+          created_at?: string
+          event_ref: string
+          id?: string
+          payload?: Json
+          processed_at?: string | null
+          provider_code?: string
+          provider_ref?: string | null
+          result?: string | null
+          signature_verified?: boolean
+        }
+        Update: {
+          created_at?: string
+          event_ref?: string
+          id?: string
+          payload?: Json
+          processed_at?: string | null
+          provider_code?: string
+          provider_ref?: string | null
+          result?: string | null
+          signature_verified?: boolean
+        }
+        Relationships: []
       }
       prerequisite_group_items: {
         Row: {
@@ -3604,6 +3732,16 @@ export type Database = {
       grade_points_for_letter: { Args: { _letter: string }; Returns: number }
       is_registry_officer: { Args: { _uid: string }; Returns: boolean }
       is_support_agent: { Args: { _uid: string }; Returns: boolean }
+      settle_payment_attempt: {
+        Args: {
+          _failure_reason?: string
+          _payload?: Json
+          _provider_code: string
+          _provider_ref: string
+          _status: string
+        }
+        Returns: Json
+      }
       student_credits_earned: { Args: { _student_id: string }; Returns: number }
       unmet_prerequisites: {
         Args: { _course_id: string; _student_id: string }
@@ -3672,6 +3810,12 @@ export type Database = {
         | "open"
         | "closed"
         | "waitlist"
+        | "cancelled"
+      payment_attempt_status:
+        | "pending"
+        | "succeeded"
+        | "failed"
+        | "expired"
         | "cancelled"
       payment_status:
         | "pending"
@@ -3917,6 +4061,13 @@ export const Constants = {
         "open",
         "closed",
         "waitlist",
+        "cancelled",
+      ],
+      payment_attempt_status: [
+        "pending",
+        "succeeded",
+        "failed",
+        "expired",
         "cancelled",
       ],
       payment_status: [
