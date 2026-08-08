@@ -41,8 +41,11 @@ const ROLES: AppRole[] = ["student", "teacher", "staff", "trainer", "company", "
 function AdministrationPage() {
   const { t } = useTranslation();
   const { hasRole } = useAuth();
+  const isAdmin = hasRole("super_admin");
+  // Student affairs reviews identity changes without full administration access.
+  const isReviewer = PROFILE_REVIEWER_ROLES.some((r) => hasRole(r));
 
-  if (!hasRole("super_admin")) {
+  if (!isAdmin && !isReviewer) {
     return (
       <>
         <PageHeader title={t("nav.administration")} />
@@ -54,29 +57,38 @@ function AdministrationPage() {
   return (
     <>
       <PageHeader title={t("nav.administration")} description={t("admin.subtitle")} />
-      <Tabs defaultValue="users" className="mt-4">
+      <Tabs defaultValue={isAdmin ? "users" : "changes"} className="mt-4">
         <TabsList>
-          <TabsTrigger value="users">{t("admin.users")}</TabsTrigger>
-          <TabsTrigger value="perms">{t("admin.permissions")}</TabsTrigger>
-          <TabsTrigger value="audit">{t("admin.audit")}</TabsTrigger>
-          <TabsTrigger value="emails">{t("admin.emails")}</TabsTrigger>
+          {isAdmin && <TabsTrigger value="users">{t("admin.users")}</TabsTrigger>}
+          {isAdmin && <TabsTrigger value="perms">{t("admin.permissions")}</TabsTrigger>}
+          {isAdmin && <TabsTrigger value="audit">{t("admin.audit")}</TabsTrigger>}
+          {isAdmin && <TabsTrigger value="emails">{t("admin.emails")}</TabsTrigger>}
+          <TabsTrigger value="changes">{t("dcr.queue")}</TabsTrigger>
         </TabsList>
-        <TabsContent value="users" className="mt-4">
-          <UsersTab />
-        </TabsContent>
-        <TabsContent value="perms" className="mt-4">
-          <PermissionsTab />
-        </TabsContent>
-        <TabsContent value="audit" className="mt-4">
-          <AuditTab />
-        </TabsContent>
-        <TabsContent value="emails" className="mt-4">
-          <EmailsTab />
+        {isAdmin && (
+          <>
+            <TabsContent value="users" className="mt-4">
+              <UsersTab />
+            </TabsContent>
+            <TabsContent value="perms" className="mt-4">
+              <PermissionsTab />
+            </TabsContent>
+            <TabsContent value="audit" className="mt-4">
+              <AuditTab />
+            </TabsContent>
+            <TabsContent value="emails" className="mt-4">
+              <EmailsTab />
+            </TabsContent>
+          </>
+        )}
+        <TabsContent value="changes" className="mt-4">
+          <ProfileChangeReview />
         </TabsContent>
       </Tabs>
     </>
   );
 }
+
 
 function UsersTab() {
   const { t } = useTranslation();
