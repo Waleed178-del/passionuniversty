@@ -33,6 +33,7 @@ import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authen
 import { Route as AuthenticatedMessagingRouteImport } from './routes/_authenticated/messaging'
 import { Route as AuthenticatedLearningRouteImport } from './routes/_authenticated/learning'
 import { Route as AuthenticatedKnowledgeBaseRouteImport } from './routes/_authenticated/knowledge-base'
+import { Route as AuthenticatedIdCardRouteImport } from './routes/_authenticated/id-card'
 import { Route as AuthenticatedGradingRouteImport } from './routes/_authenticated/grading'
 import { Route as AuthenticatedGradebookRouteImport } from './routes/_authenticated/gradebook'
 import { Route as AuthenticatedFeesRouteImport } from './routes/_authenticated/fees'
@@ -178,6 +179,11 @@ const AuthenticatedKnowledgeBaseRoute =
     path: '/knowledge-base',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedIdCardRoute = AuthenticatedIdCardRouteImport.update({
+  id: '/id-card',
+  path: '/id-card',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedGradingRoute = AuthenticatedGradingRouteImport.update({
   id: '/grading',
   path: '/grading',
@@ -331,6 +337,7 @@ export interface FileRoutesByFullPath {
   '/fees': typeof AuthenticatedFeesRoute
   '/gradebook': typeof AuthenticatedGradebookRoute
   '/grading': typeof AuthenticatedGradingRoute
+  '/id-card': typeof AuthenticatedIdCardRoute
   '/knowledge-base': typeof AuthenticatedKnowledgeBaseRoute
   '/learning': typeof AuthenticatedLearningRoute
   '/messaging': typeof AuthenticatedMessagingRoute
@@ -378,6 +385,7 @@ export interface FileRoutesByTo {
   '/fees': typeof AuthenticatedFeesRoute
   '/gradebook': typeof AuthenticatedGradebookRoute
   '/grading': typeof AuthenticatedGradingRoute
+  '/id-card': typeof AuthenticatedIdCardRoute
   '/knowledge-base': typeof AuthenticatedKnowledgeBaseRoute
   '/learning': typeof AuthenticatedLearningRoute
   '/messaging': typeof AuthenticatedMessagingRoute
@@ -427,6 +435,7 @@ export interface FileRoutesById {
   '/_authenticated/fees': typeof AuthenticatedFeesRoute
   '/_authenticated/gradebook': typeof AuthenticatedGradebookRoute
   '/_authenticated/grading': typeof AuthenticatedGradingRoute
+  '/_authenticated/id-card': typeof AuthenticatedIdCardRoute
   '/_authenticated/knowledge-base': typeof AuthenticatedKnowledgeBaseRoute
   '/_authenticated/learning': typeof AuthenticatedLearningRoute
   '/_authenticated/messaging': typeof AuthenticatedMessagingRoute
@@ -477,6 +486,7 @@ export interface FileRouteTypes {
     | '/fees'
     | '/gradebook'
     | '/grading'
+    | '/id-card'
     | '/knowledge-base'
     | '/learning'
     | '/messaging'
@@ -524,6 +534,7 @@ export interface FileRouteTypes {
     | '/fees'
     | '/gradebook'
     | '/grading'
+    | '/id-card'
     | '/knowledge-base'
     | '/learning'
     | '/messaging'
@@ -572,6 +583,7 @@ export interface FileRouteTypes {
     | '/_authenticated/fees'
     | '/_authenticated/gradebook'
     | '/_authenticated/grading'
+    | '/_authenticated/id-card'
     | '/_authenticated/knowledge-base'
     | '/_authenticated/learning'
     | '/_authenticated/messaging'
@@ -775,6 +787,13 @@ declare module '@tanstack/react-router' {
       path: '/knowledge-base'
       fullPath: '/knowledge-base'
       preLoaderRoute: typeof AuthenticatedKnowledgeBaseRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/id-card': {
+      id: '/_authenticated/id-card'
+      path: '/id-card'
+      fullPath: '/id-card'
+      preLoaderRoute: typeof AuthenticatedIdCardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/grading': {
@@ -987,6 +1006,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedFeesRoute: typeof AuthenticatedFeesRoute
   AuthenticatedGradebookRoute: typeof AuthenticatedGradebookRoute
   AuthenticatedGradingRoute: typeof AuthenticatedGradingRoute
+  AuthenticatedIdCardRoute: typeof AuthenticatedIdCardRoute
   AuthenticatedKnowledgeBaseRoute: typeof AuthenticatedKnowledgeBaseRoute
   AuthenticatedLearningRoute: typeof AuthenticatedLearningRoute
   AuthenticatedMessagingRoute: typeof AuthenticatedMessagingRoute
@@ -1022,6 +1042,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedFeesRoute: AuthenticatedFeesRoute,
   AuthenticatedGradebookRoute: AuthenticatedGradebookRoute,
   AuthenticatedGradingRoute: AuthenticatedGradingRoute,
+  AuthenticatedIdCardRoute: AuthenticatedIdCardRoute,
   AuthenticatedKnowledgeBaseRoute: AuthenticatedKnowledgeBaseRoute,
   AuthenticatedLearningRoute: AuthenticatedLearningRoute,
   AuthenticatedMessagingRoute: AuthenticatedMessagingRoute,
