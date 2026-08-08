@@ -3292,6 +3292,9 @@ export type Database = {
         | "registrar"
         | "department_head"
         | "dean"
+        | "student_affairs"
+        | "exam_board"
+        | "finance_staff"
       attendance_status: "present" | "absent" | "late" | "excused"
       cms_page_type: "page" | "news"
       content_type: "text" | "file" | "video" | "mixed"
@@ -3519,6 +3522,9 @@ export const Constants = {
         "registrar",
         "department_head",
         "dean",
+        "student_affairs",
+        "exam_board",
+        "finance_staff",
       ],
       attendance_status: ["present", "absent", "late", "excused"],
       cms_page_type: ["page", "news"],
