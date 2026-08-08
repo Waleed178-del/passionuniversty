@@ -279,10 +279,16 @@ function PageDialog({ page, onDone }: { page: Page | null; onDone: () => void })
     ) : null;
 
   return (
-    <DialogContent className="max-w-2xl">
+    <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
       <DialogHeader>
         <DialogTitle>{page ? t("sis.edit") : t("cms.new")}</DialogTitle>
       </DialogHeader>
+      <Tabs defaultValue="details">
+        <TabsList>
+          <TabsTrigger value="details">{t("cms.tabDetails")}</TabsTrigger>
+          <TabsTrigger value="blocks">{t("cms.tabBlocks")}</TabsTrigger>
+        </TabsList>
+        <TabsContent value="details" className="mt-4">
       <form
         id="cms-page-form"
         noValidate
