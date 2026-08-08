@@ -23,8 +23,7 @@ export type MediaAsset = {
 
 export const CMS_MEDIA_FOLDER = "cms";
 
-const COLUMNS =
-  "id,bucket_path,alt_ar,alt_en,caption_ar,caption_en,mime_type,bytes,created_at";
+const COLUMNS = "id,bucket_path,alt_ar,alt_en,caption_ar,caption_en,mime_type,bytes,created_at";
 
 async function signAsset(asset: MediaAsset): Promise<MediaAsset & { url: string | null }> {
   const ref = parseStorageRef(asset.bucket_path);

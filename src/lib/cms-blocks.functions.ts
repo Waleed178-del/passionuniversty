@@ -100,7 +100,11 @@ export const updateMediaAsset = createServerFn({ method: "POST" })
     const mod = await import("@/lib/cms-blocks.server");
     const { id, ...patch } = data;
     try {
-      return await mod.updateMedia({ supabase: context.supabase, userId: context.userId }, id, patch);
+      return await mod.updateMedia(
+        { supabase: context.supabase, userId: context.userId },
+        id,
+        patch,
+      );
     } catch (error) {
       mapError(error);
     }

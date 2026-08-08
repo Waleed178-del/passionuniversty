@@ -70,7 +70,6 @@ type Page = {
   sort_order: number;
   updated_at: string;
   blocks: unknown;
-
 };
 
 function CmsPage() {
@@ -291,91 +290,91 @@ function PageDialog({ page, onDone }: { page: Page | null; onDone: () => void })
           <TabsTrigger value="blocks">{t("cms.tabBlocks")}</TabsTrigger>
         </TabsList>
         <TabsContent value="details" className="mt-4">
-      <form
-        id="cms-page-form"
-        noValidate
-        onSubmit={handleSubmit((values) => save.mutate(values))}
-        className="space-y-3"
-      >
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <Label htmlFor="cms-slug">{t("cms.slug")}</Label>
-            <Input
-              id="cms-slug"
-              placeholder="about-us"
-              {...register("slug", {
-                onChange: (e) =>
-                  setValue("slug", e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-")),
-              })}
-            />
-            {err("slug")}
-          </div>
-          <div>
-            <Label>{t("cms.type")}</Label>
-            <Select
-              value={watch("type")}
-              onValueChange={(v) => setValue("type", v, { shouldValidate: true })}
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {PAGE_TYPES.map((pt) => (
-                  <SelectItem key={pt} value={pt}>
-                    {t(`cms.pageType.${pt}`)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {err("type")}
-          </div>
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <Label htmlFor="cms-title-ar">{t("cms.titleAr")}</Label>
-            <Input id="cms-title-ar" dir="rtl" {...register("title_ar")} />
-            {err("title_ar")}
-          </div>
-          <div>
-            <Label htmlFor="cms-title-en">{t("cms.titleEn")}</Label>
-            <Input id="cms-title-en" {...register("title_en")} />
-            {err("title_en")}
-          </div>
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <Label htmlFor="cms-excerpt-ar">{t("cms.excerptAr")}</Label>
-            <Textarea id="cms-excerpt-ar" dir="rtl" rows={2} {...register("excerpt_ar")} />
-            {err("excerpt_ar")}
-          </div>
-          <div>
-            <Label htmlFor="cms-excerpt-en">{t("cms.excerptEn")}</Label>
-            <Textarea id="cms-excerpt-en" rows={2} {...register("excerpt_en")} />
-            {err("excerpt_en")}
-          </div>
-        </div>
-        <div>
-          <Label htmlFor="cms-body-ar">{t("cms.bodyAr")}</Label>
-          <Textarea id="cms-body-ar" dir="rtl" rows={5} {...register("body_ar")} />
-          {err("body_ar")}
-        </div>
-        <div>
-          <Label htmlFor="cms-body-en">{t("cms.bodyEn")}</Label>
-          <Textarea id="cms-body-en" rows={5} {...register("body_en")} />
-          {err("body_en")}
-        </div>
-        <div className="flex flex-wrap items-end gap-4">
-          <div className="w-32">
-            <Label htmlFor="cms-sort">{t("cms.sortOrder")}</Label>
-            <Input id="cms-sort" type="number" min={0} max={9999} {...register("sort_order")} />
-            {err("sort_order")}
-          </div>
-          <label className="flex items-center gap-2 pb-2 text-sm">
-            <input type="checkbox" {...register("is_published")} />
-            {t("cms.published")}
-          </label>
-        </div>
-      </form>
+          <form
+            id="cms-page-form"
+            noValidate
+            onSubmit={handleSubmit((values) => save.mutate(values))}
+            className="space-y-3"
+          >
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label htmlFor="cms-slug">{t("cms.slug")}</Label>
+                <Input
+                  id="cms-slug"
+                  placeholder="about-us"
+                  {...register("slug", {
+                    onChange: (e) =>
+                      setValue("slug", e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-")),
+                  })}
+                />
+                {err("slug")}
+              </div>
+              <div>
+                <Label>{t("cms.type")}</Label>
+                <Select
+                  value={watch("type")}
+                  onValueChange={(v) => setValue("type", v, { shouldValidate: true })}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {PAGE_TYPES.map((pt) => (
+                      <SelectItem key={pt} value={pt}>
+                        {t(`cms.pageType.${pt}`)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {err("type")}
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label htmlFor="cms-title-ar">{t("cms.titleAr")}</Label>
+                <Input id="cms-title-ar" dir="rtl" {...register("title_ar")} />
+                {err("title_ar")}
+              </div>
+              <div>
+                <Label htmlFor="cms-title-en">{t("cms.titleEn")}</Label>
+                <Input id="cms-title-en" {...register("title_en")} />
+                {err("title_en")}
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label htmlFor="cms-excerpt-ar">{t("cms.excerptAr")}</Label>
+                <Textarea id="cms-excerpt-ar" dir="rtl" rows={2} {...register("excerpt_ar")} />
+                {err("excerpt_ar")}
+              </div>
+              <div>
+                <Label htmlFor="cms-excerpt-en">{t("cms.excerptEn")}</Label>
+                <Textarea id="cms-excerpt-en" rows={2} {...register("excerpt_en")} />
+                {err("excerpt_en")}
+              </div>
+            </div>
+            <div>
+              <Label htmlFor="cms-body-ar">{t("cms.bodyAr")}</Label>
+              <Textarea id="cms-body-ar" dir="rtl" rows={5} {...register("body_ar")} />
+              {err("body_ar")}
+            </div>
+            <div>
+              <Label htmlFor="cms-body-en">{t("cms.bodyEn")}</Label>
+              <Textarea id="cms-body-en" rows={5} {...register("body_en")} />
+              {err("body_en")}
+            </div>
+            <div className="flex flex-wrap items-end gap-4">
+              <div className="w-32">
+                <Label htmlFor="cms-sort">{t("cms.sortOrder")}</Label>
+                <Input id="cms-sort" type="number" min={0} max={9999} {...register("sort_order")} />
+                {err("sort_order")}
+              </div>
+              <label className="flex items-center gap-2 pb-2 text-sm">
+                <input type="checkbox" {...register("is_published")} />
+                {t("cms.published")}
+              </label>
+            </div>
+          </form>
         </TabsContent>
         <TabsContent value="blocks" className="mt-4">
           {page ? (

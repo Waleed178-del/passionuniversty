@@ -59,7 +59,8 @@ export function BlockEditor({ pageId, value }: Props) {
       toast.success(t("cms.blocks.saved"));
       void qc.invalidateQueries({ queryKey: ["cms-pages"] });
     },
-    onError: (e: Error) => toast.error(t(`cms.blocks.error.${e.message}`, t("cms.blocks.error.generic"))),
+    onError: (e: Error) =>
+      toast.error(t(`cms.blocks.error.${e.message}`, t("cms.blocks.error.generic"))),
   });
 
   const patch = (id: string, next: Partial<CmsBlock>) =>
@@ -191,7 +192,12 @@ function Pair({
     <div className="grid gap-3 md:grid-cols-2">
       <div>
         <Label>{labelAr}</Label>
-        <Field dir="rtl" value={ar} onChange={(e) => onAr(e.target.value)} rows={multiline ? 4 : undefined} />
+        <Field
+          dir="rtl"
+          value={ar}
+          onChange={(e) => onAr(e.target.value)}
+          rows={multiline ? 4 : undefined}
+        />
       </div>
       <div>
         <Label>{labelEn}</Label>
@@ -440,10 +446,7 @@ function MediaPicker({
   return (
     <div className="space-y-2 rounded-md border border-border p-3">
       <Label>{t("cms.blocks.media")}</Label>
-      <Select
-        value={value ?? "none"}
-        onValueChange={(v) => onChange(v === "none" ? null : v)}
-      >
+      <Select value={value ?? "none"} onValueChange={(v) => onChange(v === "none" ? null : v)}>
         <SelectTrigger>
           <SelectValue placeholder={t("cms.blocks.pickMedia")} />
         </SelectTrigger>

@@ -47,9 +47,9 @@ describe("cms block document", () => {
       label_en: "a",
       href: "javascript:alert(1)",
     };
-    expect(cmsBlockDocumentSchema.safeParse({ version: BLOCK_VERSION, blocks: [block] }).success).toBe(
-      false,
-    );
+    expect(
+      cmsBlockDocumentSchema.safeParse({ version: BLOCK_VERSION, blocks: [block] }).success,
+    ).toBe(false);
   });
 
   it("falls back to an empty document instead of throwing", () => {

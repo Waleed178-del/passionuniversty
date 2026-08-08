@@ -100,9 +100,7 @@ function Block({
       const asset = media[block.media_id];
       return (
         <section className="bg-white py-10">
-          <div
-            className={cn("mx-auto px-6", block.layout === "full" ? "max-w-6xl" : "max-w-3xl")}
-          >
+          <div className={cn("mx-auto px-6", block.layout === "full" ? "max-w-6xl" : "max-w-3xl")}>
             <MediaImage asset={asset} isAr={isAr} />
           </div>
         </section>
