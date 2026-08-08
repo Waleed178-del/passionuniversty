@@ -17,6 +17,7 @@ import { createHmac, timingSafeEqual } from "crypto";
 import { z } from "zod";
 
 import { isFreshTimestamp, mapGatewayStatus, signaturePayload } from "@/lib/payments";
+import { onlinePaymentsEnabled } from "@/lib/feature-flags";
 
 const CallbackBody = z.object({
   event_id: z.string().trim().min(4).max(200),
@@ -47,6 +48,12 @@ export const Route = createFileRoute("/api/public/payments/shamcash")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        // Frozen integration: answer 503 before touching the database or the
+        // secret, so probes and leftover gateway retries are cheap and quiet.
+        if (!onlinePaymentsEnabled) {
+          return json({ ok: false, error: "provider_disabled" }, 503);
+        }
+
         const secret = process.env["SHAMCASH_WEBHOOK_SECRET"];
         if (!secret) {
           console.error("[shamcash] SHAMCASH_WEBHOOK_SECRET is not configured");
