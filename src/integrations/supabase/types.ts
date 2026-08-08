@@ -436,6 +436,7 @@ export type Database = {
       }
       cms_pages: {
         Row: {
+          blocks: Json
           body_ar: string | null
           body_en: string | null
           created_at: string
@@ -457,6 +458,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          blocks?: Json
           body_ar?: string | null
           body_en?: string | null
           created_at?: string
@@ -478,6 +480,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          blocks?: Json
           body_ar?: string | null
           body_en?: string | null
           created_at?: string
@@ -1967,6 +1970,54 @@ export type Database = {
           tags?: string[] | null
           topic?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      media_assets: {
+        Row: {
+          alt_ar: string
+          alt_en: string
+          bucket_path: string
+          bytes: number | null
+          caption_ar: string | null
+          caption_en: string | null
+          created_at: string
+          height: number | null
+          id: string
+          mime_type: string | null
+          updated_at: string
+          uploaded_by: string | null
+          width: number | null
+        }
+        Insert: {
+          alt_ar: string
+          alt_en: string
+          bucket_path: string
+          bytes?: number | null
+          caption_ar?: string | null
+          caption_en?: string | null
+          created_at?: string
+          height?: number | null
+          id?: string
+          mime_type?: string | null
+          updated_at?: string
+          uploaded_by?: string | null
+          width?: number | null
+        }
+        Update: {
+          alt_ar?: string
+          alt_en?: string
+          bucket_path?: string
+          bytes?: number | null
+          caption_ar?: string | null
+          caption_en?: string | null
+          created_at?: string
+          height?: number | null
+          id?: string
+          mime_type?: string | null
+          updated_at?: string
+          uploaded_by?: string | null
+          width?: number | null
         }
         Relationships: []
       }

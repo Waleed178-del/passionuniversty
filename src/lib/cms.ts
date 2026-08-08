@@ -22,10 +22,12 @@ export type CmsPage = {
   featured_image_url: string | null;
   published_at: string | null;
   sort_order: number;
+  /** Versioned block document; validated by `@/lib/cms-blocks`. */
+  blocks: unknown;
 };
 
 const COLUMNS =
-  "id,slug,title_ar,title_en,body_ar,body_en,excerpt_ar,excerpt_en,featured_image_url,published_at,sort_order";
+  "id,slug,title_ar,title_en,body_ar,body_en,excerpt_ar,excerpt_en,featured_image_url,published_at,sort_order,blocks";
 
 /** One published page by slug (null when unpublished or absent). */
 export function useCmsPage(slug: string) {
@@ -59,6 +61,7 @@ export function useCmsPage(slug: string) {
         ? page.excerpt_ar || page.excerpt_en
         : page.excerpt_en || page.excerpt_ar
       : null,
+    blocks: page?.blocks ?? null,
   };
 }
 

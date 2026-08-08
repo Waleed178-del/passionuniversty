@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Award } from "lucide-react";
 import { PublicShell, PublicHero } from "@/components/public/PublicShell";
 import { RichText } from "@/components/common/RichText";
+import { CmsBlocks } from "@/components/cms/CmsBlocks";
 import { useCmsPage } from "@/lib/cms";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
@@ -40,6 +41,8 @@ function AccreditationsPage() {
         title={cms.title ?? t("piu.accreditations.title")}
         subtitle={cms.excerpt ?? t("piu.accreditations.sub")}
       />
+
+      <CmsBlocks value={cms.blocks} />
 
       {cms.body ? (
         <section className="bg-white py-20 text-[#0b1226] md:py-28">
