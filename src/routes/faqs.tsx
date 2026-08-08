@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { HelpCircle } from "lucide-react";
 import { PublicShell, PublicHero } from "@/components/public/PublicShell";
 import { RichText } from "@/components/common/RichText";
+import { CmsBlocks } from "@/components/cms/CmsBlocks";
 import { useCmsPage } from "@/lib/cms";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
@@ -39,6 +40,8 @@ function FaqsPage() {
         title={cms.title ?? t("piu.faqs.title")}
         subtitle={cms.excerpt ?? t("piu.faqs.sub")}
       />
+
+      <CmsBlocks value={cms.blocks} />
 
       <section className="bg-white py-20 text-[#0b1226] md:py-28">
         <div className="mx-auto max-w-4xl px-6">
