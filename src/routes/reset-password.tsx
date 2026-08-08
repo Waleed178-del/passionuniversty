@@ -78,7 +78,7 @@ function ResetPasswordPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
+    <div className="flex min-h-dvh items-center justify-center bg-background p-4">
       <div className="absolute top-4 end-4 flex gap-2">
         <LanguageToggle />
         <ThemeToggle />

@@ -10,7 +10,7 @@ import piusadLogo from "@/assets/piusad-logo.jpg.asset.json";
 export function PublicShell({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   return (
-    <div className="min-h-screen bg-[#0b1226] text-white">
+    <div className="min-h-dvh bg-[#0b1226] text-white">
       <PublicTopBar />
       {children}
       <footer className="bg-[#070d1c] py-10 text-center text-xs text-white/50">

@@ -22,7 +22,7 @@ function AuthenticatedLayout() {
 
   if (loading || !user) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background text-sm text-muted-foreground">
+      <div className="flex min-h-dvh items-center justify-center bg-background text-sm text-muted-foreground">
         …
       </div>
     );
@@ -30,11 +30,11 @@ function AuthenticatedLayout() {
 
   return (
     <SidebarProvider>
-      <div className="flex min-h-screen w-full">
+      <div className="flex min-h-dvh w-full">
         <AppSidebar />
         <SidebarInset>
           <AppHeader />
-          <main className="flex-1 space-y-6 p-4 md:p-6">
+          <main className="min-w-0 flex-1 space-y-6 overflow-x-hidden p-4 md:p-6">
             <Outlet />
           </main>
         </SidebarInset>
