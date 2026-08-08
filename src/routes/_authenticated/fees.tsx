@@ -33,6 +33,7 @@ import { Pagination } from "@/components/common/Pagination";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 import { PdfDownloadButton } from "@/components/common/PdfDownloadButton";
 import { PayInvoiceDialog, PaymentAttempts } from "@/components/fees/OnlinePayment";
+import { onlinePaymentsEnabled } from "@/lib/feature-flags";
 import { reconcilePayments } from "@/lib/payments.functions";
 import { invoicePdfDocument } from "@/lib/pdf-docs.functions";
 import { Badge } from "@/components/ui/badge";
@@ -170,7 +171,7 @@ function FinanceView() {
           </Select>
         </div>
         <div className="ms-auto flex gap-2">
-          <ReconcileButton />
+          {onlinePaymentsEnabled ? <ReconcileButton /> : null}
           <FeeCatalogueDialog />
           <NewInvoiceDialog />
         </div>
@@ -884,7 +885,7 @@ export function MyFeesView({ studentId: forced }: { studentId?: string } = {}) {
                       <TableCell>{money(i.total_amount, i.currency)}</TableCell>
                       <TableCell>{money(due, i.currency)}</TableCell>
                       <TableCell className="text-end">
-                        {due > 0 ? (
+                        {due > 0 && onlinePaymentsEnabled ? (
                           <PayInvoiceDialog
                             invoiceId={i.id}
                             outstanding={Number(due.toFixed(2))}
@@ -901,7 +902,7 @@ export function MyFeesView({ studentId: forced }: { studentId?: string } = {}) {
         </CardContent>
       </Card>
 
-      {invoices.length > 0 ? (
+      {invoices.length > 0 && onlinePaymentsEnabled ? (
         <Card>
           <CardHeader>
             <CardTitle className="text-base">{t("pay.title")}</CardTitle>
