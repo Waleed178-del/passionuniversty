@@ -22,6 +22,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedTimetableRouteImport } from './routes/_authenticated/timetable'
 import { Route as AuthenticatedTeachersRouteImport } from './routes/_authenticated/teachers'
+import { Route as AuthenticatedSupportRouteImport } from './routes/_authenticated/support'
 import { Route as AuthenticatedStudentsRouteImport } from './routes/_authenticated/students'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedRequestsRouteImport } from './routes/_authenticated/requests'
@@ -32,6 +33,8 @@ import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authen
 import { Route as AuthenticatedMessagingRouteImport } from './routes/_authenticated/messaging'
 import { Route as AuthenticatedLearningRouteImport } from './routes/_authenticated/learning'
 import { Route as AuthenticatedKnowledgeBaseRouteImport } from './routes/_authenticated/knowledge-base'
+import { Route as AuthenticatedIdCardsRouteImport } from './routes/_authenticated/id-cards'
+import { Route as AuthenticatedIdCardRouteImport } from './routes/_authenticated/id-card'
 import { Route as AuthenticatedGradingRouteImport } from './routes/_authenticated/grading'
 import { Route as AuthenticatedGradebookRouteImport } from './routes/_authenticated/gradebook'
 import { Route as AuthenticatedFeesRouteImport } from './routes/_authenticated/fees'
@@ -120,6 +123,11 @@ const AuthenticatedTeachersRoute = AuthenticatedTeachersRouteImport.update({
   path: '/teachers',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedSupportRoute = AuthenticatedSupportRouteImport.update({
+  id: '/support',
+  path: '/support',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedStudentsRoute = AuthenticatedStudentsRouteImport.update({
   id: '/students',
   path: '/students',
@@ -172,6 +180,16 @@ const AuthenticatedKnowledgeBaseRoute =
     path: '/knowledge-base',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedIdCardsRoute = AuthenticatedIdCardsRouteImport.update({
+  id: '/id-cards',
+  path: '/id-cards',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedIdCardRoute = AuthenticatedIdCardRouteImport.update({
+  id: '/id-card',
+  path: '/id-card',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedGradingRoute = AuthenticatedGradingRouteImport.update({
   id: '/grading',
   path: '/grading',
@@ -325,6 +343,8 @@ export interface FileRoutesByFullPath {
   '/fees': typeof AuthenticatedFeesRoute
   '/gradebook': typeof AuthenticatedGradebookRoute
   '/grading': typeof AuthenticatedGradingRoute
+  '/id-card': typeof AuthenticatedIdCardRoute
+  '/id-cards': typeof AuthenticatedIdCardsRoute
   '/knowledge-base': typeof AuthenticatedKnowledgeBaseRoute
   '/learning': typeof AuthenticatedLearningRoute
   '/messaging': typeof AuthenticatedMessagingRoute
@@ -335,6 +355,7 @@ export interface FileRoutesByFullPath {
   '/requests': typeof AuthenticatedRequestsRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/students': typeof AuthenticatedStudentsRouteWithChildren
+  '/support': typeof AuthenticatedSupportRoute
   '/teachers': typeof AuthenticatedTeachersRoute
   '/timetable': typeof AuthenticatedTimetableRoute
   '/assistant/$conversationId': typeof AuthenticatedAssistantConversationIdRoute
@@ -371,6 +392,8 @@ export interface FileRoutesByTo {
   '/fees': typeof AuthenticatedFeesRoute
   '/gradebook': typeof AuthenticatedGradebookRoute
   '/grading': typeof AuthenticatedGradingRoute
+  '/id-card': typeof AuthenticatedIdCardRoute
+  '/id-cards': typeof AuthenticatedIdCardsRoute
   '/knowledge-base': typeof AuthenticatedKnowledgeBaseRoute
   '/learning': typeof AuthenticatedLearningRoute
   '/messaging': typeof AuthenticatedMessagingRoute
@@ -380,6 +403,7 @@ export interface FileRoutesByTo {
   '/reports': typeof AuthenticatedReportsRoute
   '/requests': typeof AuthenticatedRequestsRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/support': typeof AuthenticatedSupportRoute
   '/teachers': typeof AuthenticatedTeachersRoute
   '/timetable': typeof AuthenticatedTimetableRoute
   '/assistant/$conversationId': typeof AuthenticatedAssistantConversationIdRoute
@@ -419,6 +443,8 @@ export interface FileRoutesById {
   '/_authenticated/fees': typeof AuthenticatedFeesRoute
   '/_authenticated/gradebook': typeof AuthenticatedGradebookRoute
   '/_authenticated/grading': typeof AuthenticatedGradingRoute
+  '/_authenticated/id-card': typeof AuthenticatedIdCardRoute
+  '/_authenticated/id-cards': typeof AuthenticatedIdCardsRoute
   '/_authenticated/knowledge-base': typeof AuthenticatedKnowledgeBaseRoute
   '/_authenticated/learning': typeof AuthenticatedLearningRoute
   '/_authenticated/messaging': typeof AuthenticatedMessagingRoute
@@ -429,6 +455,7 @@ export interface FileRoutesById {
   '/_authenticated/requests': typeof AuthenticatedRequestsRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/students': typeof AuthenticatedStudentsRouteWithChildren
+  '/_authenticated/support': typeof AuthenticatedSupportRoute
   '/_authenticated/teachers': typeof AuthenticatedTeachersRoute
   '/_authenticated/timetable': typeof AuthenticatedTimetableRoute
   '/_authenticated/assistant/$conversationId': typeof AuthenticatedAssistantConversationIdRoute
@@ -468,6 +495,8 @@ export interface FileRouteTypes {
     | '/fees'
     | '/gradebook'
     | '/grading'
+    | '/id-card'
+    | '/id-cards'
     | '/knowledge-base'
     | '/learning'
     | '/messaging'
@@ -478,6 +507,7 @@ export interface FileRouteTypes {
     | '/requests'
     | '/settings'
     | '/students'
+    | '/support'
     | '/teachers'
     | '/timetable'
     | '/assistant/$conversationId'
@@ -514,6 +544,8 @@ export interface FileRouteTypes {
     | '/fees'
     | '/gradebook'
     | '/grading'
+    | '/id-card'
+    | '/id-cards'
     | '/knowledge-base'
     | '/learning'
     | '/messaging'
@@ -523,6 +555,7 @@ export interface FileRouteTypes {
     | '/reports'
     | '/requests'
     | '/settings'
+    | '/support'
     | '/teachers'
     | '/timetable'
     | '/assistant/$conversationId'
@@ -561,6 +594,8 @@ export interface FileRouteTypes {
     | '/_authenticated/fees'
     | '/_authenticated/gradebook'
     | '/_authenticated/grading'
+    | '/_authenticated/id-card'
+    | '/_authenticated/id-cards'
     | '/_authenticated/knowledge-base'
     | '/_authenticated/learning'
     | '/_authenticated/messaging'
@@ -571,6 +606,7 @@ export interface FileRouteTypes {
     | '/_authenticated/requests'
     | '/_authenticated/settings'
     | '/_authenticated/students'
+    | '/_authenticated/support'
     | '/_authenticated/teachers'
     | '/_authenticated/timetable'
     | '/_authenticated/assistant/$conversationId'
@@ -688,6 +724,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTeachersRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/support': {
+      id: '/_authenticated/support'
+      path: '/support'
+      fullPath: '/support'
+      preLoaderRoute: typeof AuthenticatedSupportRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/students': {
       id: '/_authenticated/students'
       path: '/students'
@@ -756,6 +799,20 @@ declare module '@tanstack/react-router' {
       path: '/knowledge-base'
       fullPath: '/knowledge-base'
       preLoaderRoute: typeof AuthenticatedKnowledgeBaseRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/id-cards': {
+      id: '/_authenticated/id-cards'
+      path: '/id-cards'
+      fullPath: '/id-cards'
+      preLoaderRoute: typeof AuthenticatedIdCardsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/id-card': {
+      id: '/_authenticated/id-card'
+      path: '/id-card'
+      fullPath: '/id-card'
+      preLoaderRoute: typeof AuthenticatedIdCardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/grading': {
@@ -968,6 +1025,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedFeesRoute: typeof AuthenticatedFeesRoute
   AuthenticatedGradebookRoute: typeof AuthenticatedGradebookRoute
   AuthenticatedGradingRoute: typeof AuthenticatedGradingRoute
+  AuthenticatedIdCardRoute: typeof AuthenticatedIdCardRoute
+  AuthenticatedIdCardsRoute: typeof AuthenticatedIdCardsRoute
   AuthenticatedKnowledgeBaseRoute: typeof AuthenticatedKnowledgeBaseRoute
   AuthenticatedLearningRoute: typeof AuthenticatedLearningRoute
   AuthenticatedMessagingRoute: typeof AuthenticatedMessagingRoute
@@ -978,6 +1037,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedRequestsRoute: typeof AuthenticatedRequestsRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedStudentsRoute: typeof AuthenticatedStudentsRouteWithChildren
+  AuthenticatedSupportRoute: typeof AuthenticatedSupportRoute
   AuthenticatedTeachersRoute: typeof AuthenticatedTeachersRoute
   AuthenticatedTimetableRoute: typeof AuthenticatedTimetableRoute
   AuthenticatedAssistantConversationIdRoute: typeof AuthenticatedAssistantConversationIdRoute
@@ -1002,6 +1062,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedFeesRoute: AuthenticatedFeesRoute,
   AuthenticatedGradebookRoute: AuthenticatedGradebookRoute,
   AuthenticatedGradingRoute: AuthenticatedGradingRoute,
+  AuthenticatedIdCardRoute: AuthenticatedIdCardRoute,
+  AuthenticatedIdCardsRoute: AuthenticatedIdCardsRoute,
   AuthenticatedKnowledgeBaseRoute: AuthenticatedKnowledgeBaseRoute,
   AuthenticatedLearningRoute: AuthenticatedLearningRoute,
   AuthenticatedMessagingRoute: AuthenticatedMessagingRoute,
@@ -1012,6 +1074,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedRequestsRoute: AuthenticatedRequestsRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedStudentsRoute: AuthenticatedStudentsRouteWithChildren,
+  AuthenticatedSupportRoute: AuthenticatedSupportRoute,
   AuthenticatedTeachersRoute: AuthenticatedTeachersRoute,
   AuthenticatedTimetableRoute: AuthenticatedTimetableRoute,
   AuthenticatedAssistantConversationIdRoute:
@@ -1038,13 +1101,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

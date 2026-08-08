@@ -59,9 +59,7 @@ async function assertGrader(context: { supabase: any; userId: string }) {
  * blanket `teacher` role must not reach another course's attempts.
  */
 async function assertAttemptGrader(userId: string, attemptId: string) {
-  const { assertCourseGrader, courseIdForAttempt } = await import(
-    "@/lib/course-access.server"
-  );
+  const { assertCourseGrader, courseIdForAttempt } = await import("@/lib/course-access.server");
   try {
     await assertCourseGrader(userId, await courseIdForAttempt(attemptId));
   } catch {

@@ -64,7 +64,10 @@
     "attendance": "Attendance",
     "curriculum": "Curriculum",
     "timetable": "Timetable & Rooms",
-    "proctoring": "Proctoring"
+    "proctoring": "Proctoring",
+    "support": "Support",
+    "idCard": "My ID card",
+    "idCards": "ID cards"
   },
   "auth": {
     "title": "Sign in to your account",
@@ -1753,5 +1756,84 @@
       "forbidden": "You are not allowed to decide this request",
       "already_decided": "This request was already decided"
     }
+  },
+  "support": {
+    "title": "Support",
+    "subtitle": "Open a ticket and follow staff replies in one thread.",
+    "new": "New ticket",
+    "tickets": "Tickets",
+    "thread": "Conversation",
+    "myTickets": "My tickets",
+    "queue": "Triage queue",
+    "allStatuses": "All statuses",
+    "selectTicket": "Select a ticket to read the conversation.",
+    "emptyTitle": "No tickets yet",
+    "emptyBody": "Open a ticket and the support desk will reply here.",
+    "subject": "Subject",
+    "message": "How can we help?",
+    "categoryLabel": "Category",
+    "priorityLabel": "Priority",
+    "submit": "Open ticket",
+    "reply": "Reply",
+    "send": "Send reply",
+    "created": "Ticket opened",
+    "replied": "Reply sent",
+    "internalNote": "Internal note",
+    "internalNoteHint": "Internal note (hidden from the student)",
+    "status": {
+      "open": "Open",
+      "awaiting_student": "Awaiting student",
+      "answered": "Answered",
+      "resolved": "Resolved",
+      "closed": "Closed"
+    },
+    "priority": {
+      "low": "Low",
+      "normal": "Normal",
+      "high": "High",
+      "urgent": "Urgent"
+    },
+    "category": {
+      "technical": "Technical",
+      "academic": "Academic",
+      "financial": "Financial",
+      "other": "Other"
+    }
+  },
+  "idCard": {
+    "title": "My ID card",
+    "subtitle": "Your official university identity card.",
+    "institution": "PASSION INTERNATIONAL UNIVERSITY",
+    "studentNumber": "Student no.",
+    "cardNumber": "Card no.",
+    "issued": "Issued",
+    "expires": "Expires",
+    "active": "Active",
+    "download": "Download ID card (PDF)",
+    "emptyTitle": "No card issued yet",
+    "emptyBody": "Student affairs will issue your card; it appears here once ready."
+  },
+  "idCards": {
+    "title": "ID cards",
+    "subtitle": "Issue, revoke and bulk-print student ID cards.",
+    "issue": "Issue card",
+    "issued": "Card issued",
+    "revoke": "Revoke",
+    "revoked": "Card revoked",
+    "revokedBadge": "Revoked",
+    "pdf": "PDF",
+    "student": "Student",
+    "selectStudent": "Select a student",
+    "validMonths": "Valid for (months)",
+    "reissueHint": "Issuing a new card automatically revokes the student's current card.",
+    "issuedCards": "Issued cards",
+    "searchPlaceholder": "Search by name, student or card number",
+    "includeRevoked": "Include revoked",
+    "bulkPrint": "Print selected ({{count}})",
+    "bulkDone": "{{count}} cards exported",
+    "printJobs": "Recent print jobs",
+    "noJobs": "No print jobs yet.",
+    "emptyTitle": "No cards issued",
+    "emptyBody": "Issue a card for a student to get started."
   }
 }

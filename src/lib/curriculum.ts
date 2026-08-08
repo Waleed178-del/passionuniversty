@@ -134,9 +134,7 @@ export function evaluatePrerequisites(
 
   const missingCodes = groupVerdicts
     .filter((g) => !g.satisfied)
-    .flatMap((g) =>
-      g.items.filter((i) => !i.satisfied).map((i) => i.item.course?.code ?? "?"),
-    );
+    .flatMap((g) => g.items.filter((i) => !i.satisfied).map((i) => i.item.course?.code ?? "?"));
 
   return {
     satisfied: groupVerdicts.every((g) => g.satisfied),
@@ -149,12 +147,7 @@ export function evaluatePrerequisites(
  * Degree audit
  * ------------------------------------------------------------------ */
 
-export type RequirementCategory =
-  | "core"
-  | "major"
-  | "elective"
-  | "general"
-  | "capstone";
+export type RequirementCategory = "core" | "major" | "elective" | "general" | "capstone";
 
 export const REQUIREMENT_CATEGORIES: RequirementCategory[] = [
   "core",

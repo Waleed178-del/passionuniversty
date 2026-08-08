@@ -2359,6 +2359,59 @@ export type Database = {
           },
         ]
       }
+      print_jobs: {
+        Row: {
+          created_at: string
+          error_message: string | null
+          id: string
+          idempotency_key: string | null
+          kind: string
+          output_path: string | null
+          params: Json
+          processed_items: number
+          requested_by: string | null
+          status: Database["public"]["Enums"]["print_job_status"]
+          total_items: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          idempotency_key?: string | null
+          kind?: string
+          output_path?: string | null
+          params?: Json
+          processed_items?: number
+          requested_by?: string | null
+          status?: Database["public"]["Enums"]["print_job_status"]
+          total_items?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          idempotency_key?: string | null
+          kind?: string
+          output_path?: string | null
+          params?: Json
+          processed_items?: number
+          requested_by?: string | null
+          status?: Database["public"]["Enums"]["print_job_status"]
+          total_items?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "print_jobs_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -2767,6 +2820,33 @@ export type Database = {
         }
         Relationships: []
       }
+      request_transitions: {
+        Row: {
+          allowed_roles: string[]
+          created_at: string
+          from_status: Database["public"]["Enums"]["request_status"]
+          id: string
+          request_type: Database["public"]["Enums"]["request_type"]
+          to_status: Database["public"]["Enums"]["request_status"]
+        }
+        Insert: {
+          allowed_roles?: string[]
+          created_at?: string
+          from_status: Database["public"]["Enums"]["request_status"]
+          id?: string
+          request_type: Database["public"]["Enums"]["request_type"]
+          to_status: Database["public"]["Enums"]["request_status"]
+        }
+        Update: {
+          allowed_roles?: string[]
+          created_at?: string
+          from_status?: Database["public"]["Enums"]["request_status"]
+          id?: string
+          request_type?: Database["public"]["Enums"]["request_type"]
+          to_status?: Database["public"]["Enums"]["request_status"]
+        }
+        Relationships: []
+      }
       requests: {
         Row: {
           assigned_to: string | null
@@ -3060,6 +3140,67 @@ export type Database = {
           },
         ]
       }
+      student_id_cards: {
+        Row: {
+          card_number: string
+          created_at: string
+          expires_at: string | null
+          id: string
+          issued_at: string
+          issued_by: string | null
+          photo_path: string | null
+          revoked_at: string | null
+          student_id: string
+          updated_at: string
+        }
+        Insert: {
+          card_number: string
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          issued_at?: string
+          issued_by?: string | null
+          photo_path?: string | null
+          revoked_at?: string | null
+          student_id: string
+          updated_at?: string
+        }
+        Update: {
+          card_number?: string
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          issued_at?: string
+          issued_by?: string | null
+          photo_path?: string | null
+          revoked_at?: string | null
+          student_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "student_id_cards_issued_by_fkey"
+            columns: ["issued_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "student_id_cards_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "content_visibility"
+            referencedColumns: ["student_id"]
+          },
+          {
+            foreignKeyName: "student_id_cards_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       students: {
         Row: {
           academic_stage: string | null
@@ -3214,6 +3355,108 @@ export type Database = {
           },
         ]
       }
+      support_ticket_messages: {
+        Row: {
+          attachment_path: string | null
+          author_id: string
+          body: string
+          created_at: string
+          id: string
+          internal_note: boolean
+          ticket_id: string
+        }
+        Insert: {
+          attachment_path?: string | null
+          author_id: string
+          body: string
+          created_at?: string
+          id?: string
+          internal_note?: boolean
+          ticket_id: string
+        }
+        Update: {
+          attachment_path?: string | null
+          author_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          internal_note?: boolean
+          ticket_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_ticket_messages_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "support_ticket_messages_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "support_tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      support_tickets: {
+        Row: {
+          assigned_to: string | null
+          category: Database["public"]["Enums"]["support_ticket_category"]
+          created_at: string
+          id: string
+          idempotency_key: string | null
+          last_activity_at: string
+          priority: Database["public"]["Enums"]["support_ticket_priority"]
+          requester_id: string
+          status: Database["public"]["Enums"]["support_ticket_status"]
+          subject: string
+          updated_at: string
+        }
+        Insert: {
+          assigned_to?: string | null
+          category?: Database["public"]["Enums"]["support_ticket_category"]
+          created_at?: string
+          id?: string
+          idempotency_key?: string | null
+          last_activity_at?: string
+          priority?: Database["public"]["Enums"]["support_ticket_priority"]
+          requester_id: string
+          status?: Database["public"]["Enums"]["support_ticket_status"]
+          subject: string
+          updated_at?: string
+        }
+        Update: {
+          assigned_to?: string | null
+          category?: Database["public"]["Enums"]["support_ticket_category"]
+          created_at?: string
+          id?: string
+          idempotency_key?: string | null
+          last_activity_at?: string
+          priority?: Database["public"]["Enums"]["support_ticket_priority"]
+          requester_id?: string
+          status?: Database["public"]["Enums"]["support_ticket_status"]
+          subject?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_tickets_assigned_to_fkey"
+            columns: ["assigned_to"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "support_tickets_requester_id_fkey"
+            columns: ["requester_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       transcripts: {
         Row: {
           generated_at: string
@@ -3312,6 +3555,29 @@ export type Database = {
       }
     }
     Functions: {
+      claim_print_job: {
+        Args: never
+        Returns: {
+          created_at: string
+          error_message: string | null
+          id: string
+          idempotency_key: string | null
+          kind: string
+          output_path: string | null
+          params: Json
+          processed_items: number
+          requested_by: string | null
+          status: Database["public"]["Enums"]["print_job_status"]
+          total_items: number
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "print_jobs"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       decide_profile_change: {
         Args: { _approve: boolean; _note?: string; _request_id: string }
         Returns: {
@@ -3336,6 +3602,8 @@ export type Database = {
         }
       }
       grade_points_for_letter: { Args: { _letter: string }; Returns: number }
+      is_registry_officer: { Args: { _uid: string }; Returns: boolean }
+      is_support_agent: { Args: { _uid: string }; Returns: boolean }
       student_credits_earned: { Args: { _student_id: string }; Returns: number }
       unmet_prerequisites: {
         Args: { _course_id: string; _student_id: string }
@@ -3412,6 +3680,7 @@ export type Database = {
         | "refunded"
         | "cancelled"
       prerequisite_logic: "all" | "any"
+      print_job_status: "pending" | "processing" | "done" | "failed"
       profile_change_field: "full_name_ar" | "full_name_en" | "email"
       question_difficulty: "easy" | "medium" | "hard"
       question_type:
@@ -3447,6 +3716,14 @@ export type Database = {
         | "completed"
         | "dropped"
         | "failed"
+      support_ticket_category: "technical" | "academic" | "financial" | "other"
+      support_ticket_priority: "low" | "normal" | "high" | "urgent"
+      support_ticket_status:
+        | "open"
+        | "awaiting_student"
+        | "answered"
+        | "resolved"
+        | "closed"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -3650,6 +3927,7 @@ export const Constants = {
         "cancelled",
       ],
       prerequisite_logic: ["all", "any"],
+      print_job_status: ["pending", "processing", "done", "failed"],
       profile_change_field: ["full_name_ar", "full_name_en", "email"],
       question_difficulty: ["easy", "medium", "hard"],
       question_type: [
@@ -3689,6 +3967,15 @@ export const Constants = {
         "completed",
         "dropped",
         "failed",
+      ],
+      support_ticket_category: ["technical", "academic", "financial", "other"],
+      support_ticket_priority: ["low", "normal", "high", "urgent"],
+      support_ticket_status: [
+        "open",
+        "awaiting_student",
+        "answered",
+        "resolved",
+        "closed",
       ],
     },
   },

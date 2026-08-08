@@ -65,7 +65,13 @@ export async function upsertBuilding(ctx: Ctx, input: UpsertBuildingValue) {
     : ctx.supabase.from("buildings").insert(payload).select("id").single();
   const { data, error } = await query;
   if (error) throw error;
-  await writeAudit(ctx, input.id ? "buildings.update" : "buildings.create", "buildings", data.id, payload);
+  await writeAudit(
+    ctx,
+    input.id ? "buildings.update" : "buildings.create",
+    "buildings",
+    data.id,
+    payload,
+  );
   return { id: data.id as string };
 }
 
@@ -368,7 +374,6 @@ export async function roomUsageReport(ctx: Ctx, termId: string) {
   }));
 
   return report.sort((a, b) => b.usage.percent - a.usage.percent);
-
 }
 
 /** The signed-in student's or instructor's own weekly meetings. */
@@ -377,7 +382,10 @@ export async function myTimetable(ctx: Ctx, termId: string) {
 
   const [{ data: student }, { data: assignments }] = await Promise.all([
     ctx.supabase.from("students").select("id").eq("user_id", ctx.userId).maybeSingle(),
-    ctx.supabase.from("instructor_assignments").select("offering_id").eq("instructor_id", ctx.userId),
+    ctx.supabase
+      .from("instructor_assignments")
+      .select("offering_id")
+      .eq("instructor_id", ctx.userId),
   ]);
 
   const mineByTeaching = new Set(

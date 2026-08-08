@@ -176,7 +176,8 @@ function StudentRequests() {
   ]);
 
   const selected = data.find((r) => r.id === openId) ?? null;
-  const closeDetails = () => navigate({ to: "/requests", search: { request: undefined }, replace: true });
+  const closeDetails = () =>
+    navigate({ to: "/requests", search: { request: undefined }, replace: true });
 
   return (
     <>
@@ -487,7 +488,8 @@ function StaffQueue() {
   });
 
   const selected = data.find((r) => r.id === openId) ?? null;
-  const closeDetails = () => navigate({ to: "/requests", search: { request: undefined }, replace: true });
+  const closeDetails = () =>
+    navigate({ to: "/requests", search: { request: undefined }, replace: true });
 
   return (
     <>

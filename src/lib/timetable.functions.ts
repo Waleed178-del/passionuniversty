@@ -94,7 +94,10 @@ export const removeRoom = createServerFn({ method: "POST" })
   .handler(async ({ data, context }): Promise<any> => {
     const mod = await import("@/lib/timetable.server");
     try {
-      return await mod.deleteRoom({ supabase: context.supabase, userId: context.userId }, data.roomId);
+      return await mod.deleteRoom(
+        { supabase: context.supabase, userId: context.userId },
+        data.roomId,
+      );
     } catch (error) {
       mapError(error);
     }
@@ -121,10 +124,14 @@ export const getTimetable = createServerFn({ method: "GET" })
   .handler(async ({ data, context }): Promise<any> => {
     const mod = await import("@/lib/timetable.server");
     try {
-      return await mod.timetable({ supabase: context.supabase, userId: context.userId }, data.termId, {
-        roomId: data.roomId ?? null,
-        buildingId: data.buildingId ?? null,
-      });
+      return await mod.timetable(
+        { supabase: context.supabase, userId: context.userId },
+        data.termId,
+        {
+          roomId: data.roomId ?? null,
+          buildingId: data.buildingId ?? null,
+        },
+      );
     } catch (error) {
       mapError(error);
     }
@@ -151,7 +158,10 @@ export const previewScheduleSlot = createServerFn({ method: "POST" })
   .handler(async ({ data, context }): Promise<any> => {
     const mod = await import("@/lib/timetable.server");
     try {
-      return await mod.previewSchedule({ supabase: context.supabase, userId: context.userId }, data);
+      return await mod.previewSchedule(
+        { supabase: context.supabase, userId: context.userId },
+        data,
+      );
     } catch (error) {
       mapError(error);
     }

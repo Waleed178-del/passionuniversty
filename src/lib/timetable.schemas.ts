@@ -1,9 +1,7 @@
 import { z } from "zod";
 
 const uuid = z.string().uuid();
-const time = z
-  .string()
-  .regex(/^\d{1,2}:\d{2}(:\d{2})?$/, "invalid_time");
+const time = z.string().regex(/^\d{1,2}:\d{2}(:\d{2})?$/, "invalid_time");
 
 export const TermIdInput = z.object({ termId: uuid });
 

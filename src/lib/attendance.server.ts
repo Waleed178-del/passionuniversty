@@ -93,20 +93,18 @@ export async function markableOfferings(ctx: Ctx) {
 }
 
 /** Paginated session list for one offering, with how many marks each already has. */
-export async function offeringSessions(
-  ctx: Ctx,
-  offeringId: string,
-  page: number,
-  limit: number,
-) {
+export async function offeringSessions(ctx: Ctx, offeringId: string, page: number, limit: number) {
   const offering = await offeringOrThrow(ctx, offeringId);
   const from = (page - 1) * limit;
 
   const { data, error, count } = await ctx.supabase
     .from("class_sessions")
-    .select("id, scheduled_date, start_time, end_time, session_type, is_cancelled, notes, room_id, rooms(code,name_ar,name_en)", {
-      count: "exact",
-    })
+    .select(
+      "id, scheduled_date, start_time, end_time, session_type, is_cancelled, notes, room_id, rooms(code,name_ar,name_en)",
+      {
+        count: "exact",
+      },
+    )
     .eq("offering_id", offeringId)
     .order("scheduled_date", { ascending: false })
     .order("start_time", { ascending: false })
@@ -205,9 +203,11 @@ export async function rollCallSheet(ctx: Ctx, sessionId: string) {
     .eq("term_id", offering.term_id)
     .limit(500);
 
-  const students = (enrollments ?? [])
-    .map((e: any) => e.students)
-    .filter(Boolean) as { id: string; student_number: string; user_id: string }[];
+  const students = (enrollments ?? []).map((e: any) => e.students).filter(Boolean) as {
+    id: string;
+    student_number: string;
+    user_id: string;
+  }[];
 
   const namesById = new Map<string, any>();
   const userIds = students.map((s) => s.user_id).filter(Boolean);
@@ -303,9 +303,11 @@ export async function offeringReport(ctx: Ctx, offeringId: string) {
     .eq("course_id", offering.course_id)
     .eq("term_id", offering.term_id)
     .limit(500);
-  const students = (enrollments ?? [])
-    .map((e: any) => e.students)
-    .filter(Boolean) as { id: string; student_number: string; user_id: string }[];
+  const students = (enrollments ?? []).map((e: any) => e.students).filter(Boolean) as {
+    id: string;
+    student_number: string;
+    user_id: string;
+  }[];
 
   const byStudent = new Map<string, string[]>();
   if (sessionIds.length > 0) {
@@ -373,8 +375,6 @@ export async function studentAttendance(ctx: Ctx, studentId: string) {
   }));
   courses.sort((a, b) => a.stats.attendanceRate - b.stats.attendanceRate);
 
-  const overall = computeAttendanceStats(
-    [...byCourse.values()].flatMap((e) => e.statuses),
-  );
+  const overall = computeAttendanceStats([...byCourse.values()].flatMap((e) => e.statuses));
   return { overall, courses };
 }

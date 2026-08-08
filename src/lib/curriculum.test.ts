@@ -75,9 +75,9 @@ describe("evaluatePrerequisites", () => {
 
   it("enforces a minimum grade letter", () => {
     const groups = [group({ items: [item("c1", "B+")] })];
-    expect(evaluatePrerequisites(groups, standing({ completed: [passed("c1", "B")] })).satisfied).toBe(
-      false,
-    );
+    expect(
+      evaluatePrerequisites(groups, standing({ completed: [passed("c1", "B")] })).satisfied,
+    ).toBe(false);
     expect(
       evaluatePrerequisites(groups, standing({ completed: [passed("c1", "A-")] })).satisfied,
     ).toBe(true);
@@ -93,9 +93,9 @@ describe("evaluatePrerequisites", () => {
 
   it("accepts a corequisite that is currently in progress", () => {
     const groups = [group({ items: [item("c1", null, true)] })];
-    expect(
-      evaluatePrerequisites(groups, standing({ inProgressCourseIds: ["c1"] })).satisfied,
-    ).toBe(true);
+    expect(evaluatePrerequisites(groups, standing({ inProgressCourseIds: ["c1"] })).satisfied).toBe(
+      true,
+    );
   });
 
   it("does not accept a plain prerequisite that is only in progress", () => {

@@ -9,9 +9,7 @@ describe("fillTemplate", () => {
 
 describe("escapeHtml", () => {
   it("neutralises markup", () => {
-    expect(escapeHtml('<script>"x"</script>')).toBe(
-      "&lt;script&gt;&quot;x&quot;&lt;/script&gt;",
-    );
+    expect(escapeHtml('<script>"x"</script>')).toBe("&lt;script&gt;&quot;x&quot;&lt;/script&gt;");
   });
 });
 
@@ -20,7 +18,13 @@ describe("renderEmail", () => {
     const out = renderEmail(
       "invoice_issued",
       "en",
-      { name: "Sara", invoiceNumber: "INV-2026-0001", amount: "1,200.00", currency: "USD", dueDate: "2026-09-01" },
+      {
+        name: "Sara",
+        invoiceNumber: "INV-2026-0001",
+        amount: "1,200.00",
+        currency: "USD",
+        dueDate: "2026-09-01",
+      },
       "https://example.com/fees",
     );
     expect(out.subject).toBe("New invoice INV-2026-0001");
@@ -48,7 +52,7 @@ describe("renderEmail", () => {
       note: "",
     });
     expect(out.text).not.toContain("undefined");
-    expect(out.html).not.toContain("<p style=\"margin:0 0 12px;line-height:1.6\"></p>");
+    expect(out.html).not.toContain('<p style="margin:0 0 12px;line-height:1.6"></p>');
   });
 
   it("escapes injected html in variables", () => {

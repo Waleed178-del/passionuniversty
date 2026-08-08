@@ -83,7 +83,12 @@ export function detectConflicts(
 
   const roomCapacity = options?.roomCapacity ?? null;
   const offeringCapacity = options?.offeringCapacity ?? null;
-  if (draft.roomId && roomCapacity != null && offeringCapacity != null && offeringCapacity > roomCapacity) {
+  if (
+    draft.roomId &&
+    roomCapacity != null &&
+    offeringCapacity != null &&
+    offeringCapacity > roomCapacity
+  ) {
     conflicts.push({
       kind: "capacity",
       detail: `${offeringCapacity} > ${roomCapacity}`,
@@ -143,8 +148,7 @@ export function roomUtilization(
     roomId,
     meetings: own.length,
     weeklyMinutes,
-    percent:
-      capacityMinutes === 0 ? 0 : Math.min(100, (weeklyMinutes / capacityMinutes) * 100),
+    percent: capacityMinutes === 0 ? 0 : Math.min(100, (weeklyMinutes / capacityMinutes) * 100),
   };
 }
 
