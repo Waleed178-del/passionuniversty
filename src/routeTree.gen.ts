@@ -58,6 +58,7 @@ import { Route as AuthenticatedAssistantIndexRouteImport } from './routes/_authe
 import { Route as AuthenticatedStudentsStudentIdRouteImport } from './routes/_authenticated/students.$studentId'
 import { Route as AuthenticatedCoursesCourseIdRouteImport } from './routes/_authenticated/courses.$courseId'
 import { Route as AuthenticatedAssistantConversationIdRouteImport } from './routes/_authenticated/assistant/$conversationId'
+import { Route as ApiPublicPaymentsShamcashRouteImport } from './routes/api/public/payments/shamcash'
 
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
@@ -314,6 +315,12 @@ const AuthenticatedAssistantConversationIdRoute =
     path: '/assistant/$conversationId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiPublicPaymentsShamcashRoute =
+  ApiPublicPaymentsShamcashRouteImport.update({
+    id: '/api/public/payments/shamcash',
+    path: '/api/public/payments/shamcash',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -364,6 +371,7 @@ export interface FileRoutesByFullPath {
   '/assistant/': typeof AuthenticatedAssistantIndexRoute
   '/courses/': typeof AuthenticatedCoursesIndexRoute
   '/students/': typeof AuthenticatedStudentsIndexRoute
+  '/api/public/payments/shamcash': typeof ApiPublicPaymentsShamcashRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -412,6 +420,7 @@ export interface FileRoutesByTo {
   '/assistant': typeof AuthenticatedAssistantIndexRoute
   '/courses': typeof AuthenticatedCoursesIndexRoute
   '/students': typeof AuthenticatedStudentsIndexRoute
+  '/api/public/payments/shamcash': typeof ApiPublicPaymentsShamcashRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -464,6 +473,7 @@ export interface FileRoutesById {
   '/_authenticated/assistant/': typeof AuthenticatedAssistantIndexRoute
   '/_authenticated/courses/': typeof AuthenticatedCoursesIndexRoute
   '/_authenticated/students/': typeof AuthenticatedStudentsIndexRoute
+  '/api/public/payments/shamcash': typeof ApiPublicPaymentsShamcashRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -516,6 +526,7 @@ export interface FileRouteTypes {
     | '/assistant/'
     | '/courses/'
     | '/students/'
+    | '/api/public/payments/shamcash'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -564,6 +575,7 @@ export interface FileRouteTypes {
     | '/assistant'
     | '/courses'
     | '/students'
+    | '/api/public/payments/shamcash'
   id:
     | '__root__'
     | '/'
@@ -615,6 +627,7 @@ export interface FileRouteTypes {
     | '/_authenticated/assistant/'
     | '/_authenticated/courses/'
     | '/_authenticated/students/'
+    | '/api/public/payments/shamcash'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -629,6 +642,7 @@ export interface RootRouteChildren {
   NewsRoute: typeof NewsRoute
   ProgramsInfoRoute: typeof ProgramsInfoRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ApiPublicPaymentsShamcashRoute: typeof ApiPublicPaymentsShamcashRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -976,6 +990,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAssistantConversationIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/payments/shamcash': {
+      id: '/api/public/payments/shamcash'
+      path: '/api/public/payments/shamcash'
+      fullPath: '/api/public/payments/shamcash'
+      preLoaderRoute: typeof ApiPublicPaymentsShamcashRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1097,6 +1118,7 @@ const rootRouteChildren: RootRouteChildren = {
   NewsRoute: NewsRoute,
   ProgramsInfoRoute: ProgramsInfoRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ApiPublicPaymentsShamcashRoute: ApiPublicPaymentsShamcashRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

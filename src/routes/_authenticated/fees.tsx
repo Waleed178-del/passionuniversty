@@ -32,6 +32,8 @@ import { ListSkeleton } from "@/components/common/DataState";
 import { Pagination } from "@/components/common/Pagination";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 import { PdfDownloadButton } from "@/components/common/PdfDownloadButton";
+import { PayInvoiceDialog, PaymentAttempts } from "@/components/fees/OnlinePayment";
+import { reconcilePayments } from "@/lib/payments.functions";
 import { invoicePdfDocument } from "@/lib/pdf-docs.functions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -168,6 +170,7 @@ function FinanceView() {
           </Select>
         </div>
         <div className="ms-auto flex gap-2">
+          <ReconcileButton />
           <FeeCatalogueDialog />
           <NewInvoiceDialog />
         </div>
@@ -743,6 +746,30 @@ function NewInvoiceDialog() {
   );
 }
 
+/* -------------------------- Payment reconciliation ------------------------- */
+
+/**
+ * Fallback poller for abandoned checkouts. It shares the advisory lock with the
+ * gateway webhook, so a callback arriving mid-sweep still settles exactly once.
+ */
+function ReconcileButton() {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const run = useMutation({
+    mutationFn: () => reconcilePayments({}) as Promise<any>,
+    onSuccess: () => {
+      toast.success(t("pay.reconciled"));
+      queryClient.invalidateQueries({ queryKey: ["invoices"] });
+    },
+    onError: () => toast.error(t("common.error")),
+  });
+  return (
+    <Button variant="outline" onClick={() => run.mutate()} disabled={run.isPending}>
+      {t("pay.reconcile")}
+    </Button>
+  );
+}
+
 /* ---------------------------- Fee catalogue ---------------------------- */
 
 function FeeCatalogueDialog() {
@@ -837,31 +864,55 @@ export function MyFeesView({ studentId: forced }: { studentId?: string } = {}) {
                   <TableHead>{t("fees.dueAt")}</TableHead>
                   <TableHead>{t("fees.total")}</TableHead>
                   <TableHead>{t("fees.outstanding")}</TableHead>
+                  <TableHead className="text-end">{t("common.actions")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {invoices.map((i) => (
-                  <TableRow key={i.id}>
-                    <TableCell className="font-medium">{i.invoice_number}</TableCell>
-                    <TableCell>
-                      <Badge variant={invoiceStatusVariant(i.status)}>
-                        {t(`fees.statuses.${i.status}`)}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      {i.due_at ? new Date(i.due_at).toLocaleDateString() : "—"}
-                    </TableCell>
-                    <TableCell>{money(i.total_amount, i.currency)}</TableCell>
-                    <TableCell>
-                      {money(Number(i.total_amount ?? 0) - Number(i.paid_amount ?? 0), i.currency)}
-                    </TableCell>
-                  </TableRow>
-                ))}
+                {invoices.map((i) => {
+                  const due = Number(i.total_amount ?? 0) - Number(i.paid_amount ?? 0);
+                  return (
+                    <TableRow key={i.id}>
+                      <TableCell className="font-medium">{i.invoice_number}</TableCell>
+                      <TableCell>
+                        <Badge variant={invoiceStatusVariant(i.status)}>
+                          {t(`fees.statuses.${i.status}`)}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        {i.due_at ? new Date(i.due_at).toLocaleDateString() : "—"}
+                      </TableCell>
+                      <TableCell>{money(i.total_amount, i.currency)}</TableCell>
+                      <TableCell>{money(due, i.currency)}</TableCell>
+                      <TableCell className="text-end">
+                        {due > 0 ? (
+                          <PayInvoiceDialog
+                            invoiceId={i.id}
+                            outstanding={Number(due.toFixed(2))}
+                            currency={i.currency}
+                          />
+                        ) : null}
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
               </TableBody>
             </Table>
           )}
         </CardContent>
       </Card>
+
+      {invoices.length > 0 ? (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">{t("pay.title")}</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {invoices.map((i) => (
+              <PaymentAttempts key={i.id} invoiceId={i.id} />
+            ))}
+          </CardContent>
+        </Card>
+      ) : null}
 
       <Card>
         <CardHeader>
