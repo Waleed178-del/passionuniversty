@@ -53,74 +53,104 @@ function mapError(error: unknown): never {
 export const saveCmsBlocks = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(validator(SaveBlocksInput))
-  .handler(async ({ data, context }): Promise<any> => {
-    const mod = await import("@/lib/cms-blocks.server");
-    try {
-      return await mod.saveBlocks(
-        { supabase: context.supabase, userId: context.userId },
-        data.pageId,
-        data.document,
-      );
-    } catch (error) {
-      mapError(error);
-    }
-  });
+  .handler(
+    async ({
+      data,
+      context,
+    }): Promise<Awaited<ReturnType<(typeof import("@/lib/cms-blocks.server"))["saveBlocks"]>>> => {
+      const mod = await import("@/lib/cms-blocks.server");
+      try {
+        return await mod.saveBlocks(
+          { supabase: context.supabase, userId: context.userId },
+          data.pageId,
+          data.document,
+        );
+      } catch (error) {
+        mapError(error);
+      }
+    },
+  );
 
 export const getCmsBlocks = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator(validator(PageIdInput))
-  .handler(async ({ data, context }): Promise<any> => {
-    const mod = await import("@/lib/cms-blocks.server");
-    try {
-      return await mod.readBlocks(
-        { supabase: context.supabase, userId: context.userId },
-        data.pageId,
-      );
-    } catch (error) {
-      mapError(error);
-    }
-  });
+  .handler(
+    async ({
+      data,
+      context,
+    }): Promise<Awaited<ReturnType<(typeof import("@/lib/cms-blocks.server"))["readBlocks"]>>> => {
+      const mod = await import("@/lib/cms-blocks.server");
+      try {
+        return await mod.readBlocks(
+          { supabase: context.supabase, userId: context.userId },
+          data.pageId,
+        );
+      } catch (error) {
+        mapError(error);
+      }
+    },
+  );
 
 export const registerMediaAsset = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(validator(RegisterMediaInput))
-  .handler(async ({ data, context }): Promise<any> => {
-    const mod = await import("@/lib/cms-blocks.server");
-    try {
-      return await mod.registerMedia({ supabase: context.supabase, userId: context.userId }, data);
-    } catch (error) {
-      mapError(error);
-    }
-  });
+  .handler(
+    async ({
+      data,
+      context,
+    }): Promise<
+      Awaited<ReturnType<(typeof import("@/lib/cms-blocks.server"))["registerMedia"]>>
+    > => {
+      const mod = await import("@/lib/cms-blocks.server");
+      try {
+        return await mod.registerMedia(
+          { supabase: context.supabase, userId: context.userId },
+          data,
+        );
+      } catch (error) {
+        mapError(error);
+      }
+    },
+  );
 
 export const updateMediaAsset = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(validator(UpdateMediaInput))
-  .handler(async ({ data, context }): Promise<any> => {
-    const mod = await import("@/lib/cms-blocks.server");
-    const { id, ...patch } = data;
-    try {
-      return await mod.updateMedia(
-        { supabase: context.supabase, userId: context.userId },
-        id,
-        patch,
-      );
-    } catch (error) {
-      mapError(error);
-    }
-  });
+  .handler(
+    async ({
+      data,
+      context,
+    }): Promise<Awaited<ReturnType<(typeof import("@/lib/cms-blocks.server"))["updateMedia"]>>> => {
+      const mod = await import("@/lib/cms-blocks.server");
+      const { id, ...patch } = data;
+      try {
+        return await mod.updateMedia(
+          { supabase: context.supabase, userId: context.userId },
+          id,
+          patch,
+        );
+      } catch (error) {
+        mapError(error);
+      }
+    },
+  );
 
 export const listMediaAssets = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator(validator(ListMediaInput))
-  .handler(async ({ data, context }): Promise<any> => {
-    const mod = await import("@/lib/cms-blocks.server");
-    try {
-      return await mod.listMedia(
-        { supabase: context.supabase, userId: context.userId },
-        data.limit ?? 60,
-      );
-    } catch (error) {
-      mapError(error);
-    }
-  });
+  .handler(
+    async ({
+      data,
+      context,
+    }): Promise<Awaited<ReturnType<(typeof import("@/lib/cms-blocks.server"))["listMedia"]>>> => {
+      const mod = await import("@/lib/cms-blocks.server");
+      try {
+        return await mod.listMedia(
+          { supabase: context.supabase, userId: context.userId },
+          data.limit ?? 60,
+        );
+      } catch (error) {
+        mapError(error);
+      }
+    },
+  );

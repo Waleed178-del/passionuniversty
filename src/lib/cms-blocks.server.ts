@@ -6,16 +6,18 @@
  * rich text is sanitized before it is persisted. Media rows are inserted with
  * `uploaded_by` taken from the session, never from the client payload.
  */
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { cmsBlockDocumentSchema, type CmsBlockDocument } from "@/lib/cms-blocks";
 import { sanitizeRichText } from "@/lib/sanitize";
+import type { Database } from "@/integrations/supabase/types";
 
-type Ctx = { supabase: any; userId: string };
+type Ctx = { supabase: SupabaseClient<Database>; userId: string };
 
 const EDITOR_ROLES = ["staff", "super_admin"];
 
 async function requireEditor(ctx: Ctx) {
   const { data } = await ctx.supabase.from("user_roles").select("role").eq("user_id", ctx.userId);
-  const roles = (data ?? []).map((r: { role: string }) => r.role);
+  const roles = (data ?? []).map((r) => r.role as string);
   if (!EDITOR_ROLES.some((r) => roles.includes(r))) throw new Error("forbidden");
 }
 
@@ -41,7 +43,7 @@ export async function saveBlocks(ctx: Ctx, pageId: string, document: unknown) {
 
   const { data, error } = await ctx.supabase
     .from("cms_pages")
-    .update({ blocks })
+    .update({ blocks: blocks as never })
     .eq("id", pageId)
     .select("id")
     .maybeSingle();
