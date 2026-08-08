@@ -86,11 +86,11 @@ function SupportPage() {
   const [scope, setScope] = useState<"mine" | "queue">("mine");
   const [status, setStatus] = useState<TicketStatus | "all">("all");
   const [selected, setSelected] = useState<string | null>(null);
-  const { page, setPage, pageSize } = usePagination(20);
+  const { page, limit, setPage, setLimit } = usePagination(20);
 
   const listQuery = useQuery({
-    queryKey: ["support-tickets", scope, status, page, pageSize],
-    queryFn: () => listSupportTickets({ data: { scope, status, page, pageSize } }),
+    queryKey: ["support-tickets", scope, status, page, limit],
+    queryFn: () => listSupportTickets({ data: { scope, status, page, pageSize: limit } }),
     placeholderData: keepPreviousData,
   });
 
@@ -133,7 +133,7 @@ function SupportPage() {
   });
 
   const rows = listQuery.data?.rows ?? [];
-  const meta = paginationMeta(listQuery.data?.total ?? 0, page, pageSize);
+  const meta = paginationMeta(page, limit, listQuery.data?.total ?? 0);
 
   return (
     <div className="space-y-6">
@@ -190,7 +190,6 @@ function SupportPage() {
               <ListSkeleton rows={4} />
             ) : rows.length === 0 ? (
               <EmptyState
-                icon={LifeBuoy}
                 title={t("support.emptyTitle")}
                 description={t("support.emptyBody")}
               />
@@ -225,7 +224,7 @@ function SupportPage() {
                 </button>
               ))
             )}
-            <Pagination meta={meta} onPageChange={setPage} />
+            <Pagination meta={meta} onPageChange={setPage} onLimitChange={setLimit} />
           </CardContent>
         </Card>
 
