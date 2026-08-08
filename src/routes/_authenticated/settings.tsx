@@ -20,6 +20,11 @@ import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { toast } from "sonner";
 import { Plus } from "lucide-react";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
+import {
+  MyChangeRequests,
+  RequestFieldChangeDialog,
+} from "@/components/profile/ProfileChangeRequests";
+
 
 export const Route = createFileRoute("/_authenticated/settings")({
   errorComponent: RouteError,
