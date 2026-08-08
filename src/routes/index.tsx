@@ -35,7 +35,7 @@ function Landing() {
   const { t } = useTranslation();
 
   return (
-    <div className="min-h-screen bg-[#0b1226] text-white">
+    <div className="min-h-dvh bg-[#0b1226] text-white">
       {/* Top nav */}
       <TopBar />
 
