@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-export const Route = createFileRoute("/api/public/__pdfcheck")({
+export const Route = createFileRoute("/api/public/pdfcheck")({
   server: {
     handlers: {
       GET: async () => {
