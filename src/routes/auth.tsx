@@ -73,7 +73,8 @@ function AuthPage() {
   const { t } = useTranslation();
   const { user, mfaChallengeRequired } = useAuth();
   const navigate = useNavigate();
-  const [mode, setMode] = useState<Mode>("signin");
+  const search = Route.useSearch();
+  const [mode, setMode] = useState<Mode>(search.mode === "signup" ? "signup" : "signin");
   const [sent, setSent] = useState<null | "verify" | "reset" | "magic">(null);
 
   const form = useForm<FormValues>({
@@ -91,11 +92,19 @@ function AuthPage() {
     clearErrors,
   } = form;
 
+  /** New accounts go straight to the admissions application. */
+  function goAfterAuth() {
+    navigate({ to: takePendingAdmission() ? "/admissions" : "/dashboard", replace: true });
+  }
+
   // Only leave the auth page once the session is fully assured (AAL2 when the
   // account has a factor), otherwise the MFA step-up is skippable.
   useEffect(() => {
-    if (user && !mfaChallengeRequired) navigate({ to: "/dashboard", replace: true });
+    if (user && !mfaChallengeRequired) {
+      navigate({ to: takePendingAdmission() ? "/admissions" : "/dashboard", replace: true });
+    }
   }, [user, mfaChallengeRequired, navigate]);
+
 
   function switchMode(next: Mode) {
     clearErrors();
