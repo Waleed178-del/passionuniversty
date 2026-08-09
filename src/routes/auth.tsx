@@ -18,10 +18,41 @@ import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 import { emailOnlySchema, signInSchema, signUpSchema } from "@/schemas/auth";
 
 export const Route = createFileRoute("/auth")({
+  // `?mode=signup` lets public "Apply now" CTAs open the create-account form
+  // directly instead of the sign-in form.
+  validateSearch: (search: Record<string, unknown>) => ({
+    mode: search.mode === "signup" ? ("signup" as const) : undefined,
+  }),
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
   component: AuthPage,
 });
+
+/**
+ * Marks the browser as "just created an account", so the first assured session
+ * lands on the admissions wizard rather than the dashboard. Survives the email
+ * confirmation round-trip because it lives in localStorage.
+ */
+const PENDING_ADMISSION_KEY = "piu.pendingAdmission";
+
+function markPendingAdmission() {
+  try {
+    localStorage.setItem(PENDING_ADMISSION_KEY, "1");
+  } catch {
+    /* storage disabled — fall back to the dashboard */
+  }
+}
+
+function takePendingAdmission() {
+  try {
+    const pending = localStorage.getItem(PENDING_ADMISSION_KEY) === "1";
+    if (pending) localStorage.removeItem(PENDING_ADMISSION_KEY);
+    return pending;
+  } catch {
+    return false;
+  }
+}
+
 
 type Mode = "signin" | "signup" | "forgot" | "magic";
 
@@ -42,7 +73,8 @@ function AuthPage() {
   const { t } = useTranslation();
   const { user, mfaChallengeRequired } = useAuth();
   const navigate = useNavigate();
-  const [mode, setMode] = useState<Mode>("signin");
+  const search = Route.useSearch();
+  const [mode, setMode] = useState<Mode>(search.mode === "signup" ? "signup" : "signin");
   const [sent, setSent] = useState<null | "verify" | "reset" | "magic">(null);
 
   const form = useForm<FormValues>({
@@ -60,11 +92,19 @@ function AuthPage() {
     clearErrors,
   } = form;
 
+  /** New accounts go straight to the admissions application. */
+  function goAfterAuth() {
+    navigate({ to: takePendingAdmission() ? "/admissions" : "/dashboard", replace: true });
+  }
+
   // Only leave the auth page once the session is fully assured (AAL2 when the
   // account has a factor), otherwise the MFA step-up is skippable.
   useEffect(() => {
-    if (user && !mfaChallengeRequired) navigate({ to: "/dashboard", replace: true });
+    if (user && !mfaChallengeRequired) {
+      navigate({ to: takePendingAdmission() ? "/admissions" : "/dashboard", replace: true });
+    }
   }, [user, mfaChallengeRequired, navigate]);
+
 
   function switchMode(next: Mode) {
     clearErrors();
@@ -102,10 +142,14 @@ function AuthPage() {
           },
         });
         if (error) throw error;
+        // The applicant still has to fill the full admissions form, so remember
+        // this signup and route the first assured session to the wizard.
+        markPendingAdmission();
         // With email confirmation on, signUp returns no session: the account is
         // not usable until the emailed link is clicked.
         if (data.session) {
-          navigate({ to: "/dashboard", replace: true });
+          goAfterAuth();
+
         } else {
           setSent("verify");
           toast.success(t("auth.checkEmail"));
@@ -187,7 +231,7 @@ function AuthPage() {
           <LanguageToggle />
           <ThemeToggle />
         </div>
-        <MfaChallenge onVerified={() => navigate({ to: "/dashboard", replace: true })} />
+        <MfaChallenge onVerified={goAfterAuth} />
       </div>
     );
   }
