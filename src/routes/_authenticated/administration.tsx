@@ -21,6 +21,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PROFILE_REVIEWER_ROLES } from "@/lib/roles";
 import { ProfileChangeReview } from "@/components/admin/ProfileChangeReview";
+import { ApprovalQueue } from "@/components/admin/ApprovalQueue";
 
 import {
   Table,
@@ -67,6 +68,7 @@ function AdministrationPage() {
           {isAdmin && <TabsTrigger value="audit">{t("admin.audit")}</TabsTrigger>}
           {isAdmin && <TabsTrigger value="emails">{t("admin.emails")}</TabsTrigger>}
           <TabsTrigger value="changes">{t("dcr.queue")}</TabsTrigger>
+          <TabsTrigger value="approvals">{t("mpa.queue")}</TabsTrigger>
         </TabsList>
         {isAdmin && (
           <>
@@ -84,6 +86,9 @@ function AdministrationPage() {
             </TabsContent>
           </>
         )}
+        <TabsContent value="approvals" className="mt-4">
+          <ApprovalQueue />
+        </TabsContent>
         <TabsContent value="changes" className="mt-4">
           <ProfileChangeReview />
         </TabsContent>
