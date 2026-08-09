@@ -3169,6 +3169,42 @@ export type Database = {
           },
         ]
       }
+      session_fingerprints: {
+        Row: {
+          created_at: string
+          id: string
+          ip_prefix: string
+          last_seen_at: string
+          status: string
+          token_hash: string
+          ua_hash: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          ip_prefix: string
+          last_seen_at?: string
+          status?: string
+          token_hash: string
+          ua_hash: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          ip_prefix?: string
+          last_seen_at?: string
+          status?: string
+          token_hash?: string
+          ua_hash?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       student_balances: {
         Row: {
           created_at: string
