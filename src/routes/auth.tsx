@@ -18,10 +18,41 @@ import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 import { emailOnlySchema, signInSchema, signUpSchema } from "@/schemas/auth";
 
 export const Route = createFileRoute("/auth")({
+  // `?mode=signup` lets public "Apply now" CTAs open the create-account form
+  // directly instead of the sign-in form.
+  validateSearch: (search: Record<string, unknown>) => ({
+    mode: search.mode === "signup" ? ("signup" as const) : undefined,
+  }),
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
   component: AuthPage,
 });
+
+/**
+ * Marks the browser as "just created an account", so the first assured session
+ * lands on the admissions wizard rather than the dashboard. Survives the email
+ * confirmation round-trip because it lives in localStorage.
+ */
+const PENDING_ADMISSION_KEY = "piu.pendingAdmission";
+
+function markPendingAdmission() {
+  try {
+    localStorage.setItem(PENDING_ADMISSION_KEY, "1");
+  } catch {
+    /* storage disabled — fall back to the dashboard */
+  }
+}
+
+function takePendingAdmission() {
+  try {
+    const pending = localStorage.getItem(PENDING_ADMISSION_KEY) === "1";
+    if (pending) localStorage.removeItem(PENDING_ADMISSION_KEY);
+    return pending;
+  } catch {
+    return false;
+  }
+}
+
 
 type Mode = "signin" | "signup" | "forgot" | "magic";
 
