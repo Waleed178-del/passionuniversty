@@ -44,6 +44,21 @@ export function AdmissionWizard({ userId }: { userId: string }) {
         .data as Named[],
   });
 
+  // Identity comes from the account created at sign-up: the applicant never
+  // retypes it here, and it stays read-only (profile edits go through the
+  // data-change-request flow).
+  const { data: profile } = useQuery({
+    queryKey: ["my-profile-identity", userId],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("profiles")
+        .select("full_name_en,full_name_ar,email")
+        .eq("id", userId)
+        .maybeSingle();
+      return data as { full_name_en: string | null; full_name_ar: string | null; email: string | null } | null;
+    },
+  });
+
   const { data: terms = [] } = useQuery({
     queryKey: ["terms-lite"],
     queryFn: async () =>
