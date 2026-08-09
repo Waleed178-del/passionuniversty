@@ -47,12 +47,14 @@ export const CancelInput = z.object({
   requestId: z.string().uuid(),
 });
 
+export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
+
 export type ApprovalStatus = "pending" | "approved" | "rejected" | "cancelled" | "expired";
 
 export interface ApprovalRequestRow {
   id: string;
   action_key: string;
-  mutation_payload: Record<string, unknown>;
+  mutation_payload: Record<string, JsonValue>;
   initiator_id: string;
   approver_id: string | null;
   status: ApprovalStatus;
@@ -60,7 +62,7 @@ export interface ApprovalRequestRow {
   decision_note: string | null;
   decided_at: string | null;
   executed_at: string | null;
-  execution_result: Record<string, unknown> | null;
+  execution_result: Record<string, JsonValue> | null;
   expires_at: string;
   created_at: string;
 }
