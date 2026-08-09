@@ -11,6 +11,7 @@ import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 import { PdfDownloadButton } from "@/components/common/PdfDownloadButton";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import piusadLogo from "@/assets/piusad-logo.jpg.asset.json";
 
 const TITLE = "Student ID card — University Hub";
 const DESCRIPTION = "View and download your official print-ready university ID card.";
@@ -50,14 +51,25 @@ function MyIdCardPage() {
         <div className="space-y-4">
           {/* Preview mirrors the CR80 geometry of the generated PDF. */}
           <Card className="max-w-sm overflow-hidden">
-            <div className="bg-primary px-4 py-3 text-primary-foreground">
-              <p className="text-[10px] font-semibold tracking-wide">{t("idCard.institution")}</p>
+            <div className="flex items-center gap-3 bg-primary px-4 py-3 text-primary-foreground">
+              <img
+                src={piusadLogo.url}
+                alt={t("idCard.institution")}
+                className="h-9 w-9 shrink-0 rounded-full bg-background object-contain p-0.5"
+              />
+              <p className="text-[10px] font-semibold leading-tight tracking-wide">
+                {t("idCard.institution")}
+              </p>
             </div>
             <CardContent className="space-y-3 pt-4">
               <p className="text-lg font-semibold">
                 {student.full_name_en ?? student.full_name_ar ?? "—"}
               </p>
               <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+                <dt className="text-muted-foreground">{t("idCard.program")}</dt>
+                <dd className="font-medium">
+                  {student.program_name_en ?? student.program_name_ar ?? student.program_code ?? "—"}
+                </dd>
                 <dt className="text-muted-foreground">{t("idCard.studentNumber")}</dt>
                 <dd className="font-medium">{student.student_number}</dd>
                 <dt className="text-muted-foreground">{t("idCard.cardNumber")}</dt>

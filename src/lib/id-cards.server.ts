@@ -13,6 +13,7 @@
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
+import { ID_CARD_LOGO_JPEG_BASE64 } from "@/lib/id-card-logo";
 import {
   BULK_CARD_LIMIT,
   type BulkCardsValue,
@@ -150,6 +151,9 @@ type CardListItem = CardRow & {
   full_name_en: string | null;
   full_name_ar: string | null;
   program_id: string | null;
+  program_code: string | null;
+  program_name_en: string | null;
+  program_name_ar: string | null;
 };
 
 /** Registry listing with the student identity joined in. */
@@ -197,13 +201,27 @@ async function decorate(ctx: Ctx, rows: CardRow[]): Promise<CardListItem[]> {
     .in("id", userIds);
   const profileById = new Map((profiles ?? []).map((p) => [p.id, p]));
 
+  const programIds = [
+    ...new Set(
+      ((students ?? []) as StudentRow[]).map((s) => s.program_id).filter(Boolean) as string[],
+    ),
+  ];
+  const { data: programs } = programIds.length
+    ? await ctx.supabase.from("programs").select("id,code,name_ar,name_en").in("id", programIds)
+    : { data: [] };
+  const programById = new Map((programs ?? []).map((p) => [p.id, p]));
+
   return rows.map((r) => {
     const student = studentById.get(r.student_id);
     const profile = student ? profileById.get(student.user_id) : undefined;
+    const program = student?.program_id ? programById.get(student.program_id) : undefined;
     return {
       ...r,
       student_number: student?.student_number ?? "-",
       program_id: student?.program_id ?? null,
+      program_code: program?.code ?? null,
+      program_name_en: program?.name_en ?? null,
+      program_name_ar: program?.name_ar ?? null,
       full_name_en: profile?.full_name_en ?? null,
       full_name_ar: profile?.full_name_ar ?? null,
     };
@@ -235,6 +253,14 @@ export async function myCard(ctx: Ctx) {
     .eq("id", ctx.userId)
     .maybeSingle();
 
+  const { data: program } = (student as StudentRow).program_id
+    ? await ctx.supabase
+        .from("programs")
+        .select("id,code,name_ar,name_en")
+        .eq("id", (student as StudentRow).program_id!)
+        .maybeSingle()
+    : { data: null };
+
   return {
     card: card ?? null,
     student: {
@@ -242,6 +268,9 @@ export async function myCard(ctx: Ctx) {
       student_number: (student as StudentRow).student_number,
       full_name_en: profile?.full_name_en ?? null,
       full_name_ar: profile?.full_name_ar ?? null,
+      program_code: program?.code ?? null,
+      program_name_en: program?.name_en ?? null,
+      program_name_ar: program?.name_ar ?? null,
     },
   };
 }
@@ -252,37 +281,52 @@ async function drawCards(items: CardListItem[]): Promise<Uint8Array> {
   pdf.setProducer("Passion University");
   const regular = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+  const crest = await pdf.embedJpg(decodeBase64(ID_CARD_LOGO_JPEG_BASE64));
 
   for (const item of items) {
     const page = pdf.addPage([CARD_W, CARD_H]);
-    page.drawRectangle({ x: 0, y: CARD_H - 34, width: CARD_W, height: 34, color: BRAND });
-    page.drawText("PASSION INTERNATIONAL UNIVERSITY", {
-      x: 12,
-      y: CARD_H - 21,
-      size: 8,
+    page.drawRectangle({ x: 0, y: CARD_H - 38, width: CARD_W, height: 38, color: BRAND });
+
+    // Crest sits in the brand band; the white ring keeps it legible on maroon.
+    page.drawCircle({ x: 22, y: CARD_H - 19, size: 14.5, color: rgb(1, 1, 1) });
+    page.drawImage(crest, { x: 10, y: CARD_H - 31, width: 24, height: 24 });
+
+    page.drawText("PASSION INTERNATIONAL", {
+      x: 42,
+      y: CARD_H - 16,
+      size: 7.5,
+      font: bold,
+      color: rgb(1, 1, 1),
+    });
+    page.drawText("UNIVERSITY", {
+      x: 42,
+      y: CARD_H - 26,
+      size: 7.5,
       font: bold,
       color: rgb(1, 1, 1),
     });
 
     page.drawText(latin(item.full_name_en) || latin(item.full_name_ar) || "Student", {
       x: 12,
-      y: CARD_H - 58,
-      size: 11,
+      y: CARD_H - 56,
+      size: 10.5,
       font: bold,
       color: INK,
     });
 
+    const program = clip(latin(item.program_name_en) || latin(item.program_code), 30) || "-";
     const lines: [string, string][] = [
+      ["Program", program],
       ["Student no.", latin(item.student_number)],
       ["Card no.", latin(item.card_number)],
       ["Issued", day(item.issued_at)],
       ["Expires", day(item.expires_at)],
     ];
-    let y = CARD_H - 78;
+    let y = CARD_H - 74;
     for (const [label, value] of lines) {
-      page.drawText(label, { x: 12, y, size: 6.5, font: regular, color: MUTED });
-      page.drawText(value, { x: 62, y, size: 7.5, font: bold, color: INK });
-      y -= 14;
+      page.drawText(label, { x: 12, y, size: 6, font: regular, color: MUTED });
+      page.drawText(value, { x: 60, y, size: 7, font: bold, color: INK });
+      y -= 12;
     }
 
     page.drawRectangle({
@@ -310,6 +354,17 @@ async function drawCards(items: CardListItem[]): Promise<Uint8Array> {
   }
 
   return pdf.save();
+}
+
+function clip(value: string, max: number): string {
+  return value.length > max ? `${value.slice(0, max - 1)}…` : value;
+}
+
+function decodeBase64(value: string): Uint8Array {
+  const binary = atob(value);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+  return bytes;
 }
 
 function base64(bytes: Uint8Array): string {

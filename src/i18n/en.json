@@ -1826,6 +1826,7 @@
     "title": "My ID card",
     "subtitle": "Your official university identity card.",
     "institution": "PASSION INTERNATIONAL UNIVERSITY",
+    "program": "Program",
     "studentNumber": "Student no.",
     "cardNumber": "Card no.",
     "issued": "Issued",
