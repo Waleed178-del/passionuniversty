@@ -14,6 +14,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { I18nProvider } from "@/contexts/I18nProvider";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { Toaster } from "@/components/ui/sonner";
+import { SessionStepUpDialog } from "@/components/auth/SessionStepUpDialog";
 import { supabase } from "@/integrations/supabase/client";
 import { getRequestLocale } from "@/lib/locale.functions";
 import { DEFAULT_LOCALE, isRtl } from "@/i18n/config";
@@ -165,6 +166,7 @@ function RootComponent() {
         <AuthProvider>
           <AuthStateSync />
           <Outlet />
+          <SessionStepUpDialog />
           <Toaster />
         </AuthProvider>
       </I18nProvider>

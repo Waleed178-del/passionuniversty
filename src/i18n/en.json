@@ -1857,5 +1857,11 @@
     "noJobs": "No print jobs yet.",
     "emptyTitle": "No cards issued",
     "emptyBody": "Issue a card for a student to get started."
+  },
+  "session": {
+    "stepUpTitle": "Confirm it's you",
+    "stepUpDescription": "This session moved to a new network. Enter your authenticator code to continue working with privileged actions.",
+    "stepUpRestored": "Session confirmed",
+    "stepUpFailed": "Could not confirm this session"
   }
 }
