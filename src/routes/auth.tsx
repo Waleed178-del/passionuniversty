@@ -142,10 +142,14 @@ function AuthPage() {
           },
         });
         if (error) throw error;
+        // The applicant still has to fill the full admissions form, so remember
+        // this signup and route the first assured session to the wizard.
+        markPendingAdmission();
         // With email confirmation on, signUp returns no session: the account is
         // not usable until the emailed link is clicked.
         if (data.session) {
-          navigate({ to: "/dashboard", replace: true });
+          goAfterAuth();
+
         } else {
           setSent("verify");
           toast.success(t("auth.checkEmail"));
