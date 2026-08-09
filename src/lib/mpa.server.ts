@@ -153,7 +153,7 @@ export async function decideAction(
       .eq("status", "pending")
       .select("*")
       .single();
-    if (error || !rejected) fail(ErrorCode.CONFLICT, error);
+    if (error || !rejected) fail(ErrorCode.INVALID_INPUT, error);
     await audit(approverId, "mpa.rejected", requestId, { action_key: key });
     return rejected as unknown as ApprovalRequestRow;
   }
@@ -167,7 +167,7 @@ export async function decideAction(
     .eq("status", "pending")
     .select("*")
     .single();
-  if (claimError || !claimed) fail(ErrorCode.CONFLICT, claimError);
+  if (claimError || !claimed) fail(ErrorCode.INVALID_INPUT, claimError);
 
   const result = await ACTIONS[key].execute(db, request.mutation_payload, approverId);
 
@@ -192,7 +192,7 @@ export async function cancelAction(userId: string, requestId: string): Promise<v
     .eq("status", "pending")
     .select("id")
     .single();
-  if (error || !data) fail(ErrorCode.CONFLICT, error);
+  if (error || !data) fail(ErrorCode.INVALID_INPUT, error);
   await audit(userId, "mpa.cancelled", requestId, {});
 }
 
