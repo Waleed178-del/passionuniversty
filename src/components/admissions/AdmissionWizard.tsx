@@ -189,6 +189,24 @@ export function AdmissionWizard({ userId }: { userId: string }) {
         </CardTitle>
       </CardHeader>
       <CardContent>
+        <div className="mb-4 rounded-md border border-border bg-muted/40 p-3 text-sm">
+          <div className="text-xs text-muted-foreground">
+            {t("admissionsWizard.applicantIdentity")}
+          </div>
+          <div className="font-medium">
+            {pick({
+              name_en: profile?.full_name_en ?? "",
+              name_ar: profile?.full_name_ar ?? profile?.full_name_en ?? "",
+            } as Named) || "—"}
+          </div>
+          {profile?.email ? (
+            <div className="text-xs text-muted-foreground">{profile.email}</div>
+          ) : null}
+          <p className="mt-1 text-xs text-muted-foreground">
+            {t("admissionsWizard.identityFromAccount")}
+          </p>
+        </div>
+
         <form className="space-y-4" onSubmit={handleSubmit((v) => submit.mutate(v))} noValidate>
           {current.id === "program" && (
             <>
