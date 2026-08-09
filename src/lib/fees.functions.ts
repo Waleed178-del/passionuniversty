@@ -1,6 +1,6 @@
 /** Fees and billing server functions. Thin wrappers only. */
 import { createServerFn } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireBoundSession } from "@/lib/session-binding.functions";
 import { ErrorCode, fail } from "@/lib/server-errors";
 import {
   CreateInvoiceInput,
@@ -10,7 +10,7 @@ import {
 } from "@/lib/fees.schemas";
 
 export const createInvoice = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireBoundSession])
   .inputValidator((input: unknown) => {
     const parsed = CreateInvoiceInput.safeParse(input);
     if (!parsed.success) throw new Error(ErrorCode.INVALID_INPUT);
@@ -28,7 +28,7 @@ export const createInvoice = createServerFn({ method: "POST" })
   });
 
 export const issueInvoice = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireBoundSession])
   .inputValidator((input: unknown) => {
     const parsed = InvoiceIdInput.safeParse(input);
     if (!parsed.success) throw new Error(ErrorCode.INVALID_INPUT);
@@ -46,7 +46,7 @@ export const issueInvoice = createServerFn({ method: "POST" })
   });
 
 export const cancelInvoice = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireBoundSession])
   .inputValidator((input: unknown) => {
     const parsed = InvoiceIdInput.safeParse(input);
     if (!parsed.success) throw new Error(ErrorCode.INVALID_INPUT);
@@ -64,7 +64,7 @@ export const cancelInvoice = createServerFn({ method: "POST" })
   });
 
 export const recordPayment = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireBoundSession])
   .inputValidator((input: unknown) => {
     const parsed = RecordPaymentInput.safeParse(input);
     if (!parsed.success) throw new Error(ErrorCode.INVALID_INPUT);
@@ -82,7 +82,7 @@ export const recordPayment = createServerFn({ method: "POST" })
   });
 
 export const getStudentFees = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireBoundSession])
   .inputValidator((input: unknown) => {
     const parsed = StudentFeesInput.safeParse(input);
     if (!parsed.success) throw new Error(ErrorCode.INVALID_INPUT);

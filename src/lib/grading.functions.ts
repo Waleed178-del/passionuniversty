@@ -5,7 +5,7 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireBoundSession } from "@/lib/session-binding.functions";
 import { ErrorCode, fail } from "@/lib/server-errors";
 import { courseTotal, letterForGrade, type WeightedCategory } from "@/lib/grading";
 
@@ -56,7 +56,7 @@ export const gradeExamAnswer = createServerFn({ method: "POST" })
     if (!parsed.success) throw new Error(ErrorCode.INVALID_INPUT);
     return parsed.data;
   })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireBoundSession])
   .handler(async ({ data, context }) => {
     await assertGradesAttempt(context.userId, data.attemptId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -137,7 +137,7 @@ export const gradeAssignmentSubmission = createServerFn({ method: "POST" })
     if (!parsed.success) throw new Error(ErrorCode.INVALID_INPUT);
     return parsed.data;
   })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireBoundSession])
   .handler(async ({ data, context }) => {
     {
       const { courseIdForSubmission } = await import("@/lib/course-access.server");
@@ -179,7 +179,7 @@ export const releaseAssessmentGrades = createServerFn({ method: "POST" })
     if (!parsed.success) throw new Error(ErrorCode.INVALID_INPUT);
     return parsed.data;
   })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireBoundSession])
   .handler(async ({ data, context }) => {
     {
       const { courseIdForExam, courseIdForAssignment } = await import("@/lib/course-access.server");
@@ -253,7 +253,7 @@ export const recomputeCourseTotals = createServerFn({ method: "POST" })
     if (!parsed.success) throw new Error(ErrorCode.INVALID_INPUT);
     return parsed.data;
   })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireBoundSession])
   .handler(async ({ data, context }) => {
     await assertGradesCourse(context.userId, data.courseId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -386,7 +386,7 @@ export const releaseFinalGrades = createServerFn({ method: "POST" })
     if (!parsed.success) throw new Error(ErrorCode.INVALID_INPUT);
     return parsed.data;
   })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireBoundSession])
   .handler(async ({ data, context }) => {
     await assertGradesCourse(context.userId, data.courseId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -423,7 +423,7 @@ export const setSpecialGrade = createServerFn({ method: "POST" })
     if (!parsed.success) throw new Error(ErrorCode.INVALID_INPUT);
     return parsed.data;
   })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireBoundSession])
   .handler(async ({ data, context }) => {
     await assertRegistrar(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
