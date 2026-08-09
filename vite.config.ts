@@ -12,4 +12,14 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  vite: {
+    resolve: {
+      alias: [
+        // tslib@1 (pulled in by pdf-lib) ships an ESM shim that default-imports its
+        // own UMD file; under the bundler's CJS interop that default is undefined and
+        // destructuring `__extends` throws. Point at the real ESM build instead.
+        { find: /^tslib$/, replacement: "tslib/tslib.es6.js" },
+      ],
+    },
+  },
 });
