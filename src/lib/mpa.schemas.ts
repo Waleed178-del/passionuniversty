@@ -52,7 +52,7 @@ export type ApprovalStatus = "pending" | "approved" | "rejected" | "cancelled" |
 export interface ApprovalRequestRow {
   id: string;
   action_key: string;
-  mutation_payload: unknown;
+  mutation_payload: Record<string, unknown>;
   initiator_id: string;
   approver_id: string | null;
   status: ApprovalStatus;
@@ -60,6 +60,7 @@ export interface ApprovalRequestRow {
   decision_note: string | null;
   decided_at: string | null;
   executed_at: string | null;
+  execution_result: Record<string, unknown> | null;
   expires_at: string;
   created_at: string;
 }
