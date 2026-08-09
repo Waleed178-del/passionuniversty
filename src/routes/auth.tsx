@@ -231,7 +231,7 @@ function AuthPage() {
           <LanguageToggle />
           <ThemeToggle />
         </div>
-        <MfaChallenge onVerified={() => navigate({ to: "/dashboard", replace: true })} />
+        <MfaChallenge onVerified={goAfterAuth} />
       </div>
     );
   }
