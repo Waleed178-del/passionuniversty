@@ -36,9 +36,8 @@ export const AdmissionDocumentsSchema = z.object({
   lastCertification: z.string().trim().min(1),
 });
 
-export const AdmissionApplicationSchema = ComprehensiveAdmissionSchema.merge(
-  AdmissionDocumentsSchema,
-);
+export const AdmissionApplicationSchema =
+  ComprehensiveAdmissionSchema.merge(AdmissionDocumentsSchema);
 
 export type ComprehensiveAdmissionValue = z.infer<typeof ComprehensiveAdmissionSchema>;
 export type AdmissionDocumentsValue = z.infer<typeof AdmissionDocumentsSchema>;

@@ -186,7 +186,6 @@ function StudentApply({ userId }: { userId: string }) {
   );
 }
 
-
 function StaffReview() {
   const { t } = useTranslation();
   const qc = useQueryClient();

@@ -1889,5 +1889,35 @@
       "not_found": "الطلب غير موجود",
       "generic": "حدث خطأ ما"
     }
+  },
+  "admissionsWizard": {
+    "step": {
+      "program": "البرنامج والفصل المستهدف",
+      "biographic": "البيانات القانونية والشخصية",
+      "emergency": "جهة الاتصال للطوارئ",
+      "academic": "السجل الأكاديمي",
+      "documents": "الوثائق المطلوبة"
+    },
+    "progress": "الخطوة {{current}} من {{total}}",
+    "next": "التالي",
+    "back": "السابق",
+    "term": "فصل الالتحاق",
+    "gender": "الجنس",
+    "genders": {
+      "male": "ذكر",
+      "female": "أنثى",
+      "other": "آخر",
+      "undisclosed": "أفضل عدم الإفصاح"
+    },
+    "address": "العنوان الفعلي",
+    "contactName": "اسم جهة الاتصال",
+    "contactPhone": "هاتف جهة الاتصال",
+    "contactRelation": "صفة القرابة",
+    "previousInstitution": "المؤسسة التعليمية السابقة",
+    "gpa": "معدل الثانوية (0-100)",
+    "documentsIntro": "كلا الوثيقتين مطلوبتان. تُحفظ الملفات بشكل خاص ولا تُشارك إلا مع قسم القبول.",
+    "docId": "الهوية / جواز السفر",
+    "docCertificate": "آخر شهادة",
+    "invalidField": "يرجى التحقق من هذا الحقل."
   }
 }

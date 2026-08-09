@@ -174,11 +174,7 @@ export function AdmissionWizard({ userId }: { userId: string }) {
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <form
-          className="space-y-4"
-          onSubmit={handleSubmit((v) => submit.mutate(v))}
-          noValidate
-        >
+        <form className="space-y-4" onSubmit={handleSubmit((v) => submit.mutate(v))} noValidate>
           {current.id === "program" && (
             <>
               <div>
@@ -289,13 +285,7 @@ export function AdmissionWizard({ userId }: { userId: string }) {
               </div>
               <div>
                 <Label>{t("admissionsWizard.gpa")}</Label>
-                <Input
-                  type="number"
-                  step="0.01"
-                  min={0}
-                  max={100}
-                  {...register("highSchoolGpa")}
-                />
+                <Input type="number" step="0.01" min={0} max={100} {...register("highSchoolGpa")} />
                 {err("highSchoolGpa")}
               </div>
               <div>
