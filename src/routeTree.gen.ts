@@ -57,7 +57,6 @@ import { Route as AuthenticatedStudentsIndexRouteImport } from './routes/_authen
 import { Route as AuthenticatedCoursesIndexRouteImport } from './routes/_authenticated/courses.index'
 import { Route as AuthenticatedAssistantIndexRouteImport } from './routes/_authenticated/assistant/index'
 import { Route as ApiRagSplatRouteImport } from './routes/api/rag.$'
-import { Route as ApiPublicPdfcheckRouteImport } from './routes/api/public/pdfcheck'
 import { Route as AuthenticatedStudentsStudentIdRouteImport } from './routes/_authenticated/students.$studentId'
 import { Route as AuthenticatedCoursesCourseIdRouteImport } from './routes/_authenticated/courses.$courseId'
 import { Route as AuthenticatedAssistantConversationIdRouteImport } from './routes/_authenticated/assistant/$conversationId'
@@ -310,11 +309,6 @@ const ApiRagSplatRoute = ApiRagSplatRouteImport.update({
   path: '/api/rag/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicPdfcheckRoute = ApiPublicPdfcheckRouteImport.update({
-  id: '/api/public/pdfcheck',
-  path: '/api/public/pdfcheck',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AuthenticatedStudentsStudentIdRoute =
   AuthenticatedStudentsStudentIdRouteImport.update({
     id: '/$studentId',
@@ -387,7 +381,6 @@ export interface FileRoutesByFullPath {
   '/assistant/$conversationId': typeof AuthenticatedAssistantConversationIdRoute
   '/courses/$courseId': typeof AuthenticatedCoursesCourseIdRoute
   '/students/$studentId': typeof AuthenticatedStudentsStudentIdRoute
-  '/api/public/pdfcheck': typeof ApiPublicPdfcheckRoute
   '/api/rag/$': typeof ApiRagSplatRoute
   '/assistant/': typeof AuthenticatedAssistantIndexRoute
   '/courses/': typeof AuthenticatedCoursesIndexRoute
@@ -439,7 +432,6 @@ export interface FileRoutesByTo {
   '/assistant/$conversationId': typeof AuthenticatedAssistantConversationIdRoute
   '/courses/$courseId': typeof AuthenticatedCoursesCourseIdRoute
   '/students/$studentId': typeof AuthenticatedStudentsStudentIdRoute
-  '/api/public/pdfcheck': typeof ApiPublicPdfcheckRoute
   '/api/rag/$': typeof ApiRagSplatRoute
   '/assistant': typeof AuthenticatedAssistantIndexRoute
   '/courses': typeof AuthenticatedCoursesIndexRoute
@@ -495,7 +487,6 @@ export interface FileRoutesById {
   '/_authenticated/assistant/$conversationId': typeof AuthenticatedAssistantConversationIdRoute
   '/_authenticated/courses/$courseId': typeof AuthenticatedCoursesCourseIdRoute
   '/_authenticated/students/$studentId': typeof AuthenticatedStudentsStudentIdRoute
-  '/api/public/pdfcheck': typeof ApiPublicPdfcheckRoute
   '/api/rag/$': typeof ApiRagSplatRoute
   '/_authenticated/assistant/': typeof AuthenticatedAssistantIndexRoute
   '/_authenticated/courses/': typeof AuthenticatedCoursesIndexRoute
@@ -551,7 +542,6 @@ export interface FileRouteTypes {
     | '/assistant/$conversationId'
     | '/courses/$courseId'
     | '/students/$studentId'
-    | '/api/public/pdfcheck'
     | '/api/rag/$'
     | '/assistant/'
     | '/courses/'
@@ -603,7 +593,6 @@ export interface FileRouteTypes {
     | '/assistant/$conversationId'
     | '/courses/$courseId'
     | '/students/$studentId'
-    | '/api/public/pdfcheck'
     | '/api/rag/$'
     | '/assistant'
     | '/courses'
@@ -658,7 +647,6 @@ export interface FileRouteTypes {
     | '/_authenticated/assistant/$conversationId'
     | '/_authenticated/courses/$courseId'
     | '/_authenticated/students/$studentId'
-    | '/api/public/pdfcheck'
     | '/api/rag/$'
     | '/_authenticated/assistant/'
     | '/_authenticated/courses/'
@@ -679,7 +667,6 @@ export interface RootRouteChildren {
   NewsRoute: typeof NewsRoute
   ProgramsInfoRoute: typeof ProgramsInfoRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
-  ApiPublicPdfcheckRoute: typeof ApiPublicPdfcheckRoute
   ApiRagSplatRoute: typeof ApiRagSplatRoute
   ApiPublicPaymentsShamcashRoute: typeof ApiPublicPaymentsShamcashRoute
 }
@@ -1022,13 +1009,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiRagSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/pdfcheck': {
-      id: '/api/public/pdfcheck'
-      path: '/api/public/pdfcheck'
-      fullPath: '/api/public/pdfcheck'
-      preLoaderRoute: typeof ApiPublicPdfcheckRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/_authenticated/students/$studentId': {
       id: '/_authenticated/students/$studentId'
       path: '/$studentId'
@@ -1179,7 +1159,6 @@ const rootRouteChildren: RootRouteChildren = {
   NewsRoute: NewsRoute,
   ProgramsInfoRoute: ProgramsInfoRoute,
   ResetPasswordRoute: ResetPasswordRoute,
-  ApiPublicPdfcheckRoute: ApiPublicPdfcheckRoute,
   ApiRagSplatRoute: ApiRagSplatRoute,
   ApiPublicPaymentsShamcashRoute: ApiPublicPaymentsShamcashRoute,
 }
