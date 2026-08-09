@@ -32,6 +32,7 @@ import { useLocaleName } from "@/lib/sis";
 import { useServerFn } from "@tanstack/react-start";
 import { decideAdmission } from "@/lib/admissions-workflow.functions";
 import { ApplicantInterviews } from "@/components/admissions/ApplicantInterviews";
+import { AdmissionWizard } from "@/components/admissions/AdmissionWizard";
 import { InterviewAdmin } from "@/components/admissions/InterviewAdmin";
 import {
   Dialog,
@@ -95,7 +96,6 @@ function AdmissionsPage() {
 
 function StudentApply({ userId }: { userId: string }) {
   const { t } = useTranslation();
-  const qc = useQueryClient();
   const pick = useLocaleName();
 
   const { data: student, isLoading } = useQuery({
@@ -130,38 +130,6 @@ function StudentApply({ userId }: { userId: string }) {
         .maybeSingle();
       return data as Admission | null;
     },
-  });
-
-  const [programId, setProgramId] = useState("");
-  const [nationality, setNationality] = useState("");
-  const [notes, setNotes] = useState("");
-
-  const apply = useMutation({
-    mutationFn: async () => {
-      const studentNumber = `APP-${Date.now().toString().slice(-8)}`;
-      const { data: sRow, error: sErr } = await db("students")
-        .insert({
-          user_id: userId,
-          student_number: studentNumber,
-          program_id: programId || null,
-          admission_status: "submitted" as const,
-          nationality: nationality || null,
-        })
-        .select()
-        .single();
-      if (sErr) throw sErr;
-      const { error: aErr } = await db("admissions").insert({
-        student_id: (sRow as Student).id,
-        status: "submitted" as const,
-        notes: notes || null,
-      });
-      if (aErr) throw aErr;
-    },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["my-student"] });
-      toast.success(t("sis.applicationSubmitted"));
-    },
-    onError: (e: Error) => toast.error(e.message),
   });
 
   if (isLoading) return <PageHeader title={t("nav.admissions")} />;
