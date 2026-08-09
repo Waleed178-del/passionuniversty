@@ -5,6 +5,7 @@
  * Wire contract: docs/rag-api-contract.md
  */
 import { supabase } from "@/integrations/supabase/client";
+import { ChatMessageInput, detectInjection } from "@/lib/rag.schemas";
 import { mockRagClient } from "./ragApi.mock";
 import {
   RagApiError,
@@ -19,12 +20,16 @@ import {
 
 export * from "./ragApi.types";
 
-const BASE_URL =
-  (import.meta.env.VITE_RAG_API_URL as string | undefined)?.replace(/\/+$/, "") ?? "";
+/**
+ * All traffic goes through the same-origin Worker proxy. The browser never
+ * learns the RAG service origin, and no client-side variable can redirect it.
+ */
+const BASE_URL = "/api/rag";
+const CONFIGURED = Boolean(import.meta.env.VITE_RAG_API_URL);
 const MOCK_FLAG = String(import.meta.env.VITE_RAG_MOCK ?? "").toLowerCase() === "true";
 
-/** Mock mode when explicitly enabled, or whenever no backend URL is configured. */
-export const isMockMode = MOCK_FLAG || !BASE_URL;
+/** Mock mode when explicitly enabled, or whenever no backend is configured. */
+export const isMockMode = MOCK_FLAG || !CONFIGURED;
 
 async function authHeaders(): Promise<Record<string, string>> {
   const { data } = await supabase.auth.getSession();
@@ -83,6 +88,16 @@ async function streamChat({
   onToken,
   signal,
 }: StreamChatOptions): Promise<StreamChatResult> {
+  // Pre-flight screen. The Worker enforces the same rules server-side; this
+  // copy only spares the user a round trip.
+  const parsed = ChatMessageInput.safeParse({ conversationId, message, locale });
+  if (!parsed.success) {
+    throw new RagApiError("invalid_input", "The message is empty or too long");
+  }
+  if (detectInjection(parsed.data.message).blocked) {
+    throw new RagApiError("invalid_input", "This message was rejected by the safety filter");
+  }
+
   let res: Response;
   try {
     res = await fetch(url("/chat"), {

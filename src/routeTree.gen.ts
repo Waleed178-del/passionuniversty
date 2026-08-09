@@ -55,6 +55,7 @@ import { Route as AuthenticatedAdministrationRouteImport } from './routes/_authe
 import { Route as AuthenticatedStudentsIndexRouteImport } from './routes/_authenticated/students.index'
 import { Route as AuthenticatedCoursesIndexRouteImport } from './routes/_authenticated/courses.index'
 import { Route as AuthenticatedAssistantIndexRouteImport } from './routes/_authenticated/assistant/index'
+import { Route as ApiRagSplatRouteImport } from './routes/api/rag.$'
 import { Route as AuthenticatedStudentsStudentIdRouteImport } from './routes/_authenticated/students.$studentId'
 import { Route as AuthenticatedCoursesCourseIdRouteImport } from './routes/_authenticated/courses.$courseId'
 import { Route as AuthenticatedAssistantConversationIdRouteImport } from './routes/_authenticated/assistant/$conversationId'
@@ -297,6 +298,11 @@ const AuthenticatedAssistantIndexRoute =
     path: '/assistant/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiRagSplatRoute = ApiRagSplatRouteImport.update({
+  id: '/api/rag/$',
+  path: '/api/rag/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedStudentsStudentIdRoute =
   AuthenticatedStudentsStudentIdRouteImport.update({
     id: '/$studentId',
@@ -368,6 +374,7 @@ export interface FileRoutesByFullPath {
   '/assistant/$conversationId': typeof AuthenticatedAssistantConversationIdRoute
   '/courses/$courseId': typeof AuthenticatedCoursesCourseIdRoute
   '/students/$studentId': typeof AuthenticatedStudentsStudentIdRoute
+  '/api/rag/$': typeof ApiRagSplatRoute
   '/assistant/': typeof AuthenticatedAssistantIndexRoute
   '/courses/': typeof AuthenticatedCoursesIndexRoute
   '/students/': typeof AuthenticatedStudentsIndexRoute
@@ -417,6 +424,7 @@ export interface FileRoutesByTo {
   '/assistant/$conversationId': typeof AuthenticatedAssistantConversationIdRoute
   '/courses/$courseId': typeof AuthenticatedCoursesCourseIdRoute
   '/students/$studentId': typeof AuthenticatedStudentsStudentIdRoute
+  '/api/rag/$': typeof ApiRagSplatRoute
   '/assistant': typeof AuthenticatedAssistantIndexRoute
   '/courses': typeof AuthenticatedCoursesIndexRoute
   '/students': typeof AuthenticatedStudentsIndexRoute
@@ -470,6 +478,7 @@ export interface FileRoutesById {
   '/_authenticated/assistant/$conversationId': typeof AuthenticatedAssistantConversationIdRoute
   '/_authenticated/courses/$courseId': typeof AuthenticatedCoursesCourseIdRoute
   '/_authenticated/students/$studentId': typeof AuthenticatedStudentsStudentIdRoute
+  '/api/rag/$': typeof ApiRagSplatRoute
   '/_authenticated/assistant/': typeof AuthenticatedAssistantIndexRoute
   '/_authenticated/courses/': typeof AuthenticatedCoursesIndexRoute
   '/_authenticated/students/': typeof AuthenticatedStudentsIndexRoute
@@ -523,6 +532,7 @@ export interface FileRouteTypes {
     | '/assistant/$conversationId'
     | '/courses/$courseId'
     | '/students/$studentId'
+    | '/api/rag/$'
     | '/assistant/'
     | '/courses/'
     | '/students/'
@@ -572,6 +582,7 @@ export interface FileRouteTypes {
     | '/assistant/$conversationId'
     | '/courses/$courseId'
     | '/students/$studentId'
+    | '/api/rag/$'
     | '/assistant'
     | '/courses'
     | '/students'
@@ -624,6 +635,7 @@ export interface FileRouteTypes {
     | '/_authenticated/assistant/$conversationId'
     | '/_authenticated/courses/$courseId'
     | '/_authenticated/students/$studentId'
+    | '/api/rag/$'
     | '/_authenticated/assistant/'
     | '/_authenticated/courses/'
     | '/_authenticated/students/'
@@ -642,6 +654,7 @@ export interface RootRouteChildren {
   NewsRoute: typeof NewsRoute
   ProgramsInfoRoute: typeof ProgramsInfoRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ApiRagSplatRoute: typeof ApiRagSplatRoute
   ApiPublicPaymentsShamcashRoute: typeof ApiPublicPaymentsShamcashRoute
 }
 
@@ -969,6 +982,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAssistantIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/rag/$': {
+      id: '/api/rag/$'
+      path: '/api/rag/$'
+      fullPath: '/api/rag/$'
+      preLoaderRoute: typeof ApiRagSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/students/$studentId': {
       id: '/_authenticated/students/$studentId'
       path: '/$studentId'
@@ -1118,18 +1138,9 @@ const rootRouteChildren: RootRouteChildren = {
   NewsRoute: NewsRoute,
   ProgramsInfoRoute: ProgramsInfoRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ApiRagSplatRoute: ApiRagSplatRoute,
   ApiPublicPaymentsShamcashRoute: ApiPublicPaymentsShamcashRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

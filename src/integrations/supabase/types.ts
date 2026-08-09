@@ -125,6 +125,57 @@ export type Database = {
         }
         Relationships: []
       }
+      approval_requests: {
+        Row: {
+          action_key: string
+          approver_id: string | null
+          created_at: string
+          decided_at: string | null
+          decision_note: string | null
+          executed_at: string | null
+          execution_result: Json | null
+          expires_at: string
+          id: string
+          initiator_id: string
+          mutation_payload: Json
+          reason: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          action_key: string
+          approver_id?: string | null
+          created_at?: string
+          decided_at?: string | null
+          decision_note?: string | null
+          executed_at?: string | null
+          execution_result?: Json | null
+          expires_at?: string
+          id?: string
+          initiator_id: string
+          mutation_payload?: Json
+          reason?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          action_key?: string
+          approver_id?: string | null
+          created_at?: string
+          decided_at?: string | null
+          decision_note?: string | null
+          executed_at?: string | null
+          execution_result?: Json | null
+          expires_at?: string
+          id?: string
+          initiator_id?: string
+          mutation_payload?: Json
+          reason?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       assignment_submissions: {
         Row: {
           assignment_id: string
@@ -3168,6 +3219,42 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      session_fingerprints: {
+        Row: {
+          created_at: string
+          id: string
+          ip_prefix: string
+          last_seen_at: string
+          status: string
+          token_hash: string
+          ua_hash: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          ip_prefix: string
+          last_seen_at?: string
+          status?: string
+          token_hash: string
+          ua_hash: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          ip_prefix?: string
+          last_seen_at?: string
+          status?: string
+          token_hash?: string
+          ua_hash?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       student_balances: {
         Row: {
