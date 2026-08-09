@@ -106,10 +106,21 @@ function AuthPage() {
   }, [user, mfaChallengeRequired, navigate]);
 
 
+  // Creating an account is a full admissions flow, not just an extra name box:
+  // send the applicant to the dedicated /apply page.
+  useEffect(() => {
+    if (!user && search.mode === "signup") navigate({ to: "/apply", replace: true });
+  }, [user, search.mode, navigate]);
+
   function switchMode(next: Mode) {
+    if (next === "signup") {
+      navigate({ to: "/apply" });
+      return;
+    }
     clearErrors();
     setMode(next);
   }
+
 
   /** Translates a schema message key; falls back to the raw text. */
   const msg = (key?: string) => (key ? t(key, { defaultValue: key }) : null);
