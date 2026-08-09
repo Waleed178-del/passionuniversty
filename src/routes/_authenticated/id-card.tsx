@@ -11,6 +11,7 @@ import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 import { PdfDownloadButton } from "@/components/common/PdfDownloadButton";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import piusadLogo from "@/assets/piusad-logo.jpg.asset.json";
 
 const TITLE = "Student ID card — University Hub";
 const DESCRIPTION = "View and download your official print-ready university ID card.";
