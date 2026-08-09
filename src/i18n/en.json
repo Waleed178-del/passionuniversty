@@ -1919,5 +1919,12 @@
     "docId": "ID card / Passport",
     "docCertificate": "Last certification",
     "invalidField": "Please check this field."
+  },
+  "apply": {
+    "title": "Admissions application",
+    "subtitle": "Create your applicant account, then complete every section of the application.",
+    "stepAccount": "Account",
+    "createAndContinue": "Create account & continue",
+    "afterConfirm": "Confirm your email, then return here to finish the application."
   }
 }

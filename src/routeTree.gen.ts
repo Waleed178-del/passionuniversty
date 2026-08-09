@@ -15,6 +15,7 @@ import { Route as NewsRouteImport } from './routes/news'
 import { Route as FaqsRouteImport } from './routes/faqs'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ApplyRouteImport } from './routes/apply'
 import { Route as AdmissionsInfoRouteImport } from './routes/admissions-info'
 import { Route as AccreditationsRouteImport } from './routes/accreditations'
 import { Route as AboutRouteImport } from './routes/about'
@@ -89,6 +90,11 @@ const ContactRoute = ContactRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApplyRoute = ApplyRouteImport.update({
+  id: '/apply',
+  path: '/apply',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdmissionsInfoRoute = AdmissionsInfoRouteImport.update({
@@ -333,6 +339,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/accreditations': typeof AccreditationsRoute
   '/admissions-info': typeof AdmissionsInfoRoute
+  '/apply': typeof ApplyRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/faqs': typeof FaqsRoute
@@ -385,6 +392,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/accreditations': typeof AccreditationsRoute
   '/admissions-info': typeof AdmissionsInfoRoute
+  '/apply': typeof ApplyRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/faqs': typeof FaqsRoute
@@ -437,6 +445,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/accreditations': typeof AccreditationsRoute
   '/admissions-info': typeof AdmissionsInfoRoute
+  '/apply': typeof ApplyRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/faqs': typeof FaqsRoute
@@ -491,6 +500,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/accreditations'
     | '/admissions-info'
+    | '/apply'
     | '/auth'
     | '/contact'
     | '/faqs'
@@ -543,6 +553,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/accreditations'
     | '/admissions-info'
+    | '/apply'
     | '/auth'
     | '/contact'
     | '/faqs'
@@ -594,6 +605,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/accreditations'
     | '/admissions-info'
+    | '/apply'
     | '/auth'
     | '/contact'
     | '/faqs'
@@ -648,6 +660,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AccreditationsRoute: typeof AccreditationsRoute
   AdmissionsInfoRoute: typeof AdmissionsInfoRoute
+  ApplyRoute: typeof ApplyRoute
   AuthRoute: typeof AuthRoute
   ContactRoute: typeof ContactRoute
   FaqsRoute: typeof FaqsRoute
@@ -700,6 +713,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/apply': {
+      id: '/apply'
+      path: '/apply'
+      fullPath: '/apply'
+      preLoaderRoute: typeof ApplyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admissions-info': {
@@ -1132,6 +1152,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   AccreditationsRoute: AccreditationsRoute,
   AdmissionsInfoRoute: AdmissionsInfoRoute,
+  ApplyRoute: ApplyRoute,
   AuthRoute: AuthRoute,
   ContactRoute: ContactRoute,
   FaqsRoute: FaqsRoute,
