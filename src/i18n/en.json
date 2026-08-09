@@ -1918,6 +1918,8 @@
     "documentsIntro": "Both documents are required. Files are stored privately and shared only with admissions staff.",
     "docId": "ID card / Passport",
     "docCertificate": "Last certification",
-    "invalidField": "Please check this field."
+    "invalidField": "Please check this field.",
+    "applicantIdentity": "Applicant",
+    "identityFromAccount": "Taken from your account details created at sign-up. To correct it, submit a profile change request."
   }
 }
