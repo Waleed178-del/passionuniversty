@@ -213,39 +213,11 @@ function StudentApply({ userId }: { userId: string }) {
   return (
     <>
       <PageHeader title={t("sis.applyTitle")} description={t("sis.applyIntro")} />
-      <Card>
-        <CardContent className="space-y-4 pt-6">
-          <div>
-            <Label>{t("sis.program")}</Label>
-            <Select value={programId} onValueChange={setProgramId}>
-              <SelectTrigger>
-                <SelectValue placeholder="—" />
-              </SelectTrigger>
-              <SelectContent>
-                {programs.map((p) => (
-                  <SelectItem key={p.id} value={p.id}>
-                    {pick(p)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div>
-            <Label>{t("sis.nationality")}</Label>
-            <Input value={nationality} onChange={(e) => setNationality(e.target.value)} />
-          </div>
-          <div>
-            <Label>{t("sis.notes")}</Label>
-            <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={4} />
-          </div>
-          <Button onClick={() => apply.mutate()} disabled={apply.isPending}>
-            {t("sis.apply")}
-          </Button>
-        </CardContent>
-      </Card>
+      <AdmissionWizard userId={userId} />
     </>
   );
 }
+
 
 function StaffReview() {
   const { t } = useTranslation();
