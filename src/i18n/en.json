@@ -1889,5 +1889,35 @@
       "not_found": "Request not found",
       "generic": "Something went wrong"
     }
+  },
+  "admissionsWizard": {
+    "step": {
+      "program": "Target program & term",
+      "biographic": "Legal & biographic details",
+      "emergency": "Emergency contact",
+      "academic": "Academic history",
+      "documents": "Documentary evidence"
+    },
+    "progress": "Step {{current}} of {{total}}",
+    "next": "Next",
+    "back": "Back",
+    "term": "Intake term",
+    "gender": "Gender",
+    "genders": {
+      "male": "Male",
+      "female": "Female",
+      "other": "Other",
+      "undisclosed": "Prefer not to say"
+    },
+    "address": "Physical address",
+    "contactName": "Contact full name",
+    "contactPhone": "Contact phone",
+    "contactRelation": "Relationship",
+    "previousInstitution": "Previous institution",
+    "gpa": "High school GPA (0-100)",
+    "documentsIntro": "Both documents are required. Files are stored privately and shared only with admissions staff.",
+    "docId": "ID card / Passport",
+    "docCertificate": "Last certification",
+    "invalidField": "Please check this field."
   }
 }

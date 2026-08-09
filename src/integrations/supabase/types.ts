@@ -51,10 +51,18 @@ export type Database = {
           decision: Database["public"]["Enums"]["admission_decision"] | null
           decision_date: string | null
           decision_reason: string | null
+          emergency_contact_name: string | null
+          emergency_contact_phone: string | null
+          emergency_contact_relation: string | null
+          gender: string | null
+          high_school_gpa: number | null
           id: string
+          nationality: string | null
           notes: string | null
           offer_responded_at: string | null
           offer_response: Database["public"]["Enums"]["offer_response"] | null
+          physical_address: string | null
+          previous_institution: string | null
           status: Database["public"]["Enums"]["admission_status"]
           student_id: string
           updated_at: string
@@ -65,10 +73,18 @@ export type Database = {
           decision?: Database["public"]["Enums"]["admission_decision"] | null
           decision_date?: string | null
           decision_reason?: string | null
+          emergency_contact_name?: string | null
+          emergency_contact_phone?: string | null
+          emergency_contact_relation?: string | null
+          gender?: string | null
+          high_school_gpa?: number | null
           id?: string
+          nationality?: string | null
           notes?: string | null
           offer_responded_at?: string | null
           offer_response?: Database["public"]["Enums"]["offer_response"] | null
+          physical_address?: string | null
+          previous_institution?: string | null
           status?: Database["public"]["Enums"]["admission_status"]
           student_id: string
           updated_at?: string
@@ -79,10 +95,18 @@ export type Database = {
           decision?: Database["public"]["Enums"]["admission_decision"] | null
           decision_date?: string | null
           decision_reason?: string | null
+          emergency_contact_name?: string | null
+          emergency_contact_phone?: string | null
+          emergency_contact_relation?: string | null
+          gender?: string | null
+          high_school_gpa?: number | null
           id?: string
+          nationality?: string | null
           notes?: string | null
           offer_responded_at?: string | null
           offer_response?: Database["public"]["Enums"]["offer_response"] | null
+          physical_address?: string | null
+          previous_institution?: string | null
           status?: Database["public"]["Enums"]["admission_status"]
           student_id?: string
           updated_at?: string
@@ -3313,6 +3337,7 @@ export type Database = {
           file_path: string
           id: string
           kind: string
+          status: string
           student_id: string
           title: string
           updated_at: string
@@ -3323,6 +3348,7 @@ export type Database = {
           file_path: string
           id?: string
           kind?: string
+          status?: string
           student_id: string
           title: string
           updated_at?: string
@@ -3333,6 +3359,7 @@ export type Database = {
           file_path?: string
           id?: string
           kind?: string
+          status?: string
           student_id?: string
           title?: string
           updated_at?: string
@@ -3843,6 +3870,7 @@ export type Database = {
         | "conditional_accept"
         | "final_accept"
         | "rejected"
+        | "draft"
       app_role:
         | "student"
         | "teacher"
@@ -4089,6 +4117,7 @@ export const Constants = {
         "conditional_accept",
         "final_accept",
         "rejected",
+        "draft",
       ],
       app_role: [
         "student",
