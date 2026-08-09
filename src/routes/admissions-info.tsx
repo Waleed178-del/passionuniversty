@@ -97,7 +97,7 @@ function AdmissionsPage() {
               size="lg"
               className="w-full rounded-full bg-[#c9a84c] text-[#0b1226] hover:bg-[#d8b862]"
             >
-              <Link to="/auth">
+              <Link to="/auth" search={{ mode: "signup" as const }}>
                 {t("admissionsInfo.startApp")} <ArrowUpRight className="ms-1 h-4 w-4" />
               </Link>
             </Button>

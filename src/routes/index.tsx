@@ -75,7 +75,7 @@ function Landing() {
                 size="lg"
                 className="rounded-full bg-[#c9a84c] px-8 text-[#0b1226] shadow-lg hover:bg-[#d8b862]"
               >
-                <Link to="/auth">{t("landing.cta")}</Link>
+                <Link to="/auth" search={{ mode: "signup" as const }}>{t("landing.cta")}</Link>
               </Button>
             </div>
           </div>
@@ -94,7 +94,7 @@ function Landing() {
 
           {/* Floating CTA cards */}
           <div className="absolute end-6 top-1/2 z-10 flex -translate-y-1/2 flex-col gap-4 md:end-10">
-            <FloatingCta href="/auth" label={t("landing.applyNow")} tone="gold" />
+            <FloatingCta href="/auth" search={{ mode: "signup" as const }} label={t("landing.applyNow")} tone="gold" />
             <FloatingCta href="/auth" label={t("landing.scheduleConsult")} tone="navy" />
           </div>
         </div>
@@ -384,10 +384,12 @@ function FloatingCta({
   href,
   label,
   tone,
+  search,
 }: {
   href: string;
   label: string;
   tone: "gold" | "navy";
+  search?: { mode?: "signup" };
 }) {
   const styles =
     tone === "gold"
@@ -396,6 +398,7 @@ function FloatingCta({
   return (
     <Link
       to={href}
+      search={search}
       className={`group relative flex h-32 w-64 flex-col justify-between overflow-hidden rounded-2xl p-5 shadow-2xl transition ${styles}`}
     >
       <div className="h-px w-10 bg-current opacity-70" />
