@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { guardAuthAction } from "@/lib/rate-limit.functions";
 import { AdmissionWizard } from "@/components/admissions/AdmissionWizard";
+import { InstructorIntakeForm } from "@/components/intake/InstructorIntakeForm";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -46,6 +47,7 @@ function ApplyPage() {
   const { user, mfaChallengeRequired } = useAuth();
   const navigate = useNavigate();
   const [awaitingEmail, setAwaitingEmail] = useState(false);
+  const [role, setRole] = useState<"student" | "instructor">("student");
 
   const form = useForm<SignUpValues>({
     resolver: zodResolver(signUpSchema),
