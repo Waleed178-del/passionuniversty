@@ -25,7 +25,14 @@ type Ctx = { supabase: SupabaseClient<Database>; userId: string };
 const APPLICATION_ROW =
   "id,user_id,full_name,phone,email,national_id,competencies,status,reference_code,directory_handle,review_note,decided_at,created_at,updated_at";
 
-const REVIEWER_ROLES = ["super_admin", "staff", "student_affairs", "registrar", "department_head", "dean"];
+const REVIEWER_ROLES = [
+  "super_admin",
+  "staff",
+  "student_affairs",
+  "registrar",
+  "department_head",
+  "dean",
+];
 
 async function rolesOf(ctx: Ctx): Promise<string[]> {
   const { data } = await ctx.supabase.from("user_roles").select("role").eq("user_id", ctx.userId);
@@ -88,13 +95,11 @@ export async function submitInstructorApplication(ctx: Ctx, input: InstructorApp
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const normalized = normalizeNationalId(input.nationalId);
 
-  const { error: claimError } = await supabaseAdmin
-    .from("national_id_registry")
-    .insert({
-      national_id_normalized: normalized,
-      owner_kind: "instructor_application",
-      owner_id: ctx.userId,
-    });
+  const { error: claimError } = await supabaseAdmin.from("national_id_registry").insert({
+    national_id_normalized: normalized,
+    owner_kind: "instructor_application",
+    owner_id: ctx.userId,
+  });
   if (claimError) {
     // Unique violation is the expected contention outcome for a taken ID.
     if (claimError.code === "23505") throw new Error("duplicate_national_id");
@@ -196,9 +201,7 @@ export async function getInstructorApplication(ctx: Ctx, input: GetIntakeValue) 
       const sep = f.storage_ref.indexOf("::");
       const bucket = sep < 0 ? "private-docs" : f.storage_ref.slice(0, sep);
       const path = sep < 0 ? f.storage_ref : f.storage_ref.slice(sep + 2);
-      const { data: signed } = await supabaseAdmin.storage
-        .from(bucket)
-        .createSignedUrl(path, 300);
+      const { data: signed } = await supabaseAdmin.storage.from(bucket).createSignedUrl(path, 300);
       return {
         id: f.id,
         category: f.category,

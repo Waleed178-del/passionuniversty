@@ -46,8 +46,7 @@ export function InstructorApplicationQueue() {
   });
 
   const decision = useMutation({
-    mutationFn: (approve: boolean) =>
-      decide({ data: { applicationId: openId!, approve, note } }),
+    mutationFn: (approve: boolean) => decide({ data: { applicationId: openId!, approve, note } }),
     onSuccess: () => {
       toast.success(t("intake.review.decided"));
       setOpenId(null);
@@ -71,10 +70,7 @@ export function InstructorApplicationQueue() {
           </TabsList>
         </Tabs>
 
-        <DataState
-          isLoading={query.isLoading}
-          isEmpty={(query.data?.rows.length ?? 0) === 0}
-        >
+        <DataState isLoading={query.isLoading} isEmpty={(query.data?.rows.length ?? 0) === 0}>
           <ul className="divide-y divide-border">
             {(query.data?.rows ?? []).map((row) => (
               <li key={row.id} className="space-y-2 py-3">

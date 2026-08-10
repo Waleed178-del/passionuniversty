@@ -30,10 +30,7 @@ import {
   type IntakeFileDescriptorValue,
   type InstructorApplicationValue,
 } from "@/lib/intake.schemas";
-import {
-  getMyInstructorApplication,
-  submitInstructorApplication,
-} from "@/lib/intake.functions";
+import { getMyInstructorApplication, submitInstructorApplication } from "@/lib/intake.functions";
 
 type FilesState = Record<IntakeFileCategory, IntakeFileDescriptorValue[]>;
 
@@ -179,7 +176,9 @@ export function InstructorIntakeForm({ userId }: { userId: string }) {
           <li
             key={id}
             className={`rounded-full border px-3 py-1 ${
-              i === step ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground"
+              i === step
+                ? "border-primary bg-primary/10 text-primary"
+                : "border-border text-muted-foreground"
             }`}
           >
             {i + 1}. {t(`intake.steps.${id}`)}
@@ -295,9 +294,7 @@ export function InstructorIntakeForm({ userId }: { userId: string }) {
               <ul className="space-y-1">
                 {INTAKE_FILE_CATEGORIES.map((c) => (
                   <li key={c} className="flex justify-between gap-2">
-                    <span className="text-muted-foreground">
-                      {t(`intake.files.labels.${c}`)}
-                    </span>
+                    <span className="text-muted-foreground">{t(`intake.files.labels.${c}`)}</span>
                     <span>{files[c].length}</span>
                   </li>
                 ))}

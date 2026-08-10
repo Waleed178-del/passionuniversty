@@ -49,7 +49,11 @@ export function normalizeNationalId(value: string): string {
 export const IntakeFileDescriptorSchema = z.object({
   originalFilename: z.string().trim().min(1).max(255),
   mimeType: z.string().trim().min(3).max(150),
-  sizeBytes: z.number().int().positive().max(20 * 1024 * 1024),
+  sizeBytes: z
+    .number()
+    .int()
+    .positive()
+    .max(20 * 1024 * 1024),
   storageRef: z.string().trim().min(3).max(500),
 });
 export type IntakeFileDescriptorValue = z.infer<typeof IntakeFileDescriptorSchema>;
@@ -57,7 +61,10 @@ export type IntakeFileDescriptorValue = z.infer<typeof IntakeFileDescriptorSchem
 export const IntakeFilesSchema = z.object(
   Object.fromEntries(
     INTAKE_FILE_CATEGORIES.map((c) => [c, z.array(IntakeFileDescriptorSchema).max(5)]),
-  ) as Record<(typeof INTAKE_FILE_CATEGORIES)[number], z.ZodArray<typeof IntakeFileDescriptorSchema>>,
+  ) as Record<
+    (typeof INTAKE_FILE_CATEGORIES)[number],
+    z.ZodArray<typeof IntakeFileDescriptorSchema>
+  >,
 );
 export type IntakeFilesValue = z.infer<typeof IntakeFilesSchema>;
 

@@ -182,8 +182,7 @@ function ApplyPage() {
                 <p>{getValues("email")}</p>
                 <p>
                   {t("apply.afterConfirm", {
-                    defaultValue:
-                      "Confirm your email, then return here to finish the application.",
+                    defaultValue: "Confirm your email, then return here to finish the application.",
                   })}
                 </p>
               </CardContent>
@@ -199,7 +198,11 @@ function ApplyPage() {
                 <form onSubmit={submit} className="space-y-3" noValidate>
                   <div className="space-y-1">
                     <Label htmlFor="fullName">{t("common.fullName")}</Label>
-                    <Input id="fullName" aria-invalid={!!errors.fullName} {...register("fullName")} />
+                    <Input
+                      id="fullName"
+                      aria-invalid={!!errors.fullName}
+                      {...register("fullName")}
+                    />
                     {errors.fullName ? (
                       <p className="text-xs text-destructive">{msg(errors.fullName.message)}</p>
                     ) : null}
