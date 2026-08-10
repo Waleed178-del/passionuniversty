@@ -5,6 +5,10 @@
     "tagline": "Digital portal for students, faculty, and administration"
   },
   "common": {
+    "copy": "Copy",
+    "copied": "Copied",
+    "back": "Back",
+    "next": "Next",
     "loading": "Loading…",
     "signIn": "Sign in",
     "signOut": "Sign out",
@@ -20,7 +24,6 @@
     "dark": "Dark",
     "cancel": "Cancel",
     "save": "Save",
-    "back": "Back",
     "comingSoon": "Coming soon",
     "delete": "Delete",
     "all": "All",
@@ -30,7 +33,6 @@
     "edit": "Edit",
     "saved": "Saved",
     "previous": "Previous",
-    "next": "Next",
     "noPermission": "You do not have permission"
   },
   "nav": {
@@ -1402,6 +1404,9 @@
     "perPage": "Per page"
   },
   "validation": {
+    "nationalId": "Invalid identifier",
+    "nationalIdShort": "Identifier is too short",
+    "competencyRequired": "Select at least one competency",
     "required": "This field is required",
     "email": "Enter a valid email address",
     "passwordMin": "Password must be at least 8 characters",
@@ -1927,5 +1932,80 @@
     "stepAccount": "Account",
     "createAndContinue": "Create account & continue",
     "afterConfirm": "Confirm your email, then return here to finish the application."
+  },
+  "intake": {
+    "role": {
+      "student": "Student",
+      "instructor": "Instructor / Trainer"
+    },
+    "submit": "Submit application",
+    "submitted": "Application submitted",
+    "reference": "Reference code",
+    "steps": {
+      "personal": "Personal information",
+      "required": "Required documents",
+      "optional": "Optional documents",
+      "competencies": "Competencies",
+      "review": "Review & submit"
+    },
+    "fields": {
+      "phone": "Phone number",
+      "nationalId": "National ID / Passport number",
+      "nationalIdHint": "Letters and numbers only. Each identifier can be registered once on the platform."
+    },
+    "competencies": {
+      "hint": "Choose every area you are qualified to teach.",
+      "management": "Management",
+      "marketing_sales": "Marketing & sales",
+      "software_engineering": "Software engineering",
+      "database_systems": "Database systems",
+      "networking_infrastructure": "Networking & infrastructure"
+    },
+    "files": {
+      "required": "Required",
+      "optional": "Optional",
+      "dropHint": "Drop files here or click to browse",
+      "upTo": "up to {{count}} files",
+      "type_not_allowed": "File type not accepted. Allowed: {{types}}.",
+      "extension_not_allowed": "File extension not accepted. Allowed: {{types}}.",
+      "too_large": "File is too large. Maximum {{size}}.",
+      "too_many": "You can attach at most {{count}} files here.",
+      "tooMany": "You can attach at most {{count}} files here.",
+      "required_": "This document is required.",
+      "labels": {
+        "profile_photo": "Profile photo",
+        "national_id_scan": "National ID / passport scan",
+        "academic_certificate": "Academic certificates",
+        "experience_certificate": "Experience certificates",
+        "resume": "Resume / CV"
+      }
+    },
+    "status": {
+      "pendingTitle": "Application under review",
+      "pendingBody": "Your application has been received. You will be notified once a reviewer makes a decision.",
+      "approvedTitle": "Application approved",
+      "approvedBody": "Your instructor access is active. Sign in to reach your teaching workspace.",
+      "rejectedTitle": "Application not approved",
+      "rejectedBody": "A reviewer did not approve this application. Contact the registry for details."
+    },
+    "errors": {
+      "duplicateId": "This National ID is already registered on the platform.",
+      "alreadySubmitted": "You already have an application in progress.",
+      "requiredDocs": "Attach every required document before continuing.",
+      "files": "One or more attachments do not meet the requirements.",
+      "competency": "Select at least one competency."
+    },
+    "review": {
+      "title": "Instructor applications",
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "open": "Review",
+      "view": "View",
+      "approve": "Approve",
+      "reject": "Reject",
+      "notePlaceholder": "Decision note (optional)",
+      "decided": "Decision recorded"
+    }
   }
 }
