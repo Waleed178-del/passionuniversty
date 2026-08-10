@@ -1701,6 +1701,122 @@ export type Database = {
           },
         ]
       }
+      instructor_application_files: {
+        Row: {
+          application_id: string
+          category: Database["public"]["Enums"]["intake_file_category"]
+          created_at: string
+          id: string
+          metadata: Json
+          mime_type: string
+          original_filename: string
+          size_bytes: number
+          storage_ref: string
+        }
+        Insert: {
+          application_id: string
+          category: Database["public"]["Enums"]["intake_file_category"]
+          created_at?: string
+          id?: string
+          metadata?: Json
+          mime_type: string
+          original_filename: string
+          size_bytes: number
+          storage_ref: string
+        }
+        Update: {
+          application_id?: string
+          category?: Database["public"]["Enums"]["intake_file_category"]
+          created_at?: string
+          id?: string
+          metadata?: Json
+          mime_type?: string
+          original_filename?: string
+          size_bytes?: number
+          storage_ref?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "instructor_application_files_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "instructor_applications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      instructor_applications: {
+        Row: {
+          competencies: Database["public"]["Enums"]["competency_code"][]
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          directory_handle: string | null
+          email: string
+          full_name: string
+          id: string
+          national_id: string
+          national_id_normalized: string | null
+          phone: string
+          reference_code: string
+          review_note: string | null
+          status: Database["public"]["Enums"]["intake_status"]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          competencies: Database["public"]["Enums"]["competency_code"][]
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          directory_handle?: string | null
+          email: string
+          full_name: string
+          id?: string
+          national_id: string
+          national_id_normalized?: string | null
+          phone: string
+          reference_code: string
+          review_note?: string | null
+          status?: Database["public"]["Enums"]["intake_status"]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          competencies?: Database["public"]["Enums"]["competency_code"][]
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          directory_handle?: string | null
+          email?: string
+          full_name?: string
+          id?: string
+          national_id?: string
+          national_id_normalized?: string | null
+          phone?: string
+          reference_code?: string
+          review_note?: string | null
+          status?: Database["public"]["Enums"]["intake_status"]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "instructor_applications_decided_by_fkey"
+            columns: ["decided_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "instructor_applications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       instructor_assignments: {
         Row: {
           created_at: string
@@ -2194,6 +2310,27 @@ export type Database = {
           id?: string
           used_at?: string | null
           user_id?: string
+        }
+        Relationships: []
+      }
+      national_id_registry: {
+        Row: {
+          created_at: string
+          national_id_normalized: string
+          owner_id: string
+          owner_kind: string
+        }
+        Insert: {
+          created_at?: string
+          national_id_normalized: string
+          owner_id: string
+          owner_kind: string
+        }
+        Update: {
+          created_at?: string
+          national_id_normalized?: string
+          owner_id?: string
+          owner_kind?: string
         }
         Relationships: []
       }
@@ -3450,6 +3587,8 @@ export type Database = {
           created_at: string
           enrolled_at: string | null
           id: string
+          national_id: string | null
+          national_id_normalized: string | null
           nationality: string | null
           program_id: string | null
           student_number: string
@@ -3462,6 +3601,8 @@ export type Database = {
           created_at?: string
           enrolled_at?: string | null
           id?: string
+          national_id?: string | null
+          national_id_normalized?: string | null
           nationality?: string | null
           program_id?: string | null
           student_number: string
@@ -3474,6 +3615,8 @@ export type Database = {
           created_at?: string
           enrolled_at?: string | null
           id?: string
+          national_id?: string | null
+          national_id_normalized?: string | null
           nationality?: string | null
           program_id?: string | null
           student_number?: string
@@ -3886,6 +4029,12 @@ export type Database = {
         | "finance_staff"
       attendance_status: "present" | "absent" | "late" | "excused"
       cms_page_type: "page" | "news"
+      competency_code:
+        | "management"
+        | "marketing_sales"
+        | "software_engineering"
+        | "database_systems"
+        | "networking_infrastructure"
       content_type: "text" | "file" | "video" | "mixed"
       data_change_status: "pending" | "approved" | "rejected" | "cancelled"
       email_status: "queued" | "sent" | "failed" | "skipped"
@@ -3901,6 +4050,13 @@ export type Database = {
         | "scholarship"
         | "discount"
         | "other"
+      intake_file_category:
+        | "profile_photo"
+        | "national_id_scan"
+        | "academic_certificate"
+        | "experience_certificate"
+        | "resume"
+      intake_status: "pending" | "approved" | "rejected"
       interview_mode: "in_person" | "online"
       interview_result: "pass" | "fail" | "inconclusive"
       interview_status: "scheduled" | "completed" | "cancelled"
@@ -4135,6 +4291,13 @@ export const Constants = {
       ],
       attendance_status: ["present", "absent", "late", "excused"],
       cms_page_type: ["page", "news"],
+      competency_code: [
+        "management",
+        "marketing_sales",
+        "software_engineering",
+        "database_systems",
+        "networking_infrastructure",
+      ],
       content_type: ["text", "file", "video", "mixed"],
       data_change_status: ["pending", "approved", "rejected", "cancelled"],
       email_status: ["queued", "sent", "failed", "skipped"],
@@ -4151,6 +4314,14 @@ export const Constants = {
         "discount",
         "other",
       ],
+      intake_file_category: [
+        "profile_photo",
+        "national_id_scan",
+        "academic_certificate",
+        "experience_certificate",
+        "resume",
+      ],
+      intake_status: ["pending", "approved", "rejected"],
       interview_mode: ["in_person", "online"],
       interview_result: ["pass", "fail", "inconclusive"],
       interview_status: ["scheduled", "completed", "cancelled"],

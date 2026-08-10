@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { guardAuthAction } from "@/lib/rate-limit.functions";
 import { AdmissionWizard } from "@/components/admissions/AdmissionWizard";
+import { InstructorIntakeForm } from "@/components/intake/InstructorIntakeForm";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -46,6 +47,7 @@ function ApplyPage() {
   const { user, mfaChallengeRequired } = useAuth();
   const navigate = useNavigate();
   const [awaitingEmail, setAwaitingEmail] = useState(false);
+  const [role, setRole] = useState<"student" | "instructor">("student");
 
   const form = useForm<SignUpValues>({
     resolver: zodResolver(signUpSchema),
@@ -81,14 +83,24 @@ function ApplyPage() {
     }
   });
 
-  const steps = [
-    t("apply.stepAccount", { defaultValue: "Account" }),
-    t("admissionsWizard.step.program", { defaultValue: "Program & term" }),
-    t("admissionsWizard.step.biographic", { defaultValue: "Legal & biographic" }),
-    t("admissionsWizard.step.emergency", { defaultValue: "Emergency contact" }),
-    t("admissionsWizard.step.academic", { defaultValue: "Academic history" }),
-    t("admissionsWizard.step.documents", { defaultValue: "Documents" }),
-  ];
+  const steps =
+    role === "instructor"
+      ? [
+          t("apply.stepAccount", { defaultValue: "Account" }),
+          t("intake.steps.personal"),
+          t("intake.steps.required"),
+          t("intake.steps.optional"),
+          t("intake.steps.competencies"),
+          t("intake.steps.review"),
+        ]
+      : [
+          t("apply.stepAccount", { defaultValue: "Account" }),
+          t("admissionsWizard.step.program", { defaultValue: "Program & term" }),
+          t("admissionsWizard.step.biographic", { defaultValue: "Legal & biographic" }),
+          t("admissionsWizard.step.emergency", { defaultValue: "Emergency contact" }),
+          t("admissionsWizard.step.academic", { defaultValue: "Academic history" }),
+          t("admissionsWizard.step.documents", { defaultValue: "Documents" }),
+        ];
 
   const signedIn = !!user && !mfaChallengeRequired;
 
@@ -120,6 +132,25 @@ function ApplyPage() {
           })}
         </p>
 
+        <div className="mt-6 inline-flex rounded-lg border border-border p-1" role="tablist">
+          {(["student", "instructor"] as const).map((r) => (
+            <button
+              key={r}
+              type="button"
+              role="tab"
+              aria-selected={role === r}
+              onClick={() => setRole(r)}
+              className={`min-h-[44px] rounded-md px-4 text-sm font-medium transition-colors ${
+                role === r
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {t(`intake.role.${r}`)}
+            </button>
+          ))}
+        </div>
+
         <ol className="mt-6 flex flex-wrap gap-2 text-xs">
           {steps.map((label, i) => (
             <li
@@ -137,7 +168,11 @@ function ApplyPage() {
 
         <div className="mt-6">
           {signedIn ? (
-            <AdmissionWizard userId={user.id} />
+            role === "instructor" ? (
+              <InstructorIntakeForm userId={user.id} />
+            ) : (
+              <AdmissionWizard userId={user.id} />
+            )
           ) : awaitingEmail ? (
             <Card>
               <CardHeader>
@@ -147,8 +182,7 @@ function ApplyPage() {
                 <p>{getValues("email")}</p>
                 <p>
                   {t("apply.afterConfirm", {
-                    defaultValue:
-                      "Confirm your email, then return here to finish the application.",
+                    defaultValue: "Confirm your email, then return here to finish the application.",
                   })}
                 </p>
               </CardContent>
@@ -164,7 +198,11 @@ function ApplyPage() {
                 <form onSubmit={submit} className="space-y-3" noValidate>
                   <div className="space-y-1">
                     <Label htmlFor="fullName">{t("common.fullName")}</Label>
-                    <Input id="fullName" aria-invalid={!!errors.fullName} {...register("fullName")} />
+                    <Input
+                      id="fullName"
+                      aria-invalid={!!errors.fullName}
+                      {...register("fullName")}
+                    />
                     {errors.fullName ? (
                       <p className="text-xs text-destructive">{msg(errors.fullName.message)}</p>
                     ) : null}
