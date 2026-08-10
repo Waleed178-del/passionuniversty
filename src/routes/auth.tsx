@@ -20,9 +20,9 @@ import { emailOnlySchema, signInSchema, signUpSchema } from "@/schemas/auth";
 export const Route = createFileRoute("/auth")({
   // `?mode=signup` lets public "Apply now" CTAs open the create-account form
   // directly instead of the sign-in form.
-  validateSearch: (search: Record<string, unknown>) => ({
-    mode: search.mode === "signup" ? ("signup" as const) : undefined,
-  }),
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { mode?: "signup" } => (search.mode === "signup" ? { mode: "signup" } : {}),
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
   component: AuthPage,

@@ -1,0 +1,293 @@
+/**
+ * Academic & Training Portal intake — server-only logic.
+ *
+ * Applicants are already authenticated when they submit (the `/apply` flow
+ * creates the account first), so ownership comes from the session, never from
+ * the payload. National ID uniqueness is enforced by the database:
+ * `national_id_registry` holds one row per normalized identifier, so a
+ * duplicate loses the insert instead of being decided by a read-then-write
+ * race in application code.
+ */
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
+import { ErrorCode, fail } from "@/lib/server-errors";
+import { checkIntakeManifest, INTAKE_FILE_CATEGORIES } from "@/lib/intake-files";
+import { normalizeNationalId } from "@/lib/intake.schemas";
+import type {
+  DecideIntakeValue,
+  GetIntakeValue,
+  InstructorApplicationValue,
+  ListIntakeValue,
+} from "@/lib/intake.schemas";
+
+type Ctx = { supabase: SupabaseClient<Database>; userId: string };
+
+const APPLICATION_ROW =
+  "id,user_id,full_name,phone,email,national_id,competencies,status,reference_code,directory_handle,review_note,decided_at,created_at,updated_at";
+
+const REVIEWER_ROLES = ["super_admin", "staff", "student_affairs", "registrar", "department_head", "dean"];
+
+async function rolesOf(ctx: Ctx): Promise<string[]> {
+  const { data } = await ctx.supabase.from("user_roles").select("role").eq("user_id", ctx.userId);
+  return (data ?? []).map((r) => r.role as string);
+}
+
+export async function isIntakeReviewer(ctx: Ctx): Promise<boolean> {
+  const roles = await rolesOf(ctx);
+  return REVIEWER_ROLES.some((r) => roles.includes(r));
+}
+
+async function requireReviewer(ctx: Ctx): Promise<void> {
+  if (!(await isIntakeReviewer(ctx))) throw new Error("forbidden");
+}
+
+/** Human-quotable tracking code, e.g. `INS-7QF3K2`. Unpredictable, not sequential. */
+function referenceCode(prefix: string): string {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bytes = new Uint8Array(6);
+  crypto.getRandomValues(bytes);
+  const body = Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("");
+  return `${prefix}-${body}`;
+}
+
+/** Stable public handle for an approved instructor, derived from the code. */
+function directoryHandle(fullName: string, code: string): string {
+  const slug = fullName
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[^a-z0-9\u0600-\u06FF]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 40);
+  const suffix = code.split("-")[1] ?? code;
+  return `${slug || "instructor"}-${suffix.toLowerCase()}`;
+}
+
+function assertManifest(files: InstructorApplicationValue["files"]): void {
+  for (const category of INTAKE_FILE_CATEGORIES) {
+    const issue = checkIntakeManifest(category, files[category] ?? []);
+    if (issue) throw new Error(`file_${issue}:${category}`);
+  }
+}
+
+/**
+ * Persists one instructor application plus its document manifest.
+ * The National ID claim is taken first: if it is already spoken for, nothing
+ * else is written.
+ */
+export async function submitInstructorApplication(ctx: Ctx, input: InstructorApplicationValue) {
+  assertManifest(input.files);
+
+  const { data: existing } = await ctx.supabase
+    .from("instructor_applications")
+    .select("id,status,reference_code")
+    .eq("user_id", ctx.userId)
+    .in("status", ["pending", "approved"])
+    .maybeSingle();
+  if (existing) throw new Error("already_submitted");
+
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const normalized = normalizeNationalId(input.nationalId);
+
+  const { error: claimError } = await supabaseAdmin
+    .from("national_id_registry")
+    .insert({
+      national_id_normalized: normalized,
+      owner_kind: "instructor_application",
+      owner_id: ctx.userId,
+    });
+  if (claimError) {
+    // Unique violation is the expected contention outcome for a taken ID.
+    if (claimError.code === "23505") throw new Error("duplicate_national_id");
+    fail(ErrorCode.INTERNAL, claimError);
+  }
+
+  const code = referenceCode("INS");
+  const { data: application, error } = await ctx.supabase
+    .from("instructor_applications")
+    .insert({
+      user_id: ctx.userId,
+      full_name: input.fullName,
+      phone: input.phone,
+      email: input.email,
+      national_id: input.nationalId,
+      competencies: input.competencies,
+      reference_code: code,
+    })
+    .select(APPLICATION_ROW)
+    .single();
+  if (error || !application) {
+    // Never leave an orphan claim behind: the applicant must be able to retry.
+    await supabaseAdmin
+      .from("national_id_registry")
+      .delete()
+      .eq("national_id_normalized", normalized)
+      .eq("owner_id", ctx.userId);
+    if (error?.message?.includes("national_id")) throw new Error("duplicate_national_id");
+    fail(ErrorCode.INTERNAL, error);
+  }
+
+  const rows = INTAKE_FILE_CATEGORIES.flatMap((category) =>
+    (input.files[category] ?? []).map((f) => ({
+      application_id: application.id,
+      category,
+      original_filename: f.originalFilename,
+      storage_ref: f.storageRef,
+      mime_type: f.mimeType,
+      size_bytes: f.sizeBytes,
+    })),
+  );
+  if (rows.length > 0) {
+    const { error: filesError } = await ctx.supabase
+      .from("instructor_application_files")
+      .insert(rows);
+    if (filesError) fail(ErrorCode.INTERNAL, filesError);
+  }
+
+  return { application, referenceCode: code };
+}
+
+/** The signed-in applicant's own application, if any. */
+export async function myInstructorApplication(ctx: Ctx) {
+  const { data, error } = await ctx.supabase
+    .from("instructor_applications")
+    .select(APPLICATION_ROW)
+    .eq("user_id", ctx.userId)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) fail(ErrorCode.INTERNAL, error);
+  return data ?? null;
+}
+
+export async function listInstructorApplications(ctx: Ctx, input: ListIntakeValue) {
+  await requireReviewer(ctx);
+  const from = (input.page - 1) * input.pageSize;
+  const { data, error, count } = await ctx.supabase
+    .from("instructor_applications")
+    .select(APPLICATION_ROW, { count: "exact" })
+    .eq("status", input.status)
+    .order("created_at", { ascending: false })
+    .range(from, from + input.pageSize - 1);
+  if (error) fail(ErrorCode.INTERNAL, error);
+  return { rows: data ?? [], total: count ?? 0 };
+}
+
+/** One application with signed, short-lived links to its documents. */
+export async function getInstructorApplication(ctx: Ctx, input: GetIntakeValue) {
+  const own = await ctx.supabase
+    .from("instructor_applications")
+    .select(APPLICATION_ROW)
+    .eq("id", input.applicationId)
+    .maybeSingle();
+  if (own.error) fail(ErrorCode.INTERNAL, own.error);
+  if (!own.data) throw new Error("not_found");
+
+  const { data: files, error: filesError } = await ctx.supabase
+    .from("instructor_application_files")
+    .select("id,category,original_filename,mime_type,size_bytes,storage_ref,created_at")
+    .eq("application_id", input.applicationId)
+    .order("created_at", { ascending: true });
+  if (filesError) fail(ErrorCode.INTERNAL, filesError);
+
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const withLinks = await Promise.all(
+    (files ?? []).map(async (f) => {
+      // Stored values are `bucket::path` references, not bare object paths.
+      const sep = f.storage_ref.indexOf("::");
+      const bucket = sep < 0 ? "private-docs" : f.storage_ref.slice(0, sep);
+      const path = sep < 0 ? f.storage_ref : f.storage_ref.slice(sep + 2);
+      const { data: signed } = await supabaseAdmin.storage
+        .from(bucket)
+        .createSignedUrl(path, 300);
+      return {
+        id: f.id,
+        category: f.category,
+        originalFilename: f.original_filename,
+        mimeType: f.mime_type,
+        sizeBytes: f.size_bytes,
+        url: signed?.signedUrl ?? null,
+      };
+    }),
+  );
+
+  return { application: own.data, files: withLinks };
+}
+
+/**
+ * Approves or rejects an application. Approval is the only place a `teacher`
+ * role is granted by intake: the default `student` role is removed in the same
+ * decision so an approved instructor does not keep a student surface.
+ */
+export async function decideInstructorApplication(ctx: Ctx, input: DecideIntakeValue) {
+  await requireReviewer(ctx);
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+  const { data: application, error } = await supabaseAdmin
+    .from("instructor_applications")
+    .select(APPLICATION_ROW)
+    .eq("id", input.applicationId)
+    .maybeSingle();
+  if (error) fail(ErrorCode.INTERNAL, error);
+  if (!application) throw new Error("not_found");
+  if (application.status !== "pending") throw new Error("already_decided");
+
+  const handle = input.approve
+    ? directoryHandle(application.full_name, application.reference_code)
+    : null;
+
+  const { data: updated, error: updateError } = await supabaseAdmin
+    .from("instructor_applications")
+    .update({
+      status: input.approve ? "approved" : "rejected",
+      decided_by: ctx.userId,
+      decided_at: new Date().toISOString(),
+      review_note: input.note || null,
+      directory_handle: handle,
+    })
+    .eq("id", application.id)
+    .eq("status", "pending")
+    .select(APPLICATION_ROW)
+    .maybeSingle();
+  if (updateError) fail(ErrorCode.INTERNAL, updateError);
+  if (!updated) throw new Error("already_decided");
+
+  if (input.approve) {
+    await supabaseAdmin
+      .from("user_roles")
+      .upsert({ user_id: application.user_id, role: "teacher" }, { onConflict: "user_id,role" });
+    await supabaseAdmin
+      .from("user_roles")
+      .delete()
+      .eq("user_id", application.user_id)
+      .eq("role", "student");
+  } else {
+    // A rejected claim must not block the identifier forever.
+    await supabaseAdmin
+      .from("national_id_registry")
+      .delete()
+      .eq("owner_kind", "instructor_application")
+      .eq("owner_id", application.user_id);
+  }
+
+  await supabaseAdmin.from("audit_log").insert({
+    actor_id: ctx.userId,
+    action: input.approve ? "intake.instructor.approve" : "intake.instructor.reject",
+    entity: "instructor_applications",
+    entity_id: application.id,
+    metadata: {
+      user_id: application.user_id,
+      reference_code: application.reference_code,
+      note: input.note || null,
+    } as never,
+  });
+
+  await supabaseAdmin.from("notifications").insert({
+    user_id: application.user_id,
+    source_system: "system",
+    title: input.approve ? "Instructor application approved" : "Instructor application rejected",
+    message: application.reference_code,
+    link: "/apply",
+  });
+
+  return updated;
+}
