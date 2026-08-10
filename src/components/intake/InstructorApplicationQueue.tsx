@@ -73,7 +73,6 @@ export function InstructorApplicationQueue() {
 
         <DataState
           isLoading={query.isLoading}
-          error={query.error}
           isEmpty={(query.data?.rows.length ?? 0) === 0}
         >
           <ul className="divide-y divide-border">
