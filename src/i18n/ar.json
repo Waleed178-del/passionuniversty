@@ -1962,7 +1962,7 @@
       "networking_infrastructure": "الشبكات والبنية التحتية"
     },
     "files": {
-      "required": "مطلوب",
+      "required": "هذا المستند مطلوب.",
       "optional": "اختياري",
       "dropHint": "أفلت الملفات هنا أو اضغط للاختيار",
       "upTo": "حتى {{count}} ملفات",
@@ -1971,14 +1971,14 @@
       "too_large": "حجم الملف كبير جدًا. الحد الأقصى {{size}}.",
       "too_many": "يمكن إرفاق {{count}} ملفات كحد أقصى.",
       "tooMany": "يمكن إرفاق {{count}} ملفات كحد أقصى.",
-      "required_": "هذا المستند مطلوب.",
       "labels": {
         "profile_photo": "الصورة الشخصية",
         "national_id_scan": "صورة الهوية / جواز السفر",
         "academic_certificate": "الشهادات العلمية",
         "experience_certificate": "شهادات الخبرة",
         "resume": "السيرة الذاتية"
-      }
+      },
+      "requiredBadge": "مطلوب"
     },
     "status": {
       "pendingTitle": "الطلب قيد المراجعة",

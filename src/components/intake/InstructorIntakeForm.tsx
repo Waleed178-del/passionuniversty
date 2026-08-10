@@ -248,7 +248,7 @@ export function InstructorIntakeForm({ userId }: { userId: string }) {
                 <div className="flex items-center gap-2">
                   <Label>{t(`intake.files.labels.${category}`)}</Label>
                   {ruleFor(category).required ? (
-                    <Badge variant="secondary">{t("intake.files.required")}</Badge>
+                    <Badge variant="secondary">{t("intake.files.requiredBadge")}</Badge>
                   ) : (
                     <Badge variant="outline">{t("intake.files.optional")}</Badge>
                   )}

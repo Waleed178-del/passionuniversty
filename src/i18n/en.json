@@ -1962,7 +1962,7 @@
       "networking_infrastructure": "Networking & infrastructure"
     },
     "files": {
-      "required": "Required",
+      "required": "This document is required.",
       "optional": "Optional",
       "dropHint": "Drop files here or click to browse",
       "upTo": "up to {{count}} files",
@@ -1971,14 +1971,14 @@
       "too_large": "File is too large. Maximum {{size}}.",
       "too_many": "You can attach at most {{count}} files here.",
       "tooMany": "You can attach at most {{count}} files here.",
-      "required_": "This document is required.",
       "labels": {
         "profile_photo": "Profile photo",
         "national_id_scan": "National ID / passport scan",
         "academic_certificate": "Academic certificates",
         "experience_certificate": "Experience certificates",
         "resume": "Resume / CV"
-      }
+      },
+      "requiredBadge": "Required"
     },
     "status": {
       "pendingTitle": "Application under review",
