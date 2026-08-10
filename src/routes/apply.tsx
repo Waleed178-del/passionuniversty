@@ -120,6 +120,25 @@ function ApplyPage() {
           })}
         </p>
 
+        <div className="mt-6 inline-flex rounded-lg border border-border p-1" role="tablist">
+          {(["student", "instructor"] as const).map((r) => (
+            <button
+              key={r}
+              type="button"
+              role="tab"
+              aria-selected={role === r}
+              onClick={() => setRole(r)}
+              className={`min-h-[44px] rounded-md px-4 text-sm font-medium transition-colors ${
+                role === r
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {t(`intake.role.${r}`)}
+            </button>
+          ))}
+        </div>
+
         <ol className="mt-6 flex flex-wrap gap-2 text-xs">
           {steps.map((label, i) => (
             <li
@@ -137,7 +156,11 @@ function ApplyPage() {
 
         <div className="mt-6">
           {signedIn ? (
-            <AdmissionWizard userId={user.id} />
+            role === "instructor" ? (
+              <InstructorIntakeForm userId={user.id} />
+            ) : (
+              <AdmissionWizard userId={user.id} />
+            )
           ) : awaitingEmail ? (
             <Card>
               <CardHeader>
