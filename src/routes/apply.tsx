@@ -83,14 +83,24 @@ function ApplyPage() {
     }
   });
 
-  const steps = [
-    t("apply.stepAccount", { defaultValue: "Account" }),
-    t("admissionsWizard.step.program", { defaultValue: "Program & term" }),
-    t("admissionsWizard.step.biographic", { defaultValue: "Legal & biographic" }),
-    t("admissionsWizard.step.emergency", { defaultValue: "Emergency contact" }),
-    t("admissionsWizard.step.academic", { defaultValue: "Academic history" }),
-    t("admissionsWizard.step.documents", { defaultValue: "Documents" }),
-  ];
+  const steps =
+    role === "instructor"
+      ? [
+          t("apply.stepAccount", { defaultValue: "Account" }),
+          t("intake.steps.personal"),
+          t("intake.steps.required"),
+          t("intake.steps.optional"),
+          t("intake.steps.competencies"),
+          t("intake.steps.review"),
+        ]
+      : [
+          t("apply.stepAccount", { defaultValue: "Account" }),
+          t("admissionsWizard.step.program", { defaultValue: "Program & term" }),
+          t("admissionsWizard.step.biographic", { defaultValue: "Legal & biographic" }),
+          t("admissionsWizard.step.emergency", { defaultValue: "Emergency contact" }),
+          t("admissionsWizard.step.academic", { defaultValue: "Academic history" }),
+          t("admissionsWizard.step.documents", { defaultValue: "Documents" }),
+        ];
 
   const signedIn = !!user && !mfaChallengeRequired;
 
