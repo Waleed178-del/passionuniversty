@@ -78,10 +78,20 @@ export const setUserRole = createServerFn({ method: "POST" })
     }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     if (data.grant) {
+      const { data: existing, error: readError } = await supabaseAdmin
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", data.userId);
+      if (readError) fail(ErrorCode.INTERNAL, readError);
+      const current = (existing ?? []).map((r) => r.role as string);
+      if (!current.includes(data.role) && current.length >= 2) {
+        throw new Error("max_two_roles");
+      }
       const { error } = await supabaseAdmin
         .from("user_roles")
         .upsert({ user_id: data.userId, role: data.role as never }, { onConflict: "user_id,role" });
       if (error) fail(ErrorCode.INTERNAL, error);
+
     } else {
       const { error } = await supabaseAdmin
         .from("user_roles")
