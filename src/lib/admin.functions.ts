@@ -6,7 +6,21 @@ import { letterForGrade, pointsForLetter } from "@/lib/grading";
 
 type Ctx = { supabase: any; userId: string };
 
-const AppRole = z.enum(["student", "teacher", "staff", "super_admin"]);
+/** Must stay in sync with the database `app_role` enum. */
+const AppRole = z.enum([
+  "student",
+  "teacher",
+  "staff",
+  "trainer",
+  "company",
+  "super_admin",
+  "registrar",
+  "department_head",
+  "dean",
+  "student_affairs",
+  "exam_board",
+  "finance_staff",
+]);
 
 async function rolesOf(context: Ctx): Promise<string[]> {
   const { data } = await context.supabase
