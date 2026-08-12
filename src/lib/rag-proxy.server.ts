@@ -32,8 +32,13 @@ function isAllowed(path: string, method: string): boolean {
   return ALLOWED.some((r) => r.pattern.test(path) && r.methods.includes(method));
 }
 
-/** Verifies the caller's Supabase access token; returns the user id. */
-async function authenticate(request: Request): Promise<string | null> {
+/** Roles allowed to manage the knowledge base that grounds assistant answers. */
+const KB_ROLES = new Set(["staff", "super_admin", "teacher", "trainer"]);
+
+/** Verifies the caller's Supabase access token; returns the user id and roles. */
+async function authenticate(
+  request: Request,
+): Promise<{ userId: string; roles: string[] } | null> {
   const header = request.headers.get("Authorization") ?? "";
   const token = header.toLowerCase().startsWith("bearer ") ? header.slice(7).trim() : "";
   if (!token) return null;
@@ -58,8 +63,30 @@ async function authenticate(request: Request): Promise<string | null> {
   });
   const { data, error } = await client.auth.getUser(token);
   if (error || !data.user) return null;
-  return data.user.id;
+
+  // Roles are read as the caller (RLS-scoped), never trusted from the request.
+  const scoped = createClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: {
+      fetch: (input, init) => {
+        const headers = new Headers(init?.headers);
+        headers.set("apikey", key);
+        headers.set("Authorization", `Bearer ${token}`);
+        return fetch(input, { ...init, headers });
+      },
+    },
+  });
+  const { data: roleRows } = await scoped
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", data.user.id);
+
+  return {
+    userId: data.user.id,
+    roles: (roleRows ?? []).map((r: { role: string }) => r.role),
+  };
 }
+
 
 export async function proxyRagRequest(request: Request, splat: string): Promise<Response> {
   const path = `/${splat.replace(/^\/+/, "")}`.replace(/\/+$/, "") || "/";
