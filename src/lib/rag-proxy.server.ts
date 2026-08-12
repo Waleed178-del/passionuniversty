@@ -94,8 +94,15 @@ export async function proxyRagRequest(request: Request, splat: string): Promise<
     return jsonError(ErrorCode.NOT_FOUND, "Unknown endpoint", 404);
   }
 
-  const userId = await authenticate(request);
-  if (!userId) return jsonError(ErrorCode.UNAUTHORIZED, "Sign in required", 401);
+  const caller = await authenticate(request);
+  if (!caller) return jsonError(ErrorCode.UNAUTHORIZED, "Sign in required", 401);
+  const userId = caller.userId;
+
+  // Managing the documents that ground assistant answers is staff/instructor
+  // only. Enforced here, server-side, not by hiding UI controls.
+  if (path.startsWith("/knowledge-base") && !caller.roles.some((r) => KB_ROLES.has(r))) {
+    return jsonError(ErrorCode.FORBIDDEN, "You do not have access to this resource", 403);
+  }
 
   const upstream = process.env["RAG_SERVICE_URL"]?.replace(/\/+$/, "");
   const serviceToken = process.env["RAG_SERVICE_TOKEN"];
@@ -110,6 +117,7 @@ export async function proxyRagRequest(request: Request, splat: string): Promise<
     "X-RAG-Service-Token": serviceToken,
     "X-Actor-Id": userId,
   });
+
 
   let body: BodyInit | undefined;
   if (request.method !== "GET" && request.method !== "DELETE") {
