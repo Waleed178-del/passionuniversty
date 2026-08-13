@@ -36,12 +36,10 @@ function Landing() {
   const { t } = useTranslation();
 
   return (
-    <div className="min-h-dvh bg-[#0b1226] text-white">
-      {/* Top nav */}
-      <TopBar />
-
+    <PublicShell>
       {/* Hero: split dark left / image right */}
       <section className="relative grid min-h-[640px] grid-cols-1 lg:grid-cols-2">
+
         {/* Left dark panel with seal watermark */}
         <div className="relative flex items-center overflow-hidden bg-[#0b1226] px-6 py-16 md:px-16 md:py-24">
           <img
