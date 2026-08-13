@@ -1,10 +1,9 @@
 import type { ReactNode } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { ArrowUpRight, GraduationCap, BookOpen, Users, Award, Search } from "lucide-react";
+import { ArrowUpRight, GraduationCap, BookOpen, Users, Award } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { LanguageToggle } from "@/components/layout/LanguageToggle";
-import { ThemeToggle } from "@/components/layout/ThemeToggle";
+import { PublicShell } from "@/components/public/PublicShell";
 import piusadLogo from "@/assets/piusad-logo.jpg.asset.json";
 import heroBuilding from "@/assets/hero-building.jpg";
 import communityImg from "@/assets/community.jpg";
@@ -14,6 +13,8 @@ import campusLifeImg from "@/assets/campus-life.jpg";
 import graduationImg from "@/assets/graduation.jpg";
 import businessImg from "@/assets/business.jpg";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
+import type { CollegeSlug, ProgramLevel } from "@/lib/program-filters";
+
 
 export const Route = createFileRoute("/")({
   errorComponent: RouteError,
