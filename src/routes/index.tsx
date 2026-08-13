@@ -97,6 +97,9 @@ function Landing() {
           <div className="absolute end-6 top-1/2 z-10 flex -translate-y-1/2 flex-col gap-4 md:end-10">
             <FloatingCta to="/apply" label={t("landing.applyNow")} tone="gold" />
             <FloatingCta to="/contact" label={t("landing.scheduleConsult")} tone="navy" />
+          </div>
+        </div>
+
 
       </section>
 
