@@ -263,123 +263,13 @@ function Landing() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="bg-[#070d1c] py-10 text-center text-xs text-white/50">
-        © {new Date().getFullYear()} {t("app.name")} — {t("landing.footerRights")}
-      </footer>
-    </div>
+    </PublicShell>
   );
 }
 
 /* ---------------- sub-components ---------------- */
 
-function TopBar() {
-  const { t } = useTranslation();
-  const navLinks = [
-    { to: "/" as const, label: t("publicNav.home") },
-    { to: "/about" as const, label: t("publicNav.about") },
-    { to: "/programs-info" as const, label: t("publicNav.programs") },
-    { to: "/admissions-info" as const, label: t("publicNav.admissions") },
-    { to: "/contact" as const, label: t("publicNav.contact") },
-  ];
-  return (
-    <>
-      <div className="hidden items-center justify-between border-b border-white/10 bg-[#070d1c] px-6 py-4 lg:flex">
-        <Link to="/" className="flex items-center gap-3">
-          <img
-            src={piusadLogo.url}
-            alt="PIUSAD"
-            className="h-10 w-10 rounded-full bg-white object-contain p-0.5"
-          />
-          <div className="leading-tight">
-            <div className="text-sm font-bold tracking-wide">{t("app.shortName")}</div>
-            <div className="text-[10px] uppercase tracking-[0.2em] text-white/50">
-              {t("app.name")}
-            </div>
-          </div>
-        </Link>
-        <nav className="flex items-center gap-6 text-sm text-white/80">
-          {navLinks.map((l) => (
-            <Link
-              key={l.to}
-              to={l.to}
-              className="hover:text-white"
-              activeProps={{ className: "text-white font-semibold" }}
-              activeOptions={{ exact: l.to === "/" }}
-            >
-              {l.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="flex items-center gap-2">
-          <LanguageToggle />
-          <ThemeToggle />
-          <Button
-            asChild
-            size="sm"
-            className="rounded-full bg-white px-4 text-[#0b1226] hover:bg-white/90"
-          >
-            <Link to="/auth">
-              {t("common.signIn")} <ArrowUpRight className="ms-1 h-3.5 w-3.5" />
-            </Link>
-          </Button>
-        </div>
-      </div>
 
-      {/* Secondary bar — visitor banner */}
-      <div className="hidden items-center justify-between border-b border-white/10 bg-[#101a36] px-6 py-3 text-sm lg:flex">
-        <div className="text-white/60">
-          <span className="text-[10px] uppercase tracking-[0.2em] text-white/40">
-            {t("publicNav.locations")}
-          </span>
-          <span className="ms-3 font-medium text-white/90">Syria · Gulf</span>
-        </div>
-        <div className="text-xs text-white/60">{t("publicNav.visitorBanner")}</div>
-        <button
-          className="rounded-full p-2 text-white/60 hover:bg-white/10 hover:text-white"
-          aria-label="Search"
-        >
-          <Search className="h-4 w-4" />
-        </button>
-      </div>
-
-      {/* Mobile bar */}
-      <div className="flex items-center justify-between border-b border-white/10 bg-[#070d1c] px-4 py-3 lg:hidden">
-        <Link to="/" className="flex items-center gap-2">
-          <img
-            src={piusadLogo.url}
-            alt="PIUSAD"
-            className="h-8 w-8 rounded-full bg-white object-contain p-0.5"
-          />
-          <span className="text-sm font-bold">{t("app.shortName")}</span>
-        </Link>
-        <div className="flex items-center gap-1">
-          <LanguageToggle />
-          <Button
-            asChild
-            size="sm"
-            className="rounded-full bg-white text-[#0b1226] hover:bg-white/90"
-          >
-            <Link to="/auth">{t("common.signIn")}</Link>
-          </Button>
-        </div>
-      </div>
-      <nav className="flex overflow-x-auto border-b border-white/10 bg-[#101a36] px-4 py-2 text-sm lg:hidden">
-        {navLinks.map((l) => (
-          <Link
-            key={l.to}
-            to={l.to}
-            className="whitespace-nowrap px-3 py-1 text-white/70 hover:text-white"
-            activeProps={{ className: "text-white font-semibold" }}
-            activeOptions={{ exact: l.to === "/" }}
-          >
-            {l.label}
-          </Link>
-        ))}
-      </nav>
-    </>
-  );
-}
 
 function FloatingCta({
   to,
