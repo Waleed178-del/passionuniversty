@@ -52,8 +52,10 @@ type MatrixRow = { name: string; credits: string; duration: string; note: string
 function ProgramsPage() {
   const { t } = useTranslation();
   const { level, college } = Route.useSearch();
-  const colleges = t("piu.programs.colleges", { returnObjects: true }) as College[];
-  const matrix = t("piu.programs.matrix", { returnObjects: true }) as MatrixRow[];
+  const rawColleges = t("piu.programs.colleges", { returnObjects: true }) as College[];
+  const rawMatrix = t("piu.programs.matrix", { returnObjects: true }) as MatrixRow[];
+  const colleges = Array.isArray(rawColleges) ? rawColleges : [];
+  const matrix = Array.isArray(rawMatrix) ? rawMatrix : [];
 
   const collegeList = colleges.map((c, i) => ({ ...c, slug: COLLEGE_SLUGS[i] }));
   const visibleColleges = college ? collegeList.filter((c) => c.slug === college) : collegeList;
