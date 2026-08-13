@@ -1,10 +1,9 @@
 import type { ReactNode } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { ArrowUpRight, GraduationCap, BookOpen, Users, Award, Search } from "lucide-react";
+import { ArrowUpRight, GraduationCap, BookOpen, Users, Award } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { LanguageToggle } from "@/components/layout/LanguageToggle";
-import { ThemeToggle } from "@/components/layout/ThemeToggle";
+import { PublicShell } from "@/components/public/PublicShell";
 import piusadLogo from "@/assets/piusad-logo.jpg.asset.json";
 import heroBuilding from "@/assets/hero-building.jpg";
 import communityImg from "@/assets/community.jpg";
@@ -14,6 +13,8 @@ import campusLifeImg from "@/assets/campus-life.jpg";
 import graduationImg from "@/assets/graduation.jpg";
 import businessImg from "@/assets/business.jpg";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
+import type { CollegeSlug, ProgramLevel } from "@/lib/program-filters";
+
 
 export const Route = createFileRoute("/")({
   errorComponent: RouteError,
@@ -35,12 +36,10 @@ function Landing() {
   const { t } = useTranslation();
 
   return (
-    <div className="min-h-dvh bg-[#0b1226] text-white">
-      {/* Top nav */}
-      <TopBar />
-
+    <PublicShell>
       {/* Hero: split dark left / image right */}
       <section className="relative grid min-h-[640px] grid-cols-1 lg:grid-cols-2">
+
         {/* Left dark panel with seal watermark */}
         <div className="relative flex items-center overflow-hidden bg-[#0b1226] px-6 py-16 md:px-16 md:py-24">
           <img
@@ -75,7 +74,7 @@ function Landing() {
                 size="lg"
                 className="rounded-full bg-[#c9a84c] px-8 text-[#0b1226] shadow-lg hover:bg-[#d8b862]"
               >
-                <Link to="/auth" search={{ mode: "signup" as const }}>{t("landing.cta")}</Link>
+                <Link to="/programs-info">{t("landing.cta")}</Link>
               </Button>
             </div>
           </div>
@@ -94,10 +93,12 @@ function Landing() {
 
           {/* Floating CTA cards */}
           <div className="absolute end-6 top-1/2 z-10 flex -translate-y-1/2 flex-col gap-4 md:end-10">
-            <FloatingCta href="/auth" search={{ mode: "signup" as const }} label={t("landing.applyNow")} tone="gold" />
-            <FloatingCta href="/auth" label={t("landing.scheduleConsult")} tone="navy" />
+            <FloatingCta to="/apply" label={t("landing.applyNow")} tone="gold" />
+            <FloatingCta to="/contact" label={t("landing.scheduleConsult")} tone="navy" />
           </div>
         </div>
+
+
       </section>
 
       {/* The PIU Difference */}
@@ -113,25 +114,31 @@ function Landing() {
               title={t("landing.communityTitle")}
               body={t("landing.communityBody")}
               cta={t("landing.communityCta")}
+              to="/about"
             />
             <DifferenceCard
               img={leadershipImg}
               title={t("landing.diversityTitle")}
               body={t("landing.diversityBody")}
               cta={t("landing.diversityCta")}
+              to="/programs-info"
             />
             <DifferenceCard
               img={campusLifeImg}
               title={t("landing.leadershipTitle")}
               body={t("landing.leadershipBody")}
               cta={t("landing.leadershipCta")}
+              to="/admissions-info"
             />
             <DifferenceCard
               img={researchImg}
               title={t("landing.researchTitle")}
               body={t("landing.researchBody")}
               cta={t("landing.researchCta")}
+              to="/programs-info"
+              search={{ level: "masters" }}
             />
+
           </div>
         </div>
       </section>
@@ -149,25 +156,30 @@ function Landing() {
               title={t("landing.undergrad")}
               body={t("landing.undergradBody")}
               cta={t("landing.seePrograms")}
+              level="undergraduate"
             />
             <ProgramTier
               icon={<BookOpen className="h-6 w-6" />}
               title={t("landing.master")}
               body={t("landing.masterBody")}
               cta={t("landing.seePrograms")}
+              level="masters"
             />
             <ProgramTier
               icon={<Award className="h-6 w-6" />}
               title={t("landing.doctorate")}
               body={t("landing.doctorateBody")}
               cta={t("landing.seePrograms")}
+              level="doctorate"
             />
             <ProgramTier
               icon={<Users className="h-6 w-6" />}
               title={t("landing.certificates")}
               body={t("landing.certificatesBody")}
               cta={t("landing.seePrograms")}
+              level="certificates"
             />
+
           </div>
         </div>
       </section>
@@ -229,6 +241,7 @@ function Landing() {
               title={t("landing.schoolBusiness")}
               body={t("landing.schoolBusinessBody")}
               cta={t("landing.viewSchool")}
+              college="business-administration"
             />
             <SchoolCard
               img={graduationImg}
@@ -236,7 +249,9 @@ function Landing() {
               title={t("landing.schoolLaw")}
               body={t("landing.schoolLawBody")}
               cta={t("landing.viewSchool")}
+              college="islamic-studies"
             />
+
           </div>
         </div>
       </section>
@@ -262,134 +277,22 @@ function Landing() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="bg-[#070d1c] py-10 text-center text-xs text-white/50">
-        © {new Date().getFullYear()} {t("app.name")} — {t("landing.footerRights")}
-      </footer>
-    </div>
+    </PublicShell>
   );
 }
 
 /* ---------------- sub-components ---------------- */
 
-function TopBar() {
-  const { t } = useTranslation();
-  const navLinks = [
-    { to: "/" as const, label: t("publicNav.home") },
-    { to: "/about" as const, label: t("publicNav.about") },
-    { to: "/programs-info" as const, label: t("publicNav.programs") },
-    { to: "/admissions-info" as const, label: t("publicNav.admissions") },
-    { to: "/contact" as const, label: t("publicNav.contact") },
-  ];
-  return (
-    <>
-      <div className="hidden items-center justify-between border-b border-white/10 bg-[#070d1c] px-6 py-4 lg:flex">
-        <Link to="/" className="flex items-center gap-3">
-          <img
-            src={piusadLogo.url}
-            alt="PIUSAD"
-            className="h-10 w-10 rounded-full bg-white object-contain p-0.5"
-          />
-          <div className="leading-tight">
-            <div className="text-sm font-bold tracking-wide">{t("app.shortName")}</div>
-            <div className="text-[10px] uppercase tracking-[0.2em] text-white/50">
-              {t("app.name")}
-            </div>
-          </div>
-        </Link>
-        <nav className="flex items-center gap-6 text-sm text-white/80">
-          {navLinks.map((l) => (
-            <Link
-              key={l.to}
-              to={l.to}
-              className="hover:text-white"
-              activeProps={{ className: "text-white font-semibold" }}
-              activeOptions={{ exact: l.to === "/" }}
-            >
-              {l.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="flex items-center gap-2">
-          <LanguageToggle />
-          <ThemeToggle />
-          <Button
-            asChild
-            size="sm"
-            className="rounded-full bg-white px-4 text-[#0b1226] hover:bg-white/90"
-          >
-            <Link to="/auth">
-              {t("common.signIn")} <ArrowUpRight className="ms-1 h-3.5 w-3.5" />
-            </Link>
-          </Button>
-        </div>
-      </div>
 
-      {/* Secondary bar — visitor banner */}
-      <div className="hidden items-center justify-between border-b border-white/10 bg-[#101a36] px-6 py-3 text-sm lg:flex">
-        <div className="text-white/60">
-          <span className="text-[10px] uppercase tracking-[0.2em] text-white/40">
-            {t("publicNav.locations")}
-          </span>
-          <span className="ms-3 font-medium text-white/90">Syria · Gulf</span>
-        </div>
-        <div className="text-xs text-white/60">{t("publicNav.visitorBanner")}</div>
-        <button
-          className="rounded-full p-2 text-white/60 hover:bg-white/10 hover:text-white"
-          aria-label="Search"
-        >
-          <Search className="h-4 w-4" />
-        </button>
-      </div>
-
-      {/* Mobile bar */}
-      <div className="flex items-center justify-between border-b border-white/10 bg-[#070d1c] px-4 py-3 lg:hidden">
-        <Link to="/" className="flex items-center gap-2">
-          <img
-            src={piusadLogo.url}
-            alt="PIUSAD"
-            className="h-8 w-8 rounded-full bg-white object-contain p-0.5"
-          />
-          <span className="text-sm font-bold">{t("app.shortName")}</span>
-        </Link>
-        <div className="flex items-center gap-1">
-          <LanguageToggle />
-          <Button
-            asChild
-            size="sm"
-            className="rounded-full bg-white text-[#0b1226] hover:bg-white/90"
-          >
-            <Link to="/auth">{t("common.signIn")}</Link>
-          </Button>
-        </div>
-      </div>
-      <nav className="flex overflow-x-auto border-b border-white/10 bg-[#101a36] px-4 py-2 text-sm lg:hidden">
-        {navLinks.map((l) => (
-          <Link
-            key={l.to}
-            to={l.to}
-            className="whitespace-nowrap px-3 py-1 text-white/70 hover:text-white"
-            activeProps={{ className: "text-white font-semibold" }}
-            activeOptions={{ exact: l.to === "/" }}
-          >
-            {l.label}
-          </Link>
-        ))}
-      </nav>
-    </>
-  );
-}
 
 function FloatingCta({
-  href,
+  to,
   label,
   tone,
-  search,
 }: {
-  href: string;
+  to: "/apply" | "/contact" | "/programs-info";
   label: string;
   tone: "gold" | "navy";
-  search?: { mode?: "signup" };
 }) {
   const styles =
     tone === "gold"
@@ -397,8 +300,7 @@ function FloatingCta({
       : "bg-[#101a36] text-white ring-1 ring-white/10 hover:bg-[#152045]";
   return (
     <Link
-      to={href}
-      search={search}
+      to={to}
       className={`group relative flex h-32 w-64 flex-col justify-between overflow-hidden rounded-2xl p-5 shadow-2xl transition ${styles}`}
     >
       <div className="h-px w-10 bg-current opacity-70" />
@@ -417,14 +319,22 @@ function DifferenceCard({
   title,
   body,
   cta,
+  to,
+  search,
 }: {
   img: string;
   title: string;
   body: string;
   cta: string;
+  to: "/about" | "/programs-info" | "/admissions-info";
+  search?: { level?: ProgramLevel; college?: CollegeSlug };
 }) {
   return (
-    <div className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5 transition hover:shadow-lg">
+    <Link
+      to={to}
+      search={search as never}
+      className="group flex flex-col overflow-hidden rounded-2xl bg-white text-start shadow-sm ring-1 ring-black/5 transition hover:shadow-lg"
+    >
       <div className="aspect-[4/3] overflow-hidden">
         <img
           src={img}
@@ -436,14 +346,11 @@ function DifferenceCard({
       <div className="flex flex-1 flex-col p-6">
         <h3 className="text-lg font-bold">{title}</h3>
         <p className="mt-2 flex-1 text-sm leading-relaxed text-[#0b1226]/70">{body}</p>
-        <a
-          href="#"
-          className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[#003366] hover:text-[#CC0000]"
-        >
+        <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[#003366] group-hover:text-[#CC0000]">
           {cta} <ArrowUpRight className="h-4 w-4" />
-        </a>
+        </span>
       </div>
-    </div>
+    </Link>
   );
 }
 
@@ -452,26 +359,29 @@ function ProgramTier({
   title,
   body,
   cta,
+  level,
 }: {
   icon: ReactNode;
   title: string;
   body: string;
   cta: string;
+  level: ProgramLevel;
 }) {
   return (
-    <div className="flex flex-col rounded-2xl bg-white p-6 ring-1 ring-black/5 transition hover:-translate-y-1 hover:shadow-lg">
+    <Link
+      to="/programs-info"
+      search={{ level }}
+      className="flex flex-col rounded-2xl bg-white p-6 text-start ring-1 ring-black/5 transition hover:-translate-y-1 hover:shadow-lg"
+    >
       <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#003366]/10 text-[#003366]">
         {icon}
       </div>
       <h3 className="text-base font-bold">{title}</h3>
       <p className="mt-2 flex-1 text-sm leading-relaxed text-[#0b1226]/70">{body}</p>
-      <a
-        href="#"
-        className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[#CC0000] hover:underline"
-      >
+      <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[#CC0000]">
         {cta} <ArrowUpRight className="h-4 w-4" />
-      </a>
-    </div>
+      </span>
+    </Link>
   );
 }
 
@@ -491,15 +401,21 @@ function SchoolCard({
   title,
   body,
   cta,
+  college,
 }: {
   img: string;
   eyebrow: string;
   title: string;
   body: string;
   cta: string;
+  college: CollegeSlug;
 }) {
   return (
-    <div className="group relative overflow-hidden rounded-2xl bg-[#0b1226] text-white shadow-lg">
+    <Link
+      to="/programs-info"
+      search={{ college }}
+      className="group relative block overflow-hidden rounded-2xl bg-[#0b1226] text-start text-white shadow-lg"
+    >
       <img
         src={img}
         alt=""
@@ -513,13 +429,11 @@ function SchoolCard({
         </div>
         <h3 className="mt-2 text-xl font-bold">{title}</h3>
         <p className="mt-2 text-sm text-white/70">{body}</p>
-        <a
-          href="#"
-          className="mt-4 inline-flex items-center gap-1 text-sm font-semibold hover:text-[#c9a84c]"
-        >
+        <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold group-hover:text-[#c9a84c]">
           {cta} <ArrowUpRight className="h-4 w-4" />
-        </a>
+        </span>
       </div>
-    </div>
+    </Link>
   );
 }
+
