@@ -206,7 +206,18 @@
       "Arabic for Business"
     ],
     "ctaTitle": "Ready to explore your program?",
-    "ctaBody": "Talk to our admissions team or start your application today."
+    "ctaBody": "Talk to our admissions team or start your application today.",
+    "filtersLabel": "Active filters",
+    "levelChip": "Level",
+    "collegeChip": "College",
+    "removeFilter": "Remove filter",
+    "clearAll": "Clear all filters",
+    "levels": {
+      "undergraduate": "Diploma & Bachelor's",
+      "masters": "Master's",
+      "doctorate": "Doctorate",
+      "certificates": "Honorary & certificates"
+    }
   },
   "admissionsInfo": {
     "title": "Your path to PIU starts here",
