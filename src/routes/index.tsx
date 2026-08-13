@@ -230,6 +230,7 @@ function Landing() {
               title={t("landing.schoolBusiness")}
               body={t("landing.schoolBusinessBody")}
               cta={t("landing.viewSchool")}
+              college="business-administration"
             />
             <SchoolCard
               img={graduationImg}
@@ -237,7 +238,9 @@ function Landing() {
               title={t("landing.schoolLaw")}
               body={t("landing.schoolLawBody")}
               cta={t("landing.viewSchool")}
+              college="islamic-studies"
             />
+
           </div>
         </div>
       </section>
