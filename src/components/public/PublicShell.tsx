@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { ArrowUpRight, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LanguageToggle } from "@/components/layout/LanguageToggle";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
+import { AccountMenu } from "@/components/layout/AccountMenu";
 import piusadLogo from "@/assets/piusad-logo.jpg.asset.json";
 
 export function PublicShell({ children }: { children: ReactNode }) {
@@ -65,15 +66,7 @@ export function PublicTopBar() {
         <div className="flex items-center gap-2">
           <LanguageToggle />
           <ThemeToggle />
-          <Button
-            asChild
-            size="sm"
-            className="rounded-full bg-white px-4 text-[#0b1226] hover:bg-white/90"
-          >
-            <Link to="/auth">
-              {t("common.signIn")} <ArrowUpRight className="ms-1 h-3.5 w-3.5" />
-            </Link>
-          </Button>
+          <AccountMenu />
         </div>
       </div>
 
@@ -104,13 +97,7 @@ export function PublicTopBar() {
         </Link>
         <div className="flex items-center gap-1">
           <LanguageToggle />
-          <Button
-            asChild
-            size="sm"
-            className="rounded-full bg-white text-[#0b1226] hover:bg-white/90"
-          >
-            <Link to="/auth">{t("common.signIn")}</Link>
-          </Button>
+          <AccountMenu compact />
         </div>
       </div>
 
