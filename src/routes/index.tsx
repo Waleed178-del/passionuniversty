@@ -382,15 +382,13 @@ function TopBar() {
 }
 
 function FloatingCta({
-  href,
+  to,
   label,
   tone,
-  search,
 }: {
-  href: string;
+  to: "/apply" | "/contact" | "/programs-info";
   label: string;
   tone: "gold" | "navy";
-  search?: { mode?: "signup" };
 }) {
   const styles =
     tone === "gold"
@@ -398,8 +396,7 @@ function FloatingCta({
       : "bg-[#101a36] text-white ring-1 ring-white/10 hover:bg-[#152045]";
   return (
     <Link
-      to={href}
-      search={search}
+      to={to}
       className={`group relative flex h-32 w-64 flex-col justify-between overflow-hidden rounded-2xl p-5 shadow-2xl transition ${styles}`}
     >
       <div className="h-px w-10 bg-current opacity-70" />
@@ -418,14 +415,22 @@ function DifferenceCard({
   title,
   body,
   cta,
+  to,
+  search,
 }: {
   img: string;
   title: string;
   body: string;
   cta: string;
+  to: "/about" | "/programs-info" | "/admissions-info";
+  search?: { level?: ProgramLevel; college?: CollegeSlug };
 }) {
   return (
-    <div className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5 transition hover:shadow-lg">
+    <Link
+      to={to}
+      search={search as never}
+      className="group flex flex-col overflow-hidden rounded-2xl bg-white text-start shadow-sm ring-1 ring-black/5 transition hover:shadow-lg"
+    >
       <div className="aspect-[4/3] overflow-hidden">
         <img
           src={img}
@@ -437,14 +442,11 @@ function DifferenceCard({
       <div className="flex flex-1 flex-col p-6">
         <h3 className="text-lg font-bold">{title}</h3>
         <p className="mt-2 flex-1 text-sm leading-relaxed text-[#0b1226]/70">{body}</p>
-        <a
-          href="#"
-          className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[#003366] hover:text-[#CC0000]"
-        >
+        <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[#003366] group-hover:text-[#CC0000]">
           {cta} <ArrowUpRight className="h-4 w-4" />
-        </a>
+        </span>
       </div>
-    </div>
+    </Link>
   );
 }
 
@@ -453,26 +455,29 @@ function ProgramTier({
   title,
   body,
   cta,
+  level,
 }: {
   icon: ReactNode;
   title: string;
   body: string;
   cta: string;
+  level: ProgramLevel;
 }) {
   return (
-    <div className="flex flex-col rounded-2xl bg-white p-6 ring-1 ring-black/5 transition hover:-translate-y-1 hover:shadow-lg">
+    <Link
+      to="/programs-info"
+      search={{ level }}
+      className="flex flex-col rounded-2xl bg-white p-6 text-start ring-1 ring-black/5 transition hover:-translate-y-1 hover:shadow-lg"
+    >
       <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#003366]/10 text-[#003366]">
         {icon}
       </div>
       <h3 className="text-base font-bold">{title}</h3>
       <p className="mt-2 flex-1 text-sm leading-relaxed text-[#0b1226]/70">{body}</p>
-      <a
-        href="#"
-        className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[#CC0000] hover:underline"
-      >
+      <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[#CC0000]">
         {cta} <ArrowUpRight className="h-4 w-4" />
-      </a>
-    </div>
+      </span>
+    </Link>
   );
 }
 
@@ -492,15 +497,21 @@ function SchoolCard({
   title,
   body,
   cta,
+  college,
 }: {
   img: string;
   eyebrow: string;
   title: string;
   body: string;
   cta: string;
+  college: CollegeSlug;
 }) {
   return (
-    <div className="group relative overflow-hidden rounded-2xl bg-[#0b1226] text-white shadow-lg">
+    <Link
+      to="/programs-info"
+      search={{ college }}
+      className="group relative block overflow-hidden rounded-2xl bg-[#0b1226] text-start text-white shadow-lg"
+    >
       <img
         src={img}
         alt=""
@@ -514,13 +525,11 @@ function SchoolCard({
         </div>
         <h3 className="mt-2 text-xl font-bold">{title}</h3>
         <p className="mt-2 text-sm text-white/70">{body}</p>
-        <a
-          href="#"
-          className="mt-4 inline-flex items-center gap-1 text-sm font-semibold hover:text-[#c9a84c]"
-        >
+        <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold group-hover:text-[#c9a84c]">
           {cta} <ArrowUpRight className="h-4 w-4" />
-        </a>
+        </span>
       </div>
-    </div>
+    </Link>
   );
 }
+
