@@ -74,7 +74,7 @@ function Landing() {
                 size="lg"
                 className="rounded-full bg-[#c9a84c] px-8 text-[#0b1226] shadow-lg hover:bg-[#d8b862]"
               >
-                <Link to="/auth" search={{ mode: "signup" as const }}>{t("landing.cta")}</Link>
+                <Link to="/programs-info">{t("landing.cta")}</Link>
               </Button>
             </div>
           </div>
