@@ -150,25 +150,30 @@ function Landing() {
               title={t("landing.undergrad")}
               body={t("landing.undergradBody")}
               cta={t("landing.seePrograms")}
+              level="undergraduate"
             />
             <ProgramTier
               icon={<BookOpen className="h-6 w-6" />}
               title={t("landing.master")}
               body={t("landing.masterBody")}
               cta={t("landing.seePrograms")}
+              level="masters"
             />
             <ProgramTier
               icon={<Award className="h-6 w-6" />}
               title={t("landing.doctorate")}
               body={t("landing.doctorateBody")}
               cta={t("landing.seePrograms")}
+              level="doctorate"
             />
             <ProgramTier
               icon={<Users className="h-6 w-6" />}
               title={t("landing.certificates")}
               body={t("landing.certificatesBody")}
               cta={t("landing.seePrograms")}
+              level="certificates"
             />
+
           </div>
         </div>
       </section>
