@@ -114,25 +114,31 @@ function Landing() {
               title={t("landing.communityTitle")}
               body={t("landing.communityBody")}
               cta={t("landing.communityCta")}
+              to="/about"
             />
             <DifferenceCard
               img={leadershipImg}
               title={t("landing.diversityTitle")}
               body={t("landing.diversityBody")}
               cta={t("landing.diversityCta")}
+              to="/programs-info"
             />
             <DifferenceCard
               img={campusLifeImg}
               title={t("landing.leadershipTitle")}
               body={t("landing.leadershipBody")}
               cta={t("landing.leadershipCta")}
+              to="/admissions-info"
             />
             <DifferenceCard
               img={researchImg}
               title={t("landing.researchTitle")}
               body={t("landing.researchBody")}
               cta={t("landing.researchCta")}
+              to="/programs-info"
+              search={{ level: "masters" }}
             />
+
           </div>
         </div>
       </section>
