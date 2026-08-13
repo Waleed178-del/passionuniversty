@@ -51,7 +51,14 @@ type MatrixRow = { name: string; credits: string; duration: string; note: string
 
 function ProgramsPage() {
   const { t } = useTranslation();
-  const { level, college } = Route.useSearch();
+  const search = Route.useSearch();
+  // Defensive: unknown values coming from the URL degrade to "no filter".
+  const level = (PROGRAM_LEVELS as readonly string[]).includes(String(search.level))
+    ? (search.level as ProgramLevel)
+    : undefined;
+  const college = (COLLEGE_SLUGS as readonly string[]).includes(String(search.college))
+    ? (search.college as CollegeSlug)
+    : undefined;
   const rawColleges = t("piu.programs.colleges", { returnObjects: true }) as College[];
   const rawMatrix = t("piu.programs.matrix", { returnObjects: true }) as MatrixRow[];
   const colleges = Array.isArray(rawColleges) ? rawColleges : [];
@@ -60,7 +67,7 @@ function ProgramsPage() {
   const collegeList = colleges.map((c, i) => ({ ...c, slug: COLLEGE_SLUGS[i] }));
   const visibleColleges = college ? collegeList.filter((c) => c.slug === college) : collegeList;
   const visibleMatrix = level
-    ? LEVEL_MATRIX_INDICES[level].map((i) => matrix[i]).filter(Boolean)
+    ? (LEVEL_MATRIX_INDICES[level] ?? []).map((i) => matrix[i]).filter(Boolean)
     : matrix;
   const activeCollegeName = collegeList.find((c) => c.slug === college)?.name;
 
