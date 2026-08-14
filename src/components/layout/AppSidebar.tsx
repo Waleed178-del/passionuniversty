@@ -40,6 +40,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import { useAuth, type AppRole } from "@/contexts/AuthContext";
 import piusadLogo from "@/assets/piusad-logo.jpg.asset.json";
