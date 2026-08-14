@@ -137,14 +137,37 @@ function ProgramsPage() {
       <section className="bg-[#f6f4ef] py-20 text-[#0b1226] md:py-28">
         <div className="mx-auto max-w-6xl px-6">
           <h2 className="text-3xl font-bold md:text-4xl">{t("piu.programs.degreeMatrixTitle")}</h2>
-          <div className="mt-8 overflow-hidden rounded-2xl bg-white ring-1 ring-black/5">
+          {/* Mobile: stacked cards (a 4-column table overflows narrow screens). */}
+          <ul className="mt-8 space-y-3 md:hidden">
+            {visibleMatrix.map((r) => (
+              <li key={r.name} className="rounded-2xl bg-white p-4 ring-1 ring-black/5">
+                <p className="font-semibold">{r.name}</p>
+                <dl className="mt-3 space-y-1.5 text-sm">
+                  <div className="flex gap-2">
+                    <dt className="shrink-0 text-[#0b1226]/50">{t("programsInfo.colCredits")}</dt>
+                    <dd className="min-w-0 text-[#0b1226]/80">{r.credits}</dd>
+                  </div>
+                  <div className="flex gap-2">
+                    <dt className="shrink-0 text-[#0b1226]/50">{t("programsInfo.colDuration")}</dt>
+                    <dd className="min-w-0 text-[#0b1226]/80">{r.duration}</dd>
+                  </div>
+                  <div className="flex gap-2">
+                    <dt className="shrink-0 text-[#0b1226]/50">{t("programsInfo.colNotes")}</dt>
+                    <dd className="min-w-0 text-[#0b1226]/70">{r.note}</dd>
+                  </div>
+                </dl>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-8 hidden overflow-hidden rounded-2xl bg-white ring-1 ring-black/5 md:block">
             <table className="w-full text-sm">
               <thead className="bg-[#0b1226] text-white">
                 <tr className="text-start">
-                  <th className="px-4 py-3 text-start">—</th>
-                  <th className="px-4 py-3 text-start">Credits</th>
-                  <th className="px-4 py-3 text-start">Duration</th>
-                  <th className="px-4 py-3 text-start">Notes</th>
+                  <th className="px-4 py-3 text-start">{t("programsInfo.colProgram")}</th>
+                  <th className="px-4 py-3 text-start">{t("programsInfo.colCredits")}</th>
+                  <th className="px-4 py-3 text-start">{t("programsInfo.colDuration")}</th>
+                  <th className="px-4 py-3 text-start">{t("programsInfo.colNotes")}</th>
                 </tr>
               </thead>
               <tbody>
