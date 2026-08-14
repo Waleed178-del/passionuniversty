@@ -10,7 +10,6 @@ import communityImg from "@/assets/community.jpg";
 import leadershipImg from "@/assets/leadership.jpg";
 import researchImg from "@/assets/research.jpg";
 import campusLifeImg from "@/assets/campus-life.jpg";
-import graduationImg from "@/assets/graduation.jpg";
 import businessImg from "@/assets/business.jpg";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 import type { CollegeSlug, ProgramLevel } from "@/lib/program-filters";
@@ -84,7 +83,8 @@ function Landing() {
         <div className="relative min-h-[420px]">
           <img
             src={heroBuilding}
-            alt="Modern university building"
+            alt=""
+            aria-hidden="true"
             width={1280}
             height={1600}
             className="absolute inset-0 h-full w-full object-cover"
