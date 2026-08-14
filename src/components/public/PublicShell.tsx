@@ -6,6 +6,7 @@ import { LanguageToggle } from "@/components/layout/LanguageToggle";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { AccountMenu } from "@/components/layout/AccountMenu";
 import { SiteSearchButton } from "@/components/public/SiteSearchDialog";
+import { useDirection } from "@/hooks/useDirection";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -34,6 +35,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
 export function PublicTopBar() {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const { rtl } = useDirection();
   const navLinks = [
     { to: "/", label: t("publicNav.home") },
     { to: "/about", label: t("publicNav.about") },
@@ -117,7 +119,7 @@ export function PublicTopBar() {
               </Button>
             </SheetTrigger>
             <SheetContent
-              side="end"
+              side={rtl ? "left" : "right"}
               className="flex w-[86vw] max-w-sm flex-col gap-0 border-white/10 bg-[#0b1226] p-0 text-white"
             >
               <SheetHeader className="border-b border-white/10 p-4 text-start">
