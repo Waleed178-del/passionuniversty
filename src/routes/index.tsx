@@ -10,7 +10,6 @@ import communityImg from "@/assets/community.jpg";
 import leadershipImg from "@/assets/leadership.jpg";
 import researchImg from "@/assets/research.jpg";
 import campusLifeImg from "@/assets/campus-life.jpg";
-import graduationImg from "@/assets/graduation.jpg";
 import businessImg from "@/assets/business.jpg";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 import type { CollegeSlug, ProgramLevel } from "@/lib/program-filters";
@@ -84,7 +83,8 @@ function Landing() {
         <div className="relative min-h-[420px]">
           <img
             src={heroBuilding}
-            alt="Modern university building"
+            alt=""
+            aria-hidden="true"
             width={1280}
             height={1600}
             className="absolute inset-0 h-full w-full object-cover"
@@ -205,7 +205,8 @@ function Landing() {
         </div>
       </section>
 
-      {/* Campus life */}
+      {/* Admissions cycle — no stock imagery: nothing here should imply a
+          physical campus the branch does not operate. */}
       <section className="relative overflow-hidden bg-white py-20 text-[#0b1226] md:py-28">
         <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-6 lg:grid-cols-2">
           <div>
@@ -216,16 +217,29 @@ function Landing() {
               {t("landing.campusTitle")}
             </h2>
             <p className="mt-6 text-base text-[#0b1226]/70 md:text-lg">{t("landing.campusBody")}</p>
+            <Button
+              asChild
+              variant="outline"
+              className="mt-6 rounded-full border-[#0b1226]/20 bg-transparent text-[#0b1226] hover:bg-[#0b1226] hover:text-white"
+            >
+              <Link to="/admissions-info">{t("landing.campusCta")}</Link>
+            </Button>
           </div>
-          <div className="relative">
-            <img
-              src={campusLifeImg}
-              alt="Students walking on campus"
-              width={1600}
-              height={900}
-              loading="lazy"
-              className="w-full rounded-2xl object-cover shadow-xl"
-            />
+          <div className="rounded-2xl border border-[#0b1226]/10 bg-[#f6f4ef] p-8">
+            <ul className="space-y-4 text-sm text-[#0b1226]/80">
+              <li className="flex items-start gap-3">
+                <GraduationCap className="mt-0.5 h-5 w-5 shrink-0 text-[#c9a84c]" />
+                <span>{t("landing.undergradBody")}</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <BookOpen className="mt-0.5 h-5 w-5 shrink-0 text-[#c9a84c]" />
+                <span>{t("landing.masterBody")}</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <Award className="mt-0.5 h-5 w-5 shrink-0 text-[#c9a84c]" />
+                <span>{t("landing.doctorateBody")}</span>
+              </li>
+            </ul>
           </div>
         </div>
       </section>
@@ -237,24 +251,25 @@ function Landing() {
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <SchoolCard
               img={businessImg}
-              eyebrow="Innovation"
+              eyebrow={t("landing.schoolBusinessEyebrow")}
               title={t("landing.schoolBusiness")}
               body={t("landing.schoolBusinessBody")}
               cta={t("landing.viewSchool")}
               college="business-administration"
             />
             <SchoolCard
-              img={graduationImg}
-              eyebrow="Excellence"
+              img={researchImg}
+              eyebrow={t("landing.schoolLawEyebrow")}
               title={t("landing.schoolLaw")}
               body={t("landing.schoolLawBody")}
               cta={t("landing.viewSchool")}
-              college="islamic-studies"
+              college="computing-ai"
             />
 
           </div>
         </div>
       </section>
+
 
       {/* Accreditation */}
       <section className="bg-[#0b1226] py-20 text-white md:py-24">
