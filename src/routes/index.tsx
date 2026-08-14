@@ -321,34 +321,6 @@ function Landing() {
 
 
 
-function FloatingCta({
-  to,
-  label,
-  tone,
-}: {
-  to: "/apply" | "/contact" | "/programs-info";
-  label: string;
-  tone: "gold" | "navy";
-}) {
-  const styles =
-    tone === "gold"
-      ? "bg-[#c9a84c] text-[#0b1226] hover:bg-[#d8b862]"
-      : "bg-[#101a36] text-white ring-1 ring-white/10 hover:bg-[#152045]";
-  return (
-    <Link
-      to={to}
-      className={`group relative flex h-32 w-64 flex-col justify-between overflow-hidden rounded-2xl p-5 shadow-2xl transition ${styles}`}
-    >
-      <div className="h-px w-10 bg-current opacity-70" />
-      <div className="text-lg font-bold uppercase tracking-wide">{label}</div>
-      <div className="flex justify-end">
-        <span className="rounded-full bg-black/20 p-2 transition group-hover:translate-x-1">
-          <ArrowUpRight className="h-4 w-4" />
-        </span>
-      </div>
-    </Link>
-  );
-}
 
 function DifferenceCard({
   img,
