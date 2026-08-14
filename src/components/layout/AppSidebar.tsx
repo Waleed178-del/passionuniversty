@@ -213,9 +213,9 @@ export function AppSidebar() {
                     return (
                       <SidebarMenuItem key={item.to}>
                         <SidebarMenuButton asChild isActive={active}>
-                          <Link to={item.to}>
+                          <Link to={item.to} onClick={closeOnMobile}>
                             <item.icon />
-                            <span>{t(item.labelKey)}</span>
+                            <span className="truncate">{t(item.labelKey)}</span>
                           </Link>
                         </SidebarMenuButton>
                       </SidebarMenuItem>
