@@ -67,8 +67,8 @@ function AdmissionsPage() {
               <table className="w-full text-sm">
                 <thead className="bg-[#0b1226] text-white">
                   <tr>
-                    <th className="px-4 py-3 text-start">Age</th>
-                    <th className="px-4 py-3 text-start">Duration</th>
+                    <th className="px-4 py-3 text-start">{t("admissionsInfo.colAge")}</th>
+                    <th className="px-4 py-3 text-start">{t("admissionsInfo.colDuration")}</th>
                   </tr>
                 </thead>
                 <tbody>
