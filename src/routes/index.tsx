@@ -21,15 +21,24 @@ export const Route = createFileRoute("/")({
   component: Landing,
   head: () => ({
     meta: [
-      { title: "PIU Syria & Gulf — American-standard global education" },
+      { title: "PIU Syria & Gulf — Undergraduate, Master's & Doctoral Programs" },
       {
         name: "description",
         content:
-          "Passion International University Syria & Gulf — undergraduate, master's and doctoral programs with a globally connected campus.",
+          "Passion International University Syria & Gulf — accredited-track undergraduate, master's and doctoral programs with flexible study and merit scholarships.",
       },
+      { property: "og:title", content: "PIU Syria & Gulf — Programs & Admissions" },
+      {
+        property: "og:description",
+        content:
+          "Explore colleges, degree levels and admissions requirements at Passion International University Syria & Gulf.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
 });
+
 
 function Landing() {
   const { t } = useTranslation();
