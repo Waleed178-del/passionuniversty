@@ -172,8 +172,15 @@ export function AppSidebar() {
   const { t } = useTranslation();
   const { hasAnyRole } = useAuth();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const { isMobile, setOpenMobile } = useSidebar();
 
   const canSee = (item: NavItem) => !item.roles || hasAnyRole(item.roles);
+  // On mobile the sidebar is a sheet overlay: keep it from covering the page
+  // the user just navigated to.
+  const closeOnMobile = () => {
+    if (isMobile) setOpenMobile(false);
+  };
+
 
   return (
     <Sidebar collapsible="icon">
