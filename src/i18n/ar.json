@@ -213,6 +213,10 @@
     "collegeChip": "الكلية",
     "removeFilter": "إزالة عامل التصفية",
     "clearAll": "مسح جميع عوامل التصفية",
+    "colProgram": "البرنامج",
+    "colCredits": "الساعات المعتمدة",
+    "colDuration": "المدة",
+    "colNotes": "ملاحظات",
     "levels": {
       "undergraduate": "الدبلوم والبكالوريوس",
       "masters": "الماجستير",
