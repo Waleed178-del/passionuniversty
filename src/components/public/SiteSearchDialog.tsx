@@ -2,7 +2,12 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { Search } from "lucide-react";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import {
   Command,
   CommandEmpty,
@@ -82,6 +87,7 @@ export function SiteSearchDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="overflow-hidden p-0">
         <DialogTitle className="sr-only">{t("publicSearch.open")}</DialogTitle>
+        <DialogDescription className="sr-only">{t("publicSearch.placeholder")}</DialogDescription>
         <Command shouldFilter={false}>
       <CommandInput
         value={query}
