@@ -21,66 +21,94 @@ export const Route = createFileRoute("/")({
   component: Landing,
   head: () => ({
     meta: [
-      { title: "PIU Syria & Gulf — American-standard global education" },
+      { title: "PIU Syria & Gulf — Undergraduate, Master's & Doctoral Programs" },
       {
         name: "description",
         content:
-          "Passion International University Syria & Gulf — undergraduate, master's and doctoral programs with a globally connected campus.",
+          "Passion International University Syria & Gulf — accredited-track undergraduate, master's and doctoral programs with flexible study and merit scholarships.",
       },
+      { property: "og:title", content: "PIU Syria & Gulf — Programs & Admissions" },
+      {
+        property: "og:description",
+        content:
+          "Explore colleges, degree levels and admissions requirements at Passion International University Syria & Gulf.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
 });
+
 
 function Landing() {
   const { t } = useTranslation();
 
   return (
     <PublicShell>
-      {/* Hero: split dark left / image right */}
-      <section className="relative grid min-h-[640px] grid-cols-1 lg:grid-cols-2">
-
+      {/* Hero: content-first on mobile, split panel on large screens */}
+      <section className="relative grid grid-cols-1 lg:min-h-[620px] lg:grid-cols-[1.05fr_1fr]">
         {/* Left dark panel with seal watermark */}
-        <div className="relative flex items-center overflow-hidden bg-[#0b1226] px-6 py-16 md:px-16 md:py-24">
+        <div className="relative order-2 flex items-center overflow-hidden bg-[#0b1226] px-5 py-12 sm:px-8 md:px-14 md:py-20 lg:order-1">
           <img
             src={piusadLogo.url}
             alt=""
             aria-hidden
-            className="pointer-events-none absolute -start-24 top-1/2 h-[520px] w-[520px] -translate-y-1/2 rounded-full object-contain opacity-[0.06]"
+            className="pointer-events-none absolute -start-24 top-1/2 hidden h-[520px] w-[520px] -translate-y-1/2 rounded-full object-contain opacity-[0.06] md:block"
           />
-          <div className="relative max-w-xl">
-            <div className="mb-6 inline-flex items-center gap-3">
-              <span className="text-sm font-medium text-white/70">{t("landing.welcome")}</span>
-              <span className="h-px w-10 bg-[#c9a84c]" />
+          <div className="relative w-full min-w-0 max-w-xl">
+            <div className="mb-5 inline-flex items-center gap-3">
+              <span className="text-xs font-medium uppercase tracking-[0.18em] text-white/70 sm:text-sm">
+                {t("landing.welcome")}
+              </span>
+              <span className="h-px w-8 bg-[#c9a84c]" />
             </div>
-            <div className="mb-8 flex items-center gap-4">
+            <div className="mb-7 flex items-center gap-3 sm:gap-4">
               <img
                 src={piusadLogo.url}
                 alt="PIUSAD"
-                className="h-16 w-16 rounded-full bg-white object-contain p-1"
+                className="h-12 w-12 shrink-0 rounded-full bg-white object-contain p-1 sm:h-16 sm:w-16"
               />
-              <div className="leading-tight">
-                <div className="text-2xl font-bold tracking-tight md:text-3xl">
+              <div className="min-w-0 leading-tight">
+                <div className="truncate text-xl font-bold tracking-tight sm:text-2xl md:text-3xl">
                   {t("app.shortName")}
                 </div>
                 <div className="text-xs text-white/60">{t("app.name")}</div>
               </div>
             </div>
-            <h1 className="text-4xl font-bold leading-tight md:text-5xl">{t("landing.hero")}</h1>
-            <p className="mt-6 max-w-lg text-base text-white/70 md:text-lg">{t("landing.sub")}</p>
-            <div className="mt-8">
+            <h1 className="text-balance text-2xl font-bold leading-tight sm:text-4xl md:text-5xl">
+              {t("landing.hero")}
+            </h1>
+            <p className="mt-5 max-w-lg text-sm leading-relaxed text-white/70 sm:text-base md:text-lg">
+              {t("landing.sub")}
+            </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <Button
                 asChild
                 size="lg"
-                className="rounded-full bg-[#c9a84c] px-8 text-[#0b1226] shadow-lg hover:bg-[#d8b862]"
+                className="w-full rounded-full bg-[#c9a84c] px-8 text-[#0b1226] shadow-lg hover:bg-[#d8b862] sm:w-auto"
+              >
+                <Link to="/apply">{t("landing.applyNow")}</Link>
+              </Button>
+              <Button
+                asChild
+                size="lg"
+                variant="outline"
+                className="w-full rounded-full border-white/30 bg-transparent px-8 text-white hover:bg-white/10 hover:text-white sm:w-auto"
               >
                 <Link to="/programs-info">{t("landing.cta")}</Link>
               </Button>
+              <Link
+                to="/contact"
+                className="inline-flex items-center justify-center gap-1 rounded-full px-2 py-2 text-sm font-semibold text-[#c9a84c] underline-offset-4 hover:underline"
+              >
+                {t("landing.scheduleConsult")} <ArrowUpRight className="h-4 w-4" />
+              </Link>
             </div>
           </div>
         </div>
 
-        {/* Right image with floating cards */}
-        <div className="relative min-h-[420px]">
+        {/* Right image */}
+        <div className="relative order-1 aspect-[16/10] w-full overflow-hidden sm:aspect-[16/8] lg:order-2 lg:aspect-auto lg:h-full">
           <img
             src={heroBuilding}
             alt=""
@@ -89,17 +117,10 @@ function Landing() {
             height={1600}
             className="absolute inset-0 h-full w-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-l from-transparent via-transparent to-[#0b1226]/60" />
-
-          {/* Floating CTA cards */}
-          <div className="absolute end-6 top-1/2 z-10 flex -translate-y-1/2 flex-col gap-4 md:end-10">
-            <FloatingCta to="/apply" label={t("landing.applyNow")} tone="gold" />
-            <FloatingCta to="/contact" label={t("landing.scheduleConsult")} tone="navy" />
-          </div>
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0b1226]/70 via-[#0b1226]/10 to-transparent lg:bg-gradient-to-l lg:from-transparent lg:via-transparent lg:to-[#0b1226]/60" />
         </div>
-
-
       </section>
+
 
       {/* The PIU Difference */}
       <section className="bg-white py-20 text-[#0b1226] md:py-28">
@@ -300,34 +321,6 @@ function Landing() {
 
 
 
-function FloatingCta({
-  to,
-  label,
-  tone,
-}: {
-  to: "/apply" | "/contact" | "/programs-info";
-  label: string;
-  tone: "gold" | "navy";
-}) {
-  const styles =
-    tone === "gold"
-      ? "bg-[#c9a84c] text-[#0b1226] hover:bg-[#d8b862]"
-      : "bg-[#101a36] text-white ring-1 ring-white/10 hover:bg-[#152045]";
-  return (
-    <Link
-      to={to}
-      className={`group relative flex h-32 w-64 flex-col justify-between overflow-hidden rounded-2xl p-5 shadow-2xl transition ${styles}`}
-    >
-      <div className="h-px w-10 bg-current opacity-70" />
-      <div className="text-lg font-bold uppercase tracking-wide">{label}</div>
-      <div className="flex justify-end">
-        <span className="rounded-full bg-black/20 p-2 transition group-hover:translate-x-1">
-          <ArrowUpRight className="h-4 w-4" />
-        </span>
-      </div>
-    </Link>
-  );
-}
 
 function DifferenceCard({
   img,
