@@ -40,6 +40,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import { useAuth, type AppRole } from "@/contexts/AuthContext";
 import piusadLogo from "@/assets/piusad-logo.jpg.asset.json";
@@ -171,8 +172,15 @@ export function AppSidebar() {
   const { t } = useTranslation();
   const { hasAnyRole } = useAuth();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const { isMobile, setOpenMobile } = useSidebar();
 
   const canSee = (item: NavItem) => !item.roles || hasAnyRole(item.roles);
+  // On mobile the sidebar is a sheet overlay: keep it from covering the page
+  // the user just navigated to.
+  const closeOnMobile = () => {
+    if (isMobile) setOpenMobile(false);
+  };
+
 
   return (
     <Sidebar collapsible="icon">
@@ -205,9 +213,9 @@ export function AppSidebar() {
                     return (
                       <SidebarMenuItem key={item.to}>
                         <SidebarMenuButton asChild isActive={active}>
-                          <Link to={item.to}>
+                          <Link to={item.to} onClick={closeOnMobile}>
                             <item.icon />
-                            <span>{t(item.labelKey)}</span>
+                            <span className="truncate">{t(item.labelKey)}</span>
                           </Link>
                         </SidebarMenuButton>
                       </SidebarMenuItem>
