@@ -213,6 +213,10 @@
     "collegeChip": "College",
     "removeFilter": "Remove filter",
     "clearAll": "Clear all filters",
+    "colProgram": "Program",
+    "colCredits": "Credits",
+    "colDuration": "Duration",
+    "colNotes": "Notes",
     "levels": {
       "undergraduate": "Diploma & Bachelor's",
       "masters": "Master's",
