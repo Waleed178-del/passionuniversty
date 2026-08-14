@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { Search } from "lucide-react";
 import { LanguageToggle } from "@/components/layout/LanguageToggle";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { AccountMenu } from "@/components/layout/AccountMenu";
+import { SiteSearchButton } from "@/components/public/SiteSearchDialog";
 import piusadLogo from "@/assets/piusad-logo.jpg.asset.json";
 
 export function PublicShell({ children }: { children: ReactNode }) {
@@ -77,12 +77,7 @@ export function PublicTopBar() {
           <span className="ms-3 font-medium text-white/90">Syria · Gulf</span>
         </div>
         <div className="text-xs text-white/60">{t("publicNav.visitorBanner")}</div>
-        <button
-          className="rounded-full p-2 text-white/60 hover:bg-white/10 hover:text-white"
-          aria-label="Search"
-        >
-          <Search className="h-4 w-4" />
-        </button>
+        <SiteSearchButton />
       </div>
 
       <div className="flex items-center justify-between border-b border-white/10 bg-[#070d1c] px-4 py-3 lg:hidden">
@@ -95,6 +90,7 @@ export function PublicTopBar() {
           <span className="text-sm font-bold">{t("app.shortName")}</span>
         </Link>
         <div className="flex items-center gap-1">
+          <SiteSearchButton compact />
           <LanguageToggle />
           <AccountMenu compact />
         </div>

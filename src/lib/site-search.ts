@@ -35,7 +35,7 @@ export function buildSearchIndex(t: TFunction): SearchEntry[] {
     },
     { id: "page-news", group: "pages", title: t("piu.nav.news"), to: "/news" },
     { id: "page-contact", group: "pages", title: t("publicNav.contact"), to: "/contact" },
-    { id: "page-apply", group: "pages", title: t("search.applyEntry"), to: "/apply" },
+    { id: "page-apply", group: "pages", title: t("publicSearch.applyEntry"), to: "/apply" },
   ];
 
   for (const level of PROGRAM_LEVELS) {

@@ -2018,5 +2018,17 @@
       "notePlaceholder": "Decision note (optional)",
       "decided": "Decision recorded"
     }
+  },
+  "publicSearch": {
+    "open": "Search",
+    "placeholder": "Search pages, programs, colleges, FAQs…",
+    "empty": "No results found",
+    "applyEntry": "Apply now",
+    "groups": {
+      "pages": "Pages",
+      "levels": "Degree levels",
+      "colleges": "Colleges",
+      "faqs": "FAQs"
+    }
   }
 }
