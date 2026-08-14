@@ -213,6 +213,10 @@
     "collegeChip": "College",
     "removeFilter": "Remove filter",
     "clearAll": "Clear all filters",
+    "colProgram": "Program",
+    "colCredits": "Credits",
+    "colDuration": "Duration",
+    "colNotes": "Notes",
     "levels": {
       "undergraduate": "Diploma & Bachelor's",
       "masters": "Master's",
@@ -255,6 +259,8 @@
     "deadlinesTitle": "Application deadlines",
     "deadlinesBody": "Fall term — August 15  ·  Spring term — January 10  ·  Summer term — May 20",
     "startApp": "Start your application",
+    "colAge": "Age",
+    "colDuration": "Duration",
     "accountNote": "Creating an applicant account is free and takes under a minute."
   },
   "contact": {
