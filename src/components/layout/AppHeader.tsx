@@ -1,9 +1,17 @@
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { LogOut } from "lucide-react";
+import { LogOut, MoreVertical } from "lucide-react";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { LanguageToggle } from "./LanguageToggle";
 import { NotificationBell } from "./NotificationBell";
 import { ThemeToggle } from "./ThemeToggle";
@@ -25,33 +33,69 @@ export function AppHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-10 flex h-14 items-center gap-2 border-b border-border bg-background/95 px-3 backdrop-blur">
-      <SidebarTrigger />
+    <header className="sticky top-0 z-10 flex h-14 min-w-0 items-center gap-2 border-b border-border bg-background/95 px-3 backdrop-blur">
+      <SidebarTrigger className="shrink-0" />
       <GlobalSearch />
-      <div className="flex flex-1 items-center justify-end gap-2">
+      <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
         {user ? (
-          <span className="hidden text-xs text-muted-foreground sm:inline">
-            {user.email}
+          <span className="hidden min-w-0 items-center text-xs text-muted-foreground lg:inline-flex">
+            <span className="max-w-[200px] truncate">{user.email}</span>
             {roles.length > 0 ? (
-              <span className="ms-2 rounded-full bg-primary/10 px-2 py-0.5 text-primary">
+              <span className="ms-2 shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-primary">
                 {t(`roles.${roles[0]}`)}
               </span>
             ) : null}
           </span>
         ) : null}
         <NotificationBell />
-        <LanguageToggle />
-        <ThemeToggle />
-        {user ? (
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={handleSignOut}
-            aria-label={t("common.signOut")}
-          >
-            <LogOut className="h-4 w-4" />
-          </Button>
-        ) : null}
+
+        {/* Desktop: controls inline. Mobile: folded into one menu so the bar
+            never overflows on narrow screens. */}
+        <div className="hidden items-center gap-2 sm:flex">
+          <LanguageToggle />
+          <ThemeToggle />
+          {user ? (
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={handleSignOut}
+              aria-label={t("common.signOut")}
+            >
+              <LogOut className="h-4 w-4" />
+            </Button>
+          ) : null}
+        </div>
+
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild className="sm:hidden">
+            <Button variant="ghost" size="icon" aria-label={t("common.menu")}>
+              <MoreVertical className="h-4 w-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-56">
+            {user ? (
+              <>
+                <DropdownMenuLabel className="truncate text-xs font-normal text-muted-foreground">
+                  {user.email}
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+              </>
+            ) : null}
+            <div className="flex items-center gap-2 px-2 py-1.5">
+              <LanguageToggle />
+              <ThemeToggle />
+            </div>
+            {user ? (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => void handleSignOut()}>
+                  <LogOut className="me-2 h-4 w-4" />
+                  {t("common.signOut")}
+                </DropdownMenuItem>
+              </>
+            ) : null}
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </header>
   );
