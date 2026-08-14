@@ -2,8 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { Search } from "lucide-react";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import {
-  CommandDialog,
+  Command,
   CommandEmpty,
   CommandGroup,
   CommandInput,
@@ -78,7 +79,10 @@ export function SiteSearchDialog({
   }
 
   return (
-    <CommandDialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="overflow-hidden p-0">
+        <DialogTitle className="sr-only">{t("publicSearch.open")}</DialogTitle>
+        <Command shouldFilter={false}>
       <CommandInput
         value={query}
         onValueChange={setQuery}
@@ -105,6 +109,8 @@ export function SiteSearchDialog({
           </CommandGroup>
         ))}
       </CommandList>
-    </CommandDialog>
+        </Command>
+      </DialogContent>
+    </Dialog>
   );
 }
