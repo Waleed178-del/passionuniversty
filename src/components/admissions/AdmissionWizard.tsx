@@ -305,7 +305,7 @@ export function AdmissionWizard({ userId }: { userId: string }) {
                 <Label>{t("admissionsWizard.docId")}</Label>
                 <FileUpload
                   bucket={DOCS_BUCKET}
-                  folder={`admissions/${userId}`}
+                  folder={`${userId}/admissions`}
                   value={values.idDocument}
                   onChange={(v) => setValue("idDocument", v, { shouldValidate: true })}
                   accept="image/png,image/jpeg,image/webp,application/pdf"
@@ -317,7 +317,7 @@ export function AdmissionWizard({ userId }: { userId: string }) {
                 <Label>{t("admissionsWizard.docCertificate")}</Label>
                 <FileUpload
                   bucket={DOCS_BUCKET}
-                  folder={`admissions/${userId}`}
+                  folder={`${userId}/admissions`}
                   value={values.lastCertification}
                   onChange={(v) => setValue("lastCertification", v, { shouldValidate: true })}
                   accept="image/png,image/jpeg,image/webp,application/pdf"

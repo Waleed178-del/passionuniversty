@@ -255,7 +255,7 @@ export function InstructorIntakeForm({ userId }: { userId: string }) {
                 <IntakeFileField
                   category={category}
                   value={files[category]}
-                  folder={`intake/${userId}/${category}`}
+                  folder={`${userId}/intake/${category}`}
                   onChange={(next) => setFiles((prev) => ({ ...prev, [category]: next }))}
                 />
               </div>
