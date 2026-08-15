@@ -11,30 +11,47 @@ export const AdmissionGender = z.enum(["male", "female", "other", "undisclosed"]
 const phone = z
   .string()
   .trim()
-  .min(7)
-  .max(40)
-  .regex(/^[+()\-\s\d]+$/, "invalid_phone");
+  .min(7, "validation.phone")
+  .max(40, "validation.tooLong")
+  .regex(/^[+()\-\s\d]+$/, "validation.phone");
 
 /** Every field the applicant must supply before an application is complete. */
 export const ComprehensiveAdmissionSchema = z.object({
-  programId: z.string().uuid(),
-  termId: z.string().uuid(),
+  programId: z.string().uuid("validation.selectOption"),
+  termId: z.string().uuid("validation.selectOption"),
   gender: AdmissionGender,
-  nationality: z.string().trim().min(2).max(100),
-  physicalAddress: z.string().trim().min(10).max(500),
-  emergencyContactName: z.string().trim().min(3).max(150),
+  nationality: z.string().trim().min(2, "validation.nationalityMin").max(100, "validation.tooLong"),
+  physicalAddress: z
+    .string()
+    .trim()
+    .min(10, "validation.addressMin")
+    .max(500, "validation.tooLong"),
+  emergencyContactName: z
+    .string()
+    .trim()
+    .min(3, "validation.nameMin")
+    .max(150, "validation.tooLong"),
   emergencyContactPhone: phone,
-  emergencyContactRelation: z.string().trim().min(2).max(60),
-  previousInstitution: z.string().trim().min(2).max(200),
-  highSchoolGpa: z.coerce.number().min(0).max(100),
-  notes: z.string().trim().max(2000).optional().or(z.literal("")),
+  emergencyContactRelation: z
+    .string()
+    .trim()
+    .min(2, "validation.relationMin")
+    .max(60, "validation.tooLong"),
+  previousInstitution: z
+    .string()
+    .trim()
+    .min(2, "validation.institutionMin")
+    .max(200, "validation.tooLong"),
+  highSchoolGpa: z.coerce.number().min(0, "validation.gpaRange").max(100, "validation.gpaRange"),
+  notes: z.string().trim().max(2000, "validation.tooLong").optional().or(z.literal("")),
 });
 
 /** Mandatory documentary evidence: exactly these two storage references. */
 export const AdmissionDocumentsSchema = z.object({
-  idDocument: z.string().trim().min(1),
-  lastCertification: z.string().trim().min(1),
+  idDocument: z.string().trim().min(1, "validation.documentRequired"),
+  lastCertification: z.string().trim().min(1, "validation.documentRequired"),
 });
+
 
 export const AdmissionApplicationSchema =
   ComprehensiveAdmissionSchema.merge(AdmissionDocumentsSchema);
