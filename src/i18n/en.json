@@ -92,7 +92,8 @@
     "notConfirmed": "Your email is not confirmed yet.",
     "resendVerification": "Resend confirmation email",
     "verificationResent": "Confirmation email sent again.",
-    "rateLimited": "Too many attempts. Please wait and try again.",
+    "rateLimited": "Too many attempts. Please wait and try again.",,
+    "notPermitted": "You are not allowed to upload to this location. Please sign in again and retry."
     "resetTitle": "Choose a new password",
     "resetHint": "Enter a new password for your account.",
     "resetLinkNeeded": "Open the reset link from your email to continue.",
