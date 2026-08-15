@@ -58,6 +58,7 @@ export function FileUpload({
       if (code === "FILE_TOO_LARGE") toast.error(t("upload.tooLarge"));
       else if (code === "FILE_TYPE_NOT_ALLOWED") toast.error(t("upload.badType"));
       else if (code === "UPLOAD_RATE_LIMITED") toast.error(t("upload.rateLimited"));
+      else if (code === "UPLOAD_NOT_PERMITTED") toast.error(t("upload.notPermitted"));
       else toast.error(t("upload.failed"));
     } finally {
       setBusy(false);

@@ -1048,7 +1048,8 @@
     "failed": "Upload failed",
     "tooLarge": "File is larger than 20MB",
     "badType": "This file type is not allowed",
-    "rateLimited": "Upload limit reached. Please try again later."
+    "rateLimited": "Upload limit reached. Please try again later.",
+    "notPermitted": "You are not allowed to upload to this location. Please sign in again and retry."
   },
   "pay": {
     "title": "Online payments",

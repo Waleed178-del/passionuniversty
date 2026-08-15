@@ -81,7 +81,15 @@ export async function uploadFile(bucket: string, file: File, folder: string): Pr
     upsert: false,
     contentType: file.type || undefined,
   });
-  if (error) throw error;
+  if (error) {
+    // Storage RLS rejects a path whose first folder segment is not the caller's
+    // user id; surface that as a distinct code instead of a generic failure.
+    const msg = error.message ?? "";
+    if (/row-level security|Unauthorized|403/i.test(msg)) {
+      throw new Error("UPLOAD_NOT_PERMITTED");
+    }
+    throw error;
+  }
   return makeStorageRef(bucket, path);
 }
 

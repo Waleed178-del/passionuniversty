@@ -65,7 +65,13 @@ export function IntakeFileField({ category, value, onChange, folder }: Props) {
       if (added.length > 0) onChange([...value, ...added]);
     } catch (e) {
       const code = e instanceof Error ? e.message : "";
-      toast.error(code === "UPLOAD_RATE_LIMITED" ? t("upload.rateLimited") : t("upload.failed"));
+      toast.error(
+        code === "UPLOAD_RATE_LIMITED"
+          ? t("upload.rateLimited")
+          : code === "UPLOAD_NOT_PERMITTED"
+            ? t("upload.notPermitted")
+            : t("upload.failed"),
+      );
     } finally {
       setBusy(false);
       if (inputRef.current) inputRef.current.value = "";
