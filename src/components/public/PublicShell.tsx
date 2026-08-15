@@ -3,7 +3,6 @@ import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { Menu } from "lucide-react";
 import { LanguageToggle } from "@/components/layout/LanguageToggle";
-import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { AccountMenu } from "@/components/layout/AccountMenu";
 import { SiteSearchButton } from "@/components/public/SiteSearchDialog";
 import { useDirection } from "@/hooks/useDirection";
@@ -78,7 +77,6 @@ export function PublicTopBar() {
         </nav>
         <div className="flex shrink-0 items-center gap-2">
           <LanguageToggle />
-          <ThemeToggle />
           <AccountMenu />
         </div>
       </div>
@@ -145,7 +143,6 @@ export function PublicTopBar() {
                 <span className="truncate text-xs text-white/50">Syria · Gulf</span>
                 <div className="flex shrink-0 items-center gap-1">
                   <LanguageToggle />
-                  <ThemeToggle />
                 </div>
               </div>
             </SheetContent>
