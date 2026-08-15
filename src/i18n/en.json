@@ -1440,7 +1440,14 @@
     "courseCode": "Use letters, numbers and hyphens only",
     "titleMin": "Enter at least 3 characters",
     "creditsRange": "Credits must be between 0 and 30",
-    "fixErrors": "Please fix the highlighted fields"
+    "fixErrors": "Please fix the highlighted fields",
+    "selectOption": "Please choose an option",
+    "addressMin": "Enter a full address (at least 10 characters)",
+    "relationMin": "Enter the relationship",
+    "institutionMin": "Enter the institution name",
+    "nationalityMin": "Enter your nationality",
+    "gpaRange": "Enter a score between 0 and 100",
+    "documentRequired": "Upload this document to continue"
   },
   "fees": {
     "title": "Fees & Billing",

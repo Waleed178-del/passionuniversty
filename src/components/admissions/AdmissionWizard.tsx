@@ -154,14 +154,23 @@ export function AdmissionWizard({ userId }: { userId: string }) {
 
   async function next() {
     const ok = await trigger([...current.fields]);
-    if (!ok) return;
+    if (!ok) {
+      toast.error(t("validation.fixErrors"));
+      return;
+    }
     setStep((s) => Math.min(s + 1, total - 1));
   }
 
-  const err = (k: keyof AdmissionApplicationValue) =>
-    formState.errors[k] ? (
-      <p className="mt-1 text-xs text-destructive">{t("admissionsWizard.invalidField")}</p>
-    ) : null;
+  const err = (k: keyof AdmissionApplicationValue) => {
+    const message = formState.errors[k]?.message;
+    if (!message) return null;
+    return (
+      <p role="alert" className="mt-1 text-xs text-destructive">
+        {t(String(message), { defaultValue: t("admissionsWizard.invalidField") })}
+      </p>
+    );
+  };
+
 
   return (
     <Card>
