@@ -81,6 +81,11 @@ export function buildSearchIndex(t: TFunction): SearchEntry[] {
   return entries;
 }
 
+/** Locale-tolerant normalization (Arabic diacritics/alef/ya folding) for text matching. */
+export function normalizeSearchText(value: string): string {
+  return normalize(value);
+}
+
 function normalize(value: string): string {
   return value
     .toLowerCase()
