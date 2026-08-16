@@ -201,9 +201,32 @@ export function PublicHero({
   title: string;
   subtitle?: string;
 }) {
+  const { t } = useTranslation();
+  const { rtl } = useDirection();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const current = PUBLIC_PRIMARY_NAV.find((l) => l.to !== "/" && l.to === pathname);
+  const Chevron = rtl ? ChevronLeft : ChevronRight;
+
   return (
     <section className="border-b border-white/10 bg-[#0b1226] px-6 py-20 md:px-16 md:py-28">
       <div className="mx-auto max-w-5xl">
+        {current && (
+          <nav aria-label={t("publicFooter.breadcrumb")} className="mb-4">
+            <ol className="flex flex-wrap items-center gap-1 text-xs text-white/50">
+              <li>
+                <Link to="/" className="hover:text-white">
+                  {t("publicNav.home")}
+                </Link>
+              </li>
+              <li aria-hidden="true">
+                <Chevron className="h-3 w-3" />
+              </li>
+              <li aria-current="page" className="text-white/80">
+                {t(current.labelKey)}
+              </li>
+            </ol>
+          </nav>
+        )}
         {eyebrow && (
           <div className="mb-4 inline-flex items-center gap-3">
             <span className="text-xs font-semibold uppercase tracking-[0.3em] text-[#c9a84c]">
@@ -212,6 +235,7 @@ export function PublicHero({
             <span className="h-px w-10 bg-[#c9a84c]" />
           </div>
         )}
+
         <h1 className="text-4xl font-bold leading-tight md:text-6xl">{title}</h1>
         {subtitle && <p className="mt-6 max-w-3xl text-lg text-white/70">{subtitle}</p>}
       </div>
