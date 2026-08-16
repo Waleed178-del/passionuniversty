@@ -2046,5 +2046,13 @@
       "colleges": "Colleges",
       "faqs": "FAQs"
     }
+  },
+  "publicFooter": {
+    "explore": "Explore",
+    "study": "Study",
+    "help": "Help",
+    "apply": "Apply now",
+    "portal": "Student portal",
+    "breadcrumb": "Breadcrumb"
   }
 }
