@@ -1,11 +1,12 @@
 import { useState, type ReactNode } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { Menu } from "lucide-react";
+import { ChevronRight, ChevronLeft, Menu } from "lucide-react";
 import { LanguageToggle } from "@/components/layout/LanguageToggle";
 import { AccountMenu } from "@/components/layout/AccountMenu";
 import { SiteSearchButton } from "@/components/public/SiteSearchDialog";
 import { useDirection } from "@/hooks/useDirection";
+import { PUBLIC_NAV_GROUPS, PUBLIC_PRIMARY_NAV } from "@/lib/public-nav";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -19,15 +20,60 @@ import piusadLogo from "@/assets/piusad-logo.jpg.asset.json";
 
 
 export function PublicShell({ children }: { children: ReactNode }) {
-  const { t } = useTranslation();
   return (
     <div className="min-h-dvh bg-[#0b1226] text-white">
       <PublicTopBar />
       {children}
-      <footer className="bg-[#070d1c] py-10 text-center text-xs text-white/50">
-        © {new Date().getFullYear()} {t("app.name")} — {t("landing.footerRights")}
-      </footer>
+      <PublicFooter />
     </div>
+  );
+}
+
+function PublicFooter() {
+  const { t } = useTranslation();
+  return (
+    <footer className="border-t border-white/10 bg-[#070d1c] text-white/70">
+      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-6 py-12 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="min-w-0">
+          <div className="flex min-w-0 items-center gap-3">
+            <img
+              src={piusadLogo.url}
+              alt="PIUSAD"
+              className="h-10 w-10 shrink-0 rounded-full bg-white object-contain p-0.5"
+            />
+            <div className="min-w-0 leading-tight">
+              <div className="text-sm font-bold text-white">{t("app.shortName")}</div>
+              <div className="truncate text-[10px] uppercase tracking-[0.2em] text-white/40">
+                {t("app.name")}
+              </div>
+            </div>
+          </div>
+          <p className="mt-4 text-xs leading-relaxed text-white/50">
+            {t("publicNav.visitorBanner")}
+          </p>
+        </div>
+
+        {PUBLIC_NAV_GROUPS.map((g) => (
+          <nav key={g.id} className="min-w-0" aria-label={t(g.titleKey)}>
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/40">
+              {t(g.titleKey)}
+            </h2>
+            <ul className="mt-4 space-y-2 text-sm">
+              {g.items.map((i) => (
+                <li key={i.to}>
+                  <Link to={i.to} className="hover:text-white">
+                    {t(i.labelKey)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
+      </div>
+      <div className="border-t border-white/10 py-6 text-center text-xs text-white/40">
+        © {new Date().getFullYear()} {t("app.name")} — {t("landing.footerRights")}
+      </div>
+    </footer>
   );
 }
 
@@ -35,16 +81,8 @@ export function PublicTopBar() {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const { rtl } = useDirection();
-  const navLinks = [
-    { to: "/", label: t("publicNav.home") },
-    { to: "/about", label: t("publicNav.about") },
-    { to: "/programs-info", label: t("publicNav.programs") },
-    { to: "/admissions-info", label: t("publicNav.admissions") },
-    { to: "/faqs", label: t("piu.nav.faqs") },
-    { to: "/accreditations", label: t("piu.nav.accreditations") },
-    { to: "/news", label: t("piu.nav.news") },
-    { to: "/contact", label: t("publicNav.contact") },
-  ] as const;
+  const navLinks = PUBLIC_PRIMARY_NAV.map((l) => ({ to: l.to, label: t(l.labelKey) }));
+
 
   return (
     <>
