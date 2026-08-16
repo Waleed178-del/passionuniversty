@@ -863,20 +863,85 @@
     "faqs": {
       "title": "Frequently asked questions",
       "sub": "Answers to the most common questions about admission and study.",
-      "expandedQuestion": "How do I start the registration process and pay the fees?",
-      "expandedAnswer": "Three steps: (1) choose your specialty and register via the comparison link on the website. (2) Fill and submit the data form together with a $100 USD registration fee. (3) Once your file is accepted, pay the program fees to the central administration or a branch.",
-      "othersTitle": "Other questions",
-      "others": [
-        "Fees and payment methods",
-        "Detailed registration steps",
-        "Type of education system",
-        "General admission conditions",
-        "Exam locations",
-        "Installment payment options",
-        "How to apply",
-        "Study duration",
-        "Available academic degrees"
-      ]
+      "items": [
+        {
+          "category": "admissions",
+          "q": "How do I start the registration process?",
+          "a": "Three steps: choose your specialty and register through the comparison link on the website, submit the data form together with the $100 USD registration fee, and once your file is accepted pay the program fees to the central administration or a branch. You can complete the whole application online from the Apply page."
+        },
+        {
+          "category": "admissions",
+          "q": "How do I apply online?",
+          "a": "Open the Apply page, create your applicant account with your email, then complete the guided application: program and intake term, legal and biographic data, emergency contact, academic history, and document uploads."
+        },
+        {
+          "category": "admissions",
+          "q": "What are the general admission conditions?",
+          "a": "Admission is based on an entrance exam regardless of your grade average or the date of your certificate. You must submit a valid identity document and your most recent academic certificate for verification."
+        },
+        {
+          "category": "admissions",
+          "q": "When do admission cycles open?",
+          "a": "The Bachelor cycle FA25 and the PostGraduate cycle FAL25 are open for 2025; registration officially opened on February 17, 2025. Contact the admissions office for the current cycle deadlines."
+        },
+        {
+          "category": "academics",
+          "q": "Which academic degrees are available?",
+          "a": "Bachelor and postgraduate programs are offered across the university's faculties. The Programs page lists every program with its faculty, level, and study track."
+        },
+        {
+          "category": "academics",
+          "q": "How long does study take?",
+          "a": "Bachelor study follows age-based tracks: four years from age 18, three years from 19, two years from 20 and above, and an accelerated path for technical-institute graduates aged 20–21."
+        },
+        {
+          "category": "academics",
+          "q": "What type of education system is used?",
+          "a": "Study is delivered through a credit-hour system with online course material, assignments, and proctored examinations, supported by the student portal for enrollment, grades, and attendance."
+        },
+        {
+          "category": "academics",
+          "q": "Where do examinations take place?",
+          "a": "Examinations are held at the university's approved centers and, where a course allows it, online under proctoring. Your exact venue and schedule appear in the portal before each exam period."
+        },
+        {
+          "category": "fees",
+          "q": "What are the fees and how can I pay them?",
+          "a": "A $100 USD registration fee is due with your application, and program fees are paid after your file is accepted, either to the central administration or at a branch. Your invoice and balance are always visible in the portal."
+        },
+        {
+          "category": "fees",
+          "q": "Can I pay in installments?",
+          "a": "Installment arrangements are handled case by case by the finance office. Contact the finance department with your student number to agree on a payment plan before the term due date."
+        },
+        {
+          "category": "fees",
+          "q": "Are scholarships available?",
+          "a": "A full 100% scholarship is available for averages of 95% and above, and a 50% partial scholarship is available for Syrian students. Scholarships are applied as credit lines on your invoice."
+        },
+        {
+          "category": "support",
+          "q": "I already applied — how do I follow my file?",
+          "a": "Sign in to the portal with the account you created when applying. Your application status, requested documents, notifications, and decisions are all shown there."
+        },
+        {
+          "category": "support",
+          "q": "Who do I contact for help?",
+          "a": "The Contact page lists every administrative department with its direct email and phone number. Signed-in students can also open a support ticket from the portal and follow the replies in one thread."
+        }
+      ],
+      "categories": {
+        "admissions": "Admissions",
+        "fees": "Fees & payment",
+        "academics": "Study & academics",
+        "support": "Applicants & support"
+      },
+      "searchPlaceholder": "Search questions…",
+      "noResults": "No question matches your search. Try different words or contact us.",
+      "stillNeedHelpTitle": "Still need help?",
+      "stillNeedHelpBody": "Our departments answer directly by email and phone.",
+      "contactCta": "Contact us",
+      "applyCta": "Apply now"
     },
     "accreditations": {
       "title": "Accreditations & memberships",
