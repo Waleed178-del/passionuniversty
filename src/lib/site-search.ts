@@ -66,17 +66,21 @@ export function buildSearchIndex(t: TFunction): SearchEntry[] {
     });
   });
 
-  const faqs = asArray(t("piu.faqs.others", { returnObjects: true }));
-  faqs.forEach((question, index) => {
-    if (typeof question !== "string") return;
+  const faqs = asArray(t("piu.faqs.items", { returnObjects: true }));
+  faqs.forEach((item, index) => {
+    const faq = item as { q?: string; category?: string };
+    if (!faq?.q) return;
     entries.push({
       id: `faq-${index}`,
       group: "faqs",
-      title: question,
-      subtitle: t("piu.nav.faqs"),
+      title: faq.q,
+      subtitle: faq.category
+        ? t(`piu.faqs.categories.${faq.category}`, { defaultValue: t("piu.nav.faqs") })
+        : t("piu.nav.faqs"),
       to: "/faqs",
     });
   });
+
 
   return entries;
 }
