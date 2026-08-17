@@ -160,10 +160,55 @@ function skeleton(value: string): string {
   return value.replace(/[aeiou]/g, "").replace(/(.)\1+/g, "$1");
 }
 
+/** Bilingual aliases for site vocabulary that transliteration cannot bridge. */
+const ALIASES: Array<[string[], string[]]> = [
+  [["الرئيسية", "الصفحة الرئيسية"], ["home"]],
+  [["عن", "من نحن", "حول"], ["about"]],
+  [["البرامج", "برنامج", "تخصص", "التخصصات"], ["programs", "program", "specialization"]],
+  [["القبول", "التسجيل", "تقديم", "التقديم"], ["admissions", "apply", "application", "register"]],
+  [["الأسئلة الشائعة", "اسئلة", "استفسارات"], ["faq", "faqs", "questions"]],
+  [["الاعتمادات", "اعتماد"], ["accreditations", "accreditation"]],
+  [["الأخبار", "اخبار"], ["news"]],
+  [["اتصل", "تواصل", "التواصل"], ["contact"]],
+  [["بكالوريوس", "اجازة"], ["bachelor", "bachelors", "undergraduate"]],
+  [["ماجستير"], ["master", "masters"]],
+  [["دكتوراه"], ["phd", "doctorate", "doctoral"]],
+  [["دبلوم"], ["diploma"]],
+  [["دورة", "دورات", "تدريب"], ["course", "courses", "training"]],
+  [["كلية", "كليات"], ["college", "colleges", "faculty"]],
+  [["طب", "الطب"], ["medicine", "medical"]],
+  [["صيدلة"], ["pharmacy"]],
+  [["هندسة"], ["engineering"]],
+  [["شريعة", "الشريعة"], ["sharia", "islamic"]],
+  [["حقوق", "قانون"], ["law"]],
+  [["اقتصاد", "ادارة", "اعمال"], ["economics", "business", "management"]],
+  [["تربية", "تعليم"], ["education"]],
+  [["حاسوب", "معلوماتية", "برمجة"], ["computer", "informatics", "it", "software"]],
+  [["رسوم", "اقساط", "دفع"], ["fees", "tuition", "installments", "payment"]],
+  [["منح", "منحة"], ["scholarship", "scholarships"]],
+  [["امتحان", "امتحانات"], ["exam", "exams", "examination"]],
+  [["شهادة", "شهادات", "وثيقة"], ["certificate", "certificates", "document", "documents"]],
+  [["طالب", "طلاب"], ["student", "students"]],
+  [["مدرس", "مدرب", "معلم"], ["teacher", "instructor", "trainer"]],
+  [["دعم", "مساعدة"], ["support", "help"]],
+];
+
+function aliasTerms(value: string): string[] {
+  const n = normalize(value);
+  const out: string[] = [];
+  for (const [arabic, english] of ALIASES) {
+    if (arabic.some((a) => n.includes(normalize(a)))) out.push(...english);
+    if (english.some((e) => n.includes(e))) out.push(...arabic.map((a) => normalize(a)));
+  }
+  return out;
+}
+
 function keys(value: string): string[] {
   const n = normalize(value);
   const tr = transliterateArabic(value);
-  return Array.from(new Set([n, tr, skeleton(tr), skeleton(n)])).filter(Boolean);
+  return Array.from(
+    new Set([n, tr, skeleton(tr), skeleton(n), ...aliasTerms(value)]),
+  ).filter(Boolean);
 }
 
 /** True when `query` matches `haystack` across Arabic/English scripts. */
@@ -172,8 +217,9 @@ export function searchMatches(haystack: string, query: string): boolean {
   if (!q) return true;
   const hayKeys = keys(haystack);
   const queryKeys = keys(query);
-  return queryKeys.some((qk) => qk.length > 0 && hayKeys.some((hk) => hk.includes(qk)));
+  return queryKeys.some((qk) => qk.length > 1 && hayKeys.some((hk) => hk.includes(qk)));
 }
+
 
 export function filterSearchIndex(entries: SearchEntry[], query: string): SearchEntry[] {
   const q = normalize(query);
