@@ -6,7 +6,7 @@ import { PublicShell, PublicHero } from "@/components/public/PublicShell";
 import { RichText } from "@/components/common/RichText";
 import { CmsBlocks } from "@/components/cms/CmsBlocks";
 import { useCmsPage } from "@/lib/cms";
-import { normalizeSearchText } from "@/lib/site-search";
+import { normalizeSearchText, searchMatches } from "@/lib/site-search";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {

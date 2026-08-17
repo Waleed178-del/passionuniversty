@@ -102,10 +102,82 @@ function normalize(value: string): string {
     .trim();
 }
 
+/** Arabic letter -> Latin transliteration, longest sequences first. */
+const TRANSLITERATION: Array<[RegExp, string]> = [
+  [/ال(?=[\u0621-\u064a])/g, "al"],
+  [/th/g, "th"],
+  [/ث/g, "th"],
+  [/ذ/g, "th"],
+  [/ظ/g, "z"],
+  [/ش/g, "sh"],
+  [/خ/g, "kh"],
+  [/غ/g, "gh"],
+  [/ج/g, "j"],
+  [/چ/g, "ch"],
+  [/ا/g, "a"],
+  [/آ/g, "a"],
+  [/ب/g, "b"],
+  [/پ/g, "p"],
+  [/ت/g, "t"],
+  [/ط/g, "t"],
+  [/ح/g, "h"],
+  [/ه/g, "h"],
+  [/د/g, "d"],
+  [/ض/g, "d"],
+  [/ر/g, "r"],
+  [/ز/g, "z"],
+  [/س/g, "s"],
+  [/ص/g, "s"],
+  [/ع/g, "a"],
+  [/ف/g, "f"],
+  [/ق/g, "q"],
+  [/ك/g, "k"],
+  [/گ/g, "g"],
+  [/ل/g, "l"],
+  [/م/g, "m"],
+  [/ن/g, "n"],
+  [/و/g, "w"],
+  [/ي/g, "y"],
+  [/ى/g, "a"],
+  [/ة/g, "a"],
+  [/ء|ؤ|ئ/g, ""],
+];
+
+/**
+ * Romanizes Arabic script so Arabic queries can match English text
+ * (and vice versa) — e.g. "طب" -> "tb" matches "tibb"/"medicine" stems.
+ */
+export function transliterateArabic(value: string): string {
+  let out = normalize(value);
+  for (const [pattern, replacement] of TRANSLITERATION) {
+    out = out.replace(pattern, replacement);
+  }
+  return out.replace(/\s+/g, " ").trim();
+}
+
+/** Drops vowels so transliteration variants ("tibb" vs "tb") still match. */
+function skeleton(value: string): string {
+  return value.replace(/[aeiou]/g, "").replace(/(.)\1+/g, "$1");
+}
+
+function keys(value: string): string[] {
+  const n = normalize(value);
+  const tr = transliterateArabic(value);
+  return Array.from(new Set([n, tr, skeleton(tr), skeleton(n)])).filter(Boolean);
+}
+
+/** True when `query` matches `haystack` across Arabic/English scripts. */
+export function searchMatches(haystack: string, query: string): boolean {
+  const q = normalize(query);
+  if (!q) return true;
+  const hayKeys = keys(haystack);
+  const queryKeys = keys(query);
+  return queryKeys.some((qk) => qk.length > 0 && hayKeys.some((hk) => hk.includes(qk)));
+}
+
 export function filterSearchIndex(entries: SearchEntry[], query: string): SearchEntry[] {
   const q = normalize(query);
   if (!q) return entries;
-  return entries.filter((entry) =>
-    normalize(`${entry.title} ${entry.subtitle ?? ""}`).includes(q),
-  );
+  return entries.filter((entry) => searchMatches(`${entry.title} ${entry.subtitle ?? ""}`, query));
 }
+
