@@ -102,10 +102,128 @@ function normalize(value: string): string {
     .trim();
 }
 
+/** Arabic letter -> Latin transliteration, longest sequences first. */
+const TRANSLITERATION: Array<[RegExp, string]> = [
+  [/ال(?=[\u0621-\u064a])/g, "al"],
+  [/th/g, "th"],
+  [/ث/g, "th"],
+  [/ذ/g, "th"],
+  [/ظ/g, "z"],
+  [/ش/g, "sh"],
+  [/خ/g, "kh"],
+  [/غ/g, "gh"],
+  [/ج/g, "j"],
+  [/چ/g, "ch"],
+  [/ا/g, "a"],
+  [/آ/g, "a"],
+  [/ب/g, "b"],
+  [/پ/g, "p"],
+  [/ت/g, "t"],
+  [/ط/g, "t"],
+  [/ح/g, "h"],
+  [/ه/g, "h"],
+  [/د/g, "d"],
+  [/ض/g, "d"],
+  [/ر/g, "r"],
+  [/ز/g, "z"],
+  [/س/g, "s"],
+  [/ص/g, "s"],
+  [/ع/g, "a"],
+  [/ف/g, "f"],
+  [/ق/g, "q"],
+  [/ك/g, "k"],
+  [/گ/g, "g"],
+  [/ل/g, "l"],
+  [/م/g, "m"],
+  [/ن/g, "n"],
+  [/و/g, "w"],
+  [/ي/g, "y"],
+  [/ى/g, "a"],
+  [/ة/g, "a"],
+  [/ء|ؤ|ئ/g, ""],
+];
+
+/**
+ * Romanizes Arabic script so Arabic queries can match English text
+ * (and vice versa) — e.g. "طب" -> "tb" matches "tibb"/"medicine" stems.
+ */
+export function transliterateArabic(value: string): string {
+  let out = normalize(value);
+  for (const [pattern, replacement] of TRANSLITERATION) {
+    out = out.replace(pattern, replacement);
+  }
+  return out.replace(/\s+/g, " ").trim();
+}
+
+/** Drops vowels so transliteration variants ("tibb" vs "tb") still match. */
+function skeleton(value: string): string {
+  return value.replace(/[aeiou]/g, "").replace(/(.)\1+/g, "$1");
+}
+
+/** Bilingual aliases for site vocabulary that transliteration cannot bridge. */
+const ALIASES: Array<[string[], string[]]> = [
+  [["الرئيسية", "الصفحة الرئيسية"], ["home"]],
+  [["عن", "من نحن", "حول"], ["about"]],
+  [["البرامج", "برنامج", "تخصص", "التخصصات"], ["programs", "program", "specialization"]],
+  [["القبول", "التسجيل", "تقديم", "التقديم"], ["admissions", "apply", "application", "register"]],
+  [["الأسئلة الشائعة", "اسئلة", "استفسارات"], ["faq", "faqs", "questions"]],
+  [["الاعتمادات", "اعتماد"], ["accreditations", "accreditation"]],
+  [["الأخبار", "اخبار"], ["news"]],
+  [["اتصل", "تواصل", "التواصل"], ["contact"]],
+  [["بكالوريوس", "اجازة"], ["bachelor", "bachelors", "undergraduate"]],
+  [["ماجستير"], ["master", "masters"]],
+  [["دكتوراه"], ["phd", "doctorate", "doctoral"]],
+  [["دبلوم"], ["diploma"]],
+  [["دورة", "دورات", "تدريب"], ["course", "courses", "training"]],
+  [["كلية", "كليات"], ["college", "colleges", "faculty"]],
+  [["طب", "الطب"], ["medicine", "medical"]],
+  [["صيدلة"], ["pharmacy"]],
+  [["هندسة"], ["engineering"]],
+  [["شريعة", "الشريعة"], ["sharia", "islamic"]],
+  [["حقوق", "قانون"], ["law"]],
+  [["اقتصاد", "ادارة", "اعمال"], ["economics", "business", "management"]],
+  [["تربية", "تعليم"], ["education"]],
+  [["حاسوب", "معلوماتية", "برمجة"], ["computer", "informatics", "it", "software"]],
+  [["رسوم", "اقساط", "دفع"], ["fees", "tuition", "installments", "payment"]],
+  [["منح", "منحة"], ["scholarship", "scholarships"]],
+  [["امتحان", "امتحانات"], ["exam", "exams", "examination"]],
+  [["شهادة", "شهادات", "وثيقة"], ["certificate", "certificates", "document", "documents"]],
+  [["طالب", "طلاب"], ["student", "students"]],
+  [["مدرس", "مدرب", "معلم"], ["teacher", "instructor", "trainer"]],
+  [["دعم", "مساعدة"], ["support", "help"]],
+];
+
+function aliasTerms(value: string): string[] {
+  const n = normalize(value);
+  const out: string[] = [];
+  for (const [arabic, english] of ALIASES) {
+    if (arabic.some((a) => n.includes(normalize(a)))) out.push(...english);
+    if (english.some((e) => n.includes(e))) out.push(...arabic.map((a) => normalize(a)));
+  }
+  return out;
+}
+
+function keys(value: string): string[] {
+  const n = normalize(value);
+  const tr = transliterateArabic(value);
+  return Array.from(
+    new Set([n, tr, skeleton(tr), skeleton(n), ...aliasTerms(value)]),
+  ).filter(Boolean);
+}
+
+/** True when `query` matches `haystack` across Arabic/English scripts. */
+export function searchMatches(haystack: string, query: string): boolean {
+  const q = normalize(query);
+  if (!q) return true;
+  const hayKeys = keys(haystack);
+  const queryKeys = keys(query);
+  return queryKeys.some((qk) => qk.length > 1 && hayKeys.some((hk) => hk.includes(qk)));
+}
+
+
 export function filterSearchIndex(entries: SearchEntry[], query: string): SearchEntry[] {
   const q = normalize(query);
   if (!q) return entries;
-  return entries.filter((entry) =>
-    normalize(`${entry.title} ${entry.subtitle ?? ""}`).includes(q),
-  );
+  return entries.filter((entry) => searchMatches(`${entry.title} ${entry.subtitle ?? ""}`, query));
 }
+

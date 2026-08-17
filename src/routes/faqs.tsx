@@ -6,7 +6,7 @@ import { PublicShell, PublicHero } from "@/components/public/PublicShell";
 import { RichText } from "@/components/common/RichText";
 import { CmsBlocks } from "@/components/cms/CmsBlocks";
 import { useCmsPage } from "@/lib/cms";
-import { normalizeSearchText } from "@/lib/site-search";
+import { normalizeSearchText, searchMatches } from "@/lib/site-search";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -53,9 +53,7 @@ function FaqsPage() {
 
   const groups = useMemo(() => {
     const q = normalizeSearchText(query);
-    const matched = q
-      ? items.filter((i) => normalizeSearchText(`${i.q} ${i.a}`).includes(q))
-      : items;
+    const matched = q ? items.filter((i) => searchMatches(`${i.q} ${i.a}`, query)) : items;
     return CATEGORY_ORDER.map((category) => ({
       category,
       items: matched.filter((i) => i.category === category),
