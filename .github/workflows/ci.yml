@@ -30,6 +30,9 @@ jobs:
       - name: Typecheck
         run: bunx tsc --noEmit
 
+      - name: Strict null checks (admissions workflow gate)
+        run: bash scripts/check-workflow-nulls.sh
+
       - name: Unit tests
         run: bun run test
 

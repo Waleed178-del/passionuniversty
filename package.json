@@ -10,6 +10,8 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write .",
+    "typecheck": "tsc --noEmit",
+    "typecheck:strict-null": "bash scripts/check-workflow-nulls.sh",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test"
