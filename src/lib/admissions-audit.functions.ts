@@ -60,7 +60,7 @@ export const listAdmissionsAudit = createServerFn({ method: "POST" })
     if (!parsed.success) throw new Error(ErrorCode.INVALID_INPUT);
     return parsed.data;
   })
-  .handler(async ({ data, context }) => {
+  .handler(async ({ data, context }): Promise<any> => {
     const ctx = context as unknown as Ctx;
 
     const { data: roleRows } = await ctx.supabase
