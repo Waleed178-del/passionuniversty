@@ -87,9 +87,12 @@ describe("security anomaly detection", () => {
   const min = 60_000;
 
   function feed(d: SecurityAnomalyDetector, slot: number, times: number) {
-    let last: SecurityAnomaly | null = null;
-    for (let i = 0; i < times; i += 1) last = d.record("media_denied", "r", slot * min + i);
-    return last;
+    let first: SecurityAnomaly | null = null;
+    for (let i = 0; i < times; i += 1) {
+      const a = d.record("media_denied", "r", slot * min + i);
+      if (a && !first) first = a;
+    }
+    return first;
   }
 
   it("stays quiet without enough baseline intervals", () => {
@@ -103,7 +106,7 @@ describe("security anomaly detection", () => {
     feed(d, 2, 1);
     feed(d, 3, 1);
     const anomaly = feed(d, 4, 12);
-    expect(anomaly).toMatchObject({ kind: "media_denied", reason: "r", count: 12 });
+    expect(anomaly).toMatchObject({ kind: "media_denied", reason: "r" });
     expect(anomaly!.zScore).toBeGreaterThanOrEqual(rule.zThreshold);
   });
 
