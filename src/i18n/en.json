@@ -1104,7 +1104,8 @@
     "pick": "Select a course and term",
     "add": "Enroll student",
     "enrolled": "Student enrolled",
-    "gradeSaved": "Grade saved"
+    "gradeSaved": "Grade saved",
+    "seats": "{{taken}} / {{capacity}} seats"
   },
   "upload": {
     "choose": "Upload file",
@@ -1228,7 +1229,8 @@
     "unauthorized": "Please sign in again to continue.",
     "notFound": "We could not find what you were looking for.",
     "notFoundTitle": "Not found",
-    "rateLimited": "Too many requests. Please wait a moment and try again."
+    "rateLimited": "Too many requests. Please wait a moment and try again.",
+    "section_full": "All sections of this course are full for the selected term"
   },
   "grading": {
     "released": "Grade visibility updated",

@@ -2053,6 +2053,7 @@ export type Database = {
         Row: {
           created_at: string
           description: string
+          enrollment_id: string | null
           fee_item_id: string | null
           id: string
           invoice_id: string
@@ -2064,6 +2065,7 @@ export type Database = {
         Insert: {
           created_at?: string
           description: string
+          enrollment_id?: string | null
           fee_item_id?: string | null
           id?: string
           invoice_id: string
@@ -2075,6 +2077,7 @@ export type Database = {
         Update: {
           created_at?: string
           description?: string
+          enrollment_id?: string | null
           fee_item_id?: string | null
           id?: string
           invoice_id?: string
@@ -2084,6 +2087,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "invoice_lines_enrollment_id_fkey"
+            columns: ["enrollment_id"]
+            isOneToOne: false
+            referencedRelation: "enrollments"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "invoice_lines_fee_item_id_fkey"
             columns: ["fee_item_id"]
@@ -4184,6 +4194,7 @@ export type Database = {
       grade_points_for_letter: { Args: { _letter: string }; Returns: number }
       is_registry_officer: { Args: { _uid: string }; Returns: boolean }
       is_support_agent: { Args: { _uid: string }; Returns: boolean }
+      next_invoice_number: { Args: never; Returns: string }
       settle_payment_attempt: {
         Args: {
           _failure_reason?: string
