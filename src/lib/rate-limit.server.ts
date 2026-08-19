@@ -25,6 +25,14 @@ export const RATE_RULES = {
   authMagicLink: { bucket: "auth.magic_link", limit: 5, windowSeconds: 3600 },
   authMfa: { bucket: "auth.mfa", limit: 10, windowSeconds: 300 },
   upload: { bucket: "storage.upload", limit: 40, windowSeconds: 600 },
+  /** Applicant claiming an interview slot: stops slot-sniping loops. */
+  slotBooking: { bucket: "admissions.slot_booking", limit: 10, windowSeconds: 600 },
+  /** Applicant cancelling an interview (frees a slot again). */
+  interviewCancel: { bucket: "admissions.interview_cancel", limit: 6, windowSeconds: 600 },
+  /** Applicant answering a conditional offer. */
+  offerResponse: { bucket: "admissions.offer_response", limit: 6, windowSeconds: 3600 },
+  /** Staff decisions: generous, but bounded against scripted mass decisions. */
+  admissionDecision: { bucket: "admissions.decision", limit: 60, windowSeconds: 600 },
   /** Total bytes a single user may push through uploads per window. */
   uploadBytes: { bucket: "storage.upload_bytes", limit: 200 * 1024 * 1024, windowSeconds: 600 },
 } satisfies Record<string, RateRule>;
