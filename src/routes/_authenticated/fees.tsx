@@ -382,11 +382,17 @@ function InvoiceDetailDialog({ invoiceId, onClose }: { invoiceId: string; onClos
                         {t(`fees.methods.${p.payment_method}`, { defaultValue: p.payment_method })}
                         {" · "}
                         {p.payment_date ? new Date(p.payment_date).toLocaleDateString() : "—"}
+                        {p.receipts?.[0]?.receipt_number ? (
+                          <span className="ms-2 text-xs text-muted-foreground">
+                            {p.receipts[0].receipt_number}
+                          </span>
+                        ) : null}
                       </span>
                       <span className="tabular-nums">{money(p.amount, p.currency)}</span>
                     </li>
                   ))}
                 </ul>
+
               )}
             </div>
           </div>
