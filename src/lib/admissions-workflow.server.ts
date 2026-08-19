@@ -144,7 +144,7 @@ export async function listInterviews(ctx: Ctx) {
 
 export async function createSlots(
   ctx: Ctx,
-  input: {
+  rawInput: {
     slots: Array<{
       starts_at: string;
       ends_at: string;
@@ -154,6 +154,7 @@ export async function createSlots(
     interviewerId?: string | null;
   },
 ) {
+  const input = parseWorkflowInput("createSlots", CreateSlotsSchema, rawInput);
   const staff = await isStaff(ctx);
   const interviewerId = staff ? (input.interviewerId ?? ctx.userId) : ctx.userId;
   const { supabaseAdmin: admin } = await import("@/integrations/supabase/client.server");
@@ -179,7 +180,8 @@ export async function createSlots(
   return { created: created?.length ?? 0 };
 }
 
-export async function deleteSlot(ctx: Ctx, slotId: string) {
+export async function deleteSlot(ctx: Ctx, rawSlotId: string) {
+  const slotId = parseWorkflowInput("deleteSlot", SlotIdSchema, rawSlotId);
   const { supabaseAdmin: admin } = await import("@/integrations/supabase/client.server");
   const { data: slot } = await admin
     .from("interview_slots")
