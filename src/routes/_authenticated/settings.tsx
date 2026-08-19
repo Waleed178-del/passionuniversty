@@ -92,14 +92,14 @@ function ProfileCard() {
     setAvatar(profile.avatar_url ?? "");
   }, [profile]);
 
-  // Legal names and email are locked by the database: they only change through
-  // an approved data-change request, so this form saves contact fields only.
+  // Legal names, email and mobile phone are locked by the database: they only
+  // change through an approved data-change request, so this form saves the
+  // avatar only.
   const save = useMutation({
     mutationFn: async () => {
       const { error } = await supabase
         .from("profiles")
         .update({
-          phone: phone || null,
           avatar_url: avatar || null,
         })
         .eq("id", user!.id);
