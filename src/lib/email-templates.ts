@@ -15,6 +15,8 @@ export type EmailTemplateKey =
   | "admission_decision"
   | "request_status"
   | "invoice_issued"
+  | "invoice_document"
+  | "receipt_document"
   | "grades_released";
 
 export type EmailVars = Record<string, string>;
@@ -86,6 +88,40 @@ const COPY: Record<EmailTemplateKey, Copy> = {
       ],
     },
     cta: { ar: "عرض الفواتير", en: "View invoices" },
+  },
+  invoice_document: {
+    subject: { ar: "فاتورتك {{invoiceNumber}}", en: "Your invoice {{invoiceNumber}}" },
+    heading: { ar: "نسخة الفاتورة", en: "Invoice copy" },
+    body: {
+      ar: [
+        "عزيزنا {{name}}،",
+        "نرفق نسخة PDF من الفاتورة {{invoiceNumber}} بمبلغ {{amount}} {{currency}}.",
+        "الحالة الحالية: {{status}}.",
+      ],
+      en: [
+        "Dear {{name}},",
+        "Attached is a PDF copy of invoice {{invoiceNumber}} for {{amount}} {{currency}}.",
+        "Current status: {{status}}.",
+      ],
+    },
+    cta: { ar: "عرض الفواتير", en: "View invoices" },
+  },
+  receipt_document: {
+    subject: { ar: "إيصال الدفع {{receiptNumber}}", en: "Payment receipt {{receiptNumber}}" },
+    heading: { ar: "تم تأكيد دفعتك", en: "Your payment is confirmed" },
+    body: {
+      ar: [
+        "عزيزنا {{name}}،",
+        "تم تأكيد دفعة بمبلغ {{amount}} {{currency}}، ونرفق الإيصال {{receiptNumber}} بصيغة PDF.",
+        "الرصيد بعد الدفع: {{balance}} {{currency}}.",
+      ],
+      en: [
+        "Dear {{name}},",
+        "A payment of {{amount}} {{currency}} was confirmed. Receipt {{receiptNumber}} is attached as a PDF.",
+        "Balance after payment: {{balance}} {{currency}}.",
+      ],
+    },
+    cta: { ar: "عرض الرسوم", en: "View fees" },
   },
   grades_released: {
     subject: { ar: "تم نشر الدرجات - {{course}}", en: "Grades released - {{course}}" },
