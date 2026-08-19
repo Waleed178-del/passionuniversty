@@ -120,3 +120,21 @@ export function isPayloadAuthorized(viewer: RealtimeViewer, payload: ChangePaylo
   // only when the row carries no identity at all (e.g. a public schedule row).
   return Object.keys(row).length === 0 ? false : true;
 }
+
+/**
+ * Batch form of {@link isPayloadAuthorized}: a burst of changes (an initial
+ * snapshot, or a resubscribe replay) is split into what may be rendered and
+ * what must be dropped and reported. Mixed batches are the normal case — one
+ * unauthorized row must never suppress the authorized ones, and vice versa.
+ */
+export function partitionAuthorizedPayloads<T extends ChangePayload>(
+  viewer: RealtimeViewer,
+  payloads: readonly T[],
+): { authorized: T[]; dropped: T[] } {
+  const authorized: T[] = [];
+  const dropped: T[] = [];
+  for (const p of payloads) {
+    (isPayloadAuthorized(viewer, p) ? authorized : dropped).push(p);
+  }
+  return { authorized, dropped };
+}
