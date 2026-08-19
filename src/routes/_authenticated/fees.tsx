@@ -34,9 +34,13 @@ import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 import { PdfDownloadButton } from "@/components/common/PdfDownloadButton";
 import { PdfPreviewButton } from "@/components/common/PdfPreviewDialog";
 import {
+  BulkEmailButton,
   BulkPdfDownloadButton,
   EmailDocumentButton,
+  safeLog,
+  type FeeDocRef,
 } from "@/components/fees/FeeDocumentActions";
+import { FeeFilterPresets, type FeeFilterValue } from "@/components/fees/FeeFilterPresets";
 import { downloadCsv, feesCsv, type FeesCsvRow } from "@/lib/fees-csv";
 import { Checkbox } from "@/components/ui/checkbox";
 import { PayInvoiceDialog, PaymentAttempts } from "@/components/fees/OnlinePayment";
@@ -147,6 +151,7 @@ function FinanceView() {
   const search = useDebouncedValue(searchRaw, 300);
   const [issuedFrom, setIssuedFrom] = useState("");
   const [issuedTo, setIssuedTo] = useState("");
+  const [docType, setDocType] = useState<FeeFilterValue["documentType"]>("all");
   const [openInvoice, setOpenInvoice] = useState<string | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
 
@@ -181,9 +186,61 @@ function FinanceView() {
     setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   const toggleAll = () => setSelected(allSelected ? [] : rows.map((r: any) => r.id));
 
-  const exportCsv = () => {
-    const source = selectedRows.length > 0 ? selectedRows : rows;
-    downloadCsv(feesCsv(source.map(invoiceCsvRow)), `fees-${new Date().toISOString().slice(0, 10)}.csv`);
+  /** Filters recorded alongside every export so history explains the payload. */
+  const filterSnapshot = {
+    status,
+    documentType: docType,
+    issuedFrom: issuedFrom || null,
+    issuedTo: issuedTo || null,
+    search: search || null,
+  };
+
+  /** Document type narrows what a bulk action touches, not the invoice list. */
+  const selectedDocs: FeeDocRef[] = [
+    ...(docType === "receipt"
+      ? []
+      : selectedRows.map((r: any) => ({
+          kind: "invoice" as const,
+          id: r.id,
+          number: r.invoice_number as string,
+        }))),
+    ...(docType === "invoice"
+      ? []
+      : selectedRows.flatMap((r: any) =>
+          receiptsOf(r).map((rec: any) => ({
+            kind: "receipt" as const,
+            id: rec.id,
+            number: rec.receipt_number as string,
+          })),
+        )),
+  ];
+
+  const csvSource = () => (selectedRows.length > 0 ? selectedRows : rows);
+  const csvText = () => feesCsv(csvSource().map(invoiceCsvRow));
+
+  const exportCsv = async () => {
+    const source = csvSource();
+    downloadCsv(csvText(), `fees-${new Date().toISOString().slice(0, 10)}.csv`);
+    await safeLog({
+      action: "csv_export",
+      scope: "fees",
+      filters: filterSnapshot,
+      documentIds: source.map((r: any) => r.id).slice(0, 500),
+      documentNumbers: source.map((r: any) => r.invoice_number).slice(0, 500),
+      documentCount: source.length,
+      succeededCount: source.length,
+      failedCount: 0,
+      status: "success",
+    });
+  };
+
+  const applyPreset = (preset: FeeFilterValue) => {
+    setStatus(preset.status || "all");
+    setDocType(preset.documentType);
+    setIssuedFrom(preset.issuedFrom);
+    setIssuedTo(preset.issuedTo);
+    setSelected([]);
+    reset();
   };
 
 
@@ -245,13 +302,30 @@ function FinanceView() {
             }}
           />
         </div>
-        {issuedFrom || issuedTo || status !== "all" || searchRaw ? (
+        <div className="w-40">
+          <Label>{t("fees.documentType")}</Label>
+          <Select
+            value={docType}
+            onValueChange={(v) => setDocType(v as FeeFilterValue["documentType"])}
+          >
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{t("common.all")}</SelectItem>
+              <SelectItem value="invoice">{t("fees.docKinds.invoice")}</SelectItem>
+              <SelectItem value="receipt">{t("fees.docKinds.receipt")}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        {issuedFrom || issuedTo || status !== "all" || searchRaw || docType !== "all" ? (
           <Button
             variant="ghost"
             onClick={() => {
               setIssuedFrom("");
               setIssuedTo("");
               setStatus("all");
+              setDocType("all");
               setSearchRaw("");
               setSelected([]);
               reset();
@@ -267,21 +341,31 @@ function FinanceView() {
         </div>
       </div>
 
+      <FeeFilterPresets
+        value={{ status, documentType: docType, issuedFrom, issuedTo }}
+        onApply={applyPreset}
+      />
+
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-sm text-muted-foreground">
           {t("fees.selectedCount", { count: selectedRows.length })}
         </span>
+        <BulkPdfDownloadButton items={selectedDocs} filters={filterSnapshot} />
         <BulkPdfDownloadButton
-          items={[
-            ...selectedRows.map((r: any) => ({ kind: "invoice" as const, id: r.id })),
-            ...selectedRows.flatMap((r: any) =>
-              receiptsOf(r).map((rec: any) => ({ kind: "receipt" as const, id: rec.id })),
-            ),
-          ]}
+          mode="zip"
+          items={selectedDocs}
+          filters={filterSnapshot}
+          extraFiles={
+            selectedRows.length > 0 ? [{ filename: "fees-summary.csv", text: csvText() }] : []
+          }
         />
-        <Button variant="outline" onClick={exportCsv} disabled={rows.length === 0}>
+        <BulkEmailButton items={selectedDocs} filters={filterSnapshot} />
+        <Button variant="outline" onClick={() => void exportCsv()} disabled={rows.length === 0}>
           <FileSpreadsheet className="me-2 h-4 w-4" />
           {t("fees.exportCsv")}
+        </Button>
+        <Button variant="ghost" asChild className="ms-auto">
+          <Link to="/fees-exports">{t("fees.exportHistory")}</Link>
         </Button>
       </div>
 
