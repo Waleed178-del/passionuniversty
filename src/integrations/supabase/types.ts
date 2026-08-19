@@ -4447,12 +4447,8 @@ export type Database = {
       is_intake_reviewer: { Args: { _uid: string }; Returns: boolean }
       is_registry_officer: { Args: { _uid: string }; Returns: boolean }
       is_support_agent: { Args: { _uid: string }; Returns: boolean }
-      match_kb_chunks: {
-        Args: {
-          _match_count?: number
-          _min_similarity?: number
-          _query: string
-        }
+      kb_search: {
+        Args: { _match_count?: number; _min_similarity?: number; _query: Json }
         Returns: {
           chunk_id: string
           content: string
