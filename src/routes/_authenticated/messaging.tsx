@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { createChangesChannel, removeChannel } from "@/lib/realtime";
 import { db } from "@/lib/db";
 import { useAuth } from "@/contexts/AuthContext";
 import { PageHeader } from "@/components/common/PageHeader";
@@ -229,8 +230,7 @@ function ChatPanel({
   });
 
   useEffect(() => {
-    const channel = supabase
-      .channel(`messages:${conversationId}`)
+    const channel = createChangesChannel(`messages:${conversationId}`)
       .on(
         "postgres_changes",
         {
@@ -243,7 +243,7 @@ function ChatPanel({
       )
       .subscribe();
     return () => {
-      supabase.removeChannel(channel);
+      removeChannel(channel);
     };
   }, [conversationId, qc]);
 
