@@ -148,7 +148,7 @@ export const listSecurityAudit = createServerFn({ method: "POST" })
       }
       const missing = [...acks.values()]
         .map((a) => a.actor_id)
-        .filter((id): id is string => Boolean(id) && !names.has(id));
+        .filter((id): id is string => id !== null && !names.has(id));
       if (missing.length > 0) {
         const { data: ackProfiles } = await admin
           .from("profiles")
@@ -225,7 +225,8 @@ export const securityAuditSummary = createServerFn({ method: "POST" })
 
     for (const r of rows ?? []) {
       const category = categoryOf(r.action as string);
-      if (!category) continue;
+      // Acknowledgements are staff activity, not denials: keep them off the chart.
+      if (!category || category === "review") continue;
       const day = String(r.created_at).slice(0, 10);
       const bucket = byDay.get(day) ?? { day, media: 0, realtime: 0, alert: 0 };
       bucket[category] += 1;
