@@ -71,6 +71,12 @@ const NAV: { section: string; items: NavItem[] }[] = [
         roles: ["staff", "super_admin", "student"],
       },
       {
+        to: "/admissions-audit",
+        labelKey: "nav.admissionsAudit",
+        icon: ShieldAlert,
+        roles: ["staff", "super_admin"],
+      },
+      {
         to: "/students",
         labelKey: "nav.students",
         icon: Users,

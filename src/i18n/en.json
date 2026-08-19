@@ -73,7 +73,8 @@
     "support": "Support",
     "idCard": "My ID card",
     "idCards": "ID cards",
-    "courseSelection": "Course Selection"
+    "courseSelection": "Course Selection",
+    "admissionsAudit": "Admissions audit"
   },
   "auth": {
     "title": "Sign in to your account",

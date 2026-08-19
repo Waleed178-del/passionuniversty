@@ -73,7 +73,8 @@
     "support": "الدعم",
     "idCard": "بطاقتي الجامعية",
     "idCards": "البطاقات الجامعية",
-    "courseSelection": "المفاضلة"
+    "courseSelection": "المفاضلة",
+    "admissionsAudit": "تدقيق القبول"
   },
   "auth": {
     "title": "تسجيل الدخول إلى حسابك",
