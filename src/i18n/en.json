@@ -73,7 +73,8 @@
     "support": "Support",
     "idCard": "My ID card",
     "idCards": "ID cards",
-    "courseSelection": "Course Selection"
+    "courseSelection": "Course Selection",
+    "admissionsAudit": "Admissions audit"
   },
   "auth": {
     "title": "Sign in to your account",
@@ -2266,6 +2267,40 @@
       "duplicate": "A section appears twice in your list.",
       "illegal_transition": "That status change is not allowed.",
       "invalid_bounds": "Minimum cannot exceed maximum."
+    }
+  },
+  "admissionsAudit": {
+    "title": "Admissions audit trail",
+    "body": "Every attempt, refusal and success recorded by the admissions workflow, with the actor behind it.",
+    "backToAdmissions": "Back to admissions",
+    "student": "Student",
+    "studentPlaceholder": "Number, name or email",
+    "actor": "Actor",
+    "actorPlaceholder": "Name or email",
+    "action": "Action",
+    "outcome": "Outcome",
+    "from": "From",
+    "to": "To",
+    "apply": "Apply filters",
+    "clear": "Clear",
+    "when": "When",
+    "entity": "Record",
+    "details": "Details",
+    "empty": "No audit entries",
+    "emptyBody": "No admissions workflow activity matches these filters.",
+    "actions": {
+      "admissions.decide": "Admission decision",
+      "admissions.offer_response": "Conditional offer response",
+      "interviews.book": "Interview slot claim",
+      "interviews.cancel": "Interview cancellation",
+      "interviews.complete": "Interview outcome",
+      "interview_slots.create": "Slots published",
+      "interview_slots.delete": "Slot deleted"
+    },
+    "outcomes": {
+      "attempt": "Attempt",
+      "success": "Success",
+      "denied": "Denied"
     }
   }
 }

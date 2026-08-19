@@ -53,6 +53,7 @@ import { Route as AuthenticatedCalendarRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedAttendanceRouteImport } from './routes/_authenticated/attendance'
 import { Route as AuthenticatedAssignmentsRouteImport } from './routes/_authenticated/assignments'
 import { Route as AuthenticatedAnalyticsRouteImport } from './routes/_authenticated/analytics'
+import { Route as AuthenticatedAdmissionsAuditRouteImport } from './routes/_authenticated/admissions-audit'
 import { Route as AuthenticatedAdmissionsRouteImport } from './routes/_authenticated/admissions'
 import { Route as AuthenticatedAdministrationRouteImport } from './routes/_authenticated/administration'
 import { Route as AuthenticatedStudentsIndexRouteImport } from './routes/_authenticated/students.index'
@@ -289,6 +290,12 @@ const AuthenticatedAnalyticsRoute = AuthenticatedAnalyticsRouteImport.update({
   path: '/analytics',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAdmissionsAuditRoute =
+  AuthenticatedAdmissionsAuditRouteImport.update({
+    id: '/admissions-audit',
+    path: '/admissions-audit',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdmissionsRoute = AuthenticatedAdmissionsRouteImport.update({
   id: '/admissions',
   path: '/admissions',
@@ -362,6 +369,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/administration': typeof AuthenticatedAdministrationRoute
   '/admissions': typeof AuthenticatedAdmissionsRoute
+  '/admissions-audit': typeof AuthenticatedAdmissionsAuditRoute
   '/analytics': typeof AuthenticatedAnalyticsRoute
   '/assignments': typeof AuthenticatedAssignmentsRoute
   '/attendance': typeof AuthenticatedAttendanceRoute
@@ -417,6 +425,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/administration': typeof AuthenticatedAdministrationRoute
   '/admissions': typeof AuthenticatedAdmissionsRoute
+  '/admissions-audit': typeof AuthenticatedAdmissionsAuditRoute
   '/analytics': typeof AuthenticatedAnalyticsRoute
   '/assignments': typeof AuthenticatedAssignmentsRoute
   '/attendance': typeof AuthenticatedAttendanceRoute
@@ -472,6 +481,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/administration': typeof AuthenticatedAdministrationRoute
   '/_authenticated/admissions': typeof AuthenticatedAdmissionsRoute
+  '/_authenticated/admissions-audit': typeof AuthenticatedAdmissionsAuditRoute
   '/_authenticated/analytics': typeof AuthenticatedAnalyticsRoute
   '/_authenticated/assignments': typeof AuthenticatedAssignmentsRoute
   '/_authenticated/attendance': typeof AuthenticatedAttendanceRoute
@@ -529,6 +539,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/administration'
     | '/admissions'
+    | '/admissions-audit'
     | '/analytics'
     | '/assignments'
     | '/attendance'
@@ -584,6 +595,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/administration'
     | '/admissions'
+    | '/admissions-audit'
     | '/analytics'
     | '/assignments'
     | '/attendance'
@@ -638,6 +650,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/_authenticated/administration'
     | '/_authenticated/admissions'
+    | '/_authenticated/admissions-audit'
     | '/_authenticated/analytics'
     | '/_authenticated/assignments'
     | '/_authenticated/attendance'
@@ -1007,6 +1020,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAnalyticsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admissions-audit': {
+      id: '/_authenticated/admissions-audit'
+      path: '/admissions-audit'
+      fullPath: '/admissions-audit'
+      preLoaderRoute: typeof AuthenticatedAdmissionsAuditRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admissions': {
       id: '/_authenticated/admissions'
       path: '/admissions'
@@ -1111,6 +1131,7 @@ const AuthenticatedStudentsRouteWithChildren =
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdministrationRoute: typeof AuthenticatedAdministrationRoute
   AuthenticatedAdmissionsRoute: typeof AuthenticatedAdmissionsRoute
+  AuthenticatedAdmissionsAuditRoute: typeof AuthenticatedAdmissionsAuditRoute
   AuthenticatedAnalyticsRoute: typeof AuthenticatedAnalyticsRoute
   AuthenticatedAssignmentsRoute: typeof AuthenticatedAssignmentsRoute
   AuthenticatedAttendanceRoute: typeof AuthenticatedAttendanceRoute
@@ -1150,6 +1171,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdministrationRoute: AuthenticatedAdministrationRoute,
   AuthenticatedAdmissionsRoute: AuthenticatedAdmissionsRoute,
+  AuthenticatedAdmissionsAuditRoute: AuthenticatedAdmissionsAuditRoute,
   AuthenticatedAnalyticsRoute: AuthenticatedAnalyticsRoute,
   AuthenticatedAssignmentsRoute: AuthenticatedAssignmentsRoute,
   AuthenticatedAttendanceRoute: AuthenticatedAttendanceRoute,
