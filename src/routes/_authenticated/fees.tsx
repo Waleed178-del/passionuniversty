@@ -895,14 +895,21 @@ export function MyFeesView({ studentId: forced }: { studentId?: string } = {}) {
                       <TableCell>{money(i.total_amount, i.currency)}</TableCell>
                       <TableCell>{money(due, i.currency)}</TableCell>
                       <TableCell className="text-end">
-                        {due > 0 && onlinePaymentsEnabled ? (
-                          <PayInvoiceDialog
-                            invoiceId={i.id}
-                            outstanding={Number(due.toFixed(2))}
-                            currency={i.currency}
+                        <div className="flex flex-wrap items-center justify-end gap-2">
+                          {due > 0 && onlinePaymentsEnabled ? (
+                            <PayInvoiceDialog
+                              invoiceId={i.id}
+                              outstanding={Number(due.toFixed(2))}
+                              currency={i.currency}
+                            />
+                          ) : null}
+                          <PdfDownloadButton
+                            label={t("fees.downloadInvoice")}
+                            fetchPdf={() => invoicePdfDocument({ data: { invoiceId: i.id } })}
                           />
-                        ) : null}
+                        </div>
                       </TableCell>
+
                     </TableRow>
                   );
                 })}
