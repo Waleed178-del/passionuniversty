@@ -489,11 +489,19 @@ function OfficerPanel({ lang }: { lang: string }) {
             <p className="text-sm text-muted-foreground text-start">{t("mufadala.emptyQueue")}</p>
           ) : null}
           {(submissionsQuery.data ?? []).map((s) => {
-            const student = s.students as {
+            // PostgREST returns embedded rows as arrays or objects depending on
+            // the relationship, so normalise before reading names.
+            const student = s.students as unknown as {
               student_number: string;
-              profiles: { full_name_ar: string | null; full_name_en: string | null } | null;
+              profiles:
+                | { full_name_ar: string | null; full_name_en: string | null }
+                | { full_name_ar: string | null; full_name_en: string | null }[]
+                | null;
             } | null;
-            const items = (s.preference_items ?? []) as {
+            const holder = Array.isArray(student?.profiles)
+              ? (student?.profiles[0] ?? null)
+              : (student?.profiles ?? null);
+            const items = (s.preference_items ?? []) as unknown as {
               id: string;
               rank: number;
               outcome: string;
@@ -507,10 +515,10 @@ function OfficerPanel({ lang }: { lang: string }) {
               <div key={s.id} className="min-w-0 space-y-2 rounded-md border p-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-sm font-medium text-start">
-                    {(ar ? student?.profiles?.full_name_ar : student?.profiles?.full_name_en) ??
-                      student?.student_number}
+                    {(ar ? holder?.full_name_ar : holder?.full_name_en) ?? student?.student_number}
                   </span>
                   <span className="text-xs text-muted-foreground">{student?.student_number}</span>
+
                   <Badge variant={statusVariant(s.status)}>
                     {t(`mufadala.submission.${s.status}`)}
                   </Badge>
