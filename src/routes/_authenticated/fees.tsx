@@ -521,8 +521,24 @@ function InvoiceDetailDialog({ invoiceId, onClose }: { invoiceId: string; onClos
                           </span>
                         ) : null}
                       </span>
-                      <span className="flex items-center gap-2">
+                      <span className="flex flex-wrap items-center justify-end gap-2">
                         <span className="tabular-nums">{money(p.amount, p.currency)}</span>
+                        {p.receipts?.[0]?.id ? (
+                          <PdfPreviewButton
+                            label={t("documents.preview")}
+                            title={p.receipts[0].receipt_number}
+                            fetchPdf={() =>
+                              receiptPdfDocument({ data: { receiptId: p.receipts[0].id } })
+                            }
+                          />
+                        ) : null}
+                        {p.receipts?.[0]?.id ? (
+                          <EmailDocumentButton
+                            kind="receipt"
+                            id={p.receipts[0].id}
+                            label={t("fees.emailReceipt")}
+                          />
+                        ) : null}
                         {p.receipts?.[0]?.id ? (
                           <PdfDownloadButton
                             label={t("fees.downloadReceipt")}
@@ -1045,6 +1061,10 @@ export function MyFeesView({ studentId: forced }: { studentId?: string } = {}) {
                               currency={i.currency}
                             />
                           ) : null}
+                          <PdfPreviewButton
+                            title={`${t("fees.invoice")} ${i.invoice_number}`}
+                            fetchPdf={() => invoicePdfDocument({ data: { invoiceId: i.id } })}
+                          />
                           <PdfDownloadButton
                             label={t("fees.downloadInvoice")}
                             fetchPdf={() => invoicePdfDocument({ data: { invoiceId: i.id } })}
@@ -1099,6 +1119,13 @@ export function MyFeesView({ studentId: forced }: { studentId?: string } = {}) {
                   </span>
                   <span className="flex items-center gap-2">
                     <span className="tabular-nums">{money(p.amount, p.currency)}</span>
+                    {p.receipts?.[0]?.id ? (
+                      <PdfPreviewButton
+                        label={t("documents.preview")}
+                        title={p.receipts[0].receipt_number}
+                        fetchPdf={() => receiptPdfDocument({ data: { receiptId: p.receipts[0].id } })}
+                      />
+                    ) : null}
                     {p.receipts?.[0]?.id ? (
                       <PdfDownloadButton
                         label={t("fees.downloadReceipt")}
