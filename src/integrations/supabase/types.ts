@@ -2610,6 +2610,200 @@ export type Database = {
         }
         Relationships: []
       }
+      preference_items: {
+        Row: {
+          created_at: string
+          id: string
+          offering_id: string
+          outcome: Database["public"]["Enums"]["preference_item_outcome"]
+          outcome_reason: string | null
+          rank: number
+          submission_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          offering_id: string
+          outcome?: Database["public"]["Enums"]["preference_item_outcome"]
+          outcome_reason?: string | null
+          rank: number
+          submission_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          offering_id?: string
+          outcome?: Database["public"]["Enums"]["preference_item_outcome"]
+          outcome_reason?: string | null
+          rank?: number
+          submission_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "preference_items_offering_id_fkey"
+            columns: ["offering_id"]
+            isOneToOne: false
+            referencedRelation: "course_offerings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "preference_items_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: false
+            referencedRelation: "preference_submissions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      preference_rounds: {
+        Row: {
+          allocated_at: string | null
+          closes_at: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          instructions_ar: string | null
+          instructions_en: string | null
+          max_credits: number | null
+          max_preferences: number
+          min_preferences: number
+          name_ar: string
+          name_en: string
+          opens_at: string | null
+          status: Database["public"]["Enums"]["preference_round_status"]
+          term_id: string
+          updated_at: string
+        }
+        Insert: {
+          allocated_at?: string | null
+          closes_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          instructions_ar?: string | null
+          instructions_en?: string | null
+          max_credits?: number | null
+          max_preferences?: number
+          min_preferences?: number
+          name_ar: string
+          name_en: string
+          opens_at?: string | null
+          status?: Database["public"]["Enums"]["preference_round_status"]
+          term_id: string
+          updated_at?: string
+        }
+        Update: {
+          allocated_at?: string | null
+          closes_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          instructions_ar?: string | null
+          instructions_en?: string | null
+          max_credits?: number | null
+          max_preferences?: number
+          min_preferences?: number
+          name_ar?: string
+          name_en?: string
+          opens_at?: string | null
+          status?: Database["public"]["Enums"]["preference_round_status"]
+          term_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "preference_rounds_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "preference_rounds_term_id_fkey"
+            columns: ["term_id"]
+            isOneToOne: false
+            referencedRelation: "academic_terms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      preference_submissions: {
+        Row: {
+          created_at: string
+          decided_at: string | null
+          id: string
+          review_note: string | null
+          reviewed_by: string | null
+          round_id: string
+          status: Database["public"]["Enums"]["preference_submission_status"]
+          student_id: string
+          submitted_at: string | null
+          updated_at: string
+          validated_at: string | null
+          validation_errors: Json
+        }
+        Insert: {
+          created_at?: string
+          decided_at?: string | null
+          id?: string
+          review_note?: string | null
+          reviewed_by?: string | null
+          round_id: string
+          status?: Database["public"]["Enums"]["preference_submission_status"]
+          student_id: string
+          submitted_at?: string | null
+          updated_at?: string
+          validated_at?: string | null
+          validation_errors?: Json
+        }
+        Update: {
+          created_at?: string
+          decided_at?: string | null
+          id?: string
+          review_note?: string | null
+          reviewed_by?: string | null
+          round_id?: string
+          status?: Database["public"]["Enums"]["preference_submission_status"]
+          student_id?: string
+          submitted_at?: string | null
+          updated_at?: string
+          validated_at?: string | null
+          validation_errors?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "preference_submissions_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "preference_submissions_round_id_fkey"
+            columns: ["round_id"]
+            isOneToOne: false
+            referencedRelation: "preference_rounds"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "preference_submissions_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "content_visibility"
+            referencedColumns: ["student_id"]
+          },
+          {
+            foreignKeyName: "preference_submissions_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       prerequisite_group_items: {
         Row: {
           created_at: string
@@ -3940,6 +4134,7 @@ export type Database = {
       }
     }
     Functions: {
+      allocate_preference_round: { Args: { _round_id: string }; Returns: Json }
       claim_print_job: {
         Args: never
         Returns: {
@@ -4094,9 +4289,27 @@ export type Database = {
         | "failed"
         | "refunded"
         | "cancelled"
+      preference_item_outcome:
+        | "pending"
+        | "allocated"
+        | "waitlisted"
+        | "rejected"
+      preference_round_status:
+        | "draft"
+        | "open"
+        | "closed"
+        | "allocated"
+        | "published"
+      preference_submission_status:
+        | "draft"
+        | "submitted"
+        | "validated"
+        | "under_review"
+        | "confirmed"
+        | "rejected"
       prerequisite_logic: "all" | "any"
       print_job_status: "pending" | "processing" | "done" | "failed"
-      profile_change_field: "full_name_ar" | "full_name_en" | "email"
+      profile_change_field: "full_name_ar" | "full_name_en" | "email" | "phone"
       question_difficulty: "easy" | "medium" | "hard"
       question_type:
         | "mcq_single"
@@ -4364,9 +4577,30 @@ export const Constants = {
         "refunded",
         "cancelled",
       ],
+      preference_item_outcome: [
+        "pending",
+        "allocated",
+        "waitlisted",
+        "rejected",
+      ],
+      preference_round_status: [
+        "draft",
+        "open",
+        "closed",
+        "allocated",
+        "published",
+      ],
+      preference_submission_status: [
+        "draft",
+        "submitted",
+        "validated",
+        "under_review",
+        "confirmed",
+        "rejected",
+      ],
       prerequisite_logic: ["all", "any"],
       print_job_status: ["pending", "processing", "done", "failed"],
-      profile_change_field: ["full_name_ar", "full_name_en", "email"],
+      profile_change_field: ["full_name_ar", "full_name_en", "email", "phone"],
       question_difficulty: ["easy", "medium", "hard"],
       question_type: [
         "mcq_single",

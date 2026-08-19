@@ -27,6 +27,7 @@ import {
   CalendarClock,
   ShieldAlert,
   LifeBuoy,
+  ListOrdered,
   IdCard,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -85,6 +86,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
       { to: "/faculties", labelKey: "nav.faculties", icon: Landmark },
       { to: "/courses", labelKey: "nav.courses", icon: BookOpen },
       { to: "/enrollments", labelKey: "nav.enrollments", icon: ClipboardList },
+      { to: "/course-selection", labelKey: "nav.courseSelection", icon: ListOrdered },
       { to: "/curriculum", labelKey: "nav.curriculum", icon: FolderTree },
     ],
   },

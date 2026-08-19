@@ -70,7 +70,8 @@
     "proctoring": "Proctoring",
     "support": "Support",
     "idCard": "My ID card",
-    "idCards": "ID cards"
+    "idCards": "ID cards",
+    "courseSelection": "Course Selection"
   },
   "auth": {
     "title": "Sign in to your account",
@@ -1860,7 +1861,8 @@
     "field": {
       "full_name_ar": "Full name (Arabic)",
       "full_name_en": "Full name (English)",
-      "email": "Email"
+      "email": "Email",
+      "phone": "Mobile phone"
     },
     "status": {
       "pending": "Pending",
@@ -2119,5 +2121,72 @@
     "apply": "Apply now",
     "portal": "Student portal",
     "breadcrumb": "Breadcrumb"
+  },
+  "profile": {},
+  "mufadala": {
+    "title": "Course Selection",
+    "subtitle": "Rank the sections you want; allocation follows your order, prerequisites and available seats.",
+    "myList": "My selection",
+    "manage": "Manage rounds",
+    "noRound": "No selection round is open",
+    "noRoundHint": "Student Affairs will open a round before registration.",
+    "noRounds": "No rounds yet",
+    "noRoundsHint": "Create a round for the active term to start collecting preferences.",
+    "rounds": "Rounds",
+    "queue": "Submissions",
+    "emptyQueue": "No submissions in this round yet.",
+    "ranked": "Your ranked preferences",
+    "emptyList": "Add your first preference to begin.",
+    "addPreference": "Add a preference",
+    "pickOffering": "Choose a section",
+    "section": "Section",
+    "bounds": "Choose between {{min}} and {{max}} preferences.",
+    "myStatus": "Status:",
+    "submit": "Submit selection",
+    "withdraw": "Withdraw submission",
+    "saveFirst": "Save your changes before submitting.",
+    "saved": "Preferences saved",
+    "submitted": "Selection submitted",
+    "withdrawn": "Submission withdrawn",
+    "decided": "Decision recorded",
+    "roundUpdated": "Round updated",
+    "allocate": "Run allocation",
+    "allocateHint": "Close the round first. Allocation honours each student's ranking in hand-in order, checks prerequisites and seats, then creates the enrolments.",
+    "allocated": "Allocation done: {{confirmed}} confirmed, {{rejected}} rejected",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "round": {
+      "draft": "Draft",
+      "open": "Open",
+      "closed": "Closed",
+      "allocated": "Allocated",
+      "published": "Published"
+    },
+    "submission": {
+      "draft": "Draft",
+      "submitted": "Submitted",
+      "validated": "Validated",
+      "under_review": "Under review",
+      "confirmed": "Confirmed",
+      "rejected": "Rejected"
+    },
+    "outcome": {
+      "pending": "Pending",
+      "allocated": "Allocated",
+      "waitlisted": "Waitlisted",
+      "rejected": "Rejected"
+    },
+    "defaultHint": "Rank as many sections as you can; a lower choice is used only when a higher one is unavailable.",
+    "errors": {
+      "round_closed": "This round is not open.",
+      "round_busy": "Allocation is already running.",
+      "round_not_closed": "Close the round before allocating.",
+      "already_submitted": "Your selection is already submitted.",
+      "too_few": "You have chosen too few preferences.",
+      "too_many": "You have chosen too many preferences.",
+      "duplicate": "A section appears twice in your list.",
+      "illegal_transition": "That status change is not allowed.",
+      "invalid_bounds": "Minimum cannot exceed maximum."
+    }
   }
 }
