@@ -1599,7 +1599,9 @@
     "emailInvoice": "Email invoice",
     "emailReceipt": "Email receipt",
     "emailSent": "Email sent",
-    "emailFailed": "Could not send the email"
+    "emailFailed": "Could not send the email",
+    "emailSkipped": "Email is not configured; the document was not sent",
+    "emailDocument": "Email document"
   },
   "attend": {
     "title": "Attendance",
