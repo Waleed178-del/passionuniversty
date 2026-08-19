@@ -35,7 +35,7 @@ import { PdfDownloadButton } from "@/components/common/PdfDownloadButton";
 import { PayInvoiceDialog, PaymentAttempts } from "@/components/fees/OnlinePayment";
 import { onlinePaymentsEnabled } from "@/lib/feature-flags";
 import { reconcilePayments } from "@/lib/payments.functions";
-import { invoicePdfDocument } from "@/lib/pdf-docs.functions";
+import { invoicePdfDocument, receiptPdfDocument } from "@/lib/pdf-docs.functions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
