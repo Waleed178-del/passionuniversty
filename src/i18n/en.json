@@ -34,7 +34,8 @@
     "edit": "Edit",
     "saved": "Saved",
     "previous": "Previous",
-    "noPermission": "You do not have permission"
+    "noPermission": "You do not have permission",
+    "selectAll": "Select all"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -1095,7 +1096,8 @@
       "photo": "Photo",
       "other": "Other"
     },
-    "downloadPdf": "Download PDF"
+    "downloadPdf": "Download PDF",
+    "preview": "Preview"
   },
   "enroll": {
     "title": "Enrollments",
@@ -1584,7 +1586,20 @@
     },
     "receiptNumber": "Receipt {{number}}",
     "downloadInvoice": "Invoice PDF",
-    "downloadReceipt": "Receipt PDF"
+    "downloadReceipt": "Receipt PDF",
+    "issuedFrom": "Issued from",
+    "issuedTo": "Issued to",
+    "clearFilters": "Clear filters",
+    "selectedCount": "{{count}} selected",
+    "exportCsv": "Export CSV",
+    "bulkDownload": "Download selected ({{count}})",
+    "bulkProgress": "Downloading {{done}}/{{total}}…",
+    "bulkDone": "Downloaded {{count}} documents",
+    "bulkPartial": "{{failed}} documents failed to download",
+    "emailInvoice": "Email invoice",
+    "emailReceipt": "Email receipt",
+    "emailSent": "Email sent",
+    "emailFailed": "Could not send the email"
   },
   "attend": {
     "title": "Attendance",
