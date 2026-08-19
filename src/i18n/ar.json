@@ -2267,5 +2267,39 @@
       "illegal_transition": "تغيير الحالة غير مسموح.",
       "invalid_bounds": "الحد الأدنى لا يمكن أن يتجاوز الأعلى."
     }
+  },
+  "admissionsAudit": {
+    "title": "سجل تدقيق القبول",
+    "body": "كل محاولة ورفض ونجاح سجّله سير عمل القبول، مع الجهة المنفّذة.",
+    "backToAdmissions": "العودة إلى القبول",
+    "student": "الطالب",
+    "studentPlaceholder": "الرقم أو الاسم أو البريد",
+    "actor": "المنفّذ",
+    "actorPlaceholder": "الاسم أو البريد",
+    "action": "الإجراء",
+    "outcome": "النتيجة",
+    "from": "من",
+    "to": "إلى",
+    "apply": "تطبيق الفلاتر",
+    "clear": "مسح",
+    "when": "التاريخ",
+    "entity": "السجل",
+    "details": "التفاصيل",
+    "empty": "لا توجد سجلات تدقيق",
+    "emptyBody": "لا يوجد نشاط في سير عمل القبول يطابق هذه الفلاتر.",
+    "actions": {
+      "admissions.decide": "قرار قبول",
+      "admissions.offer_response": "رد على العرض المشروط",
+      "interviews.book": "حجز موعد مقابلة",
+      "interviews.cancel": "إلغاء مقابلة",
+      "interviews.complete": "نتيجة المقابلة",
+      "interview_slots.create": "نشر مواعيد",
+      "interview_slots.delete": "حذف موعد"
+    },
+    "outcomes": {
+      "attempt": "محاولة",
+      "success": "نجاح",
+      "denied": "مرفوض"
+    }
   }
 }
