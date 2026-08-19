@@ -1,0 +1,62 @@
+# Closing the Remaining Gaps — Phased Plan
+
+Ten open items, grouped into six phases ordered by value and risk. Each phase is independently shippable; ShamCash is last as requested.
+
+---
+
+## Phase 1 — In-house AI Assistant + RAG (replaces the external Python service)
+
+Goal: the assistant answers from our own knowledge base, with no external service and no mock mode.
+
+- Enable `pgvector` (available, not yet installed) and add a `kb_documents` / `kb_chunks` pair: document metadata (title, tags, source, uploader, status) plus chunk rows holding text and an embedding vector, with an index for similarity search and staff-only access rules.
+- Ingestion as a server function: accept pasted text or an uploaded file from the existing media bucket, chunk it (~800 tokens, overlap), embed each chunk through the Lovable AI gateway, and move the document through queued → processing → indexed → failed with a stored failure reason.
+- Retrieval + answer server route: embed the question, take top-k chunks above a similarity floor, and stream the answer over SSE with citations. Below the floor, return an explicit "not in the knowledge base" refusal instead of a guess — this is the retrieval-threshold/fallback policy that was previously undocumented and externally owned.
+- Keep the existing safety layer as-is: prompt-injection pre-filter, `audit_log` block rows, `ai_usage` accounting, and the `ai.ask` rate rule.
+- Rewire `src/services/ragApi.ts` to the new in-project endpoints, delete mock-mode branching and the `VITE_RAG_API_URL` / `RAG_SERVICE_*` variables, and keep `/assistant`, `/assistant/$conversationId` and `/knowledge-base` UIs unchanged apart from the removed "mock" state.
+- Persist conversations locally (conversation + message tables scoped to the owner) so history and the reload-restores-thread behaviour become ours.
+- Rewrite `docs/system-bible/50-rag-chatbot.md` and retire `docs/rag-api-contract.md`.
+
+## Phase 2 — Learning progress + media delivery
+
+- Per-lesson progress table keyed by student and content item: state (not started / in progress / completed), last position for video, timestamps; students write only their own rows, instructors read aggregates for their courses.
+- `/learning` gains per-item completion controls, a course progress bar, and a resume marker; the course card shows "x of y complete".
+- Instructor view: completion percentage per enrolled student for the selected course.
+- Video delivery: serve course video through signed, short-lived storage URLs with range requests so seeking works, rather than a plain public link.
+
+## Phase 3 — Bulk import and roster/grade export
+
+- CSV/Excel import for students, courses and enrollments: upload → parse → validate row-by-row against the existing Zod schemas → preview table with per-row errors → commit only valid rows, with a summary written to the audit log. Imports reuse existing insert paths so capacity, prerequisite and billing triggers still fire.
+- Downloadable template per entity so column names are unambiguous (Arabic-safe UTF-8 BOM, same helper as the fees CSV).
+- Exports: course roster and gradebook to CSV and PDF, reusing the fees export logging so every export is traceable.
+
+## Phase 4 — Public site completeness
+
+- Move `admissions-info`, `programs-info`, `contact` and the home page onto the same CMS-with-bundled-fallback pattern the `about` page already uses, so editors can change copy without a deploy and nothing goes blank when unauthored.
+- Breadcrumbs: add a trail driven by the route hierarchy to authenticated detail routes (course, student, request, invoice) using the existing breadcrumb primitive and i18n keys, RTL-correct.
+
+## Phase 5 — Requests SLA + operations and quality
+
+- SLA tracking on requests: per-stage due targets on the stage definitions, a computed breach state, "due soon / overdue" badges and filters, plus escalation that notifies the stage owner's supervisor and records an audit row. Needs your decision on the policy (see Open question).
+- Correlation IDs: one request id generated at the edge, attached to server-function logs, error reports and audit rows, and surfaced in the error UI so a user-reported failure can be traced end to end. A failing grant surfaces as one visible error state rather than a quietly empty page.
+- Database-level authorization tests: a suite that connects as `anon` and as seeded per-role users and asserts real Postgres behaviour (read/write allowed or denied) for the sensitive tables, replacing the TypeScript mirrors as the source of truth.
+- Enrollment atomicity: move the enrollment insert and its audit write into a single database function so both commit or neither does.
+- GDPR: a data export path (a student's own record bundle) and an erasure request workflow with staff approval, plus a documented retention schedule for admissions files, ID scans and audit rows.
+
+## Phase 6 — ShamCash unfreeze (last)
+
+Flip `onlinePayments` to true, run a sandbox end-to-end checkout, verify webhook signature and idempotency against the real gateway, and reconcile a live test payment. Blocked until merchant credentials and the gateway contract exist.
+
+Not planned: onboarding tour and offline/service worker — parked as lowest priority.
+
+---
+
+## Technical notes
+
+- Embeddings and generation both go through the Lovable AI gateway; no third-party key needed.
+- RAG retrieval runs as a server route (streaming `Response`), ingestion as `createServerFn`; all knowledge-base access stays behind the existing role gate.
+- New tables follow the project convention: grants, RLS enabled, policies, `created_at`/`updated_at` with the update trigger.
+- Import/export parsing runs client-side where possible; commits go through server functions so triggers and audit logging apply.
+
+## Open question
+
+Requests SLA needs a policy from you: which request types get which response and resolution targets, whether business days or calendar hours count, and what escalation should do (notify supervisor only, or also reassign).
