@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { createChangesChannel, removeChannel } from "@/lib/realtime";
 
 type Watch = {
   /** Table to listen to (must be in the realtime publication). */
@@ -35,7 +35,7 @@ export function useRealtimeRefresh(channelName: string, watches: Watch[], enable
       }),
     );
 
-    let channel = supabase.channel(`rt-${channelName}`);
+    let channel = createChangesChannel(`rt-${channelName}`);
     for (const w of parsed) {
       channel = channel.on(
         "postgres_changes" as never,
@@ -53,7 +53,7 @@ export function useRealtimeRefresh(channelName: string, watches: Watch[], enable
     channel.subscribe();
 
     return () => {
-      void supabase.removeChannel(channel);
+      removeChannel(channel);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [channelName, signature, enabled, qc]);
