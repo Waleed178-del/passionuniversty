@@ -40,8 +40,22 @@ function scopeOf(items: FeeDocRef[]): "invoice" | "receipt" | "mixed" {
   return "mixed";
 }
 
+type ExportLogInput = {
+  action: "pdf_download" | "zip_download" | "csv_export" | "email";
+  scope: "invoice" | "receipt" | "mixed" | "fees";
+  filters: Record<string, string | number | boolean | null>;
+  documentIds: string[];
+  documentNumbers: string[];
+  documentCount: number;
+  succeededCount: number;
+  failedCount: number;
+  status: "success" | "partial" | "failed";
+  recipient?: string;
+  detail?: string;
+};
+
 /** Logging must never break an export the user already received. */
-async function safeLog(input: Parameters<typeof logFeeExport>[0]["data"]) {
+export async function safeLog(input: ExportLogInput) {
   try {
     await logFeeExport({ data: input });
   } catch {
