@@ -967,8 +967,16 @@ export function MyFeesView({ studentId: forced }: { studentId?: string } = {}) {
                       </span>
                     ) : null}
                   </span>
+                  <span className="flex items-center gap-2">
+                    <span className="tabular-nums">{money(p.amount, p.currency)}</span>
+                    {p.receipts?.[0]?.id ? (
+                      <PdfDownloadButton
+                        label={t("fees.downloadReceipt")}
+                        fetchPdf={() => receiptPdfDocument({ data: { receiptId: p.receipts[0].id } })}
+                      />
+                    ) : null}
+                  </span>
 
-                  <span className="tabular-nums">{money(p.amount, p.currency)}</span>
                 </li>
               ))}
             </ul>
