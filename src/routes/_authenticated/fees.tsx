@@ -110,22 +110,28 @@ function FinanceView() {
   const [status, setStatus] = useState("all");
   const [searchRaw, setSearchRaw] = useState("");
   const search = useDebouncedValue(searchRaw, 300);
+  const [issuedFrom, setIssuedFrom] = useState("");
+  const [issuedTo, setIssuedTo] = useState("");
   const [openInvoice, setOpenInvoice] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string[]>([]);
 
   const { data, isLoading, isFetching } = useQuery({
-    queryKey: ["invoices", page, limit, status, search],
+    queryKey: ["invoices", page, limit, status, search, issuedFrom, issuedTo],
     placeholderData: keepPreviousData,
     queryFn: async () => {
       let q = supabase
         .from("invoices")
         .select(
-          "id, invoice_number, status, currency, total_amount, paid_amount, issued_at, due_at, student_id, students(student_number)",
+          "id, invoice_number, status, currency, total_amount, paid_amount, issued_at, due_at, student_id, students(student_number), payment_records(id, amount, status, receipts(id, receipt_number, balance_after))",
           { count: "exact" },
         )
         .order("created_at", { ascending: false })
         .range(from, to);
       if (status !== "all") q = q.eq("status", status as never);
       if (search) q = q.ilike("invoice_number", `%${search}%`);
+      // Date range filters the issue date; drafts have no issued_at and drop out.
+      if (issuedFrom) q = q.gte("issued_at", `${issuedFrom}T00:00:00Z`);
+      if (issuedTo) q = q.lte("issued_at", `${issuedTo}T23:59:59Z`);
       const { data, error, count } = await q;
       if (error) throw error;
       return { rows: data ?? [], total: count ?? 0 };
@@ -133,6 +139,18 @@ function FinanceView() {
   });
 
   const rows = data?.rows ?? [];
+  const selectedRows = rows.filter((r: any) => selected.includes(r.id));
+  const allSelected = rows.length > 0 && selectedRows.length === rows.length;
+
+  const toggleRow = (id: string) =>
+    setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  const toggleAll = () => setSelected(allSelected ? [] : rows.map((r: any) => r.id));
+
+  const exportCsv = () => {
+    const source = selectedRows.length > 0 ? selectedRows : rows;
+    downloadCsv(feesCsv(source.map(invoiceCsvRow)), `fees-${new Date().toISOString().slice(0, 10)}.csv`);
+  };
+
 
   return (
     <div className="mt-4 space-y-4">
