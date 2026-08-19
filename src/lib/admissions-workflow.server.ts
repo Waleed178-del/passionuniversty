@@ -8,6 +8,7 @@
  * caller's authority has been checked here.
  */
 import { ErrorCode, fail } from "@/lib/server-errors";
+import { requireValue } from "@/lib/self-service-guards";
 
 type Ctx = { supabase: any; userId: string };
 
@@ -24,16 +25,6 @@ export async function rolesOf(ctx: Ctx): Promise<string[]> {
 export async function isStaff(ctx: Ctx): Promise<boolean> {
   const roles = await rolesOf(ctx);
   return STAFF_ROLES.some((r) => roles.includes(r));
-}
-
-/**
- * Narrows an id that the guards have already proven present. Throws the stable
- * internal error (never a raw null) if a refactor ever lets a null through.
- */
-function requireValue<T>(value: T | null | undefined, label: string, entityId: string): T {
-  if (value === null || value === undefined)
-    fail(ErrorCode.INTERNAL, `missing ${label} for ${entityId}`);
-  return value;
 }
 
 async function myStudentId(admin: any, userId: string): Promise<string | null> {

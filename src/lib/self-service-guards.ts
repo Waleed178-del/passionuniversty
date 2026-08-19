@@ -1,3 +1,5 @@
+import { ErrorCode, fail } from "@/lib/server-errors";
+
 /**
  * Pure, testable mirror of the database column guards that protect self-service
  * writes on `admissions`, `students` and `interview_slots`.
@@ -44,6 +46,21 @@ export const PROTECTED_SLOT_FIELDS = [
 ] as const;
 
 type Row = Record<string, unknown>;
+
+/**
+ * Narrows a value the guards have already proven present. Any null that still
+ * reaches a database call is a programming error, not a user error, so this
+ * throws the stable internal code instead of writing `null` to a column.
+ */
+export function requireValue<T>(
+  value: T | null | undefined,
+  label: string,
+  entityId: string,
+): T {
+  if (value === null || value === undefined)
+    fail(ErrorCode.INTERNAL, `missing ${label} for ${entityId}`);
+  return value;
+}
 
 function differs(a: unknown, b: unknown): boolean {
   if (a === b) return false;
