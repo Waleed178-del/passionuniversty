@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { createChangesChannel, removeChannel } from "@/lib/realtime";
+import { assertSubscriptionAllowed, createChangesChannel, removeChannel } from "@/lib/realtime";
 
 type Watch = {
   /** Table to listen to (must be in the realtime publication). */
@@ -35,8 +35,14 @@ export function useRealtimeRefresh(channelName: string, watches: Watch[], enable
       }),
     );
 
-    let channel = createChangesChannel(`rt-${channelName}`);
-    for (const w of parsed) {
+    const channelId = `rt-${channelName}`;
+    // Tables outside the realtime allowlist are refused and audited instead of
+    // opening a socket that could stream rows the viewer must not see.
+    const allowed = parsed.filter((w) => assertSubscriptionAllowed(channelId, w.table));
+    if (allowed.length === 0) return;
+
+    let channel = createChangesChannel(channelId);
+    for (const w of allowed) {
       channel = channel.on(
         "postgres_changes" as never,
         {
