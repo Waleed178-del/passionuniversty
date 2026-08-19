@@ -1,0 +1,91 @@
+# 80 — Data Privacy (GDPR / CCPA)
+
+Not legal advice. This is an engineering inventory plus the gaps an engineer must
+raise before a compliance review.
+
+## 1. Personal data inventory
+
+| Category | Where | Sensitivity |
+| --- | --- | --- |
+| Account identity | managed Auth (`auth.users`), mirrored into `profiles` (`email`, `full_name_ar/en`, `avatar_url`) | standard |
+| Government identity | `students.national_id`, `national_id_registry`, admissions identity columns | **high** — national ID numbers |
+| Admission dossier | `admissions` (identity, contact, decisions, reasons, conditions) | high |
+| Instructor intake | `instructor_applications`, `instructor_application_files` (CVs, certificates, ID scans) | high |
+| Documents | Storage `private-docs`, `submissions`, `avatars`, `media` | high |
+| Academic record | `enrollments`, grades, `exam_attempts` + `answers`, `exam_violations`, attendance | high (education records) |
+| Behavioural/proctoring | `exam_violations`, `session_fingerprints` (UA hash, IP prefix) | high |
+| Finance | `invoices`, `payment_records`, balances (online gateway frozen) | high |
+| Support/communications | `support_tickets(+messages)`, `messages`, `conversations`, `notifications`, `email_outbox` | medium/high |
+| Audit | `audit_log` metadata (may embed old/new field values) | high |
+| AI usage | `ai_usage` (user_id, prompt_chars) locally; **transcripts on the external RAG service** | high |
+
+## 2. Privacy-positive design already in place
+
+- Identity fields are immutable to the data subject and to most staff; changes go
+  through `data_change_requests` and `decide_profile_change`, which records old and
+  new values with an actor — a clean rectification trail (Art. 16).
+- Session binding stores a **hash** of the user-agent and only an IP **prefix**
+  (`/24`, `/48`) — deliberate data minimisation on a security signal.
+- Injection audit stores a 280-character excerpt, not the full prompt.
+- All Storage buckets are private; access is via short-lived signed URLs;
+  DB columns hold `bucket::path` refs, not public URLs.
+- Grades are hidden until explicit release (`grades_released`, `final_released`).
+- Teacher access is course-scoped (`private.teaches_student`,
+  `src/lib/course-access.server.ts`) — no blanket "all students" read.
+- Errors are opaque codes, so PII does not leak through error text.
+- The RAG gateway sends only `X-Actor-Id` and the validated message upstream — no
+  academic record is forwarded.
+
+## 3. Gaps to raise before a compliance review
+
+1. **No erasure mechanism (Art. 17).** There is no "delete my account and data"
+   path. Cascades exist on some FKs, but there is no orchestrated deletion across
+   Storage objects, `audit_log`, `session_fingerprints`, `email_outbox`, and the
+   external RAG conversation store. Deleting an education record also conflicts
+   with statutory retention — the policy decision (delete vs. anonymise vs.
+   legal-hold) has not been made.
+2. **No export / portability (Art. 15/20).** No "download my data" surface.
+3. **No retention schedule.** `rate_limit_events`, `session_fingerprints`,
+   `audit_log`, `email_outbox`, `notifications` grow without pruning rules.
+4. **Chat transcripts live outside this system.** The app cannot enumerate or
+   delete them; the RAG service owner must document retention, and a processor
+   agreement is needed.
+5. **National IDs are stored in plaintext columns.** Protected by RLS and
+   tampering triggers, but not encrypted at the application level and not
+   tokenised. `national_id_registry` exists specifically to check uniqueness
+   platform-wide — confirm it stores what is minimally necessary.
+6. **`audit_log.metadata` may contain personal values** (e.g. old/new name and
+   email in profile-change decisions). Access is restricted, but retention and
+   redaction rules are undefined.
+7. **Proctoring data** (`exam_violations`, plus whatever `useProctor` captures)
+   needs a documented lawful basis, a student-facing notice, and a retention
+   limit.
+8. **No consent/notice surfaces** in the app: no privacy policy route, no cookie
+   or storage notice (the app stores a session and locale in `localStorage`), no
+   DPA register.
+9. **Cross-border transfer** — Worker edge + managed Postgres region + RAG service
+   region must be documented; data residency for student records is frequently a
+   regulatory requirement in this sector.
+
+## 4. Engineering rules to follow now (non-negotiable)
+
+- Never log PII, tokens, national IDs, or full prompt text. `fail(code, detail)`
+  logs server-side — keep `detail` free of personal data.
+- Never widen an `anon` policy to reach student data. Public reads are CMS content
+  and published programme information only.
+- Never move personal data into a client-visible `VITE_*` variable or into route
+  search params.
+- When adding a table with personal data, ship in the same migration: `GRANT`s,
+  RLS, owner-scoped policies, and a note in this chapter's inventory.
+- New behavioural tracking (e.g. the `content_progress` table proposed in chapter
+  40) requires a lawful basis and a retention rule **before** implementation.
+
+## 5. Week 1/3 exercises
+
+1. Extend the inventory table with column-level detail for the three highest-risk
+   tables, including who can read each column and via which policy.
+2. Write the deletion runbook you *would* need for one student, listing every
+   table, bucket, and external system involved — then mark which steps are
+   currently impossible.
+3. Propose retention windows for `rate_limit_events`, `session_fingerprints`, and
+   `notifications`, with the pruning SQL (do not deploy).
