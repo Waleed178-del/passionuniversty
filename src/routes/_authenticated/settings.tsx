@@ -145,7 +145,8 @@ function ProfileCard() {
           </div>
           <div>
             <Label>{t("settings.phone")}</Label>
-            <Input value={phone} onChange={(e) => setPhone(e.target.value)} />
+            <Input value={phone} disabled />
+            <RequestFieldChangeDialog field="phone" currentValue={phone} />
           </div>
           <div>
             <Label>{t("settings.avatar")}</Label>
