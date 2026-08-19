@@ -64,6 +64,44 @@ async function audit(
   });
 }
 
+/**
+ * Traceable trail for self-service and decision attempts: every try is logged
+ * with its outcome, so staff can see refused attempts, not only successes.
+ */
+async function auditAttempt(
+  actorId: string,
+  action: string,
+  entityId: string | null,
+  outcome: "attempt" | "success" | "denied",
+  metadata: Record<string, unknown> = {},
+) {
+  const { supabaseAdmin: admin } = await import("@/integrations/supabase/client.server");
+  await audit(admin, actorId, `${action}.${outcome}`, entityId, {
+    ...metadata,
+    outcome,
+    at: new Date().toISOString(),
+  });
+}
+
+/** Applies a rate rule to the caller and logs the refusal before throwing. */
+async function throttle(
+  ctx: Ctx,
+  ruleKey: "slotBooking" | "interviewCancel" | "offerResponse" | "admissionDecision",
+  action: string,
+  entityId: string | null,
+) {
+  const { RATE_RULES, enforceRateLimit } = await import("@/lib/rate-limit.server");
+  try {
+    await enforceRateLimit(RATE_RULES[ruleKey], `user:${ctx.userId}`, {
+      userId: ctx.userId,
+      metadata: { action },
+    });
+  } catch (error) {
+    await auditAttempt(ctx.userId, action, entityId, "denied", { reason: "rate_limited" });
+    throw error;
+  }
+}
+
 /* --------------------------------- reads --------------------------------- */
 
 /** Open future slots plus (for staff/interviewers) their own published slots. */
