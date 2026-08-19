@@ -242,10 +242,16 @@ export class SecurityAnomalyDetector {
     if (count < minCount) return null;
 
     const baseline: number[] = [];
-    for (let s = slot - baselineIntervals; s < slot; s += 1) baseline.push(state.counts.get(s) ?? 0);
-    // Only trust a baseline that actually observed traffic for a while.
+    let seen = 0;
+    for (let s = slot - baselineIntervals; s < slot; s += 1) {
+      const value = state.counts.get(s);
+      if (value !== undefined) seen += 1;
+      baseline.push(value ?? 0);
+    }
+    // Only trust a baseline built from intervals we actually observed; a brand
+    // new bucket has no history to be abnormal against.
+    if (seen < minBaselineIntervals) return null;
     const observed = baseline.length;
-    if (observed < minBaselineIntervals) return null;
 
     const mean = baseline.reduce((a, b) => a + b, 0) / observed;
     const variance = baseline.reduce((a, b) => a + (b - mean) ** 2, 0) / observed;
@@ -267,7 +273,7 @@ export class SecurityAnomalyDetector {
       zScore: Number(zScore.toFixed(3)),
       zThreshold,
       intervalMinutes: Math.round(intervalMs / 60_000),
-      baselineIntervals: observed,
+      baselineIntervals: seen,
       observedAt: new Date(now).toISOString(),
     };
   }
