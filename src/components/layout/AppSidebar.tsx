@@ -166,6 +166,12 @@ const NAV: { section: string; items: NavItem[] }[] = [
         roles: ["super_admin"],
       },
       {
+        to: "/security-audit",
+        labelKey: "nav.securityAudit",
+        icon: ShieldAlert,
+        roles: ["staff", "super_admin"],
+      },
+      {
         to: "/knowledge-base",
         labelKey: "nav.knowledgeBase",
         icon: Library,

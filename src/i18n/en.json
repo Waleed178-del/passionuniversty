@@ -74,7 +74,8 @@
     "idCard": "My ID card",
     "idCards": "ID cards",
     "courseSelection": "Course Selection",
-    "admissionsAudit": "Admissions audit"
+    "admissionsAudit": "Admissions audit",
+    "securityAudit": "Security events"
   },
   "auth": {
     "title": "Sign in to your account",
@@ -2301,6 +2302,31 @@
       "attempt": "Attempt",
       "success": "Success",
       "denied": "Denied"
+    }
+  },
+  "securityAudit": {
+    "title": "Security audit events",
+    "body": "Every denied media permission check, refused realtime subscription and threshold alert, with the actor and reason behind it.",
+    "chartTitle": "Denials over the last 14 days",
+    "topReasons": "Top reasons",
+    "noReasons": "No denials recorded in this window.",
+    "user": "User",
+    "userPlaceholder": "Name or email",
+    "reason": "Reason",
+    "reasonPlaceholder": "e.g. table_not_allowed",
+    "category": "Surface",
+    "from": "From",
+    "to": "To",
+    "apply": "Apply filters",
+    "clear": "Clear",
+    "when": "When",
+    "details": "Details",
+    "empty": "No security events",
+    "emptyBody": "No denied checks match these filters.",
+    "categories": {
+      "media": "Media storage",
+      "realtime": "Realtime",
+      "alert": "Threshold alert"
     }
   }
 }
