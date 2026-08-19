@@ -230,7 +230,7 @@ export async function bookSlot(ctx: Ctx, slotId: string) {
   const { data: admission } = await admin
     .from("admissions")
     .select("id")
-    .eq("student_id", studentId)
+    .eq("student_id", bookedStudentId)
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
@@ -239,30 +239,30 @@ export async function bookSlot(ctx: Ctx, slotId: string) {
     .from("interviews")
     .insert({
       admission_id: admission?.id ?? null,
-      student_id: studentId,
+      student_id: bookedStudentId,
       slot_id: slotId,
-      interviewer_id: slot.interviewer_id,
-      starts_at: slot.starts_at,
-      ends_at: slot.ends_at,
-      mode: slot.mode,
-      location_or_url: slot.location_or_url,
+      interviewer_id: bookedSlot.interviewer_id,
+      starts_at: bookedSlot.starts_at,
+      ends_at: bookedSlot.ends_at,
+      mode: bookedSlot.mode,
+      location_or_url: bookedSlot.location_or_url,
       status: "scheduled",
     })
     .select("*")
     .single();
   if (error) fail(ErrorCode.INTERNAL, error);
 
-  const when = new Date(slot.starts_at).toLocaleString();
+  const when = new Date(bookedSlot.starts_at).toLocaleString();
   await notify(
     admin,
     ctx.userId,
     "Interview scheduled",
-    `Your admission interview is on ${when}. ${slot.location_or_url ?? ""}`.trim(),
+    `Your admission interview is on ${when}. ${bookedSlot.location_or_url ?? ""}`.trim(),
     "/admissions",
   );
   await notify(
     admin,
-    slot.interviewer_id,
+    bookedSlot.interviewer_id,
     "Interview booked",
     `An applicant booked your slot on ${when}.`,
     "/admissions",
