@@ -35,7 +35,7 @@ import {
   type ChartConfig,
 } from "@/components/ui/chart";
 import { Pagination } from "@/components/common/Pagination";
-import { usePagination } from "@/hooks/usePagination";
+import { paginationMeta, usePagination } from "@/hooks/usePagination";
 import {
   SECURITY_CATEGORIES,
   listSecurityAudit,
@@ -322,9 +322,7 @@ function SecurityAuditPage() {
       </Card>
 
       <Pagination
-        page={page}
-        limit={limit}
-        total={total}
+        meta={paginationMeta(page, limit, total)}
         onPageChange={setPage}
         onLimitChange={setLimit}
       />
