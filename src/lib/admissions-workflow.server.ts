@@ -26,6 +26,16 @@ export async function isStaff(ctx: Ctx): Promise<boolean> {
   return STAFF_ROLES.some((r) => roles.includes(r));
 }
 
+/**
+ * Narrows an id that the guards have already proven present. Throws the stable
+ * internal error (never a raw null) if a refactor ever lets a null through.
+ */
+function requireValue<T>(value: T | null | undefined, label: string, entityId: string): T {
+  if (value === null || value === undefined)
+    fail(ErrorCode.INTERNAL, `missing ${label} for ${entityId}`);
+  return value;
+}
+
 async function myStudentId(admin: any, userId: string): Promise<string | null> {
   const { data } = await admin.from("students").select("id").eq("user_id", userId).maybeSingle();
   return data?.id ?? null;
@@ -210,8 +220,10 @@ export async function bookSlot(ctx: Ctx, slotId: string) {
     if (decision.reason === "not_found") fail(ErrorCode.NOT_FOUND, slotId);
     fail(ErrorCode.INVALID_INPUT, "slot taken");
   }
-  const bookedSlot = slot!;
-  const bookedStudentId = studentId!;
+  // The guard above already refused a null slot/student; narrow explicitly so a
+  // future refactor of the guard cannot silently pass a null id to the database.
+  const bookedSlot = requireValue(slot, "slot", slotId);
+  const bookedStudentId = requireValue(studentId, "studentId", slotId);
 
   // Conditional update: the first booker wins even under concurrent clicks.
   const { data: claimed, error: claimErr } = await admin
@@ -463,6 +475,8 @@ export async function respondToOffer(
     fail(ErrorCode.INVALID_INPUT, gate.reason);
   }
 
+  const ownStudentId = requireValue(studentId, "studentId", input.admissionId);
+
   const { error } = await admin
     .from("admissions")
     .update({
@@ -479,7 +493,7 @@ export async function respondToOffer(
       admission_status: input.response === "accepted" ? "final_accept" : "rejected",
       enrolled_at: input.response === "accepted" ? new Date().toISOString().slice(0, 10) : null,
     })
-    .eq("id", studentId);
+    .eq("id", ownStudentId);
 
   const { data: staffRows } = await admin
     .from("user_roles")
@@ -489,7 +503,7 @@ export async function respondToOffer(
   const { data: student } = await admin
     .from("students")
     .select("student_number")
-    .eq("id", studentId)
+    .eq("id", ownStudentId)
     .maybeSingle();
 
   for (const row of staffRows ?? []) {
@@ -506,7 +520,7 @@ export async function respondToOffer(
   });
   await auditAttempt(ctx.userId, "admissions.offer_response", input.admissionId, "success", {
     response: input.response,
-    studentId,
+    studentId: ownStudentId,
   });
   return { response: input.response };
 }
