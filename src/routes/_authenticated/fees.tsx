@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, Trash2 } from "lucide-react";
+import { Download, FileSpreadsheet, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -32,6 +32,11 @@ import { ListSkeleton } from "@/components/common/DataState";
 import { Pagination } from "@/components/common/Pagination";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 import { PdfDownloadButton } from "@/components/common/PdfDownloadButton";
+import { PdfPreviewButton } from "@/components/common/PdfPreviewDialog";
+import { EmailDocumentButton } from "@/components/fees/FeeDocumentActions";
+import { downloadCsv, feesCsv, type FeesCsvRow } from "@/lib/fees-csv";
+import { Checkbox } from "@/components/ui/checkbox";
+import { downloadBase64 } from "@/lib/download";
 import { PayInvoiceDialog, PaymentAttempts } from "@/components/fees/OnlinePayment";
 import { onlinePaymentsEnabled } from "@/lib/feature-flags";
 import { reconcilePayments } from "@/lib/payments.functions";
@@ -87,6 +92,34 @@ export const Route = createFileRoute("/_authenticated/fees")({
 });
 
 const STATUSES = ["draft", "issued", "sent", "partial", "paid", "overdue", "cancelled"] as const;
+
+/** Confirmed payments carry the receipts; drafts and failures contribute nothing. */
+function receiptsOf(invoice: any): any[] {
+  return (invoice.payment_records ?? [])
+    .filter((p: any) => p.status === "confirmed")
+    .flatMap((p: any) => p.receipts ?? []);
+}
+
+/** Flattens one invoice row (with its receipts) into the CSV shape. */
+function invoiceCsvRow(invoice: any): FeesCsvRow {
+  const receipts = receiptsOf(invoice);
+  const total = Number(invoice.total_amount ?? 0);
+  const paid = Number(invoice.paid_amount ?? 0);
+  return {
+    invoiceNumber: invoice.invoice_number,
+    studentNumber: invoice.students?.student_number ?? null,
+    status: invoice.status,
+    currency: invoice.currency,
+    issuedAt: invoice.issued_at,
+    dueAt: invoice.due_at,
+    total,
+    paid,
+    outstanding: total - paid,
+    receiptNumbers: receipts.map((r: any) => r.receipt_number).filter(Boolean),
+    receiptTotal: receipts.reduce((sum: number, r: any) => sum + Number(r.amount ?? 0), 0),
+    balanceAfter: receipts.length > 0 ? Number(receipts[0].balance_after ?? 0) : null,
+  };
+}
 
 function FeesPage() {
   const { t } = useTranslation();
