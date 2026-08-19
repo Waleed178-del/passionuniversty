@@ -268,6 +268,10 @@ export async function bookSlot(ctx: Ctx, slotId: string) {
     "/admissions",
   );
   await audit(admin, ctx.userId, "interviews.book", interview.id, { slotId });
+  await auditAttempt(ctx.userId, "interviews.book", interview.id, "success", {
+    slotId,
+    studentId: bookedStudentId,
+  });
   return { interview };
 }
 
@@ -300,6 +304,7 @@ export async function completeInterview(
 }
 
 export async function cancelInterview(ctx: Ctx, interviewId: string) {
+  await throttle(ctx, "interviewCancel", "interviews.cancel", interviewId);
   const { supabaseAdmin: admin } = await import("@/integrations/supabase/client.server");
   const { data: interview } = await admin
     .from("interviews")
@@ -310,8 +315,12 @@ export async function cancelInterview(ctx: Ctx, interviewId: string) {
   const staff = await isStaff(ctx);
   const studentId = await myStudentId(admin, ctx.userId);
   const isOwner = studentId && interview.student_id === studentId;
-  if (!staff && !isOwner && interview.interviewer_id !== ctx.userId)
+  if (!staff && !isOwner && interview.interviewer_id !== ctx.userId) {
+    await auditAttempt(ctx.userId, "interviews.cancel", interviewId, "denied", {
+      reason: "not_permitted",
+    });
     fail(ErrorCode.FORBIDDEN, interviewId);
+  }
 
   await admin.from("interviews").update({ status: "cancelled" }).eq("id", interviewId);
   if (interview.slot_id) {
@@ -321,6 +330,10 @@ export async function cancelInterview(ctx: Ctx, interviewId: string) {
       .eq("id", interview.slot_id);
   }
   await audit(admin, ctx.userId, "interviews.cancel", interviewId, null);
+  await auditAttempt(ctx.userId, "interviews.cancel", interviewId, "success", {
+    slotId: interview.slot_id ?? null,
+    byStaff: staff,
+  });
   return { cancelled: true };
 }
 
@@ -340,7 +353,16 @@ export async function decide(
     reason?: string | null;
   },
 ) {
-  if (!(await isStaff(ctx))) fail(ErrorCode.FORBIDDEN, "not staff");
+  await throttle(ctx, "admissionDecision", "admissions.decide", input.admissionId);
+  await auditAttempt(ctx.userId, "admissions.decide", input.admissionId, "attempt", {
+    decision: input.decision,
+  });
+  if (!(await isStaff(ctx))) {
+    await auditAttempt(ctx.userId, "admissions.decide", input.admissionId, "denied", {
+      reason: "not_staff",
+    });
+    fail(ErrorCode.FORBIDDEN, "not staff");
+  }
   const { supabaseAdmin: admin } = await import("@/integrations/supabase/client.server");
 
   const { data: admission } = await admin
@@ -403,6 +425,11 @@ export async function decide(
   await audit(admin, ctx.userId, "admissions.decide", input.admissionId, {
     decision: input.decision,
   });
+  await auditAttempt(ctx.userId, "admissions.decide", input.admissionId, "success", {
+    decision: input.decision,
+    status,
+    studentId: admission.student_id,
+  });
   return { decision: input.decision, status };
 }
 
@@ -411,18 +438,30 @@ export async function respondToOffer(
   ctx: Ctx,
   input: { admissionId: string; response: OfferResponse },
 ) {
+  await throttle(ctx, "offerResponse", "admissions.offer_response", input.admissionId);
   const { supabaseAdmin: admin } = await import("@/integrations/supabase/client.server");
   const studentId = await myStudentId(admin, ctx.userId);
-  if (!studentId) fail(ErrorCode.FORBIDDEN, "no application on file");
+  await auditAttempt(ctx.userId, "admissions.offer_response", input.admissionId, "attempt", {
+    response: input.response,
+    studentId,
+  });
 
   const { data: admission } = await admin
     .from("admissions")
-    .select("id,student_id,decision,status")
+    .select("id,student_id,decision,status,offer_response")
     .eq("id", input.admissionId)
     .maybeSingle();
-  if (!admission || admission.student_id !== studentId)
-    fail(ErrorCode.FORBIDDEN, input.admissionId);
-  if (admission.decision !== "conditional") fail(ErrorCode.INVALID_INPUT, "no conditional offer");
+
+  const { offerResponseDecision } = await import("@/lib/self-service-guards");
+  const gate = offerResponseDecision(admission, studentId);
+  if (!gate.ok) {
+    await auditAttempt(ctx.userId, "admissions.offer_response", input.admissionId, "denied", {
+      reason: gate.reason,
+      studentId,
+    });
+    if (gate.reason === "not_owner") fail(ErrorCode.FORBIDDEN, input.admissionId);
+    fail(ErrorCode.INVALID_INPUT, gate.reason);
+  }
 
   const { error } = await admin
     .from("admissions")
@@ -464,6 +503,10 @@ export async function respondToOffer(
   }
   await audit(admin, ctx.userId, "admissions.offer_response", input.admissionId, {
     response: input.response,
+  });
+  await auditAttempt(ctx.userId, "admissions.offer_response", input.admissionId, "success", {
+    response: input.response,
+    studentId,
   });
   return { response: input.response };
 }
