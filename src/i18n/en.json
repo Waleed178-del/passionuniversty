@@ -1861,7 +1861,8 @@
     "field": {
       "full_name_ar": "Full name (Arabic)",
       "full_name_en": "Full name (English)",
-      "email": "Email"
+      "email": "Email",
+      "phone": "Mobile phone"
     },
     "status": {
       "pending": "Pending",
