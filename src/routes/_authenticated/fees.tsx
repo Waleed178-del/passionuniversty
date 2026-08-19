@@ -221,11 +221,66 @@ function FinanceView() {
             </SelectContent>
           </Select>
         </div>
-        <div className="ms-auto flex gap-2">
+        <div className="w-40">
+          <Label>{t("fees.issuedFrom")}</Label>
+          <Input
+            type="date"
+            value={issuedFrom}
+            onChange={(e) => {
+              setIssuedFrom(e.target.value);
+              reset();
+            }}
+          />
+        </div>
+        <div className="w-40">
+          <Label>{t("fees.issuedTo")}</Label>
+          <Input
+            type="date"
+            value={issuedTo}
+            onChange={(e) => {
+              setIssuedTo(e.target.value);
+              reset();
+            }}
+          />
+        </div>
+        {issuedFrom || issuedTo || status !== "all" || searchRaw ? (
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setIssuedFrom("");
+              setIssuedTo("");
+              setStatus("all");
+              setSearchRaw("");
+              setSelected([]);
+              reset();
+            }}
+          >
+            {t("fees.clearFilters")}
+          </Button>
+        ) : null}
+        <div className="ms-auto flex flex-wrap gap-2">
           {onlinePaymentsEnabled ? <ReconcileButton /> : null}
           <FeeCatalogueDialog />
           <NewInvoiceDialog />
         </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-sm text-muted-foreground">
+          {t("fees.selectedCount", { count: selectedRows.length })}
+        </span>
+        <BulkPdfDownloadButton
+          items={[
+            ...selectedRows.map((r: any) => ({ kind: "invoice" as const, id: r.id })),
+            ...selectedRows.flatMap((r: any) =>
+              receiptsOf(r).map((rec: any) => ({ kind: "receipt" as const, id: rec.id })),
+            ),
+          ]}
+        />
+        <Button variant="outline" onClick={exportCsv} disabled={rows.length === 0}>
+          <FileSpreadsheet className="me-2 h-4 w-4" />
+          {t("fees.exportCsv")}
+        </Button>
       </div>
 
       <Card>
@@ -242,6 +297,13 @@ function FinanceView() {
             <Table>
               <TableHeader>
                 <TableRow>
+                  <TableHead className="w-10">
+                    <Checkbox
+                      checked={allSelected}
+                      onCheckedChange={toggleAll}
+                      aria-label={t("common.selectAll")}
+                    />
+                  </TableHead>
                   <TableHead>{t("fees.invoiceNumber")}</TableHead>
                   <TableHead>{t("fees.student")}</TableHead>
                   <TableHead>{t("fees.status")}</TableHead>
@@ -256,6 +318,13 @@ function FinanceView() {
                   const outstanding = Number(r.total_amount ?? 0) - Number(r.paid_amount ?? 0);
                   return (
                     <TableRow key={r.id}>
+                      <TableCell>
+                        <Checkbox
+                          checked={selected.includes(r.id)}
+                          onCheckedChange={() => toggleRow(r.id)}
+                          aria-label={r.invoice_number}
+                        />
+                      </TableCell>
                       <TableCell className="font-medium">{r.invoice_number}</TableCell>
                       <TableCell>{r.students?.student_number ?? "—"}</TableCell>
                       <TableCell>
@@ -267,9 +336,15 @@ function FinanceView() {
                       <TableCell>{money(r.paid_amount, r.currency)}</TableCell>
                       <TableCell>{money(outstanding, r.currency)}</TableCell>
                       <TableCell className="text-end">
-                        <Button variant="outline" size="sm" onClick={() => setOpenInvoice(r.id)}>
-                          {t("common.view")}
-                        </Button>
+                        <div className="flex flex-wrap items-center justify-end gap-2">
+                          <PdfPreviewButton
+                            title={`${t("fees.invoice")} ${r.invoice_number}`}
+                            fetchPdf={() => invoicePdfDocument({ data: { invoiceId: r.id } })}
+                          />
+                          <Button variant="outline" size="sm" onClick={() => setOpenInvoice(r.id)}>
+                            {t("common.view")}
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   );
