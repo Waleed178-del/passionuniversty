@@ -38,6 +38,7 @@ import { Route as AuthenticatedIdCardsRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedIdCardRouteImport } from './routes/_authenticated/id-card'
 import { Route as AuthenticatedGradingRouteImport } from './routes/_authenticated/grading'
 import { Route as AuthenticatedGradebookRouteImport } from './routes/_authenticated/gradebook'
+import { Route as AuthenticatedFeesExportsRouteImport } from './routes/_authenticated/fees-exports'
 import { Route as AuthenticatedFeesRouteImport } from './routes/_authenticated/fees'
 import { Route as AuthenticatedFacultiesRouteImport } from './routes/_authenticated/faculties'
 import { Route as AuthenticatedExamsRouteImport } from './routes/_authenticated/exams'
@@ -209,6 +210,12 @@ const AuthenticatedGradebookRoute = AuthenticatedGradebookRouteImport.update({
   path: '/gradebook',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedFeesExportsRoute =
+  AuthenticatedFeesExportsRouteImport.update({
+    id: '/fees-exports',
+    path: '/fees-exports',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedFeesRoute = AuthenticatedFeesRouteImport.update({
   id: '/fees',
   path: '/fees',
@@ -369,6 +376,7 @@ export interface FileRoutesByFullPath {
   '/exams': typeof AuthenticatedExamsRoute
   '/faculties': typeof AuthenticatedFacultiesRoute
   '/fees': typeof AuthenticatedFeesRoute
+  '/fees-exports': typeof AuthenticatedFeesExportsRoute
   '/gradebook': typeof AuthenticatedGradebookRoute
   '/grading': typeof AuthenticatedGradingRoute
   '/id-card': typeof AuthenticatedIdCardRoute
@@ -422,6 +430,7 @@ export interface FileRoutesByTo {
   '/exams': typeof AuthenticatedExamsRoute
   '/faculties': typeof AuthenticatedFacultiesRoute
   '/fees': typeof AuthenticatedFeesRoute
+  '/fees-exports': typeof AuthenticatedFeesExportsRoute
   '/gradebook': typeof AuthenticatedGradebookRoute
   '/grading': typeof AuthenticatedGradingRoute
   '/id-card': typeof AuthenticatedIdCardRoute
@@ -477,6 +486,7 @@ export interface FileRoutesById {
   '/_authenticated/exams': typeof AuthenticatedExamsRoute
   '/_authenticated/faculties': typeof AuthenticatedFacultiesRoute
   '/_authenticated/fees': typeof AuthenticatedFeesRoute
+  '/_authenticated/fees-exports': typeof AuthenticatedFeesExportsRoute
   '/_authenticated/gradebook': typeof AuthenticatedGradebookRoute
   '/_authenticated/grading': typeof AuthenticatedGradingRoute
   '/_authenticated/id-card': typeof AuthenticatedIdCardRoute
@@ -533,6 +543,7 @@ export interface FileRouteTypes {
     | '/exams'
     | '/faculties'
     | '/fees'
+    | '/fees-exports'
     | '/gradebook'
     | '/grading'
     | '/id-card'
@@ -586,6 +597,7 @@ export interface FileRouteTypes {
     | '/exams'
     | '/faculties'
     | '/fees'
+    | '/fees-exports'
     | '/gradebook'
     | '/grading'
     | '/id-card'
@@ -640,6 +652,7 @@ export interface FileRouteTypes {
     | '/_authenticated/exams'
     | '/_authenticated/faculties'
     | '/_authenticated/fees'
+    | '/_authenticated/fees-exports'
     | '/_authenticated/gradebook'
     | '/_authenticated/grading'
     | '/_authenticated/id-card'
@@ -889,6 +902,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedGradebookRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/fees-exports': {
+      id: '/_authenticated/fees-exports'
+      path: '/fees-exports'
+      fullPath: '/fees-exports'
+      preLoaderRoute: typeof AuthenticatedFeesExportsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/fees': {
       id: '/_authenticated/fees'
       path: '/fees'
@@ -1105,6 +1125,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedExamsRoute: typeof AuthenticatedExamsRoute
   AuthenticatedFacultiesRoute: typeof AuthenticatedFacultiesRoute
   AuthenticatedFeesRoute: typeof AuthenticatedFeesRoute
+  AuthenticatedFeesExportsRoute: typeof AuthenticatedFeesExportsRoute
   AuthenticatedGradebookRoute: typeof AuthenticatedGradebookRoute
   AuthenticatedGradingRoute: typeof AuthenticatedGradingRoute
   AuthenticatedIdCardRoute: typeof AuthenticatedIdCardRoute
@@ -1143,6 +1164,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedExamsRoute: AuthenticatedExamsRoute,
   AuthenticatedFacultiesRoute: AuthenticatedFacultiesRoute,
   AuthenticatedFeesRoute: AuthenticatedFeesRoute,
+  AuthenticatedFeesExportsRoute: AuthenticatedFeesExportsRoute,
   AuthenticatedGradebookRoute: AuthenticatedGradebookRoute,
   AuthenticatedGradingRoute: AuthenticatedGradingRoute,
   AuthenticatedIdCardRoute: AuthenticatedIdCardRoute,

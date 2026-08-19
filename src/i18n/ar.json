@@ -35,7 +35,8 @@
     "saved": "تم الحفظ",
     "previous": "السابق",
     "noPermission": "لا تملك الصلاحية",
-    "selectAll": "تحديد الكل"
+    "selectAll": "تحديد الكل",
+    "close": "إغلاق"
   },
   "nav": {
     "dashboard": "لوحة التحكم",
@@ -1601,7 +1602,63 @@
     "emailSent": "تم إرسال البريد",
     "emailFailed": "تعذر إرسال البريد",
     "emailSkipped": "البريد غير مُهيّأ، لم يتم إرسال المستند",
-    "emailDocument": "إرسال المستند"
+    "emailDocument": "إرسال المستند",
+    "documentType": "نوع المستند",
+    "docKinds": {
+      "invoice": "فاتورة",
+      "receipt": "إيصال"
+    },
+    "bulkZip": "تنزيل ملف مضغوط ({{count}})",
+    "bulkEmail": "إرسال المحدد بالبريد ({{count}})",
+    "bulkEmailTitle": "إرسال المستندات بالبريد",
+    "bulkEmailDone": "تم إرسال {{count}} مستند",
+    "bulkEmailPartial": "تعذر إرسال {{failed}} مستند",
+    "retryFailed": "إعادة محاولة الفاشل ({{count}})",
+    "sendStates": {
+      "pending": "في الانتظار",
+      "sending": "جارٍ الإرسال",
+      "sent": "تم الإرسال",
+      "skipped": "لا يوجد بريد",
+      "failed": "فشل"
+    },
+    "presets": "الفلاتر المحفوظة",
+    "presetPlaceholder": "اختر فلتراً محفوظاً",
+    "noPresets": "لا توجد فلاتر محفوظة",
+    "presetName": "اسم الفلتر",
+    "presetNamePlaceholder": "المتأخرات هذا الشهر",
+    "savePreset": "حفظ الفلتر",
+    "presetSaved": "تم حفظ الفلتر",
+    "presetDeleted": "تم حذف الفلتر",
+    "deletePreset": "حذف الفلتر",
+    "exportHistory": "سجل التصدير",
+    "exportHistoryBody": "كل تنزيل PDF أو ملف مضغوط أو تصدير CSV أو مستند مُرسل بالبريد، مع المُنفِّذ والفلاتر المستخدمة ومعرفات المستندات.",
+    "backToFees": "العودة إلى الرسوم",
+    "exportAction": "الإجراء",
+    "exportScope": "النطاق",
+    "exportDocuments": "المستندات",
+    "exportFilters": "الفلاتر",
+    "exportActor": "نفّذه",
+    "exportWhen": "التاريخ",
+    "exportActions": {
+      "pdf_download": "تنزيل PDF",
+      "zip_download": "تنزيل مضغوط",
+      "csv_export": "تصدير CSV",
+      "email": "بريد"
+    },
+    "exportScopes": {
+      "invoice": "فواتير",
+      "receipt": "إيصالات",
+      "mixed": "فواتير وإيصالات",
+      "fees": "قائمة الرسوم"
+    },
+    "exportStatuses": {
+      "success": "ناجح",
+      "partial": "جزئي",
+      "failed": "فاشل"
+    },
+    "onlyMine": "تصديراتي فقط",
+    "noExports": "لا توجد عمليات تصدير",
+    "noExportsBody": "تظهر هنا التنزيلات والملفات المضغوطة وتصديرات CSV والمستندات المُرسلة بالبريد."
   },
   "attend": {
     "title": "الحضور والغياب",

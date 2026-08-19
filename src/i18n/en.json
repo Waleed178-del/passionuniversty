@@ -35,7 +35,8 @@
     "saved": "Saved",
     "previous": "Previous",
     "noPermission": "You do not have permission",
-    "selectAll": "Select all"
+    "selectAll": "Select all",
+    "close": "Close"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -1601,7 +1602,63 @@
     "emailSent": "Email sent",
     "emailFailed": "Could not send the email",
     "emailSkipped": "Email is not configured; the document was not sent",
-    "emailDocument": "Email document"
+    "emailDocument": "Email document",
+    "documentType": "Document type",
+    "docKinds": {
+      "invoice": "Invoice",
+      "receipt": "Receipt"
+    },
+    "bulkZip": "Download ZIP ({{count}})",
+    "bulkEmail": "Email selected ({{count}})",
+    "bulkEmailTitle": "Emailing documents",
+    "bulkEmailDone": "{{count}} documents emailed",
+    "bulkEmailPartial": "{{failed}} documents could not be emailed",
+    "retryFailed": "Retry failed ({{count}})",
+    "sendStates": {
+      "pending": "Queued",
+      "sending": "Sending",
+      "sent": "Sent",
+      "skipped": "No address",
+      "failed": "Failed"
+    },
+    "presets": "Saved filters",
+    "presetPlaceholder": "Choose a saved filter",
+    "noPresets": "No saved filters yet",
+    "presetName": "Preset name",
+    "presetNamePlaceholder": "Overdue this month",
+    "savePreset": "Save filter",
+    "presetSaved": "Filter saved",
+    "presetDeleted": "Filter deleted",
+    "deletePreset": "Delete preset",
+    "exportHistory": "Export history",
+    "exportHistoryBody": "Every billing PDF, ZIP, CSV export and emailed document, with the actor, the filters used and the generated document IDs.",
+    "backToFees": "Back to fees",
+    "exportAction": "Action",
+    "exportScope": "Scope",
+    "exportDocuments": "Documents",
+    "exportFilters": "Filters",
+    "exportActor": "Exported by",
+    "exportWhen": "When",
+    "exportActions": {
+      "pdf_download": "PDF download",
+      "zip_download": "ZIP download",
+      "csv_export": "CSV export",
+      "email": "Email"
+    },
+    "exportScopes": {
+      "invoice": "Invoices",
+      "receipt": "Receipts",
+      "mixed": "Invoices & receipts",
+      "fees": "Fees list"
+    },
+    "exportStatuses": {
+      "success": "Success",
+      "partial": "Partial",
+      "failed": "Failed"
+    },
+    "onlyMine": "Only my exports",
+    "noExports": "No exports recorded yet",
+    "noExportsBody": "Downloads, ZIP bundles, CSV exports and emailed documents appear here."
   },
   "attend": {
     "title": "Attendance",
