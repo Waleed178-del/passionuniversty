@@ -27,6 +27,9 @@ function mapError(error: unknown): never {
   if (message.startsWith("PREREQUISITES_NOT_MET")) {
     throw new Error(`prerequisites_not_met:${message.split(":").slice(1).join(":").trim()}`);
   }
+  // The database refuses the insert once every section for the term is full.
+  if (message.includes("SECTION_FULL")) throw new Error("section_full");
+
   fail(ErrorCode.INTERNAL, error);
 }
 
