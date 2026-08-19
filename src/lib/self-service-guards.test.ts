@@ -5,12 +5,14 @@
  *  - students_update_own_pending_record_status_escalation
  */
 import { describe, expect, it } from "vitest";
+import { ErrorCode } from "@/lib/server-errors";
 import {
   PROTECTED_ADMISSION_FIELDS,
   PROTECTED_SLOT_FIELDS,
   PROTECTED_STUDENT_FIELDS,
   offerResponseDecision,
   protectedFieldViolations,
+  requireValue,
   slotClaimDecision,
 } from "@/lib/self-service-guards";
 
@@ -146,5 +148,48 @@ describe("students_update_own_pending_record_status_escalation", () => {
     expect(
       protectedFieldViolations(stored, { admission_status: "submitted" }, PROTECTED_STUDENT_FIELDS),
     ).toEqual([]);
+  });
+});
+
+describe("null-input handling in the workflow helpers", () => {
+  it("passes through present values untouched", () => {
+    expect(requireValue("s1", "studentId", "e1")).toBe("s1");
+    expect(requireValue(0, "count", "e1")).toBe(0);
+    expect(requireValue(false, "flag", "e1")).toBe(false);
+  });
+
+  it("refuses null and undefined with the stable internal code", () => {
+    for (const value of [null, undefined]) {
+      expect(() => requireValue(value, "studentId", "e1")).toThrowError(ErrorCode.INTERNAL);
+    }
+  });
+
+  it("never lets a null student id reach a booking claim", () => {
+    const free = { is_available: true, booked_by_student_id: null };
+    const decision = slotClaimDecision(free, null);
+    expect(decision).toEqual({ ok: false, reason: "no_application" });
+    // The guard refuses first, so requireValue is only ever reached with an id.
+    expect(() => requireValue(null, "studentId", "slot-1")).toThrowError(ErrorCode.INTERNAL);
+  });
+
+  it("never lets a null admission or student id answer an offer", () => {
+    expect(offerResponseDecision(null, "s1")).toEqual({ ok: false, reason: "not_owner" });
+    expect(offerResponseDecision({ student_id: null, decision: "conditional" }, null)).toEqual({
+      ok: false,
+      reason: "not_owner",
+    });
+  });
+
+  it("tolerates null-valued stored columns when diffing protected fields", () => {
+    const stored = { status: null, decision: null };
+    expect(protectedFieldViolations(stored, { status: null }, PROTECTED_ADMISSION_FIELDS)).toEqual(
+      [],
+    );
+    expect(
+      protectedFieldViolations(stored, { status: "final_accept" }, PROTECTED_ADMISSION_FIELDS),
+    ).toEqual(["status"]);
+    expect(
+      protectedFieldViolations({ status: "submitted" }, { status: null }, PROTECTED_ADMISSION_FIELDS),
+    ).toEqual(["status"]);
   });
 });
