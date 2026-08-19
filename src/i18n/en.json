@@ -1104,7 +1104,8 @@
     "pick": "Select a course and term",
     "add": "Enroll student",
     "enrolled": "Student enrolled",
-    "gradeSaved": "Grade saved"
+    "gradeSaved": "Grade saved",
+    "seats": "{{taken}} / {{capacity}} seats"
   },
   "upload": {
     "choose": "Upload file",

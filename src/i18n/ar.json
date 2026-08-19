@@ -1104,7 +1104,8 @@
     "pick": "اختر المقرر والفصل",
     "add": "تسجيل طالب",
     "enrolled": "تم تسجيل الطالب",
-    "gradeSaved": "تم حفظ الدرجة"
+    "gradeSaved": "تم حفظ الدرجة",
+    "seats": "{{taken}} / {{capacity}} مقعد"
   },
   "upload": {
     "choose": "رفع ملف",
