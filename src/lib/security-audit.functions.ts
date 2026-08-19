@@ -249,3 +249,61 @@ export const securityAuditSummary = createServerFn({ method: "POST" })
       liveCounters: securityMetrics(),
     };
   });
+
+/**
+ * Marks a threshold/anomaly alert as reviewed. The acknowledgement is itself an
+ * audit row (`security.alert.acknowledged`) pointing at the alert's id, so who
+ * reviewed what and when is permanently traceable and never overwrites the
+ * original alert.
+ */
+export const acknowledgeSecurityAlert = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => {
+    const parsed = z
+      .object({
+        alertId: z.string().regex(UUID_RE),
+        note: z.string().trim().max(500).default(""),
+      })
+      .safeParse(input);
+    if (!parsed.success) throw new Error(ErrorCode.INVALID_INPUT);
+    return parsed.data;
+  })
+  .handler(async ({ data, context }): Promise<any> => {
+    const ctx = context as unknown as Ctx;
+    await assertStaff(ctx);
+    const { supabaseAdmin: admin } = await import("@/integrations/supabase/client.server");
+
+    const { data: alert, error } = await admin
+      .from("audit_log")
+      .select("id, action, metadata")
+      .eq("id", data.alertId)
+      .maybeSingle();
+    if (error) fail(ErrorCode.INTERNAL, error);
+    if (!alert || !ACKNOWLEDGEABLE_ACTIONS.includes(alert.action as string)) {
+      fail(ErrorCode.INVALID_INPUT, data.alertId);
+    }
+
+    const { data: existing } = await admin
+      .from("audit_log")
+      .select("id")
+      .eq("action", SECURITY_ACK_ACTION)
+      .eq("entity_id", data.alertId)
+      .limit(1);
+    if ((existing ?? []).length > 0) return { ok: true, alreadyAcknowledged: true };
+
+    const { error: insertError } = await admin.from("audit_log").insert({
+      actor_id: ctx.userId,
+      action: SECURITY_ACK_ACTION,
+      entity: "security_alert",
+      entity_id: data.alertId,
+      metadata: {
+        outcome: "reviewed",
+        alertAction: (alert as any).action,
+        kind: ((alert as any).metadata ?? {}).kind ?? null,
+        reason: ((alert as any).metadata ?? {}).reason ?? null,
+        note: data.note || null,
+      } as never,
+    });
+    if (insertError) fail(ErrorCode.INTERNAL, insertError);
+    return { ok: true, alreadyAcknowledged: false };
+  });
