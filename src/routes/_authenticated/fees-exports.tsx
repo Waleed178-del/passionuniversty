@@ -6,7 +6,7 @@ import { ArrowLeft } from "lucide-react";
 
 import { PageHeader } from "@/components/common/PageHeader";
 import { EmptyState } from "@/components/common/EmptyState";
-import { ListSkeleton } from "@/components/common/ListSkeleton";
+import { ListSkeleton } from "@/components/common/DataState";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -201,7 +201,7 @@ function FeesExportHistoryPage() {
       </Card>
 
       <Pagination
-        {...paginationMeta(page, limit, data?.total ?? 0)}
+        meta={paginationMeta(page, limit, data?.total ?? 0)}
         isFetching={isFetching}
         onPageChange={setPage}
         onLimitChange={setLimit}
