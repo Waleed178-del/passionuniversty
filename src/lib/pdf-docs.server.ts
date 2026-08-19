@@ -118,7 +118,7 @@ async function newDoc(title: string) {
         color: rgb(1, 1, 1),
       });
       y = 770;
-      api.text(kicker.toUpperCase(), { size: 8, color: MUTED, advance: 14 });
+      api.text(kicker.toUpperCase(), { size: 8, color: MUTED, advance: 22 });
       api.text(heading, { size: 20, bold: true, advance: subtitle ? 18 : 26 });
       if (subtitle) api.text(subtitle, { size: 10, color: MUTED, advance: 26 });
     },
