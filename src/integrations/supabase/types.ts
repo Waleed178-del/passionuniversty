@@ -1602,6 +1602,93 @@ export type Database = {
         }
         Relationships: []
       }
+      fee_export_log: {
+        Row: {
+          action: string
+          actor_id: string
+          created_at: string
+          detail: string | null
+          document_count: number
+          document_ids: string[]
+          document_numbers: string[]
+          failed_count: number
+          filters: Json
+          id: string
+          recipient: string | null
+          scope: string
+          status: string
+          succeeded_count: number
+        }
+        Insert: {
+          action: string
+          actor_id: string
+          created_at?: string
+          detail?: string | null
+          document_count?: number
+          document_ids?: string[]
+          document_numbers?: string[]
+          failed_count?: number
+          filters?: Json
+          id?: string
+          recipient?: string | null
+          scope: string
+          status?: string
+          succeeded_count?: number
+        }
+        Update: {
+          action?: string
+          actor_id?: string
+          created_at?: string
+          detail?: string | null
+          document_count?: number
+          document_ids?: string[]
+          document_numbers?: string[]
+          failed_count?: number
+          filters?: Json
+          id?: string
+          recipient?: string | null
+          scope?: string
+          status?: string
+          succeeded_count?: number
+        }
+        Relationships: []
+      }
+      fee_filter_presets: {
+        Row: {
+          created_at: string
+          document_type: string
+          id: string
+          issued_from: string | null
+          issued_to: string | null
+          name: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          document_type?: string
+          id?: string
+          issued_from?: string | null
+          issued_to?: string | null
+          name: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          document_type?: string
+          id?: string
+          issued_from?: string | null
+          issued_to?: string | null
+          name?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       fee_items: {
         Row: {
           category: Database["public"]["Enums"]["fee_category"]
