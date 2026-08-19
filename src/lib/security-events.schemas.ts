@@ -7,6 +7,8 @@ export const mediaDeniedSchema = z.object({
   bucket: z.string().min(1).max(64),
   path: z.string().min(1).max(512),
   reason: z.string().min(1).max(64),
+  /** Related row identifiers (media asset, course, …) for investigation. */
+  rowIds: z.array(z.string().min(1).max(64)).max(20).optional(),
 });
 
 export const realtimeDeniedSchema = z.object({
@@ -14,6 +16,8 @@ export const realtimeDeniedSchema = z.object({
   channel: z.string().min(1).max(128),
   table: z.string().min(1).max(64),
   reason: z.string().min(1).max(64),
+  /** Primary keys of the rows that were refused or dropped. */
+  rowIds: z.array(z.string().min(1).max(64)).max(20).optional(),
 });
 
 export const securityEventSchema = z.discriminatedUnion("kind", [

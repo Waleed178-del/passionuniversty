@@ -2326,7 +2326,30 @@
     "categories": {
       "media": "Media storage",
       "realtime": "Realtime",
-      "alert": "Threshold alert"
+      "alert": "Threshold alert",
+      "review": "Reviews"
+    },
+    "entity": "Entity",
+    "systemActor": "System",
+    "review": "Review",
+    "reviewed": "Reviewed",
+    "acknowledge": "Mark reviewed",
+    "notePlaceholder": "Optional note for the audit trail",
+    "reviewSaved": "Alert marked as reviewed.",
+    "alreadyReviewed": "This alert was already reviewed.",
+    "reviewFailed": "Could not save the review.",
+    "reviewedBy": "Reviewed by {{name}} on {{when}}.",
+    "meta": {
+      "ip": "IP address",
+      "userAgent": "User agent",
+      "requestId": "Request id",
+      "referer": "Referer",
+      "channel": "Channel",
+      "table": "Table",
+      "bucket": "Bucket",
+      "path": "Path",
+      "operation": "Operation",
+      "rowIds": "Related rows"
     }
   }
 }

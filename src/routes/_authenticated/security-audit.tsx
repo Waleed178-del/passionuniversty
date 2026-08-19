@@ -37,7 +37,19 @@ import {
 import { Pagination } from "@/components/common/Pagination";
 import { paginationMeta, usePagination } from "@/hooks/usePagination";
 import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import { Separator } from "@/components/ui/separator";
+import { Textarea } from "@/components/ui/textarea";
+import { toast } from "sonner";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import {
   SECURITY_CATEGORIES,
+  acknowledgeSecurityAlert,
   listSecurityAudit,
   securityAuditSummary,
 } from "@/lib/security-audit.functions";
@@ -84,8 +96,134 @@ function MetaSummary({ metadata }: { metadata: Record<string, unknown> }) {
   );
 }
 
+/** Ordered request-metadata fields shown first in the details drawer. */
+const META_FIELDS: Array<{ key: string; labelKey: string }> = [
+  { key: "ip", labelKey: "securityAudit.meta.ip" },
+  { key: "userAgent", labelKey: "securityAudit.meta.userAgent" },
+  { key: "requestId", labelKey: "securityAudit.meta.requestId" },
+  { key: "referer", labelKey: "securityAudit.meta.referer" },
+  { key: "channel", labelKey: "securityAudit.meta.channel" },
+  { key: "table", labelKey: "securityAudit.meta.table" },
+  { key: "bucket", labelKey: "securityAudit.meta.bucket" },
+  { key: "path", labelKey: "securityAudit.meta.path" },
+  { key: "operation", labelKey: "securityAudit.meta.operation" },
+  { key: "rowIds", labelKey: "securityAudit.meta.rowIds" },
+];
+
+function metaValue(value: unknown): string {
+  if (value === null || value === undefined || value === "") return "—";
+  if (Array.isArray(value)) return value.length === 0 ? "—" : value.join(", ");
+  if (typeof value === "object") return JSON.stringify(value);
+  return String(value);
+}
+
+function EventDetails({
+  row,
+  onClose,
+  onAcknowledge,
+  acknowledging,
+}: {
+  row: any | null;
+  onClose: () => void;
+  onAcknowledge: (alertId: string, note: string) => void;
+  acknowledging: boolean;
+}) {
+  const { t } = useTranslation();
+  const [note, setNote] = useState("");
+  const metadata: Record<string, unknown> = row?.metadata ?? {};
+  const known = new Set([...META_FIELDS.map((f) => f.key), "reason", "outcome"]);
+  const extra = Object.entries(metadata).filter(([k]) => !known.has(k));
+
+  return (
+    <Sheet
+      open={Boolean(row)}
+      onOpenChange={(open) => {
+        if (!open) {
+          setNote("");
+          onClose();
+        }
+      }}
+    >
+      <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
+        {row ? (
+          <>
+            <SheetHeader>
+              <SheetTitle className="break-words">{row.action}</SheetTitle>
+              <SheetDescription>
+                {new Date(row.created_at).toLocaleString()} · {row.actor_name ?? t("securityAudit.systemActor")}
+              </SheetDescription>
+            </SheetHeader>
+
+            <dl className="mt-4 space-y-3 text-sm">
+              <div className="grid grid-cols-[9rem_minmax(0,1fr)] gap-2">
+                <dt className="text-muted-foreground">{t("securityAudit.reason")}</dt>
+                <dd className="min-w-0 break-words font-medium">{row.reason ?? "—"}</dd>
+                <dt className="text-muted-foreground">{t("securityAudit.entity")}</dt>
+                <dd className="min-w-0 break-words">{row.entity ?? "—"}</dd>
+                {META_FIELDS.filter((f) => f.key in metadata).map((f) => (
+                  <div key={f.key} className="col-span-2 grid grid-cols-[9rem_minmax(0,1fr)] gap-2">
+                    <dt className="text-muted-foreground">{t(f.labelKey)}</dt>
+                    <dd className="min-w-0 break-words font-mono text-xs">
+                      {metaValue(metadata[f.key])}
+                    </dd>
+                  </div>
+                ))}
+                {extra.map(([k, v]) => (
+                  <div key={k} className="col-span-2 grid grid-cols-[9rem_minmax(0,1fr)] gap-2">
+                    <dt className="text-muted-foreground break-words">{k}</dt>
+                    <dd className="min-w-0 break-words font-mono text-xs">{metaValue(v)}</dd>
+                  </div>
+                ))}
+              </div>
+            </dl>
+
+            {row.acknowledgeable ? (
+              <>
+                <Separator className="my-4" />
+                <div className="space-y-3">
+                  <h3 className="text-sm font-semibold">{t("securityAudit.review")}</h3>
+                  {row.acknowledged_at ? (
+                    <div className="space-y-1 text-sm text-muted-foreground">
+                      <p>
+                        {t("securityAudit.reviewedBy", {
+                          name: row.acknowledged_by_name ?? row.acknowledged_by ?? "—",
+                          when: new Date(row.acknowledged_at).toLocaleString(),
+                        })}
+                      </p>
+                      {row.acknowledged_note ? (
+                        <p className="break-words italic">{row.acknowledged_note}</p>
+                      ) : null}
+                    </div>
+                  ) : (
+                    <>
+                      <Textarea
+                        value={note}
+                        maxLength={500}
+                        placeholder={t("securityAudit.notePlaceholder")}
+                        onChange={(e) => setNote(e.target.value)}
+                      />
+                      <Button
+                        disabled={acknowledging}
+                        onClick={() => onAcknowledge(row.id, note)}
+                      >
+                        {t("securityAudit.acknowledge")}
+                      </Button>
+                    </>
+                  )}
+                </div>
+              </>
+            ) : null}
+          </>
+        ) : null}
+      </SheetContent>
+    </Sheet>
+  );
+}
+
 function SecurityAuditPage() {
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const [selected, setSelected] = useState<any | null>(null);
   const { page, limit, setPage, setLimit, reset } = usePagination();
   const [user, setUser] = useState("");
   const [reason, setReason] = useState("");
@@ -114,6 +252,21 @@ function SecurityAuditPage() {
   const { data: summary } = useQuery({
     queryKey: ["security-audit-summary"],
     queryFn: () => securityAuditSummary({ data: { days: 14 } }) as Promise<any>,
+  });
+
+  const ack = useMutation({
+    mutationFn: (input: { alertId: string; note: string }) =>
+      acknowledgeSecurityAlert({ data: input }) as Promise<any>,
+    onSuccess: async (result) => {
+      toast.success(
+        result?.alreadyAcknowledged
+          ? t("securityAudit.alreadyReviewed")
+          : t("securityAudit.reviewSaved"),
+      );
+      setSelected(null);
+      await queryClient.invalidateQueries({ queryKey: ["security-audit"] });
+    },
+    onError: () => toast.error(t("securityAudit.reviewFailed")),
   });
 
   const rows: any[] = data?.rows ?? [];
@@ -290,11 +443,16 @@ function SecurityAuditPage() {
                     <TableHead>{t("securityAudit.category")}</TableHead>
                     <TableHead>{t("securityAudit.reason")}</TableHead>
                     <TableHead>{t("securityAudit.details")}</TableHead>
+                    <TableHead className="text-end">{t("securityAudit.review")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {rows.map((r) => (
-                    <TableRow key={r.id}>
+                    <TableRow
+                      key={r.id}
+                      className="cursor-pointer"
+                      onClick={() => setSelected(r)}
+                    >
                       <TableCell className="whitespace-nowrap text-sm">
                         {new Date(r.created_at).toLocaleString()}
                       </TableCell>
@@ -312,6 +470,26 @@ function SecurityAuditPage() {
                       <TableCell className="max-w-[28rem] min-w-0">
                         <MetaSummary metadata={r.metadata} />
                       </TableCell>
+                      <TableCell className="text-end whitespace-nowrap">
+                        {r.acknowledgeable ? (
+                          r.acknowledged_at ? (
+                            <Badge variant="outline">{t("securityAudit.reviewed")}</Badge>
+                          ) : (
+                            <Button
+                              size="sm"
+                              variant="secondary"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelected(r);
+                              }}
+                            >
+                              {t("securityAudit.acknowledge")}
+                            </Button>
+                          )
+                        ) : (
+                          <span className="text-muted-foreground">—</span>
+                        )}
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -320,6 +498,13 @@ function SecurityAuditPage() {
           )}
         </CardContent>
       </Card>
+
+      <EventDetails
+        row={selected}
+        onClose={() => setSelected(null)}
+        acknowledging={ack.isPending}
+        onAcknowledge={(alertId, note) => ack.mutate({ alertId, note })}
+      />
 
       <Pagination
         meta={paginationMeta(page, limit, total)}
