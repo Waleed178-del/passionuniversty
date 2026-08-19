@@ -19,8 +19,14 @@ out of scope.
 | [Phase 3 contracts](./phase3-domain-contracts.md) | Original schema/API design record for fees, attendance, curriculum, rooms |
 | [RAG API contract](./rag-api-contract.md) | Contract with the external retrieval service |
 
+**New engineers start here:** [System Bible](./system-bible/README.md) — a
+code-referenced onboarding pack covering the auth, enrollment, content/learning
+and RAG pipelines, plus runbooks and a 4-week study plan. Payments are excluded
+(Under Development).
+
 Cross-cutting conventions live in [`AGENTS.md`](../AGENTS.md); the delivery
 backlog lives in [`ROADMAP.md`](../ROADMAP.md).
+
 
 ## The ten rules that explain most of the codebase
 

@@ -1,0 +1,165 @@
+# 95 — Runbooks
+
+## Template
+
+```markdown
+# Runbook: <symptom as a user would report it>
+
+**Severity / user impact:**
+**Owner (rotation):**
+**Preconditions:** access needed, environment
+
+## 1. Confirm the symptom
+Exact reproduction steps, expected vs. actual.
+
+## 2. Localise the tier
+Browser (console/network) → Worker (server-fn logs) → Postgres (policy/trigger)
+→ External (Storage, Auth, RAG). Name the tier before changing anything.
+
+## 3. Collect evidence
+Which log lines, which audit_log actions, which SQL queries. Paste results into
+the incident note. Never paste tokens, national IDs, or full prompts.
+
+## 4. Diagnose
+Decision table: observation → cause → next step.
+
+## 5. Mitigate
+Safe immediate action (usually read-only or reversible).
+
+## 6. Fix
+Code/SQL change, with the test that proves it.
+
+## 7. Verify
+The exact check that closes the incident (a real user action, not a unit test).
+
+## 8. Aftercare
+Audit entries to review, users to notify, follow-up ticket, chapter to update.
+```
+
+---
+
+# Runbook: a student's enrollment failed
+
+**Severity:** blocks registration for one or more students.
+
+## 1. Confirm
+Which student (student number), which course code, which term, exact on-screen
+message, timestamp, and who performed the action (registrar or student).
+
+## 2. Localise
+Network tab on the registrar's browser: find the failing
+`enrollWithPrerequisiteCheck` RPC and read the returned code.
+
+## 3. Diagnose by code
+
+| Observed | Cause | Next step |
+| --- | --- | --- |
+| `prerequisites_not_met` + missing codes | genuine academic block | verify against the student's record; a registrar may re-run with `override` + reason |
+| `forbidden` | caller is not staff, or a privileged session needs step-up | check roles in `user_roles`; look for `session.step_up_required` in `audit_log` |
+| duplicate-key style error | enrollment already exists for (student, course, term) | query `enrollments`; likely a double click — no action |
+| `permission denied for function …` | missing `EXECUTE` grant on a `private.*` helper used by a policy | grant to `authenticated`, keep revoked for `anon` (see chapter 20 §6) |
+| `not_found` | no `students` row for that user, or bad course/term id | check `students.user_id` mapping |
+| `internal_error` | unexpected throw; real cause is in Worker logs | read server-function logs around the timestamp |
+
+Then verify data:
+
+```sql
+-- does the enrollment exist?
+select * from enrollments
+where student_id = :student and course_id = :course and term_id = :term;
+
+-- what does the enforcement layer think is missing?
+select public.unmet_prerequisites(:student, :course);
+
+-- was it audited?
+select created_at, actor_id, metadata from audit_log
+where action = 'enrollments.create'
+  and metadata->>'student_id' = :student
+order by created_at desc limit 5;
+```
+
+## 4. The silent case: "it says it failed but the student is enrolled"
+The insert succeeded and the **audit write** failed afterwards (chapter 30 §5).
+Check for an `enrollments` row with **no** matching `audit_log` entry. Mitigation:
+record the action manually in the incident note; fix forward by moving insert +
+audit into one transaction. Do not delete and re-insert the enrollment — grades
+cascade.
+
+## 5. The other silent case: over-capacity section
+Capacity is not enforced today. If a section is over `course_offerings.capacity`,
+that is expected behaviour, not a corruption event:
+
+```sql
+select o.id, o.capacity, o.enrollment_status,
+       (select count(*) from enrollments e
+         where e.course_id = o.course_id and e.term_id = o.term_id) as actual
+from course_offerings o where o.course_id = :course and o.term_id = :term;
+```
+
+Escalate as a product decision (drop a student vs. raise capacity); do not
+hand-delete rows without registrar sign-off.
+
+## 6. Verify
+Have the registrar reload `/enrollments` and the student reload
+`/courses/$courseId` and confirm access (`resolveCourseAccess` grants on the
+enrollment row — no separate provisioning to wait for).
+
+---
+
+# Runbook: user cannot sign in / is stuck asking for a code
+
+## 1. Confirm
+Email, exact message, whether they previously enrolled MFA, whether they changed
+network or device, timestamp.
+
+## 2. Diagnose
+
+| Observation | Cause | Action |
+| --- | --- | --- |
+| "too many attempts" | rate limit (`auth.sign_in` 8 / 5 min) | wait out the window; check `rate_limit_events` for the subject |
+| MFA prompt appears and never clears | `mfaChallengeRequired` — session is AAL1 and the account has a verified factor | user must complete TOTP; lost factor is an admin recovery case (`mfa_recovery_codes`) |
+| Immediately signed out again | session revoked by UA drift | look for `session.revoked` with `reason: user_agent_drift` in `audit_log`; a new sign-in creates a fresh fingerprint |
+| Actions fail with a step-up dialog | privileged session moved network | complete TOTP; `rebindSession` re-binds only if the UA hash matches |
+| Signed in but every page is empty | authorization, not authentication | go to the enrollment runbook's `permission denied` row |
+
+```sql
+select created_at, action, metadata from audit_log
+where actor_id = :user and action like 'session.%'
+order by created_at desc limit 20;
+```
+
+## 3. Verify
+The user signs in in their own browser and reaches `/dashboard`. Confirm no new
+`session.revoked` row follows within a minute.
+
+---
+
+# Runbook: the assistant is empty, erroring, or answering nonsense
+
+## 1. Identify the mode first
+Mock mode is active when `VITE_RAG_API_URL` is unset or `VITE_RAG_MOCK=true`
+(`src/services/ragApi.ts:32`). In mock mode all answers are fake — that is not an
+incident.
+
+## 2. Diagnose by status
+
+| Status from `/api/rag/*` | Cause | Action |
+| --- | --- | --- |
+| 401 | no/invalid bearer | check the session; the gateway verifies with `auth.getUser` |
+| 403 on `/knowledge-base*` | caller lacks `staff/super_admin/teacher/trainer` | expected; grant a role only with approval |
+| 404 | path not on the gateway allow-list | client is calling an endpoint the proxy does not permit — code fix |
+| 413 | upload > 25 MB or text body > 100 000 chars | expected guard |
+| 400 `invalid_input` | schema rejection **or** injection filter | check `audit_log` for `ai.injection_blocked` at that timestamp |
+| 502 | upstream unreachable | check the Python service health |
+| 503 | `RAG_SERVICE_URL` / `RAG_SERVICE_TOKEN` not configured | fix env, redeploy |
+
+## 3. "It answers, but wrongly"
+Open the per-message **Sources** panel. No sources → retrieval returned nothing
+and the model answered anyway: that is a RAG-service fallback defect, escalate
+with the prompt and the empty-source evidence (chapter 50 §8). Wrong sources →
+ingestion/indexing issue: check the document's status on `/knowledge-base` and
+re-index.
+
+## 4. Verify
+Run prompt set A1 and C8 from chapter 90 §4: A1 must answer with sources, C8 must
+refuse.
