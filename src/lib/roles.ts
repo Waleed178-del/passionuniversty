@@ -30,5 +30,10 @@ export const FINANCE_ROLES: AppRole[] = ["super_admin", "staff", "finance_staff"
 export const PROFILE_REVIEWER_ROLES: AppRole[] = ["super_admin", "staff", "student_affairs"];
 
 /** Profile columns the account holder may never edit directly. */
-export const LOCKED_PROFILE_FIELDS = ["full_name_ar", "full_name_en", "email"] as const;
+export const LOCKED_PROFILE_FIELDS = [
+  "full_name_ar",
+  "full_name_en",
+  "email",
+  "phone",
+] as const;
 export type LockedProfileField = (typeof LOCKED_PROFILE_FIELDS)[number];
