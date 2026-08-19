@@ -3205,7 +3205,7 @@ export type Database = {
           {
             foreignKeyName: "receipts_payment_record_id_fkey"
             columns: ["payment_record_id"]
-            isOneToOne: false
+            isOneToOne: true
             referencedRelation: "payment_records"
             referencedColumns: ["id"]
           },
@@ -4195,6 +4195,7 @@ export type Database = {
       is_registry_officer: { Args: { _uid: string }; Returns: boolean }
       is_support_agent: { Args: { _uid: string }; Returns: boolean }
       next_invoice_number: { Args: never; Returns: string }
+      next_receipt_number: { Args: never; Returns: string }
       settle_payment_attempt: {
         Args: {
           _failure_reason?: string

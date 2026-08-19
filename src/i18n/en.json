@@ -1581,7 +1581,8 @@
       "not_found": "Invoice not found",
       "invoice_not_payable": "This invoice cannot accept payments",
       "exceeds_outstanding": "Amount exceeds the outstanding balance"
-    }
+    },
+    "receiptNumber": "Receipt {{number}}"
   },
   "attend": {
     "title": "Attendance",
