@@ -33,10 +33,12 @@ import { Pagination } from "@/components/common/Pagination";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 import { PdfDownloadButton } from "@/components/common/PdfDownloadButton";
 import { PdfPreviewButton } from "@/components/common/PdfPreviewDialog";
-import { EmailDocumentButton } from "@/components/fees/FeeDocumentActions";
+import {
+  BulkPdfDownloadButton,
+  EmailDocumentButton,
+} from "@/components/fees/FeeDocumentActions";
 import { downloadCsv, feesCsv, type FeesCsvRow } from "@/lib/fees-csv";
 import { Checkbox } from "@/components/ui/checkbox";
-import { downloadBase64 } from "@/lib/download";
 import { PayInvoiceDialog, PaymentAttempts } from "@/components/fees/OnlinePayment";
 import { onlinePaymentsEnabled } from "@/lib/feature-flags";
 import { reconcilePayments } from "@/lib/payments.functions";
@@ -446,6 +448,11 @@ function InvoiceDetailDialog({ invoiceId, onClose }: { invoiceId: string; onClos
               <PdfDownloadButton
                 fetchPdf={() => invoicePdfDocument({ data: { invoiceId: invoice.id } })}
               />
+              <PdfPreviewButton
+                title={`${t("fees.invoice")} ${invoice.invoice_number}`}
+                fetchPdf={() => invoicePdfDocument({ data: { invoiceId: invoice.id } })}
+              />
+              <EmailDocumentButton kind="invoice" id={invoice.id} label={t("fees.emailInvoice")} />
               <Badge variant={invoiceStatusVariant(invoice.status)}>
                 {t(`fees.statuses.${invoice.status}`)}
               </Badge>
