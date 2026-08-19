@@ -25,14 +25,9 @@ type Ctx = { supabase: SupabaseClient<Database>; userId: string };
 const APPLICATION_ROW =
   "id,user_id,full_name,phone,email,national_id,competencies,status,reference_code,directory_handle,review_note,decided_at,created_at,updated_at";
 
-const REVIEWER_ROLES = [
-  "super_admin",
-  "staff",
-  "student_affairs",
-  "registrar",
-  "department_head",
-  "dean",
-];
+// Kept in sync with private.is_intake_reviewer(): applicant PII (national id,
+// phone, email) is limited to the minimum staff set that must review intake.
+const REVIEWER_ROLES = ["super_admin", "student_affairs", "registrar"];
 
 async function rolesOf(ctx: Ctx): Promise<string[]> {
   const { data } = await ctx.supabase.from("user_roles").select("role").eq("user_id", ctx.userId);

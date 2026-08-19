@@ -4279,6 +4279,7 @@ export type Database = {
         }
       }
       grade_points_for_letter: { Args: { _letter: string }; Returns: number }
+      is_intake_reviewer: { Args: { _uid: string }; Returns: boolean }
       is_registry_officer: { Args: { _uid: string }; Returns: boolean }
       is_support_agent: { Args: { _uid: string }; Returns: boolean }
       next_invoice_number: { Args: never; Returns: string }
