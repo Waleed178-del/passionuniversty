@@ -262,9 +262,13 @@ function InvoiceDetailDialog({ invoiceId, onClose }: { invoiceId: string; onClos
       if (error) throw error;
       const { data: payments } = await supabase
         .from("payment_records")
-        .select("id, amount, currency, payment_method, payment_date, status")
+        // receipts are generated automatically when a payment is confirmed
+        .select(
+          "id, amount, currency, payment_method, payment_date, status, receipts(receipt_number, balance_after)",
+        )
         .eq("invoice_id", invoiceId)
         .order("payment_date", { ascending: false });
+
       return { invoice: data, payments: payments ?? [] };
     },
   });
