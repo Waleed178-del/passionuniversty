@@ -1582,7 +1582,9 @@
       "invoice_not_payable": "This invoice cannot accept payments",
       "exceeds_outstanding": "Amount exceeds the outstanding balance"
     },
-    "receiptNumber": "Receipt {{number}}"
+    "receiptNumber": "Receipt {{number}}",
+    "downloadInvoice": "Invoice PDF",
+    "downloadReceipt": "Receipt PDF"
   },
   "attend": {
     "title": "Attendance",

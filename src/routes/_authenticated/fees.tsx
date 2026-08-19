@@ -264,7 +264,7 @@ function InvoiceDetailDialog({ invoiceId, onClose }: { invoiceId: string; onClos
         .from("payment_records")
         // receipts are generated automatically when a payment is confirmed
         .select(
-          "id, amount, currency, payment_method, payment_date, status, receipts(receipt_number, balance_after)",
+          "id, amount, currency, payment_method, payment_date, status, receipts(id, receipt_number, balance_after)",
         )
         .eq("invoice_id", invoiceId)
         .order("payment_date", { ascending: false });
@@ -402,8 +402,6 @@ function InvoiceDetailDialog({ invoiceId, onClose }: { invoiceId: string; onClos
                     </li>
                   ))}
                 </ul>
-
-
               )}
             </div>
           </div>
@@ -920,7 +918,6 @@ export function MyFeesView({ studentId: forced }: { studentId?: string } = {}) {
                           />
                         </div>
                       </TableCell>
-
                     </TableRow>
                   );
                 })}
@@ -972,11 +969,12 @@ export function MyFeesView({ studentId: forced }: { studentId?: string } = {}) {
                     {p.receipts?.[0]?.id ? (
                       <PdfDownloadButton
                         label={t("fees.downloadReceipt")}
-                        fetchPdf={() => receiptPdfDocument({ data: { receiptId: p.receipts[0].id } })}
+                        fetchPdf={() =>
+                          receiptPdfDocument({ data: { receiptId: p.receipts[0].id } })
+                        }
                       />
                     ) : null}
                   </span>
-
                 </li>
               ))}
             </ul>

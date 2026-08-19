@@ -483,7 +483,6 @@ export async function receiptPdf(
   return { filename: `receipt-${receipt.receipt_number}.pdf`, base64: await doc.bytes() };
 }
 
-
 /* ---------------------------------- roster -------------------------------- */
 
 export async function rosterPdf(

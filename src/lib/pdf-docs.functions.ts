@@ -89,7 +89,6 @@ export const receiptPdfDocument = createServerFn({ method: "POST" })
 
 const RosterInput = z.object({ sessionId: z.string().uuid() });
 
-
 /** Class roster PDF for the session's instructor or academic staff. */
 export const rosterPdfDocument = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

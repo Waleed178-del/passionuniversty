@@ -211,7 +211,7 @@ export async function studentFees(ctx: Ctx, studentId: string) {
     .from("payment_records")
     // receipts are issued automatically by the database when a payment is confirmed
     .select(
-      "id, invoice_id, amount, currency, payment_method, payment_date, status, receipts(receipt_number, balance_after, generated_at)",
+      "id, invoice_id, amount, currency, payment_method, payment_date, status, receipts(id, receipt_number, balance_after, generated_at)",
     )
     .eq("student_id", studentId)
     .order("payment_date", { ascending: false });
