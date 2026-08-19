@@ -29,7 +29,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Pagination } from "@/components/common/Pagination";
-import { usePagination } from "@/hooks/usePagination";
+import { paginationMeta, usePagination } from "@/hooks/usePagination";
 import { AUDIT_ACTIONS, AUDIT_OUTCOMES, listAdmissionsAudit } from "@/lib/admissions-audit.functions";
 
 export const Route = createFileRoute("/_authenticated/admissions-audit")({
@@ -283,9 +283,7 @@ function AdmissionsAuditPage() {
       </Card>
 
       <Pagination
-        page={page}
-        limit={limit}
-        total={total}
+        meta={paginationMeta(page, limit, total)}
         onPageChange={setPage}
         onLimitChange={setLimit}
       />
