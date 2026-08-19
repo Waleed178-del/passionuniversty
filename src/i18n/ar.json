@@ -1581,7 +1581,8 @@
       "not_found": "الفاتورة غير موجودة",
       "invoice_not_payable": "لا يمكن تسجيل دفعات على هذه الفاتورة",
       "exceeds_outstanding": "المبلغ يتجاوز الرصيد المتبقي"
-    }
+    },
+    "receiptNumber": "إيصال {{number}}"
   },
   "attend": {
     "title": "الحضور والغياب",
