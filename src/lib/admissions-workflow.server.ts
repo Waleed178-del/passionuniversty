@@ -188,17 +188,28 @@ export async function deleteSlot(ctx: Ctx, slotId: string) {
 
 /** Applicant books an open slot; the interview row and notifications follow. */
 export async function bookSlot(ctx: Ctx, slotId: string) {
+  await throttle(ctx, "slotBooking", "interviews.book", slotId);
   const { supabaseAdmin: admin } = await import("@/integrations/supabase/client.server");
   const studentId = await myStudentId(admin, ctx.userId);
-  if (!studentId) fail(ErrorCode.FORBIDDEN, "no application on file");
+  await auditAttempt(ctx.userId, "interviews.book", slotId, "attempt", { studentId });
 
   const { data: slot } = await admin
     .from("interview_slots")
     .select("*")
     .eq("id", slotId)
     .maybeSingle();
-  if (!slot) fail(ErrorCode.NOT_FOUND, slotId);
-  if (!slot.is_available || slot.booked_by_student_id) fail(ErrorCode.INVALID_INPUT, "slot taken");
+
+  const { slotClaimDecision } = await import("@/lib/self-service-guards");
+  const decision = slotClaimDecision(slot, studentId);
+  if (!decision.ok) {
+    await auditAttempt(ctx.userId, "interviews.book", slotId, "denied", {
+      reason: decision.reason,
+      studentId,
+    });
+    if (decision.reason === "no_application") fail(ErrorCode.FORBIDDEN, "no application on file");
+    if (decision.reason === "not_found") fail(ErrorCode.NOT_FOUND, slotId);
+    fail(ErrorCode.INVALID_INPUT, "slot taken");
+  }
 
   // Conditional update: the first booker wins even under concurrent clicks.
   const { data: claimed, error: claimErr } = await admin
@@ -209,7 +220,10 @@ export async function bookSlot(ctx: Ctx, slotId: string) {
     .select("id")
     .maybeSingle();
   if (claimErr) fail(ErrorCode.INTERNAL, claimErr);
-  if (!claimed) fail(ErrorCode.INVALID_INPUT, "slot taken");
+  if (!claimed) {
+    await auditAttempt(ctx.userId, "interviews.book", slotId, "denied", { reason: "lost_race" });
+    fail(ErrorCode.INVALID_INPUT, "slot taken");
+  }
 
   const { data: admission } = await admin
     .from("admissions")
