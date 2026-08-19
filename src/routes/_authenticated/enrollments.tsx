@@ -209,6 +209,32 @@ function StaffView() {
 
   const roster = rosterQuery.data?.rows ?? [];
 
+  // Seats are capped in the database; showing the count keeps officers from
+  // discovering a full section only when the insert is refused.
+  const seatsQuery = useQuery({
+    queryKey: ["offering-seats", courseId, termId],
+    enabled: !!courseId && !!termId,
+    queryFn: async () => {
+      const [offerings, taken] = await Promise.all([
+        supabase
+          .from("course_offerings")
+          .select("capacity")
+          .eq("course_id", courseId)
+          .eq("term_id", termId),
+        supabase
+          .from("enrollments")
+          .select("id", { count: "exact", head: true })
+          .eq("course_id", courseId)
+          .eq("term_id", termId),
+      ]);
+      if (offerings.error) throw offerings.error;
+      if (taken.error) throw taken.error;
+      const capacity = (offerings.data ?? []).reduce((sum, o) => sum + (o.capacity ?? 0), 0);
+      return { capacity, taken: taken.count ?? 0 };
+    },
+  });
+
+
   const setGrade = useMutation({
     mutationFn: async ({ id, grade }: { id: string; grade: number | null }) => {
       const letter = grade == null ? null : letterForGrade(grade);
