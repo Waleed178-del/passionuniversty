@@ -2326,7 +2326,30 @@
     "categories": {
       "media": "تخزين الوسائط",
       "realtime": "الزمن الحقيقي",
-      "alert": "تنبيه تجاوز الحد"
+      "alert": "تنبيه تجاوز الحد",
+      "review": "المراجعات"
+    },
+    "entity": "الكيان",
+    "systemActor": "النظام",
+    "review": "المراجعة",
+    "reviewed": "تمت المراجعة",
+    "acknowledge": "تحديد كمراجَع",
+    "notePlaceholder": "ملاحظة اختيارية لسجل التدقيق",
+    "reviewSaved": "تم تحديد التنبيه كمراجَع.",
+    "alreadyReviewed": "تمت مراجعة هذا التنبيه مسبقًا.",
+    "reviewFailed": "تعذّر حفظ المراجعة.",
+    "reviewedBy": "راجعه {{name}} في {{when}}.",
+    "meta": {
+      "ip": "عنوان IP",
+      "userAgent": "وكيل المستخدم",
+      "requestId": "معرّف الطلب",
+      "referer": "المصدر المُحيل",
+      "channel": "القناة",
+      "table": "الجدول",
+      "bucket": "الحاوية",
+      "path": "المسار",
+      "operation": "العملية",
+      "rowIds": "السجلات المرتبطة"
     }
   }
 }
