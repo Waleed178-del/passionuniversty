@@ -9,6 +9,15 @@
  */
 import { ErrorCode, fail } from "@/lib/server-errors";
 import { requireValue } from "@/lib/self-service-guards";
+import {
+  CompleteInterviewSchema,
+  CreateSlotsSchema,
+  DecideSchema,
+  InterviewIdSchema,
+  OfferResponseSchema,
+  SlotIdSchema,
+  parseWorkflowInput,
+} from "@/lib/admissions-workflow.schemas";
 
 type Ctx = { supabase: any; userId: string };
 
@@ -188,7 +197,8 @@ export async function deleteSlot(ctx: Ctx, slotId: string) {
 }
 
 /** Applicant books an open slot; the interview row and notifications follow. */
-export async function bookSlot(ctx: Ctx, slotId: string) {
+export async function bookSlot(ctx: Ctx, rawSlotId: string) {
+  const slotId = parseWorkflowInput("bookSlot", SlotIdSchema, rawSlotId);
   await throttle(ctx, "slotBooking", "interviews.book", slotId);
   const { supabaseAdmin: admin } = await import("@/integrations/supabase/client.server");
   const studentId = await myStudentId(admin, ctx.userId);
@@ -280,8 +290,9 @@ export async function bookSlot(ctx: Ctx, slotId: string) {
 
 export async function completeInterview(
   ctx: Ctx,
-  input: { interviewId: string; notes?: string | null; result: "pass" | "fail" | "inconclusive" },
+  rawInput: { interviewId: string; notes?: string | null; result: "pass" | "fail" | "inconclusive" },
 ) {
+  const input = parseWorkflowInput("completeInterview", CompleteInterviewSchema, rawInput);
   const { supabaseAdmin: admin } = await import("@/integrations/supabase/client.server");
   const { data: interview } = await admin
     .from("interviews")
@@ -306,7 +317,8 @@ export async function completeInterview(
   return { interview: updated };
 }
 
-export async function cancelInterview(ctx: Ctx, interviewId: string) {
+export async function cancelInterview(ctx: Ctx, rawInterviewId: string) {
+  const interviewId = parseWorkflowInput("cancelInterview", InterviewIdSchema, rawInterviewId);
   await throttle(ctx, "interviewCancel", "interviews.cancel", interviewId);
   const { supabaseAdmin: admin } = await import("@/integrations/supabase/client.server");
   const { data: interview } = await admin
@@ -349,13 +361,14 @@ const STATUS_FOR_DECISION = {
 /** Staff decision. Writes the admission, the student status, and notifies the applicant. */
 export async function decide(
   ctx: Ctx,
-  input: {
+  rawInput: {
     admissionId: string;
     decision: Decision;
     conditions?: string | null;
     reason?: string | null;
   },
 ) {
+  const input = parseWorkflowInput("decide", DecideSchema, rawInput);
   await throttle(ctx, "admissionDecision", "admissions.decide", input.admissionId);
   await auditAttempt(ctx.userId, "admissions.decide", input.admissionId, "attempt", {
     decision: input.decision,
@@ -439,8 +452,9 @@ export async function decide(
 /** Applicant accepts or declines a conditional offer; staff are notified. */
 export async function respondToOffer(
   ctx: Ctx,
-  input: { admissionId: string; response: OfferResponse },
+  rawInput: { admissionId: string; response: OfferResponse },
 ) {
+  const input = parseWorkflowInput("respondToOffer", OfferResponseSchema, rawInput);
   await throttle(ctx, "offerResponse", "admissions.offer_response", input.admissionId);
   const { supabaseAdmin: admin } = await import("@/integrations/supabase/client.server");
   const studentId = await myStudentId(admin, ctx.userId);
