@@ -46,6 +46,7 @@ import { Route as AuthenticatedDocumentsRouteImport } from './routes/_authentica
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedCurriculumRouteImport } from './routes/_authenticated/curriculum'
 import { Route as AuthenticatedCoursesRouteImport } from './routes/_authenticated/courses'
+import { Route as AuthenticatedCourseSelectionRouteImport } from './routes/_authenticated/course-selection'
 import { Route as AuthenticatedCmsRouteImport } from './routes/_authenticated/cms'
 import { Route as AuthenticatedCalendarRouteImport } from './routes/_authenticated/calendar'
 import { Route as AuthenticatedAttendanceRouteImport } from './routes/_authenticated/attendance'
@@ -249,6 +250,12 @@ const AuthenticatedCoursesRoute = AuthenticatedCoursesRouteImport.update({
   path: '/courses',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedCourseSelectionRoute =
+  AuthenticatedCourseSelectionRouteImport.update({
+    id: '/course-selection',
+    path: '/course-selection',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedCmsRoute = AuthenticatedCmsRouteImport.update({
   id: '/cms',
   path: '/cms',
@@ -353,6 +360,7 @@ export interface FileRoutesByFullPath {
   '/attendance': typeof AuthenticatedAttendanceRoute
   '/calendar': typeof AuthenticatedCalendarRoute
   '/cms': typeof AuthenticatedCmsRoute
+  '/course-selection': typeof AuthenticatedCourseSelectionRoute
   '/courses': typeof AuthenticatedCoursesRouteWithChildren
   '/curriculum': typeof AuthenticatedCurriculumRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -406,6 +414,7 @@ export interface FileRoutesByTo {
   '/attendance': typeof AuthenticatedAttendanceRoute
   '/calendar': typeof AuthenticatedCalendarRoute
   '/cms': typeof AuthenticatedCmsRoute
+  '/course-selection': typeof AuthenticatedCourseSelectionRoute
   '/curriculum': typeof AuthenticatedCurriculumRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/documents': typeof AuthenticatedDocumentsRoute
@@ -459,6 +468,7 @@ export interface FileRoutesById {
   '/_authenticated/attendance': typeof AuthenticatedAttendanceRoute
   '/_authenticated/calendar': typeof AuthenticatedCalendarRoute
   '/_authenticated/cms': typeof AuthenticatedCmsRoute
+  '/_authenticated/course-selection': typeof AuthenticatedCourseSelectionRoute
   '/_authenticated/courses': typeof AuthenticatedCoursesRouteWithChildren
   '/_authenticated/curriculum': typeof AuthenticatedCurriculumRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
@@ -514,6 +524,7 @@ export interface FileRouteTypes {
     | '/attendance'
     | '/calendar'
     | '/cms'
+    | '/course-selection'
     | '/courses'
     | '/curriculum'
     | '/dashboard'
@@ -567,6 +578,7 @@ export interface FileRouteTypes {
     | '/attendance'
     | '/calendar'
     | '/cms'
+    | '/course-selection'
     | '/curriculum'
     | '/dashboard'
     | '/documents'
@@ -619,6 +631,7 @@ export interface FileRouteTypes {
     | '/_authenticated/attendance'
     | '/_authenticated/calendar'
     | '/_authenticated/cms'
+    | '/_authenticated/course-selection'
     | '/_authenticated/courses'
     | '/_authenticated/curriculum'
     | '/_authenticated/dashboard'
@@ -932,6 +945,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCoursesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/course-selection': {
+      id: '/_authenticated/course-selection'
+      path: '/course-selection'
+      fullPath: '/course-selection'
+      preLoaderRoute: typeof AuthenticatedCourseSelectionRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/cms': {
       id: '/_authenticated/cms'
       path: '/cms'
@@ -1076,6 +1096,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAttendanceRoute: typeof AuthenticatedAttendanceRoute
   AuthenticatedCalendarRoute: typeof AuthenticatedCalendarRoute
   AuthenticatedCmsRoute: typeof AuthenticatedCmsRoute
+  AuthenticatedCourseSelectionRoute: typeof AuthenticatedCourseSelectionRoute
   AuthenticatedCoursesRoute: typeof AuthenticatedCoursesRouteWithChildren
   AuthenticatedCurriculumRoute: typeof AuthenticatedCurriculumRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
@@ -1113,6 +1134,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAttendanceRoute: AuthenticatedAttendanceRoute,
   AuthenticatedCalendarRoute: AuthenticatedCalendarRoute,
   AuthenticatedCmsRoute: AuthenticatedCmsRoute,
+  AuthenticatedCourseSelectionRoute: AuthenticatedCourseSelectionRoute,
   AuthenticatedCoursesRoute: AuthenticatedCoursesRouteWithChildren,
   AuthenticatedCurriculumRoute: AuthenticatedCurriculumRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,

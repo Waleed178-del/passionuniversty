@@ -37,7 +37,7 @@ export async function isProfileReviewer(ctx: Ctx): Promise<boolean> {
 export async function createRequest(ctx: Ctx, input: CreateChangeRequestValue) {
   const { data: profile, error: profileError } = await ctx.supabase
     .from("profiles")
-    .select("full_name_ar,full_name_en,email")
+    .select("full_name_ar,full_name_en,email,phone")
     .eq("id", ctx.userId)
     .maybeSingle();
   if (profileError) throw profileError;

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /** Fields the workflow may ever change (mirrors `public.profile_change_field`). */
-export const ProfileChangeField = z.enum(["full_name_ar", "full_name_en", "email"]);
+export const ProfileChangeField = z.enum(["full_name_ar", "full_name_en", "email", "phone"]);
 
 export const CreateChangeRequestInput = z.object({
   field: ProfileChangeField,
