@@ -106,3 +106,31 @@ export const rosterPdfDocument = createServerFn({ method: "POST" })
       fail(ErrorCode.INTERNAL, error);
     }
   });
+
+const EmailDocInput = z.object({
+  kind: z.enum(["invoice", "receipt"]),
+  id: z.string().uuid(),
+});
+
+/**
+ * Emails the invoice or receipt PDF to the student. Finance staff only: sending
+ * a document is an outbound action on the student's behalf, not a self-service read.
+ */
+export const emailFeeDocument = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => {
+    const parsed = EmailDocInput.safeParse(input);
+    if (!parsed.success) throw new Error(ErrorCode.INVALID_INPUT);
+    return parsed.data;
+  })
+  .handler(async ({ data, context }) => {
+    const ctx = context as unknown as Ctx;
+    const roles = await rolesOf(ctx);
+    if (!roles.some((r) => STAFF.includes(r))) throw new Error(ErrorCode.FORBIDDEN);
+    const mod = await import("@/lib/fee-docs.server");
+    try {
+      return await mod.emailFeeDocument(ctx, data);
+    } catch (error) {
+      fail(ErrorCode.INTERNAL, error);
+    }
+  });

@@ -69,11 +69,15 @@ async function resolveRecipient(admin: Admin, r: Recipient): Promise<Recipient |
   }
 }
 
+/** Base64-encoded file delivered alongside the email. */
+export type EmailAttachment = { filename: string; base64: string };
+
 async function send(
   subject: string,
   html: string,
   text: string,
   to: string,
+  attachments?: EmailAttachment[],
 ): Promise<{ ok: boolean; id?: string; error?: string }> {
   const key = process.env["RESEND_API_KEY"];
   const from = process.env["EMAIL_FROM"];
@@ -82,7 +86,16 @@ async function send(
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from, to: [to], subject, html, text }),
+      body: JSON.stringify({
+        from,
+        to: [to],
+        subject,
+        html,
+        text,
+        ...(attachments?.length
+          ? { attachments: attachments.map((a) => ({ filename: a.filename, content: a.base64 })) }
+          : {}),
+      }),
     });
     const body = (await res.json().catch(() => ({}))) as { id?: string; message?: string };
     if (!res.ok) return { ok: false, error: body.message ?? `http_${res.status}` };
@@ -103,6 +116,7 @@ export async function dispatchEmail(
     template: EmailTemplateKey;
     vars: EmailVars;
     link?: string;
+    attachments?: EmailAttachment[];
   },
 ): Promise<{ status: "sent" | "skipped" | "failed"; reason?: string }> {
   try {
@@ -113,7 +127,13 @@ export async function dispatchEmail(
     const link = absolute(args.link);
     const rendered = renderEmail(args.template, locale, args.vars, link);
 
-    const result = await send(rendered.subject, rendered.html, rendered.text, to.email);
+    const result = await send(
+      rendered.subject,
+      rendered.html,
+      rendered.text,
+      to.email,
+      args.attachments,
+    );
     const status = result.ok ? "sent" : result.error === "no_sender_domain" ? "skipped" : "failed";
 
     await admin.from("email_outbox").insert({

@@ -34,7 +34,8 @@
     "edit": "تعديل",
     "saved": "تم الحفظ",
     "previous": "السابق",
-    "noPermission": "لا تملك الصلاحية"
+    "noPermission": "لا تملك الصلاحية",
+    "selectAll": "تحديد الكل"
   },
   "nav": {
     "dashboard": "لوحة التحكم",
@@ -1095,7 +1096,8 @@
       "photo": "صورة",
       "other": "أخرى"
     },
-    "downloadPdf": "تحميل PDF"
+    "downloadPdf": "تحميل PDF",
+    "preview": "معاينة"
   },
   "enroll": {
     "title": "التسجيل في المقررات",
@@ -1584,7 +1586,22 @@
     },
     "receiptNumber": "إيصال {{number}}",
     "downloadInvoice": "فاتورة PDF",
-    "downloadReceipt": "إيصال PDF"
+    "downloadReceipt": "إيصال PDF",
+    "issuedFrom": "من تاريخ الإصدار",
+    "issuedTo": "إلى تاريخ الإصدار",
+    "clearFilters": "إزالة الفلاتر",
+    "selectedCount": "محدد: {{count}}",
+    "exportCsv": "تصدير CSV",
+    "bulkDownload": "تنزيل المحدد ({{count}})",
+    "bulkProgress": "جارٍ التنزيل {{done}}/{{total}}…",
+    "bulkDone": "تم تنزيل {{count}} مستند",
+    "bulkPartial": "فشل تنزيل {{failed}} مستند",
+    "emailInvoice": "إرسال الفاتورة بالبريد",
+    "emailReceipt": "إرسال الإيصال بالبريد",
+    "emailSent": "تم إرسال البريد",
+    "emailFailed": "تعذر إرسال البريد",
+    "emailSkipped": "البريد غير مُهيّأ، لم يتم إرسال المستند",
+    "emailDocument": "إرسال المستند"
   },
   "attend": {
     "title": "الحضور والغياب",

@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, Trash2 } from "lucide-react";
+import { Download, FileSpreadsheet, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -32,6 +32,13 @@ import { ListSkeleton } from "@/components/common/DataState";
 import { Pagination } from "@/components/common/Pagination";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 import { PdfDownloadButton } from "@/components/common/PdfDownloadButton";
+import { PdfPreviewButton } from "@/components/common/PdfPreviewDialog";
+import {
+  BulkPdfDownloadButton,
+  EmailDocumentButton,
+} from "@/components/fees/FeeDocumentActions";
+import { downloadCsv, feesCsv, type FeesCsvRow } from "@/lib/fees-csv";
+import { Checkbox } from "@/components/ui/checkbox";
 import { PayInvoiceDialog, PaymentAttempts } from "@/components/fees/OnlinePayment";
 import { onlinePaymentsEnabled } from "@/lib/feature-flags";
 import { reconcilePayments } from "@/lib/payments.functions";
@@ -88,6 +95,34 @@ export const Route = createFileRoute("/_authenticated/fees")({
 
 const STATUSES = ["draft", "issued", "sent", "partial", "paid", "overdue", "cancelled"] as const;
 
+/** Confirmed payments carry the receipts; drafts and failures contribute nothing. */
+function receiptsOf(invoice: any): any[] {
+  return (invoice.payment_records ?? [])
+    .filter((p: any) => p.status === "confirmed")
+    .flatMap((p: any) => p.receipts ?? []);
+}
+
+/** Flattens one invoice row (with its receipts) into the CSV shape. */
+function invoiceCsvRow(invoice: any): FeesCsvRow {
+  const receipts = receiptsOf(invoice);
+  const total = Number(invoice.total_amount ?? 0);
+  const paid = Number(invoice.paid_amount ?? 0);
+  return {
+    invoiceNumber: invoice.invoice_number,
+    studentNumber: invoice.students?.student_number ?? null,
+    status: invoice.status,
+    currency: invoice.currency,
+    issuedAt: invoice.issued_at,
+    dueAt: invoice.due_at,
+    total,
+    paid,
+    outstanding: total - paid,
+    receiptNumbers: receipts.map((r: any) => r.receipt_number).filter(Boolean),
+    receiptTotal: receipts.reduce((sum: number, r: any) => sum + Number(r.amount ?? 0), 0),
+    balanceAfter: receipts.length > 0 ? Number(receipts[0].balance_after ?? 0) : null,
+  };
+}
+
 function FeesPage() {
   const { t } = useTranslation();
   const { hasAnyRole } = useAuth();
@@ -110,22 +145,28 @@ function FinanceView() {
   const [status, setStatus] = useState("all");
   const [searchRaw, setSearchRaw] = useState("");
   const search = useDebouncedValue(searchRaw, 300);
+  const [issuedFrom, setIssuedFrom] = useState("");
+  const [issuedTo, setIssuedTo] = useState("");
   const [openInvoice, setOpenInvoice] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string[]>([]);
 
   const { data, isLoading, isFetching } = useQuery({
-    queryKey: ["invoices", page, limit, status, search],
+    queryKey: ["invoices", page, limit, status, search, issuedFrom, issuedTo],
     placeholderData: keepPreviousData,
     queryFn: async () => {
       let q = supabase
         .from("invoices")
         .select(
-          "id, invoice_number, status, currency, total_amount, paid_amount, issued_at, due_at, student_id, students(student_number)",
+          "id, invoice_number, status, currency, total_amount, paid_amount, issued_at, due_at, student_id, students(student_number), payment_records(id, amount, status, receipts(id, receipt_number, balance_after))",
           { count: "exact" },
         )
         .order("created_at", { ascending: false })
         .range(from, to);
       if (status !== "all") q = q.eq("status", status as never);
       if (search) q = q.ilike("invoice_number", `%${search}%`);
+      // Date range filters the issue date; drafts have no issued_at and drop out.
+      if (issuedFrom) q = q.gte("issued_at", `${issuedFrom}T00:00:00Z`);
+      if (issuedTo) q = q.lte("issued_at", `${issuedTo}T23:59:59Z`);
       const { data, error, count } = await q;
       if (error) throw error;
       return { rows: data ?? [], total: count ?? 0 };
@@ -133,6 +174,18 @@ function FinanceView() {
   });
 
   const rows = data?.rows ?? [];
+  const selectedRows = rows.filter((r: any) => selected.includes(r.id));
+  const allSelected = rows.length > 0 && selectedRows.length === rows.length;
+
+  const toggleRow = (id: string) =>
+    setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  const toggleAll = () => setSelected(allSelected ? [] : rows.map((r: any) => r.id));
+
+  const exportCsv = () => {
+    const source = selectedRows.length > 0 ? selectedRows : rows;
+    downloadCsv(feesCsv(source.map(invoiceCsvRow)), `fees-${new Date().toISOString().slice(0, 10)}.csv`);
+  };
+
 
   return (
     <div className="mt-4 space-y-4">
@@ -170,11 +223,66 @@ function FinanceView() {
             </SelectContent>
           </Select>
         </div>
-        <div className="ms-auto flex gap-2">
+        <div className="w-40">
+          <Label>{t("fees.issuedFrom")}</Label>
+          <Input
+            type="date"
+            value={issuedFrom}
+            onChange={(e) => {
+              setIssuedFrom(e.target.value);
+              reset();
+            }}
+          />
+        </div>
+        <div className="w-40">
+          <Label>{t("fees.issuedTo")}</Label>
+          <Input
+            type="date"
+            value={issuedTo}
+            onChange={(e) => {
+              setIssuedTo(e.target.value);
+              reset();
+            }}
+          />
+        </div>
+        {issuedFrom || issuedTo || status !== "all" || searchRaw ? (
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setIssuedFrom("");
+              setIssuedTo("");
+              setStatus("all");
+              setSearchRaw("");
+              setSelected([]);
+              reset();
+            }}
+          >
+            {t("fees.clearFilters")}
+          </Button>
+        ) : null}
+        <div className="ms-auto flex flex-wrap gap-2">
           {onlinePaymentsEnabled ? <ReconcileButton /> : null}
           <FeeCatalogueDialog />
           <NewInvoiceDialog />
         </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-sm text-muted-foreground">
+          {t("fees.selectedCount", { count: selectedRows.length })}
+        </span>
+        <BulkPdfDownloadButton
+          items={[
+            ...selectedRows.map((r: any) => ({ kind: "invoice" as const, id: r.id })),
+            ...selectedRows.flatMap((r: any) =>
+              receiptsOf(r).map((rec: any) => ({ kind: "receipt" as const, id: rec.id })),
+            ),
+          ]}
+        />
+        <Button variant="outline" onClick={exportCsv} disabled={rows.length === 0}>
+          <FileSpreadsheet className="me-2 h-4 w-4" />
+          {t("fees.exportCsv")}
+        </Button>
       </div>
 
       <Card>
@@ -191,6 +299,13 @@ function FinanceView() {
             <Table>
               <TableHeader>
                 <TableRow>
+                  <TableHead className="w-10">
+                    <Checkbox
+                      checked={allSelected}
+                      onCheckedChange={toggleAll}
+                      aria-label={t("common.selectAll")}
+                    />
+                  </TableHead>
                   <TableHead>{t("fees.invoiceNumber")}</TableHead>
                   <TableHead>{t("fees.student")}</TableHead>
                   <TableHead>{t("fees.status")}</TableHead>
@@ -205,6 +320,13 @@ function FinanceView() {
                   const outstanding = Number(r.total_amount ?? 0) - Number(r.paid_amount ?? 0);
                   return (
                     <TableRow key={r.id}>
+                      <TableCell>
+                        <Checkbox
+                          checked={selected.includes(r.id)}
+                          onCheckedChange={() => toggleRow(r.id)}
+                          aria-label={r.invoice_number}
+                        />
+                      </TableCell>
                       <TableCell className="font-medium">{r.invoice_number}</TableCell>
                       <TableCell>{r.students?.student_number ?? "—"}</TableCell>
                       <TableCell>
@@ -216,9 +338,15 @@ function FinanceView() {
                       <TableCell>{money(r.paid_amount, r.currency)}</TableCell>
                       <TableCell>{money(outstanding, r.currency)}</TableCell>
                       <TableCell className="text-end">
-                        <Button variant="outline" size="sm" onClick={() => setOpenInvoice(r.id)}>
-                          {t("common.view")}
-                        </Button>
+                        <div className="flex flex-wrap items-center justify-end gap-2">
+                          <PdfPreviewButton
+                            title={`${t("fees.invoice")} ${r.invoice_number}`}
+                            fetchPdf={() => invoicePdfDocument({ data: { invoiceId: r.id } })}
+                          />
+                          <Button variant="outline" size="sm" onClick={() => setOpenInvoice(r.id)}>
+                            {t("common.view")}
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   );
@@ -320,6 +448,11 @@ function InvoiceDetailDialog({ invoiceId, onClose }: { invoiceId: string; onClos
               <PdfDownloadButton
                 fetchPdf={() => invoicePdfDocument({ data: { invoiceId: invoice.id } })}
               />
+              <PdfPreviewButton
+                title={`${t("fees.invoice")} ${invoice.invoice_number}`}
+                fetchPdf={() => invoicePdfDocument({ data: { invoiceId: invoice.id } })}
+              />
+              <EmailDocumentButton kind="invoice" id={invoice.id} label={t("fees.emailInvoice")} />
               <Badge variant={invoiceStatusVariant(invoice.status)}>
                 {t(`fees.statuses.${invoice.status}`)}
               </Badge>
@@ -388,8 +521,24 @@ function InvoiceDetailDialog({ invoiceId, onClose }: { invoiceId: string; onClos
                           </span>
                         ) : null}
                       </span>
-                      <span className="flex items-center gap-2">
+                      <span className="flex flex-wrap items-center justify-end gap-2">
                         <span className="tabular-nums">{money(p.amount, p.currency)}</span>
+                        {p.receipts?.[0]?.id ? (
+                          <PdfPreviewButton
+                            label={t("documents.preview")}
+                            title={p.receipts[0].receipt_number}
+                            fetchPdf={() =>
+                              receiptPdfDocument({ data: { receiptId: p.receipts[0].id } })
+                            }
+                          />
+                        ) : null}
+                        {p.receipts?.[0]?.id ? (
+                          <EmailDocumentButton
+                            kind="receipt"
+                            id={p.receipts[0].id}
+                            label={t("fees.emailReceipt")}
+                          />
+                        ) : null}
                         {p.receipts?.[0]?.id ? (
                           <PdfDownloadButton
                             label={t("fees.downloadReceipt")}
@@ -839,20 +988,46 @@ export function MyFeesView({ studentId: forced }: { studentId?: string } = {}) {
   const { data: ownId } = useStudentId();
   const studentId = forced ?? ownId ?? "";
 
+  const [myStatus, setMyStatus] = useState("all");
+  const [myFrom, setMyFrom] = useState("");
+  const [myTo, setMyTo] = useState("");
+
   const { data, isLoading } = useQuery({
     queryKey: ["student-fees", studentId],
     enabled: !!studentId,
     queryFn: () => getStudentFees({ data: { studentId } }) as Promise<any>,
   });
 
+  const balance = data?.balance ?? { billed: 0, paid: 0, outstanding: 0, currency: "SYP" };
+  const allPayments: any[] = data?.payments ?? [];
+  const visible: any[] = (data?.invoices ?? []).filter(
+    (i: any) => i.status !== "draft" && i.status !== "cancelled",
+  );
+  // Filters run client-side: a student's invoice list is small enough to hold whole.
+  const invoices: any[] = visible.filter((i: any) => {
+    if (myStatus !== "all" && i.status !== myStatus) return false;
+    const issued = i.issued_at ? i.issued_at.slice(0, 10) : "";
+    if (myFrom && (!issued || issued < myFrom)) return false;
+    if (myTo && (!issued || issued > myTo)) return false;
+    return true;
+  });
+
+  const exportMyCsv = () =>
+    downloadCsv(
+      feesCsv(
+        invoices.map((i: any) =>
+          invoiceCsvRow({
+            ...i,
+            payment_records: allPayments.filter((p: any) => p.invoice_id === i.id),
+          }),
+        ),
+      ),
+      `my-fees-${new Date().toISOString().slice(0, 10)}.csv`,
+    );
+
   if (!studentId && !isLoading)
     return <EmptyState title={t("documents.noStudentRecord")} description="" />;
   if (isLoading) return <ListSkeleton rows={4} columns={4} />;
-
-  const balance = data?.balance ?? { billed: 0, paid: 0, outstanding: 0, currency: "SYP" };
-  const invoices: any[] = (data?.invoices ?? []).filter(
-    (i: any) => i.status !== "draft" && i.status !== "cancelled",
-  );
 
   return (
     <div className="mt-4 space-y-4">
@@ -864,6 +1039,49 @@ export function MyFeesView({ studentId: forced }: { studentId?: string } = {}) {
           value={money(balance.outstanding, balance.currency)}
           highlight={balance.outstanding > 0}
         />
+      </div>
+
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="w-44">
+          <Label>{t("fees.status")}</Label>
+          <Select value={myStatus} onValueChange={setMyStatus}>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{t("common.all")}</SelectItem>
+              {STATUSES.filter((s) => s !== "draft" && s !== "cancelled").map((s) => (
+                <SelectItem key={s} value={s}>
+                  {t(`fees.statuses.${s}`)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="w-40">
+          <Label>{t("fees.issuedFrom")}</Label>
+          <Input type="date" value={myFrom} onChange={(e) => setMyFrom(e.target.value)} />
+        </div>
+        <div className="w-40">
+          <Label>{t("fees.issuedTo")}</Label>
+          <Input type="date" value={myTo} onChange={(e) => setMyTo(e.target.value)} />
+        </div>
+        <div className="ms-auto flex flex-wrap gap-2">
+          <BulkPdfDownloadButton
+            items={[
+              ...invoices.map((i: any) => ({ kind: "invoice" as const, id: i.id })),
+              ...invoices.flatMap((i: any) =>
+                allPayments
+                  .filter((p: any) => p.invoice_id === i.id && p.status === "confirmed")
+                  .flatMap((p: any) => (p.receipts ?? []).map((r: any) => ({ kind: "receipt" as const, id: r.id }))),
+              ),
+            ]}
+          />
+          <Button variant="outline" onClick={exportMyCsv} disabled={invoices.length === 0}>
+            <FileSpreadsheet className="me-2 h-4 w-4" />
+            {t("fees.exportCsv")}
+          </Button>
+        </div>
       </div>
 
       <Card>
@@ -912,6 +1130,10 @@ export function MyFeesView({ studentId: forced }: { studentId?: string } = {}) {
                               currency={i.currency}
                             />
                           ) : null}
+                          <PdfPreviewButton
+                            title={`${t("fees.invoice")} ${i.invoice_number}`}
+                            fetchPdf={() => invoicePdfDocument({ data: { invoiceId: i.id } })}
+                          />
                           <PdfDownloadButton
                             label={t("fees.downloadInvoice")}
                             fetchPdf={() => invoicePdfDocument({ data: { invoiceId: i.id } })}
@@ -966,6 +1188,13 @@ export function MyFeesView({ studentId: forced }: { studentId?: string } = {}) {
                   </span>
                   <span className="flex items-center gap-2">
                     <span className="tabular-nums">{money(p.amount, p.currency)}</span>
+                    {p.receipts?.[0]?.id ? (
+                      <PdfPreviewButton
+                        label={t("documents.preview")}
+                        title={p.receipts[0].receipt_number}
+                        fetchPdf={() => receiptPdfDocument({ data: { receiptId: p.receipts[0].id } })}
+                      />
+                    ) : null}
                     {p.receipts?.[0]?.id ? (
                       <PdfDownloadButton
                         label={t("fees.downloadReceipt")}
