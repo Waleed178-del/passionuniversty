@@ -67,6 +67,26 @@ export const invoicePdfDocument = createServerFn({ method: "POST" })
     }
   });
 
+const ReceiptInput = z.object({ receiptId: z.string().uuid() });
+
+/** Receipt PDF. Row visibility is enforced by the receipt policies via RLS. */
+export const receiptPdfDocument = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => {
+    const parsed = ReceiptInput.safeParse(input);
+    if (!parsed.success) throw new Error(ErrorCode.INVALID_INPUT);
+    return parsed.data;
+  })
+  .handler(async ({ data, context }) => {
+    const ctx = context as unknown as Ctx;
+    const mod = await import("@/lib/pdf-docs.server");
+    try {
+      return await mod.receiptPdf(ctx, data);
+    } catch (error) {
+      fail(ErrorCode.INTERNAL, error);
+    }
+  });
+
 const RosterInput = z.object({ sessionId: z.string().uuid() });
 
 /** Class roster PDF for the session's instructor or academic staff. */

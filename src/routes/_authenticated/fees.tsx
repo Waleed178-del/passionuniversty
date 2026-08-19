@@ -35,7 +35,7 @@ import { PdfDownloadButton } from "@/components/common/PdfDownloadButton";
 import { PayInvoiceDialog, PaymentAttempts } from "@/components/fees/OnlinePayment";
 import { onlinePaymentsEnabled } from "@/lib/feature-flags";
 import { reconcilePayments } from "@/lib/payments.functions";
-import { invoicePdfDocument } from "@/lib/pdf-docs.functions";
+import { invoicePdfDocument, receiptPdfDocument } from "@/lib/pdf-docs.functions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -264,7 +264,7 @@ function InvoiceDetailDialog({ invoiceId, onClose }: { invoiceId: string; onClos
         .from("payment_records")
         // receipts are generated automatically when a payment is confirmed
         .select(
-          "id, amount, currency, payment_method, payment_date, status, receipts(receipt_number, balance_after)",
+          "id, amount, currency, payment_method, payment_date, status, receipts(id, receipt_number, balance_after)",
         )
         .eq("invoice_id", invoiceId)
         .order("payment_date", { ascending: false });
@@ -388,11 +388,20 @@ function InvoiceDetailDialog({ invoiceId, onClose }: { invoiceId: string; onClos
                           </span>
                         ) : null}
                       </span>
-                      <span className="tabular-nums">{money(p.amount, p.currency)}</span>
+                      <span className="flex items-center gap-2">
+                        <span className="tabular-nums">{money(p.amount, p.currency)}</span>
+                        {p.receipts?.[0]?.id ? (
+                          <PdfDownloadButton
+                            label={t("fees.downloadReceipt")}
+                            fetchPdf={() =>
+                              receiptPdfDocument({ data: { receiptId: p.receipts[0].id } })
+                            }
+                          />
+                        ) : null}
+                      </span>
                     </li>
                   ))}
                 </ul>
-
               )}
             </div>
           </div>
@@ -895,13 +904,19 @@ export function MyFeesView({ studentId: forced }: { studentId?: string } = {}) {
                       <TableCell>{money(i.total_amount, i.currency)}</TableCell>
                       <TableCell>{money(due, i.currency)}</TableCell>
                       <TableCell className="text-end">
-                        {due > 0 && onlinePaymentsEnabled ? (
-                          <PayInvoiceDialog
-                            invoiceId={i.id}
-                            outstanding={Number(due.toFixed(2))}
-                            currency={i.currency}
+                        <div className="flex flex-wrap items-center justify-end gap-2">
+                          {due > 0 && onlinePaymentsEnabled ? (
+                            <PayInvoiceDialog
+                              invoiceId={i.id}
+                              outstanding={Number(due.toFixed(2))}
+                              currency={i.currency}
+                            />
+                          ) : null}
+                          <PdfDownloadButton
+                            label={t("fees.downloadInvoice")}
+                            fetchPdf={() => invoicePdfDocument({ data: { invoiceId: i.id } })}
                           />
-                        ) : null}
+                        </div>
                       </TableCell>
                     </TableRow>
                   );
@@ -949,8 +964,17 @@ export function MyFeesView({ studentId: forced }: { studentId?: string } = {}) {
                       </span>
                     ) : null}
                   </span>
-
-                  <span className="tabular-nums">{money(p.amount, p.currency)}</span>
+                  <span className="flex items-center gap-2">
+                    <span className="tabular-nums">{money(p.amount, p.currency)}</span>
+                    {p.receipts?.[0]?.id ? (
+                      <PdfDownloadButton
+                        label={t("fees.downloadReceipt")}
+                        fetchPdf={() =>
+                          receiptPdfDocument({ data: { receiptId: p.receipts[0].id } })
+                        }
+                      />
+                    ) : null}
+                  </span>
                 </li>
               ))}
             </ul>

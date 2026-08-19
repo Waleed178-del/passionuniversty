@@ -118,7 +118,7 @@ async function newDoc(title: string) {
         color: rgb(1, 1, 1),
       });
       y = 770;
-      api.text(kicker.toUpperCase(), { size: 8, color: MUTED, advance: 14 });
+      api.text(kicker.toUpperCase(), { size: 8, color: MUTED, advance: 22 });
       api.text(heading, { size: 20, bold: true, advance: subtitle ? 18 : 26 });
       if (subtitle) api.text(subtitle, { size: 10, color: MUTED, advance: 26 });
     },
@@ -397,6 +397,90 @@ export async function invoicePdf(
   doc.footer("Passion University - computer generated invoice.");
 
   return { filename: `invoice-${invoice.invoice_number}.pdf`, base64: await doc.bytes() };
+}
+
+/* --------------------------------- receipt -------------------------------- */
+
+/**
+ * Receipt PDF. Receipts are issued by the database when a payment is confirmed,
+ * so this only renders the stored row — it never derives amounts or balances.
+ */
+export async function receiptPdf(
+  ctx: Ctx,
+  input: { receiptId: string },
+): Promise<{ filename: string; base64: string }> {
+  const { data: receipt, error } = await ctx.supabase
+    .from("receipts")
+    .select(
+      "id, receipt_number, amount, currency, balance_after, generated_at, student_id, payment_record_id",
+    )
+    .eq("id", input.receiptId)
+    .maybeSingle();
+  if (error) throw error;
+  if (!receipt) throw new Error("not_found");
+
+  const { data: payment } = await ctx.supabase
+    .from("payment_records")
+    .select("payment_method, payment_date, status, invoice_id, provider_transaction_id")
+    .eq("id", receipt.payment_record_id)
+    .maybeSingle();
+
+  const { data: invoice } = payment?.invoice_id
+    ? await ctx.supabase
+        .from("invoices")
+        .select("invoice_number, total_amount, paid_amount, status")
+        .eq("id", payment.invoice_id)
+        .maybeSingle()
+    : { data: null };
+
+  const { data: student } = await ctx.supabase
+    .from("students")
+    .select("student_number, user_id")
+    .eq("id", receipt.student_id)
+    .maybeSingle();
+  const { data: profile } = student?.user_id
+    ? await ctx.supabase
+        .from("profiles")
+        .select("full_name_en, full_name_ar")
+        .eq("id", student.user_id)
+        .maybeSingle()
+    : { data: null };
+
+  const doc = await newDoc(`Receipt ${receipt.receipt_number}`);
+  doc.header("Payment receipt", `Receipt ${receipt.receipt_number}`);
+  keyValues(doc, [
+    [
+      "Student",
+      latin(profile?.full_name_en || profile?.full_name_ar) || (student?.student_number ?? "-"),
+    ],
+    ["Student number", student?.student_number ?? "-"],
+    ["Issued", day(receipt.generated_at)],
+    ["Invoice", invoice?.invoice_number ?? "-"],
+  ]);
+  doc.rule();
+
+  keyValues(doc, [
+    ["Payment date", day(payment?.payment_date)],
+    ["Method", String(payment?.payment_method ?? "-")],
+    ["Reference", latin(payment?.provider_transaction_id) || "-"],
+    ["Amount received", `${money(receipt.amount)} ${receipt.currency}`],
+    ["Balance after payment", `${money(receipt.balance_after)} ${receipt.currency}`],
+  ]);
+
+  if (invoice) {
+    doc.rule();
+    keyValues(doc, [
+      ["Invoice total", `${money(invoice.total_amount)} ${receipt.currency}`],
+      ["Invoice paid", `${money(invoice.paid_amount)} ${receipt.currency}`],
+      ["Invoice status", String(invoice.status)],
+    ]);
+  }
+
+  doc.rule();
+  doc.text("This receipt confirms the payment recorded above.", { size: 9, color: MUTED });
+  doc.footer("Passion University - computer generated receipt.");
+
+  return { filename: `receipt-${receipt.receipt_number}.pdf`, base64: await doc.bytes() };
 }
 
 /* ---------------------------------- roster -------------------------------- */
