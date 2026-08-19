@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ErrorCode } from "@/lib/server-errors";
 import { securityEventSchema } from "@/lib/security-events.schemas";
@@ -16,7 +17,25 @@ export const reportSecurityEvent = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }) => {
     const { recordSecurityEvent } = await import("@/lib/security-events.server");
-    return recordSecurityEvent(data, context.userId);
+    const { clientIpFrom, userAgentFrom } = await import("@/lib/session-binding");
+    let request: {
+      ip?: string | null;
+      userAgent?: string | null;
+      referer?: string | null;
+      requestId?: string | null;
+    } = {};
+    try {
+      const headers = getRequest().headers;
+      request = {
+        ip: clientIpFrom(headers) || null,
+        userAgent: userAgentFrom(headers),
+        referer: headers.get("referer"),
+        requestId: headers.get("cf-ray") ?? headers.get("x-request-id"),
+      };
+    } catch {
+      // Header access is best-effort; the denial still gets audited.
+    }
+    return recordSecurityEvent(data, context.userId, request);
   });
 
 /** Staff-only view of denial counters for the current server instance. */
