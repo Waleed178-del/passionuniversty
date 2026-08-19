@@ -384,12 +384,19 @@ export async function decideSubmission(ctx: Ctx, input: DecideSubmissionValue) {
   return data;
 }
 
-/** Runs the allocation transaction and reports the tallies. */
+/**
+ * Runs the allocation transaction and reports the tallies.
+ *
+ * The routine is service-role only; the officer check happens here and the
+ * verified actor is passed through, where the routine authorises it again.
+ */
 export async function allocateRound(ctx: Ctx, roundId: string) {
   await requireOfficer(ctx);
 
-  const { data, error } = await ctx.supabase.rpc("allocate_preference_round", {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data, error } = await supabaseAdmin.rpc("allocate_preference_round", {
     _round_id: roundId,
+    _actor: ctx.userId,
   });
   if (error) {
     if (error.message.includes("forbidden")) throw new Error("forbidden");

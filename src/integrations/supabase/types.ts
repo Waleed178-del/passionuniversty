@@ -4231,7 +4231,10 @@ export type Database = {
       }
     }
     Functions: {
-      allocate_preference_round: { Args: { _round_id: string }; Returns: Json }
+      allocate_preference_round: {
+        Args: { _actor?: string; _round_id: string }
+        Returns: Json
+      }
       claim_print_job: {
         Args: never
         Returns: {
@@ -4256,7 +4259,12 @@ export type Database = {
         }
       }
       decide_profile_change: {
-        Args: { _approve: boolean; _note?: string; _request_id: string }
+        Args: {
+          _actor?: string
+          _approve: boolean
+          _note?: string
+          _request_id: string
+        }
         Returns: {
           created_at: string
           current_value: string | null

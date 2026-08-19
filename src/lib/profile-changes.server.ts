@@ -112,12 +112,22 @@ export async function listRequests(ctx: Ctx, input: ListChangeRequestsValue) {
   return rows.map((r) => ({ ...r, holder: byId.get(r.user_id) ?? null }));
 }
 
-/** Approve or reject through the atomic database routine. */
+/**
+ * Approve or reject through the atomic database routine.
+ *
+ * The routine is service-role only (signed-in users cannot call it directly), so
+ * the caller's reviewer role is verified here and the verified actor is passed
+ * explicitly; the routine re-checks that actor's role before writing anything.
+ */
 export async function decideRequest(ctx: Ctx, input: DecideChangeRequestValue) {
-  const { data, error } = await ctx.supabase.rpc("decide_profile_change", {
+  if (!(await isProfileReviewer(ctx))) throw new Error("forbidden");
+
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data, error } = await supabaseAdmin.rpc("decide_profile_change", {
     _request_id: input.requestId,
     _approve: input.approve,
     _note: input.note || undefined,
+    _actor: ctx.userId,
   });
   if (error) {
     if (error.message.includes("forbidden")) throw new Error("forbidden");
