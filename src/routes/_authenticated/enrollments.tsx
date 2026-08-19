@@ -328,7 +328,16 @@ function StaffView() {
             ))}
           </SelectContent>
         </Select>
+        {seatsQuery.data && seatsQuery.data.capacity > 0 ? (
+          <Badge variant={seatsQuery.data.taken >= seatsQuery.data.capacity ? "destructive" : "secondary"}>
+            {t("enroll.seats", {
+              taken: seatsQuery.data.taken,
+              capacity: seatsQuery.data.capacity,
+            })}
+          </Badge>
+        ) : null}
         {canEnroll && courseId && termId && <EnrollDialog courseId={courseId} termId={termId} />}
+
       </div>
 
       {!courseId || !termId ? (
