@@ -1,8 +1,12 @@
 import { describe, it, expect } from "vitest";
 import {
   DEFAULT_ALERT_CONFIG,
+  DEFAULT_ANOMALY_RULE,
   SecurityAlertTracker,
+  SecurityAnomalyDetector,
   alertConfigFromEnv,
+  anomalyRuleFromEnv,
+  type SecurityAnomaly,
 } from "@/lib/security-alerts";
 
 const rule = { threshold: 3, windowMs: 60_000, cooldownMs: 300_000 };
@@ -68,5 +72,82 @@ describe("security alert thresholds", () => {
       expect(rule.windowMs).toBeGreaterThan(0);
       expect(rule.cooldownMs).toBeGreaterThanOrEqual(rule.windowMs);
     }
+  });
+});
+
+describe("security anomaly detection", () => {
+  const rule = {
+    intervalMs: 60_000,
+    baselineIntervals: 5,
+    minBaselineIntervals: 3,
+    zThreshold: 3,
+    minCount: 5,
+    cooldownMs: 600_000,
+  };
+  const min = 60_000;
+
+  function feed(d: SecurityAnomalyDetector, slot: number, times: number) {
+    let last: SecurityAnomaly | null = null;
+    for (let i = 0; i < times; i += 1) last = d.record("media_denied", "r", slot * min + i);
+    return last;
+  }
+
+  it("stays quiet without enough baseline intervals", () => {
+    const d = new SecurityAnomalyDetector(rule);
+    expect(feed(d, 0, 50)).toBeNull();
+  });
+
+  it("fires when a quiet bucket spikes far above its baseline", () => {
+    const d = new SecurityAnomalyDetector(rule);
+    feed(d, 1, 1);
+    feed(d, 2, 1);
+    feed(d, 3, 1);
+    const anomaly = feed(d, 4, 12);
+    expect(anomaly).toMatchObject({ kind: "media_denied", reason: "r", count: 12 });
+    expect(anomaly!.zScore).toBeGreaterThanOrEqual(rule.zThreshold);
+  });
+
+  it("does not fire on steady traffic", () => {
+    const d = new SecurityAnomalyDetector(rule);
+    for (let slot = 1; slot <= 6; slot += 1) {
+      const a = feed(d, slot, 8);
+      if (slot < 6) continue;
+      expect(a).toBeNull();
+    }
+  });
+
+  it("ignores small absolute spikes below minCount", () => {
+    const d = new SecurityAnomalyDetector(rule);
+    feed(d, 1, 0);
+    feed(d, 2, 1);
+    feed(d, 3, 1);
+    expect(feed(d, 4, 4)).toBeNull();
+  });
+
+  it("rate limits repeat anomalies with the cooldown", () => {
+    const d = new SecurityAnomalyDetector(rule);
+    feed(d, 1, 1);
+    feed(d, 2, 1);
+    feed(d, 3, 1);
+    expect(feed(d, 4, 12)).not.toBeNull();
+    expect(feed(d, 5, 30)).toBeNull();
+  });
+
+  it("reads overrides from the environment", () => {
+    const r = anomalyRuleFromEnv({
+      SECURITY_ANOMALY_INTERVAL_MINUTES: "2",
+      SECURITY_ANOMALY_Z: "2.5",
+      SECURITY_ANOMALY_MIN_COUNT: "9",
+      SECURITY_ANOMALY_BASELINE_INTERVALS: "7",
+    });
+    expect(r).toMatchObject({
+      intervalMs: 120_000,
+      zThreshold: 2.5,
+      minCount: 9,
+      baselineIntervals: 7,
+    });
+    expect(anomalyRuleFromEnv({ SECURITY_ANOMALY_Z: "junk" })).toMatchObject({
+      zThreshold: DEFAULT_ANOMALY_RULE.zThreshold,
+    });
   });
 });
