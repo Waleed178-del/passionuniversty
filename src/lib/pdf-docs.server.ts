@@ -421,7 +421,7 @@ export async function receiptPdf(
 
   const { data: payment } = await ctx.supabase
     .from("payment_records")
-    .select("payment_method, payment_date, status, invoice_id, reference_number")
+    .select("payment_method, payment_date, status, invoice_id, provider_transaction_id")
     .eq("id", receipt.payment_record_id)
     .maybeSingle();
 
@@ -462,7 +462,7 @@ export async function receiptPdf(
   keyValues(doc, [
     ["Payment date", day(payment?.payment_date)],
     ["Method", String(payment?.payment_method ?? "-")],
-    ["Reference", latin(payment?.reference_number) || "-"],
+    ["Reference", latin(payment?.provider_transaction_id) || "-"],
     ["Amount received", `${money(receipt.amount)} ${receipt.currency}`],
     ["Balance after payment", `${money(receipt.balance_after)} ${receipt.currency}`],
   ]);
