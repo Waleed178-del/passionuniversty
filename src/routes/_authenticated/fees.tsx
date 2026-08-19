@@ -988,20 +988,46 @@ export function MyFeesView({ studentId: forced }: { studentId?: string } = {}) {
   const { data: ownId } = useStudentId();
   const studentId = forced ?? ownId ?? "";
 
+  const [myStatus, setMyStatus] = useState("all");
+  const [myFrom, setMyFrom] = useState("");
+  const [myTo, setMyTo] = useState("");
+
   const { data, isLoading } = useQuery({
     queryKey: ["student-fees", studentId],
     enabled: !!studentId,
     queryFn: () => getStudentFees({ data: { studentId } }) as Promise<any>,
   });
 
+  const balance = data?.balance ?? { billed: 0, paid: 0, outstanding: 0, currency: "SYP" };
+  const allPayments: any[] = data?.payments ?? [];
+  const visible: any[] = (data?.invoices ?? []).filter(
+    (i: any) => i.status !== "draft" && i.status !== "cancelled",
+  );
+  // Filters run client-side: a student's invoice list is small enough to hold whole.
+  const invoices: any[] = visible.filter((i: any) => {
+    if (myStatus !== "all" && i.status !== myStatus) return false;
+    const issued = i.issued_at ? i.issued_at.slice(0, 10) : "";
+    if (myFrom && (!issued || issued < myFrom)) return false;
+    if (myTo && (!issued || issued > myTo)) return false;
+    return true;
+  });
+
+  const exportMyCsv = () =>
+    downloadCsv(
+      feesCsv(
+        invoices.map((i: any) =>
+          invoiceCsvRow({
+            ...i,
+            payment_records: allPayments.filter((p: any) => p.invoice_id === i.id),
+          }),
+        ),
+      ),
+      `my-fees-${new Date().toISOString().slice(0, 10)}.csv`,
+    );
+
   if (!studentId && !isLoading)
     return <EmptyState title={t("documents.noStudentRecord")} description="" />;
   if (isLoading) return <ListSkeleton rows={4} columns={4} />;
-
-  const balance = data?.balance ?? { billed: 0, paid: 0, outstanding: 0, currency: "SYP" };
-  const invoices: any[] = (data?.invoices ?? []).filter(
-    (i: any) => i.status !== "draft" && i.status !== "cancelled",
-  );
 
   return (
     <div className="mt-4 space-y-4">
@@ -1013,6 +1039,49 @@ export function MyFeesView({ studentId: forced }: { studentId?: string } = {}) {
           value={money(balance.outstanding, balance.currency)}
           highlight={balance.outstanding > 0}
         />
+      </div>
+
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="w-44">
+          <Label>{t("fees.status")}</Label>
+          <Select value={myStatus} onValueChange={setMyStatus}>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{t("common.all")}</SelectItem>
+              {STATUSES.filter((s) => s !== "draft" && s !== "cancelled").map((s) => (
+                <SelectItem key={s} value={s}>
+                  {t(`fees.statuses.${s}`)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="w-40">
+          <Label>{t("fees.issuedFrom")}</Label>
+          <Input type="date" value={myFrom} onChange={(e) => setMyFrom(e.target.value)} />
+        </div>
+        <div className="w-40">
+          <Label>{t("fees.issuedTo")}</Label>
+          <Input type="date" value={myTo} onChange={(e) => setMyTo(e.target.value)} />
+        </div>
+        <div className="ms-auto flex flex-wrap gap-2">
+          <BulkPdfDownloadButton
+            items={[
+              ...invoices.map((i: any) => ({ kind: "invoice" as const, id: i.id })),
+              ...invoices.flatMap((i: any) =>
+                allPayments
+                  .filter((p: any) => p.invoice_id === i.id && p.status === "confirmed")
+                  .flatMap((p: any) => (p.receipts ?? []).map((r: any) => ({ kind: "receipt" as const, id: r.id }))),
+              ),
+            ]}
+          />
+          <Button variant="outline" onClick={exportMyCsv} disabled={invoices.length === 0}>
+            <FileSpreadsheet className="me-2 h-4 w-4" />
+            {t("fees.exportCsv")}
+          </Button>
+        </div>
       </div>
 
       <Card>
