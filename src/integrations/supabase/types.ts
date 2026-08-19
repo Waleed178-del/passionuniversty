@@ -128,6 +128,68 @@ export type Database = {
           },
         ]
       }
+      ai_conversations: {
+        Row: {
+          created_at: string
+          id: string
+          locale: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          locale?: string
+          title?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          locale?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      ai_messages: {
+        Row: {
+          content: string
+          conversation_id: string
+          created_at: string
+          id: string
+          role: string
+          sources: Json
+        }
+        Insert: {
+          content: string
+          conversation_id: string
+          created_at?: string
+          id?: string
+          role: string
+          sources?: Json
+        }
+        Update: {
+          content?: string
+          conversation_id?: string
+          created_at?: string
+          id?: string
+          role?: string
+          sources?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "ai_conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ai_usage: {
         Row: {
           created_at: string
@@ -2276,6 +2338,101 @@ export type Database = {
           },
         ]
       }
+      kb_chunks: {
+        Row: {
+          char_count: number
+          content: string
+          created_at: string
+          document_id: string
+          embedding: string
+          id: string
+          ordinal: number
+        }
+        Insert: {
+          char_count?: number
+          content: string
+          created_at?: string
+          document_id: string
+          embedding: string
+          id?: string
+          ordinal: number
+        }
+        Update: {
+          char_count?: number
+          content?: string
+          created_at?: string
+          document_id?: string
+          embedding?: string
+          id?: string
+          ordinal?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "kb_chunks_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "kb_documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      kb_documents: {
+        Row: {
+          byte_size: number | null
+          char_count: number
+          chunk_count: number
+          content_type: string | null
+          created_at: string
+          created_by: string | null
+          error: string | null
+          filename: string
+          id: string
+          raw_text: string | null
+          source_kind: string
+          status: string
+          storage_path: string | null
+          tags: string[]
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          byte_size?: number | null
+          char_count?: number
+          chunk_count?: number
+          content_type?: string | null
+          created_at?: string
+          created_by?: string | null
+          error?: string | null
+          filename: string
+          id?: string
+          raw_text?: string | null
+          source_kind?: string
+          status?: string
+          storage_path?: string | null
+          tags?: string[]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          byte_size?: number | null
+          char_count?: number
+          chunk_count?: number
+          content_type?: string | null
+          created_at?: string
+          created_by?: string | null
+          error?: string | null
+          filename?: string
+          id?: string
+          raw_text?: string | null
+          source_kind?: string
+          status?: string
+          storage_path?: string | null
+          tags?: string[]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       knowledge_base: {
         Row: {
           content_ar: string
@@ -4290,6 +4447,22 @@ export type Database = {
       is_intake_reviewer: { Args: { _uid: string }; Returns: boolean }
       is_registry_officer: { Args: { _uid: string }; Returns: boolean }
       is_support_agent: { Args: { _uid: string }; Returns: boolean }
+      match_kb_chunks: {
+        Args: {
+          _match_count?: number
+          _min_similarity?: number
+          _query: string
+        }
+        Returns: {
+          chunk_id: string
+          content: string
+          document_id: string
+          filename: string
+          ordinal: number
+          similarity: number
+          title: string
+        }[]
+      }
       next_invoice_number: { Args: never; Returns: string }
       next_receipt_number: { Args: never; Returns: string }
       settle_payment_attempt: {
