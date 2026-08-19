@@ -210,11 +210,13 @@ export async function bookSlot(ctx: Ctx, slotId: string) {
     if (decision.reason === "not_found") fail(ErrorCode.NOT_FOUND, slotId);
     fail(ErrorCode.INVALID_INPUT, "slot taken");
   }
+  const bookedSlot = slot!;
+  const bookedStudentId = studentId!;
 
   // Conditional update: the first booker wins even under concurrent clicks.
   const { data: claimed, error: claimErr } = await admin
     .from("interview_slots")
-    .update({ is_available: false, booked_by_student_id: studentId })
+    .update({ is_available: false, booked_by_student_id: bookedStudentId })
     .eq("id", slotId)
     .is("booked_by_student_id", null)
     .select("id")
