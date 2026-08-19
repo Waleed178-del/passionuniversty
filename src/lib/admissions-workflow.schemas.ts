@@ -36,19 +36,21 @@ export class WorkflowInputError extends Error {
 }
 
 /** Maps a Zod issue onto our stable code vocabulary. */
-function issueCode(issue: z.core.$ZodIssue): string {
+function issueCode(issue: z.ZodIssue): string {
   const received = (issue as { received?: unknown }).received;
-  if (received === "null" || received === null) return "required";
-  if (received === "undefined" || received === undefined) {
+  if (received === "null" || received === "undefined" || received == null) {
     if (issue.code === "invalid_type") return "required";
   }
   switch (issue.code) {
     case "invalid_type":
       return "invalid_type";
-    case "invalid_value":
+    case "invalid_enum_value":
+    case "invalid_literal":
       return "invalid_enum";
-    case "invalid_format":
-      return (issue as { format?: string }).format === "uuid" ? "invalid_uuid" : "invalid_format";
+    case "invalid_string":
+      return (issue as { validation?: unknown }).validation === "uuid"
+        ? "invalid_uuid"
+        : "invalid_format";
     case "too_small":
       return "too_small";
     case "too_big":
