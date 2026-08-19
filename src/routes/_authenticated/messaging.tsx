@@ -3,7 +3,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { createChangesChannel, removeChannel } from "@/lib/realtime";
+import { assertSubscriptionAllowed, createChangesChannel, removeChannel } from "@/lib/realtime";
+import { isPayloadAuthorized } from "@/lib/realtime-guards";
+import { reportRealtimeDenied } from "@/lib/security-events";
 import { db } from "@/lib/db";
 import { useAuth } from "@/contexts/AuthContext";
 import { PageHeader } from "@/components/common/PageHeader";
@@ -230,7 +232,9 @@ function ChatPanel({
   });
 
   useEffect(() => {
-    const channel = createChangesChannel(`messages:${conversationId}`)
+    const channelId = `messages:${conversationId}`;
+    if (!assertSubscriptionAllowed(channelId, "messages")) return;
+    const channel = createChangesChannel(channelId)
       .on(
         "postgres_changes",
         {
@@ -239,13 +243,29 @@ function ChatPanel({
           table: "messages",
           filter: `conversation_id=eq.${conversationId}`,
         },
-        () => qc.invalidateQueries({ queryKey: ["messages", conversationId] }),
+        (payload) => {
+          // Second line of defence behind RLS: a row from another conversation
+          // is dropped and audited rather than refreshing this thread.
+          const authorized = isPayloadAuthorized(
+            { userId: user?.id ?? null, conversationIds: [conversationId] },
+            { table: "messages", new: payload.new as Record<string, unknown> },
+          );
+          if (!authorized) {
+            void reportRealtimeDenied("realtime_payload_dropped", {
+              channel: channelId,
+              table: "messages",
+              reason: "conversation_scope_mismatch",
+            });
+            return;
+          }
+          void qc.invalidateQueries({ queryKey: ["messages", conversationId] });
+        },
       )
       .subscribe();
     return () => {
       removeChannel(channel);
     };
-  }, [conversationId, qc]);
+  }, [conversationId, qc, user?.id]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });

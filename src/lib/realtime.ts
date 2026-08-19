@@ -1,4 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
+import { CHANNEL_CONFIG } from "@/lib/realtime.config";
+import { evaluateSubscription } from "@/lib/realtime-guards";
+import { reportRealtimeDenied } from "@/lib/security-events";
 
 /**
  * Every realtime subscription in this app must go through this helper.
@@ -16,15 +19,27 @@ import { supabase } from "@/integrations/supabase/client";
  * `supabase.channel()` directly elsewhere.
  */
 export function createChangesChannel(name: string) {
-  return supabase.channel(name, {
-    config: {
-      // no client-authored fan-out on this channel
-      broadcast: { self: false, ack: false },
-      // no shared presence state on this channel
-      presence: { key: "" },
-      private: false,
-    },
+  return supabase.channel(name, { config: { ...CHANNEL_CONFIG } });
+}
+
+/**
+ * Refuses (and audits) a subscription to a table outside the realtime
+ * allowlist, so an accidental or malicious watch on a sensitive table shows up
+ * in the audit log instead of silently opening a socket.
+ */
+export function assertSubscriptionAllowed(
+  channel: string,
+  table: string,
+  schema = "public",
+): boolean {
+  const decision = evaluateSubscription({ table, schema, config: CHANNEL_CONFIG });
+  if (decision.allowed) return true;
+  void reportRealtimeDenied("realtime_subscription_denied", {
+    channel,
+    table,
+    reason: decision.reason,
   });
+  return false;
 }
 
 export function removeChannel(channel: ReturnType<typeof createChangesChannel>) {

@@ -86,6 +86,15 @@ export async function uploadFile(bucket: string, file: File, folder: string): Pr
     // user id; surface that as a distinct code instead of a generic failure.
     const msg = error.message ?? "";
     if (/row-level security|Unauthorized|403/i.test(msg)) {
+      // Audit the denial so repeated attempts against the media bucket are
+      // visible to staff instead of failing silently in the browser.
+      const { reportMediaDenied } = await import("@/lib/security-events");
+      void reportMediaDenied({
+        operation: "insert",
+        bucket,
+        path,
+        reason: bucket === MEDIA_BUCKET ? "storage_policy_denied" : "bucket_policy_denied",
+      });
       throw new Error("UPLOAD_NOT_PERMITTED");
     }
     throw error;
@@ -100,7 +109,17 @@ export async function uploadFile(bucket: string, file: File, folder: string): Pr
 export async function deleteStoredFile(value: string): Promise<void> {
   const ref = parseStorageRef(value);
   if (!ref) return;
-  await supabase.storage.from(ref.bucket).remove([ref.path]);
+  const { error } = await supabase.storage.from(ref.bucket).remove([ref.path]);
+  if (error && /row-level security|Unauthorized|403/i.test(error.message ?? "")) {
+    const { reportMediaDenied } = await import("@/lib/security-events");
+    void reportMediaDenied({
+      operation: "delete",
+      bucket: ref.bucket,
+      path: ref.path,
+      reason: "storage_policy_denied",
+    });
+    throw new Error("DELETE_NOT_PERMITTED");
+  }
 }
 
 /** Resolves a stored value (storage ref or plain URL) into an openable URL. */
