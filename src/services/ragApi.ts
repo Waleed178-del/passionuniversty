@@ -1,12 +1,9 @@
 /**
- * The single integration surface between this app and the external Python RAG
- * service. No component may call fetch/axios against that service directly.
- *
- * Wire contract: docs/rag-api-contract.md
+ * The single integration surface between the UI and the in-project assistant
+ * backend (`/api/rag/*`). No component may call fetch/axios against it directly.
  */
 import { supabase } from "@/integrations/supabase/client";
 import { ChatMessageInput, detectInjection } from "@/lib/rag.schemas";
-import { mockRagClient } from "./ragApi.mock";
 import {
   RagApiError,
   type RagClient,
@@ -21,15 +18,11 @@ import {
 export * from "./ragApi.types";
 
 /**
- * All traffic goes through the same-origin Worker proxy. The browser never
- * learns the RAG service origin, and no client-side variable can redirect it.
+ * All traffic goes through the same-origin Worker route: retrieval, model keys
+ * and the knowledge base never reach the browser.
  */
 const BASE_URL = "/api/rag";
-const CONFIGURED = Boolean(import.meta.env.VITE_RAG_API_URL);
-const MOCK_FLAG = String(import.meta.env.VITE_RAG_MOCK ?? "").toLowerCase() === "true";
 
-/** Mock mode when explicitly enabled, or whenever no backend is configured. */
-export const isMockMode = MOCK_FLAG || !CONFIGURED;
 
 async function authHeaders(): Promise<Record<string, string>> {
   const { data } = await supabase.auth.getSession();
