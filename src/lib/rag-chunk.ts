@@ -33,7 +33,6 @@ export function chunkText(
   if (!text) return [];
   if (text.length <= size) return [text];
 
-  const step = Math.max(size - overlap, Math.floor(size / 2));
   const chunks: string[] = [];
   let cursor = 0;
 
@@ -56,7 +55,10 @@ export function chunkText(
     const piece = text.slice(cursor, end).trim();
     if (piece) chunks.push(piece);
     if (end >= text.length) break;
-    cursor = Math.max(end - overlap, cursor + step);
+    // Never advance past `end`, otherwise a chunk shortened to a paragraph
+    // boundary would leave a gap in the indexed text.
+    const next = end - overlap;
+    cursor = next > cursor ? next : end;
   }
 
   return chunks;
