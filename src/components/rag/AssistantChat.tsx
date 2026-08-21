@@ -22,7 +22,6 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import {
-  isMockMode,
   ragApi,
   ragErrorMessage,
   RagApiError,
@@ -247,11 +246,6 @@ export function AssistantChat({ conversationId }: { conversationId?: string }) {
                 <p className="mt-2 max-w-md text-sm text-muted-foreground">
                   {t("assistant.emptyHint")}
                 </p>
-                {isMockMode ? (
-                  <Badge variant="secondary" className="mt-4">
-                    {t("assistant.mockMode")}
-                  </Badge>
-                ) : null}
               </div>
             ) : (
               turns.map((turn, i) => (

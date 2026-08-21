@@ -1,23 +1,23 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 /**
- * Same-origin gateway for the external RAG service. Every assistant call in the
- * app goes through here; the service URL and token stay on the server.
+ * Same-origin endpoint for the in-project assistant (retrieval + streaming
+ * answers). All logic lives in the Worker; the browser never sees model keys.
  */
 export const Route = createFileRoute("/api/rag/$")({
   server: {
     handlers: {
       GET: async ({ request, params }) => {
-        const { proxyRagRequest } = await import("@/lib/rag-proxy.server");
-        return proxyRagRequest(request, params._splat ?? "");
+        const { handleRagRequest } = await import("@/lib/rag-engine.server");
+        return handleRagRequest(request, params._splat ?? "");
       },
       POST: async ({ request, params }) => {
-        const { proxyRagRequest } = await import("@/lib/rag-proxy.server");
-        return proxyRagRequest(request, params._splat ?? "");
+        const { handleRagRequest } = await import("@/lib/rag-engine.server");
+        return handleRagRequest(request, params._splat ?? "");
       },
       DELETE: async ({ request, params }) => {
-        const { proxyRagRequest } = await import("@/lib/rag-proxy.server");
-        return proxyRagRequest(request, params._splat ?? "");
+        const { handleRagRequest } = await import("@/lib/rag-engine.server");
+        return handleRagRequest(request, params._splat ?? "");
       },
     },
   },
