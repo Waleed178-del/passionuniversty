@@ -32,7 +32,6 @@ import {
 } from "@/components/ui/table";
 import { toast } from "sonner";
 import {
-  isMockMode,
   ragApi,
   ragErrorMessage,
   type RagDocument,
@@ -85,7 +84,6 @@ function KnowledgeBasePage() {
       <PageHeader
         title={t("kb.title")}
         description={t("kb.subtitle")}
-        actions={isMockMode ? <Badge variant="secondary">{t("assistant.mockMode")}</Badge> : null}
       />
       <Tabs defaultValue="files" className="mt-4">
         <TabsList>
