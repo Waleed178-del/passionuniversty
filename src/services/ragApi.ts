@@ -246,7 +246,7 @@ const httpRagClient: RagClient = {
   },
 };
 
-export const ragApi: RagClient = isMockMode ? mockRagClient : httpRagClient;
+export const ragApi: RagClient = httpRagClient;
 
 /** Maps any thrown value onto a user-facing message. */
 export function ragErrorMessage(e: unknown): string {
