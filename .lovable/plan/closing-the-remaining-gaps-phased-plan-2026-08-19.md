@@ -38,17 +38,14 @@ Goal: the assistant answers from our own knowledge base, with no external servic
 - Move `admissions-info`, `programs-info`, `contact` and the home page onto the same CMS-with-bundled-fallback pattern the `about` page already uses, so editors can change copy without a deploy and nothing goes blank when unauthored.
 - Breadcrumbs: add a trail driven by the route hierarchy to authenticated detail routes (course, student, request, invoice) using the existing breadcrumb primitive and i18n keys, RTL-correct.
 
-## Phase 5 — Requests SLA + operations and quality (in progress)
+## Phase 5 — Requests SLA + operations and quality — DONE
 
 > Done so far:
 > - SLA escalation (default policy: per-stage SLA days already data-driven, 48h "due soon" window, calendar days, notify-only escalation to supervisors — see Open question to change): `requests.escalated_at` + index (migration), pure `src/lib/sla.ts` state/filters, `escalateOverdue` in `src/lib/requests-workflow.server.ts` (one-shot stamp, supervisor notifications, audit rows) exposed as `escalateOverdueRequests`, staff queue SLA filter, "due soon"/"overdue"/"escalated" badges, and the "Escalate overdue" action in `/requests`.
 > - Correlation IDs: `src/lib/correlation.ts` middleware (client mints `x-correlation-id`, server logs failures under it, handlers read it via `correlationIdOf`), registered first in `src/start.ts` `functionMiddleware`; audit rows in the request workflow now carry `correlation_id`; `RouteError` and the SSR error page surface a reference id.
 > - Enrollment atomicity: `enroll_student_atomic` security-definer routine (service-role only) commits the enrollment row and its audit entry in one transaction; `enrollStudent` in `src/lib/curriculum.server.ts` now calls the RPC after staff/eligibility checks.
-
-Remaining in this phase:
-
-- Database-level authorization tests: a suite that connects as `anon` and as seeded per-role users and asserts real Postgres behaviour (read/write allowed or denied) for the sensitive tables, replacing the TypeScript mirrors as the source of truth.
-- GDPR: a data export path (a student's own record bundle) and an erasure request workflow with staff approval, plus a documented retention schedule for admissions files, ID scans and audit rows.
+> - Database-level authorization tests: `src/lib/db-authz.live.test.ts` connects over PostgREST as `anon` and as a seeded student and asserts real Postgres behaviour (anon blind to students/profiles, no self-role-grant, identity-field trigger revert, registry unreachable). Gated on `RUN_DB_AUTHZ=1` + seeded credentials; skipped in the default run.
+> - GDPR: `src/lib/gdpr.ts` / `gdpr.server.ts` / `gdpr.functions.ts` — `exportMyData` (own-record bundle across `EXPORT_SECTIONS`, read under RLS, rate-limited, audited), `requestAccountErasure` (staff-approved workflow request, one pending per user), `executeErasureRequest` (identity anonymisation, registry/session/MFA/notification/AI-data deletion, user storage-object removal, academic and financial records retained). Settings → Privacy & data UI; retention schedule documented in `docs/system-bible/80-privacy-gdpr.md`.
 
 ## Phase 6 — ShamCash unfreeze (last)
 
