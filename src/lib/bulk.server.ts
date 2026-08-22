@@ -114,7 +114,9 @@ export async function commitStudents(
     .from("programs")
     .select("id, code")
     .in("code", codes.length > 0 ? codes : ["__none__"]);
-  const programByCode = new Map((programs ?? []).map((p: any) => [p.code as string, p.id as string]));
+  const programByCode = new Map<string, string>(
+    (programs ?? []).map((p: any) => [p.code as string, p.id as string] as [string, string]),
+  );
 
   const results: BulkRowResult[] = [];
   for (const { line, check } of rows) {
@@ -205,7 +207,9 @@ export async function commitCourses(ctx: Ctx, rawRows: unknown[]): Promise<BulkC
     .from("programs")
     .select("id, code")
     .in("code", codes.length > 0 ? (codes as string[]) : ["__none__"]);
-  const programByCode = new Map((programs ?? []).map((p: any) => [p.code as string, p.id as string]));
+  const programByCode = new Map<string, string>(
+    (programs ?? []).map((p: any) => [p.code as string, p.id as string] as [string, string]),
+  );
 
   const results: BulkRowResult[] = [];
   for (const { line, check } of rows) {
