@@ -75,7 +75,8 @@
     "idCards": "ID cards",
     "courseSelection": "Course Selection",
     "admissionsAudit": "Admissions audit",
-    "securityAudit": "Security events"
+    "securityAudit": "Security events",
+    "bulk": "Bulk tools"
   },
   "auth": {
     "title": "Sign in to your account",
@@ -2360,5 +2361,43 @@
       "operation": "Operation",
       "rowIds": "Related rows"
     }
+  },
+  "bulk": {
+    "title": "Bulk data tools",
+    "subtitle": "Import students, courses and enrollments from CSV with row-level validation, and export rosters and gradebooks. Every run is recorded in the export audit trail.",
+    "importTab": "Import",
+    "exportTab": "Export",
+    "entity": "Data type",
+    "students": "Students",
+    "courses": "Courses",
+    "enrollments": "Enrollments",
+    "downloadTemplate": "Download template",
+    "chooseFile": "Choose CSV file",
+    "preview": "Preview",
+    "row": "Row",
+    "status": "Status",
+    "rowValid": "Valid",
+    "rowInvalid": "Invalid",
+    "valid": "{{count}} valid",
+    "invalid": "{{count}} invalid",
+    "malformed": "{{count}} row(s) had the wrong number of columns and were skipped.",
+    "missingHeaders": "Missing required columns: {{list}}",
+    "commit": "Import {{count}} valid rows",
+    "committing": "Importing…",
+    "resultTitle": "Import result",
+    "succeeded": "{{count}} imported",
+    "failed": "{{count}} failed",
+    "error": "Error",
+    "emptyFile": "The selected file is empty.",
+    "allImported": "Imported {{count}} rows.",
+    "someFailed": "{{count}} row(s) failed — see details below.",
+    "studentNote": "Imported students receive a confirmation email and set their own password on first sign-in. Rows whose email already exists are skipped.",
+    "exportCourse": "Course",
+    "exportTerm": "Term",
+    "roster": "Roster CSV",
+    "gradebook": "Gradebook CSV",
+    "exportReady": "Export downloaded.",
+    "noTargets": "No courses available for export.",
+    "forbidden": "Bulk tools are limited to staff."
   }
 }

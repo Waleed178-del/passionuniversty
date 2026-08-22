@@ -154,6 +154,12 @@ const NAV: { section: string; items: NavItem[] }[] = [
       },
       { to: "/reports", labelKey: "nav.reports", icon: BarChart3, roles: ["staff", "super_admin"] },
       {
+        to: "/bulk",
+        labelKey: "nav.bulk",
+        icon: FileUp,
+        roles: ["staff", "registrar", "super_admin", "dean", "department_head", "teacher"],
+      },
+      {
         to: "/analytics",
         labelKey: "nav.analytics",
         icon: PieChart,
