@@ -94,6 +94,19 @@ export function useSaveLessonProgress(courseId: string | null) {
   });
 }
 
+/** Counts completed lessons per student from raw progress rows. */
+export function countCompletedByStudent(
+  rows: { student_id: string; state: string }[],
+): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const r of rows) {
+    if (r.state === "completed") {
+      counts.set(r.student_id, (counts.get(r.student_id) ?? 0) + 1);
+    }
+  }
+  return counts;
+}
+
 export interface RosterProgressRow {
   studentId: string;
   userId: string;
