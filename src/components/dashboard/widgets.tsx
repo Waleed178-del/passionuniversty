@@ -61,7 +61,9 @@ export function WidgetView({ widget }: { widget: Widget }) {
           <p className="mt-1 text-sm text-muted-foreground">{t("dash.noStudentRecordHint")}</p>
           <div className="mt-3">
             <Button asChild size="sm">
-              <Link to="/requests">{t("dash.contactRegistrar")}</Link>
+              <Link to="/requests" search={{ request: undefined }}>
+                {t("dash.contactRegistrar")}
+              </Link>
             </Button>
           </div>
         </Panel>

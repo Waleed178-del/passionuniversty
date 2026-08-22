@@ -41,7 +41,9 @@ export function NoStudentRecordState() {
       action={
         <>
           <Button asChild>
-            <Link to="/requests">{t("dash.contactRegistrar")}</Link>
+            <Link to="/requests" search={{ request: undefined }}>
+              {t("dash.contactRegistrar")}
+            </Link>
           </Button>
           <Button asChild variant="outline">
             <Link to="/dashboard">{t("dash.backToDashboard")}</Link>
