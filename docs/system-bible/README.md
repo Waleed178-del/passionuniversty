@@ -41,13 +41,16 @@ Under Development.
 3. ~~No per-lesson progress tracking~~ — resolved: `lesson_progress` with
    student/instructor RLS, video resume, and roster aggregates (ch. 40).
    **Still open:** no CDN/adaptive streaming for video (ch. 40 §3).
-4. **No APM/alerting/correlation ids** — a broken policy grant fails silently
+4. ~~No bulk import/export tooling~~ — resolved: the `/bulk` console validates
+   and commits CSV imports (students, courses, enrollments) and exports
+   rosters/gradebooks, all audited in `fee_export_log`.
+5. **No APM/alerting/correlation ids** — a broken policy grant fails silently
    across many pages (ch. 70).
-5. **No erasure/export path** and no retention schedule for personal data;
+6. **No erasure/export path** and no retention schedule for personal data;
    chat transcripts live outside this system (ch. 80).
-6. RAG **fallback/threshold behaviour is owned externally** and undocumented
+7. RAG **fallback/threshold behaviour is owned externally** and undocumented
    (ch. 50).
-7. **No OAuth providers** are wired today, despite the assumption in most briefs
+8. **No OAuth providers** are wired today, despite the assumption in most briefs
    (ch. 20).
-8. **No database-level authorization tests**, which is how the recent
+9. **No database-level authorization tests**, which is how the recent
    403-across-17-pages regression escaped (ch. 90).
