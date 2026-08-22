@@ -30,6 +30,43 @@ export const RecordPaymentInput = z.object({
 
 export const StudentFeesInput = z.object({ studentId: z.string().uuid() });
 
+/* ------------------------- On-site payments ------------------------- */
+
+/** Student declares "I paid on site"; always starts life as a pending claim. */
+export const OnsiteDeclareInput = z.object({
+  invoiceId: z.string().uuid(),
+  amount: z.coerce.number().positive().max(1_000_000_000),
+  method: z.enum(["cash", "bank_transfer"]),
+  reference: z.string().trim().max(200).nullish(),
+});
+
+export const OnsitePaymentIdInput = z.object({ paymentId: z.string().uuid() });
+
+/**
+ * Finance confirms a pending claim. `confirmedAmount` is required: the staff
+ * member re-states what they actually verified receiving, which may differ
+ * from the student's declared figure.
+ */
+export const OnsiteConfirmInput = z.object({
+  paymentId: z.string().uuid(),
+  confirmedAmount: z.coerce.number().positive().max(1_000_000_000),
+  note: z.string().trim().max(500).nullish(),
+});
+
+export const OnsiteRejectInput = z.object({
+  paymentId: z.string().uuid(),
+  reason: z.string().trim().min(3).max(500),
+});
+
+export const OnsiteQueueInput = z.object({
+  limit: z.coerce.number().int().min(1).max(100).default(25),
+  offset: z.coerce.number().int().min(0).default(0),
+});
+
 export type InvoiceLineInputValue = z.infer<typeof InvoiceLineInput>;
 export type CreateInvoiceInputValue = z.infer<typeof CreateInvoiceInput>;
 export type RecordPaymentInputValue = z.infer<typeof RecordPaymentInput>;
+export type OnsiteDeclareInputValue = z.infer<typeof OnsiteDeclareInput>;
+export type OnsiteConfirmInputValue = z.infer<typeof OnsiteConfirmInput>;
+export type OnsiteRejectInputValue = z.infer<typeof OnsiteRejectInput>;
+export type OnsiteQueueInputValue = z.infer<typeof OnsiteQueueInput>;

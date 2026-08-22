@@ -45,6 +45,12 @@ import { FeeFilterPresets, type FeeFilterValue } from "@/components/fees/FeeFilt
 import { downloadCsv, feesCsv, type FeesCsvRow } from "@/lib/fees-csv";
 import { Checkbox } from "@/components/ui/checkbox";
 import { PayInvoiceDialog, PaymentAttempts } from "@/components/fees/OnlinePayment";
+import {
+  DeclareOnsiteDialog,
+  OnsiteConfirmationsQueue,
+  PaymentStatusNote,
+  WithdrawClaimButton,
+} from "@/components/fees/OnsitePayments";
 import { onlinePaymentsEnabled } from "@/lib/feature-flags";
 import { reconcilePayments } from "@/lib/payments.functions";
 import { invoicePdfDocument, receiptPdfDocument } from "@/lib/pdf-docs.functions";
@@ -250,6 +256,8 @@ function FinanceView() {
 
   return (
     <div className="mt-4 space-y-4">
+      <OnsiteConfirmationsQueue />
+
       <div className="flex flex-wrap items-end gap-3">
         <div className="w-56">
           <Label>{t("fees.searchInvoice")}</Label>
@@ -1218,6 +1226,13 @@ export function MyFeesView({ studentId: forced }: { studentId?: string } = {}) {
                               currency={i.currency}
                             />
                           ) : null}
+                          {due > 0 ? (
+                            <DeclareOnsiteDialog
+                              invoiceId={i.id}
+                              outstanding={Number(due.toFixed(2))}
+                              currency={i.currency}
+                            />
+                          ) : null}
                           <PdfPreviewButton
                             title={`${t("fees.invoice")} ${i.invoice_number}`}
                             fetchPdf={() => invoicePdfDocument({ data: { invoiceId: i.id } })}
@@ -1268,6 +1283,7 @@ export function MyFeesView({ studentId: forced }: { studentId?: string } = {}) {
                     {t(`fees.methods.${p.payment_method}`, { defaultValue: p.payment_method })}
                     {" · "}
                     {p.payment_date ? new Date(p.payment_date).toLocaleDateString() : "—"}
+                    <PaymentStatusNote payment={p} />
                     {p.receipts?.[0]?.receipt_number ? (
                       <span className="ms-2 text-xs text-muted-foreground">
                         {t("fees.receiptNumber", { number: p.receipts[0].receipt_number })}
@@ -1276,6 +1292,7 @@ export function MyFeesView({ studentId: forced }: { studentId?: string } = {}) {
                   </span>
                   <span className="flex items-center gap-2">
                     <span className="tabular-nums">{money(p.amount, p.currency)}</span>
+                    {p.status === "pending" ? <WithdrawClaimButton paymentId={p.id} /> : null}
                     {p.receipts?.[0]?.id ? (
                       <PdfPreviewButton
                         label={t("documents.preview")}
