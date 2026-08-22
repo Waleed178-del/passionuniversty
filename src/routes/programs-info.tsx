@@ -132,8 +132,8 @@ function ProgramsPage() {
             {visibleColleges.map((c) => (
               <Link
                 key={c.slug}
-                to="/programs-info"
-                search={{ level, college: c.slug }}
+                to="/programs-info/$programId"
+                params={{ programId: c.slug }}
                 className="block rounded-2xl bg-[#f6f4ef] p-6 text-start ring-1 ring-black/5 transition hover:-translate-y-1 hover:shadow-lg"
               >
                 <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#003366] text-white">
