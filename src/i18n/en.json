@@ -1070,6 +1070,18 @@
     "saved": "Saved",
     "active": "Active"
   },
+  "privacy": {
+    "title": "Privacy & data",
+    "exportTitle": "Download my data",
+    "exportHint": "A JSON copy of the personal data we hold about your account.",
+    "exportReady": "Your data export has been downloaded",
+    "erasureTitle": "Request account deletion",
+    "erasureHint": "Your identity is erased after staff approval. Academic and financial records are kept as required by law.",
+    "erasureConfirm": "This sends a deletion request to student affairs for approval. Continue?",
+    "erasureRequested": "Deletion request submitted for review",
+    "erasurePending": "A deletion request is already in progress",
+    "erasureGeneric": "Could not complete the request"
+  },
   "admin": {
     "subtitle": "Users, permissions and audit trail",
     "users": "Users & roles",

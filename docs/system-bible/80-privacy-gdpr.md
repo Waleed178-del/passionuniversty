@@ -38,13 +38,20 @@ raise before a compliance review.
 
 ## 3. Gaps to raise before a compliance review
 
-1. **No erasure mechanism (Art. 17).** There is no "delete my account and data"
-   path. Cascades exist on some FKs, but there is no orchestrated deletion across
-   Storage objects, `audit_log`, `session_fingerprints`, `email_outbox`, and the
-   external RAG conversation store. Deleting an education record also conflicts
-   with statutory retention — the policy decision (delete vs. anonymise vs.
-   legal-hold) has not been made.
-2. **No export / portability (Art. 15/20).** No "download my data" surface.
+1. ~~**No erasure mechanism (Art. 17).**~~ **Implemented.** `requestAccountErasure`
+   files a staff-approved workflow request (`metadata.kind = "gdpr_erasure"`);
+   `executeErasureRequest` anonymises the profile, nulls the national ID, drops
+   the registry entry, session fingerprints, MFA recovery codes, notifications,
+   AI conversations and user-owned storage objects, then stamps the request
+   executed. Academic and financial records are retained (statutory retention),
+   and deleting `auth.users` remains a manual DBA step — see the retention
+   schedule below. See `src/lib/gdpr.server.ts`.
+2. ~~**No export / portability (Art. 15/20).**~~ **Implemented.** `exportMyData`
+   (Settings → Privacy & data) returns the caller's bundle across the
+   `EXPORT_SECTIONS` tables in `src/lib/gdpr.ts`, read as the caller under RLS,
+   rate-limited (`gdpr.export`) and audited (`gdpr.export`).
+3. **No retention schedule enforcement.** The schedule below is agreed policy;
+   pruning jobs are not deployed yet.
 3. **No retention schedule.** `rate_limit_events`, `session_fingerprints`,
    `audit_log`, `email_outbox`, `notifications` grow without pruning rules.
 4. **Chat transcripts live outside this system.** The app cannot enumerate or
@@ -67,7 +74,22 @@ raise before a compliance review.
    region must be documented; data residency for student records is frequently a
    regulatory requirement in this sector.
 
-## 4. Engineering rules to follow now (non-negotiable)
+## 4. Retention schedule (policy; pruning jobs not yet deployed)
+
+| Data | Window | Rationale |
+| --- | --- | --- |
+| `rate_limit_events` | 30 days | abuse forensics only |
+| `session_fingerprints` | 90 days after last seen | anomaly detection window |
+| `notifications` | 12 months | user-facing history |
+| `audit_log` | 7 years | financial/identity dispute trail |
+| `email_outbox` | 12 months | delivery disputes |
+| Admissions files, ID scans (Storage) | 5 years after decision | statutory admissions record |
+| Enrollments, invoices, receipts, payments | statutory minimum (≥ 7 years) | education + tax record — never erased, only de-identified |
+
+Erasure de-identifies (names, email, phone, national ID, behavioural data,
+user-owned storage); it never deletes retained academic/financial rows.
+
+## 5. Engineering rules to follow now (non-negotiable)
 
 - Never log PII, tokens, national IDs, or full prompt text. `fail(code, detail)`
   logs server-side — keep `detail` free of personal data.
@@ -77,10 +99,10 @@ raise before a compliance review.
   search params.
 - When adding a table with personal data, ship in the same migration: `GRANT`s,
   RLS, owner-scoped policies, and a note in this chapter's inventory.
-- New behavioural tracking (e.g. the `content_progress` table proposed in chapter
-  40) requires a lawful basis and a retention rule **before** implementation.
+- New behavioural tracking requires a lawful basis and a retention rule **before**
+  implementation.
 
-## 5. Week 1/3 exercises
+## 6. Week 1/3 exercises
 
 1. Extend the inventory table with column-level detail for the three highest-risk
    tables, including who can read each column and via which policy.

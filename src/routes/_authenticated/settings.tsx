@@ -19,11 +19,25 @@ import { LanguageToggle } from "@/components/layout/LanguageToggle";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { toast } from "sonner";
 import { Plus } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 import {
   MyChangeRequests,
   RequestFieldChangeDialog,
 } from "@/components/profile/ProfileChangeRequests";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { buildExportFilename } from "@/lib/gdpr";
+import { exportMyData, requestAccountErasure } from "@/lib/gdpr.functions";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   errorComponent: RouteError,
@@ -175,7 +189,89 @@ function ProfileCard() {
           <MyChangeRequests />
         </CardContent>
       </Card>
+      <PrivacyCard />
     </div>
+  );
+}
+
+/** Self-service GDPR surfaces: data export and staff-approved erasure. */
+function PrivacyCard() {
+  const { t } = useTranslation();
+  const runExport = useServerFn(exportMyData);
+  const runErasure = useServerFn(requestAccountErasure);
+
+  const download = useMutation({
+    mutationFn: async () => {
+      const bundle = await runExport();
+      const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = buildExportFilename();
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    },
+    onSuccess: () => toast.success(t("privacy.exportReady")),
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const erasure = useMutation({
+    mutationFn: () => runErasure({ data: {} }),
+    onSuccess: () => toast.success(t("privacy.erasureRequested")),
+    onError: (e: Error) =>
+      toast.error(
+        e.message === "invalid_input" ? t("privacy.erasurePending") : t("privacy.erasureGeneric"),
+      ),
+  });
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{t("privacy.title")}</CardTitle>
+      </CardHeader>
+      <CardContent className="grid max-w-2xl gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border p-3">
+          <div>
+            <p className="text-sm font-medium">{t("privacy.exportTitle")}</p>
+            <p className="text-xs text-muted-foreground">{t("privacy.exportHint")}</p>
+          </div>
+          <Button
+            variant="outline"
+            onClick={() => download.mutate()}
+            disabled={download.isPending}
+          >
+            {t("privacy.exportTitle")}
+          </Button>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border p-3">
+          <div>
+            <p className="text-sm font-medium">{t("privacy.erasureTitle")}</p>
+            <p className="text-xs text-muted-foreground">{t("privacy.erasureHint")}</p>
+          </div>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="destructive" disabled={erasure.isPending}>
+                {t("privacy.erasureTitle")}
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>{t("privacy.erasureTitle")}</AlertDialogTitle>
+                <AlertDialogDescription>{t("privacy.erasureConfirm")}</AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
+                <AlertDialogAction onClick={() => erasure.mutate()}>
+                  {t("privacy.erasureTitle")}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
 
