@@ -3,6 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ErrorCode } from "@/lib/server-errors";
+import { correlationIdOf } from "@/lib/correlation";
 
 const REQUEST_TYPES = ["document", "grade_objection", "grievance", "scholarship", "other"] as const;
 
@@ -33,7 +34,10 @@ export const submitRequest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }): Promise<any> => {
     const { createRequest } = await import("@/lib/requests-workflow.server");
-    return createRequest({ supabase: context.supabase, userId: context.userId }, data);
+    return createRequest(
+      { supabase: context.supabase, userId: context.userId, correlationId: correlationIdOf(context) },
+      data,
+    );
   });
 
 export const decideRequest = createServerFn({ method: "POST" })
@@ -45,7 +49,10 @@ export const decideRequest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }): Promise<any> => {
     const { advanceRequest } = await import("@/lib/requests-workflow.server");
-    return advanceRequest({ supabase: context.supabase, userId: context.userId }, data);
+    return advanceRequest(
+      { supabase: context.supabase, userId: context.userId, correlationId: correlationIdOf(context) },
+      data,
+    );
   });
 
 export const assignRequest = createServerFn({ method: "POST" })
@@ -57,7 +64,22 @@ export const assignRequest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }): Promise<any> => {
     const { reassignRequest } = await import("@/lib/requests-workflow.server");
-    return reassignRequest({ supabase: context.supabase, userId: context.userId }, data);
+    return reassignRequest(
+      { supabase: context.supabase, userId: context.userId, correlationId: correlationIdOf(context) },
+      data,
+    );
+  });
+
+/** Staff-only: escalate every overdue, not-yet-escalated request to supervisors. */
+export const escalateOverdueRequests = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<any> => {
+    const { escalateOverdue } = await import("@/lib/requests-workflow.server");
+    return escalateOverdue({
+      supabase: context.supabase,
+      userId: context.userId,
+      correlationId: correlationIdOf(context),
+    });
   });
 
 export const getRequestWorkflow = createServerFn({ method: "GET" })

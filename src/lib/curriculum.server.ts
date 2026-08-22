@@ -368,33 +368,23 @@ export async function enrollStudent(ctx: Ctx, input: EnrollValue) {
     throw error;
   }
 
-  if (verdict.satisfied) {
-    const { error } = await ctx.supabase.from("enrollments").insert({
-      student_id: input.studentId,
-      course_id: input.courseId,
-      term_id: input.termId,
-    });
-    if (error) throw error;
-  } else {
-    // Waiver: only the privileged client can pass the database guard, and the
-    // reason is recorded so the override is never silent.
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin.from("enrollments").insert({
-      student_id: input.studentId,
-      course_id: input.courseId,
-      term_id: input.termId,
-    });
-    if (error) throw error;
-  }
-
-  await writeAudit(ctx, "enrollments.create", "enrollments", null, {
-    student_id: input.studentId,
-    course_id: input.courseId,
-    term_id: input.termId,
-    prerequisite_override: !verdict.satisfied,
-    override_reason: input.overrideReason ?? null,
-    missing: verdict.missingCodes,
+  // Single database transaction: the enrollment row and its audit entry commit
+  // together or not at all, so the audit trail can never silently miss an
+  // enrollment. Staff role and eligibility were verified above; the routine is
+  // executable by the service role only, and the capacity, prerequisite and
+  // billing triggers still fire on the insert (override waivers pass the
+  // database guard because the function runs with definer rights).
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { error } = await supabaseAdmin.rpc("enroll_student_atomic", {
+    _student_id: input.studentId,
+    _course_id: input.courseId,
+    _term_id: input.termId,
+    _actor: ctx.userId,
+    _overridden: !verdict.satisfied,
+    _override_reason: input.overrideReason ?? null,
+    _missing: verdict.missingCodes,
   });
+  if (error) throw error;
 
   return { ok: true, overridden: !verdict.satisfied };
 }
