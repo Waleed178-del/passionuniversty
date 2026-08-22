@@ -22,6 +22,7 @@ function AuthenticatedLayout() {
   useEffect(() => {
     // Carry the intended destination so sign-in can return the user here.
     if (gate === "unauthenticated") {
+      console.log("[gate-debug] href=", JSON.stringify(href), "search=", JSON.stringify(authRedirectSearch(href)));
       navigate({ to: "/auth", search: authRedirectSearch(href), replace: true });
     }
   }, [gate, href, navigate]);
