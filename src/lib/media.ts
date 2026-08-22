@@ -2,8 +2,9 @@
  * Media asset access for the browser.
  *
  * `media` is a private bucket, so display URLs are signed. Anonymous visitors
- * can sign objects under the `cms/` prefix only, which is the folder the block
- * editor uploads into.
+ * can sign a `cms/` object only when the asset is referenced by a published
+ * CMS page (block media or featured image) — the path prefix alone is not
+ * enough.
  */
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
