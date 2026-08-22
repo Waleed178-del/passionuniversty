@@ -143,7 +143,7 @@ export async function executeErasure(ctx: Ctx, requestId: string) {
     .eq("id", requestId)
     .maybeSingle();
   if (error) fail(ErrorCode.INTERNAL, error);
-  assertErasureExecutable(request as ErasureRequestLike | null);
+  assertErasureExecutable(request as unknown as ErasureRequestLike | null);
 
   const target = request!.requester_id as string;
   const done: string[] = [];
