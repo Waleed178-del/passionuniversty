@@ -35,6 +35,10 @@ export const RATE_RULES = {
   admissionDecision: { bucket: "admissions.decision", limit: 60, windowSeconds: 600 },
   /** Total bytes a single user may push through uploads per window. */
   uploadBytes: { bucket: "storage.upload_bytes", limit: 200 * 1024 * 1024, windowSeconds: 600 },
+  /** Personal-data export: a few per hour is generous for a self-service download. */
+  gdprExport: { bucket: "gdpr.export", limit: 3, windowSeconds: 3600 },
+  /** Erasure requests: one open request per user is enforced; this caps noise. */
+  gdprErasure: { bucket: "gdpr.erasure", limit: 3, windowSeconds: 86400 },
 } satisfies Record<string, RateRule>;
 
 export type RateRuleKey = keyof typeof RATE_RULES;

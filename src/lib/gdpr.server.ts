@@ -1,0 +1,262 @@
+/**
+ * GDPR server logic: personal-data export and staff-approved erasure.
+ *
+ * Export reads run as the caller (RLS applies); erasure writes run with the
+ * service role after role + workflow checks, and every step is audited.
+ */
+import { ErrorCode, fail } from "@/lib/server-errors";
+import {
+  ERASURE_EXECUTOR_ROLES,
+  ERASURE_KIND,
+  ERASURE_REQUEST_TYPE,
+  EXPORT_SECTIONS,
+  anonymizedProfile,
+  assertErasureExecutable,
+  erasureStorageTargets,
+  isPendingErasure,
+  type ErasureRequestLike,
+} from "@/lib/gdpr";
+import { createRequest, rolesOf } from "@/lib/requests-workflow.server";
+
+type Ctx = { supabase: any; userId: string; correlationId?: string | null };
+
+async function audit(
+  admin: any,
+  actorId: string,
+  action: string,
+  entity: string,
+  entityId: string,
+  metadata: Record<string, unknown>,
+  correlationId?: string | null,
+) {
+  await admin.from("audit_log").insert({
+    actor_id: actorId,
+    action,
+    entity,
+    entity_id: entityId,
+    metadata: { ...metadata, ...(correlationId ? { correlation_id: correlationId } : {}) } as never,
+  });
+}
+
+/* -------------------------------- export -------------------------------- */
+
+/** Builds the caller's personal-data bundle. Reads run as the caller (RLS). */
+export async function exportOwnData(ctx: Ctx) {
+  const { enforceRateLimit, RATE_RULES } = await import("@/lib/rate-limit.server");
+  await enforceRateLimit(RATE_RULES.gdprExport, ctx.userId, { userId: ctx.userId });
+
+  const { data: student } = await ctx.supabase
+    .from("students")
+    .select("id")
+    .eq("user_id", ctx.userId)
+    .maybeSingle();
+
+  const sections: Record<string, any[]> = {};
+  for (const section of EXPORT_SECTIONS) {
+    const owner = section.scope === "student" ? student?.id : ctx.userId;
+    if (!owner) {
+      sections[section.key] = [];
+      continue;
+    }
+    const { data, error } = await ctx.supabase
+      .from(section.table)
+      .select("*")
+      .eq(section.ownerColumn, owner);
+    if (error) fail(ErrorCode.INTERNAL, error);
+    sections[section.key] = data ?? [];
+  }
+
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  await audit(
+    supabaseAdmin,
+    ctx.userId,
+    "gdpr.export",
+    "profiles",
+    ctx.userId,
+    { sections: Object.fromEntries(Object.entries(sections).map(([k, v]) => [k, v.length])) },
+    ctx.correlationId,
+  );
+
+  return {
+    generated_at: new Date().toISOString(),
+    user_id: ctx.userId,
+    sections,
+  };
+}
+
+/* -------------------------------- erasure ------------------------------- */
+
+/**
+ * Files an account-erasure request into the normal request workflow. One open
+ * erasure per user; staff approve it like any other request.
+ */
+export async function requestErasure(ctx: Ctx, note?: string) {
+  const { enforceRateLimit, RATE_RULES } = await import("@/lib/rate-limit.server");
+  await enforceRateLimit(RATE_RULES.gdprErasure, ctx.userId, { userId: ctx.userId });
+
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: existing, error } = await supabaseAdmin
+    .from("requests")
+    .select("id,requester_id,status,metadata")
+    .eq("requester_id", ctx.userId)
+    .eq("metadata->>kind", ERASURE_KIND)
+    .in("status", ["open", "in_review", "approved"]);
+  if (error) fail(ErrorCode.INTERNAL, error);
+  if ((existing ?? []).some((r: ErasureRequestLike) => isPendingErasure(r))) {
+    fail(ErrorCode.INVALID_INPUT, "erasure_already_pending");
+  }
+
+  const created = await createRequest(ctx, {
+    type: ERASURE_REQUEST_TYPE,
+    title: "Account erasure request",
+    description: note,
+    metadata: { kind: ERASURE_KIND },
+  });
+
+  await audit(
+    supabaseAdmin,
+    ctx.userId,
+    "gdpr.erasure.requested",
+    "requests",
+    created!.id,
+    {},
+    ctx.correlationId,
+  );
+  return created;
+}
+
+/**
+ * Executes an approved erasure: anonymises the identity, removes behavioural
+ * and credential data, and deletes user-owned storage objects. Academic and
+ * financial records are retained per the retention schedule (docs ch. 80).
+ */
+export async function executeErasure(ctx: Ctx, requestId: string) {
+  const roles = await rolesOf(ctx);
+  if (!roles.some((r) => (ERASURE_EXECUTOR_ROLES as readonly string[]).includes(r))) {
+    fail(ErrorCode.FORBIDDEN, "not an erasure executor");
+  }
+
+  const { supabaseAdmin: admin } = await import("@/integrations/supabase/client.server");
+  const { data: request, error } = await admin
+    .from("requests")
+    .select("id,requester_id,status,metadata")
+    .eq("id", requestId)
+    .maybeSingle();
+  if (error) fail(ErrorCode.INTERNAL, error);
+  assertErasureExecutable(request as ErasureRequestLike | null);
+
+  const target = request!.requester_id as string;
+  const done: string[] = [];
+  const failedSteps: string[] = [];
+  const step = async (name: string, fn: () => Promise<any>) => {
+    try {
+      const result = await fn();
+      if (result?.error) throw result.error;
+      done.push(name);
+    } catch (e) {
+      failedSteps.push(name);
+      console.error(`[gdpr.erasure] step "${name}" failed`, e);
+    }
+  };
+
+  // Identity scrub (service role bypasses the immutability triggers).
+  await step("profile", () =>
+    admin.from("profiles").update(anonymizedProfile(target)).eq("id", target),
+  );
+
+  const { data: student } = await admin
+    .from("students")
+    .select("id")
+    .eq("user_id", target)
+    .maybeSingle();
+
+  if (student?.id) {
+    // The academic record itself is retained; the government ID is not.
+    await step("student_national_id", () =>
+      admin
+        .from("students")
+        .update({ national_id: null, national_id_normalized: null })
+        .eq("id", student.id),
+    );
+    await step("national_id_registry", () =>
+      admin
+        .from("national_id_registry")
+        .delete()
+        .eq("owner_kind", "student")
+        .eq("owner_id", student.id),
+    );
+  }
+
+  // Behavioural and credential data: no retention justification.
+  await step("session_fingerprints", () =>
+    admin.from("session_fingerprints").delete().eq("user_id", target),
+  );
+  await step("mfa_recovery_codes", () =>
+    admin.from("mfa_recovery_codes").delete().eq("user_id", target),
+  );
+  await step("notifications", () =>
+    admin.from("notifications").delete().eq("user_id", target),
+  );
+
+  const { data: conversations } = await admin
+    .from("ai_conversations")
+    .select("id")
+    .eq("user_id", target);
+  const conversationIds = (conversations ?? []).map((c: any) => c.id);
+  if (conversationIds.length > 0) {
+    await step("ai_messages", () =>
+      admin.from("ai_messages").delete().in("conversation_id", conversationIds),
+    );
+  }
+  await step("ai_conversations", () =>
+    admin.from("ai_conversations").delete().eq("user_id", target),
+  );
+
+  // User-owned storage objects (best effort; fake clients have no storage).
+  if (admin.storage?.from) {
+    for (const { bucket, prefix } of erasureStorageTargets(target)) {
+      await step(`storage:${bucket}`, async () => {
+        const { data: files, error: listError } = await admin.storage.from(bucket).list(prefix);
+        if (listError) throw listError;
+        const paths = (files ?? [])
+          .filter((f: any) => f.name)
+          .map((f: any) => `${prefix}/${f.name}`);
+        if (paths.length === 0) return {};
+        return admin.storage.from(bucket).remove(paths);
+      });
+    }
+  }
+
+  await step("request_mark_executed", () =>
+    admin
+      .from("requests")
+      .update({
+        metadata: {
+          ...(request!.metadata ?? {}),
+          executed_at: new Date().toISOString(),
+          executed_by: ctx.userId,
+        } as never,
+      })
+      .eq("id", requestId),
+  );
+
+  await audit(
+    admin,
+    ctx.userId,
+    "gdpr.erasure.executed",
+    "requests",
+    requestId,
+    { target_user_id: target, done, failed: failedSteps },
+    ctx.correlationId,
+  );
+
+  await admin.from("notifications").insert({
+    user_id: target,
+    source_system: "system",
+    title: "Account erased",
+    message: "Your personal data was erased following the approved request.",
+    link: "/settings",
+  });
+
+  return { ok: failedSteps.length === 0, done, failed: failedSteps };
+}
