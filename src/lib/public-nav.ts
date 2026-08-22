@@ -11,11 +11,10 @@ export const PUBLIC_PRIMARY_NAV: readonly PublicNavItem[] = [
   { to: "/", labelKey: "publicNav.home" },
   { to: "/about", labelKey: "publicNav.about" },
   { to: "/programs-info", labelKey: "publicNav.programs" },
+  { to: "/news", labelKey: "piu.nav.news" },
   { to: "/admissions-info", labelKey: "publicNav.admissions" },
   { to: "/faqs", labelKey: "piu.nav.faqs" },
   { to: "/accreditations", labelKey: "piu.nav.accreditations" },
-  { to: "/news", labelKey: "piu.nav.news" },
-  { to: "/contact", labelKey: "publicNav.contact" },
 ] as const;
 
 /** Grouped sitemap used by the footer. Every public route appears exactly once. */
