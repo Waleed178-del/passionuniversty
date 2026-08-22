@@ -97,7 +97,8 @@ export function useSaveLessonProgress(courseId: string | null) {
 export interface RosterProgressRow {
   studentId: string;
   userId: string;
-  name: string;
+  nameEn: string;
+  nameAr: string;
   studentNumber: string;
   completed: number;
   total: number;
@@ -137,7 +138,10 @@ export function useRosterProgress(courseId: string | null, enabled: boolean) {
         .select("id, full_name_ar, full_name_en")
         .in("id", userIds);
       const names = new Map(
-        (profileRows ?? []).map((p) => [p.id, p.full_name_en ?? p.full_name_ar ?? ""]),
+        (profileRows ?? []).map((p) => [
+          p.id,
+          { en: p.full_name_en ?? "", ar: p.full_name_ar ?? "" },
+        ]),
       );
 
       const completedByStudent = new Map<string, number>();
@@ -156,7 +160,8 @@ export function useRosterProgress(courseId: string | null, enabled: boolean) {
       return students.map((s) => ({
         studentId: s.id,
         userId: s.user_id,
-        name: names.get(s.user_id) ?? "",
+        nameEn: names.get(s.user_id)?.en ?? "",
+        nameAr: names.get(s.user_id)?.ar ?? "",
         studentNumber: s.student_number,
         completed: completedByStudent.get(s.id) ?? 0,
         total,
