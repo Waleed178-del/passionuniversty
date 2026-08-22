@@ -1104,6 +1104,7 @@ function FeeCatalogueDialog() {
 export function MyFeesView({ studentId: forced }: { studentId?: string } = {}) {
   const { t } = useTranslation();
   const money = useMoney();
+  const formatDate = useFormatDate();
   const { data: ownId } = useStudentId();
   const studentId = forced ?? ownId ?? "";
 
