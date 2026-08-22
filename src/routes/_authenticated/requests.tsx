@@ -422,9 +422,12 @@ function StaffQueue() {
   const { request: openId } = Route.useSearch();
   const pick = useLocaleName();
   const workflow = useWorkflow();
+  const qc = useQueryClient();
+  const runEscalation = useServerFn(escalateOverdueRequests);
   const [scope, setScope] = useState<"mine" | "all">("mine");
   const [statusFilter, setStatusFilter] = useState<RequestStatus | "all">("all");
   const [typeFilter, setTypeFilter] = useState<RequestType | "all">("all");
+  const [slaFilter, setSlaFilter] = useState<"all" | "due_soon" | "overdue">("all");
 
   const { page, limit, setPage, setLimit, reset, from, to } = usePagination();
 
@@ -433,7 +436,7 @@ function StaffQueue() {
     isLoading,
     isFetching,
   } = useQuery({
-    queryKey: ["requests-queue", statusFilter, typeFilter, page, limit],
+    queryKey: ["requests-queue", statusFilter, typeFilter, slaFilter, page, limit],
     queryFn: async () => {
       let q = supabase
         .from("requests")
@@ -442,10 +445,32 @@ function StaffQueue() {
         .range(from, to);
       if (statusFilter !== "all") q = q.eq("status", statusFilter);
       if (typeFilter !== "all") q = q.eq("type", typeFilter);
+      if (slaFilter !== "all") {
+        const nowIso = new Date().toISOString();
+        q =
+          slaFilter === "overdue"
+            ? q.not("due_at", "is", null).lt("due_at", nowIso)
+            : q
+                .not("due_at", "is", null)
+                .gte("due_at", nowIso)
+                .lte("due_at", new Date(Date.now() + DUE_SOON_MS).toISOString());
+        // SLA states only exist for undecided requests; apply the open-status
+        // filter only when the user hasn't already pinned one status.
+        if (statusFilter === "all") q = q.in("status", ["open", "in_review"]);
+      }
       const { data, error, count } = await q;
       if (error) throw error;
       return { rows: data as unknown as RequestRow[], total: count ?? 0 };
     },
+  });
+
+  const escalate = useMutation({
+    mutationFn: () => runEscalation({}) as Promise<{ escalated: number }>,
+    onSuccess: (res) => {
+      toast.success(t("requests.escalationDone", { count: res.escalated }));
+      qc.invalidateQueries({ queryKey: ["requests-queue"] });
+    },
+    onError: () => toast.error(t("errors.routeBody")),
   });
   const data = pageData?.rows ?? [];
   const meta = paginationMeta(page, limit, pageData?.total ?? 0);
