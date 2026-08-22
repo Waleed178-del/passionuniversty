@@ -12,6 +12,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { PageHeader } from "@/components/common/PageHeader";
+import { AppBreadcrumbs } from "@/components/common/AppBreadcrumbs";
 import { EmptyState } from "@/components/common/EmptyState";
 import { ListSkeleton } from "@/components/common/DataState";
 import { FileUpload, FileLink } from "@/components/common/FileUpload";
@@ -181,6 +182,9 @@ function StudentRequests() {
 
   return (
     <>
+      <AppBreadcrumbs
+        items={[{ label: t("nav.dashboard"), to: "/dashboard" }, { label: t("nav.requests") }]}
+      />
       <PageHeader
         title={t("requests.myRequests")}
         actions={
