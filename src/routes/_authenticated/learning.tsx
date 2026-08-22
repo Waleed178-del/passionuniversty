@@ -30,11 +30,29 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { FileText, Film, Paperclip, Plus, Trash2 } from "lucide-react";
+import { Check, FileText, Film, Paperclip, Plus, Trash2, Undo2 } from "lucide-react";
 import { useLocaleName } from "@/lib/sis";
-import { useAccessibleCourses } from "@/lib/lms";
+import { useAccessibleCourses, useStudentId } from "@/lib/lms";
 import { usePagination, paginationMeta } from "@/hooks/usePagination";
 import { Pagination } from "@/components/common/Pagination";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { LessonVideo } from "@/components/common/LessonVideo";
+import {
+  useCourseContentIds,
+  useMyCourseProgress,
+  useRosterProgress,
+  useSaveLessonProgress,
+  type LessonProgressRow,
+} from "@/lib/progress";
 
 import type { Database } from "@/integrations/supabase/types";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
@@ -59,9 +77,10 @@ type Content = {
 };
 
 function LearningPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user, hasAnyRole } = useAuth();
   const canManage = hasAnyRole(["teacher", "staff", "super_admin"]);
+  const isStudent = hasAnyRole(["student"]);
   const qc = useQueryClient();
   const pick = useLocaleName();
   const [courseId, setCourseId] = useState<string>("");
@@ -86,6 +105,15 @@ function LearningPage() {
   });
   const content = data?.rows ?? [];
   const meta = paginationMeta(page, limit, data?.total ?? 0);
+
+  const { data: studentId } = useStudentId();
+  const { data: courseContentIds = [] } = useCourseContentIds(courseId || null);
+  const myProgress = useMyCourseProgress(courseId || null, courseContentIds, isStudent && !!studentId);
+  const saveProgress = useSaveLessonProgress(courseId || null);
+  const roster = useRosterProgress(courseId || null, canManage && !!courseId);
+  const completedCount = courseContentIds.filter(
+    (id) => myProgress.data?.[id]?.state === "completed",
+  ).length;
 
   // The next sort position must consider every row, not just the visible page.
   const { data: maxOrder = 0 } = useQuery({
