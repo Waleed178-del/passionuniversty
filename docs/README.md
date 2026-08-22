@@ -17,7 +17,7 @@ out of scope.
 | [07 — Operations](./07-operations.md) | Environments, secrets, tests, CI, deploy, runbooks, observability |
 | [08 — ShamCash freeze](./08-payments-shamcash-frozen.md) | Why online payments are frozen and the exact resume checklist |
 | [Phase 3 contracts](./phase3-domain-contracts.md) | Original schema/API design record for fees, attendance, curriculum, rooms |
-| [RAG API contract](./rag-api-contract.md) | Contract with the external retrieval service |
+| [System Bible 50 — RAG assistant](./system-bible/50-rag-chatbot.md) | In-project assistant: ingestion, pgvector retrieval, streaming, safety filters |
 
 **New engineers start here:** [System Bible](./system-bible/README.md) — a
 code-referenced onboarding pack covering the auth, enrollment, content/learning

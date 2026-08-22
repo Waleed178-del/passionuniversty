@@ -84,9 +84,9 @@ browser call
 ### D. RAG call
 
 `AssistantChat` → `src/services/ragApi.ts` → same-origin `POST /api/rag/chat` →
-`src/routes/api/rag.$.ts` → `src/lib/rag-proxy.server.ts` (allow-list, auth,
-role gate, injection filter, header rebuild) → Python service → SSE streamed
-straight back through. Details in chapter 50.
+`src/routes/api/rag.$.ts` → `src/lib/rag-engine.server.ts` (path allow-list,
+bearer auth, KB role gate, injection pre-filter, pgvector retrieval) → Lovable
+AI Gateway → SSE streamed straight back through. Details in chapter 50.
 
 ## Trust boundaries
 
@@ -94,8 +94,8 @@ straight back through. Details in chapter 50.
 | --- | --- | --- |
 | Browser → Worker | `requireSupabaseAuth`, Zod input validators | Nothing from the client is trusted, including role claims |
 | Worker → Postgres | RLS policies + `private.*` `SECURITY DEFINER` helpers + BEFORE UPDATE guard triggers | `supabaseAdmin` deliberately crosses this boundary; every use is a reviewed exception |
-| Worker → RAG service | Outbound headers built from scratch; service token never reaches the browser | Client cannot smuggle headers or learn the upstream origin |
-| Gateway → browser | Only `Content-Type`/`Content-Disposition` are relayed, plus `Cache-Control: no-store` | Prevents upstream header leakage |
+| Worker → Lovable AI Gateway | `LOVABLE_API_KEY` read inside the handler; never reaches the browser | Usage recorded in `ai_usage` |
+| Engine → browser | SSE carries tokens, citations and typed error events only | Sources are KB metadata, never raw storage URLs |
 
 ## Error contract
 
