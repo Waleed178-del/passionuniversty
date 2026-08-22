@@ -840,7 +840,109 @@
           "duration": "—",
           "note": "Awarded for exceptional professional or humanitarian achievement"
         }
-      ]
+      ],
+      "details": {
+        "computing-ai": {
+          "tagline": "From software engineering to machine intelligence — degrees built for the AI economy.",
+          "overview": "The College of Computing & Artificial Intelligence pairs rigorous computer-science fundamentals with hands-on labs in software engineering, data science, and applied AI. Students progress from programming and discrete mathematics into advanced tracks in machine learning, cybersecurity, and intelligent systems.",
+          "highlights": [
+            "Programming, data structures, and algorithms",
+            "Databases, operating systems, and networks",
+            "Machine learning and applied artificial intelligence",
+            "Cybersecurity and information assurance",
+            "Capstone project with industry mentors"
+          ],
+          "careers": "Graduates work as software engineers, data analysts, AI specialists, security engineers, and systems architects across the region's growing tech sector."
+        },
+        "media-communication": {
+          "tagline": "Storytelling, production, and digital communication for a connected world.",
+          "overview": "The College of Media & Communication Technologies blends journalism, digital media production, and communication theory with modern tooling — from newsroom practice to multimedia storytelling and strategic communication.",
+          "highlights": [
+            "Journalism and news production",
+            "Digital media and multimedia storytelling",
+            "Public relations and strategic communication",
+            "Media law and professional ethics",
+            "Studio and field production practice"
+          ],
+          "careers": "Graduates pursue careers in journalism, content production, public relations, broadcasting, and digital marketing."
+        },
+        "islamic-studies": {
+          "tagline": "Scholarship that connects classical Islamic knowledge with contemporary development.",
+          "overview": "The College of Developmental Islamic Studies offers a rigorous grounding in Quranic studies, jurisprudence, and Islamic thought, framed around community development, education, and ethical leadership in modern societies.",
+          "highlights": [
+            "Quranic studies and sciences of the Hadith",
+            "Islamic jurisprudence (fiqh) and its foundations",
+            "Islamic economics and finance",
+            "Da'wah and community development",
+            "Research methods in Islamic studies"
+          ],
+          "careers": "Graduates serve as educators, researchers, imams, and advisors in Islamic finance, education, and community institutions."
+        },
+        "education-psychology": {
+          "tagline": "Preparing educators and counselors who change how people learn and thrive.",
+          "overview": "The College of Educational & Psychological Sciences trains teachers, educational leaders, and psychological counselors through evidence-based pedagogy, assessment, and supervised field practice.",
+          "highlights": [
+            "Developmental and educational psychology",
+            "Curriculum design and assessment",
+            "Special education and inclusive classrooms",
+            "Guidance and psychological counseling",
+            "Supervised teaching practicum"
+          ],
+          "careers": "Graduates work as teachers, school counselors, educational administrators, and specialists in learning support."
+        },
+        "business-administration": {
+          "tagline": "Management, finance, and entrepreneurship with an international outlook.",
+          "overview": "The College of International Business & Administration develops managers and entrepreneurs through case-driven study of finance, marketing, operations, and strategy in regional and global markets.",
+          "highlights": [
+            "Principles of management and organizational behavior",
+            "Accounting and corporate finance",
+            "Marketing and digital commerce",
+            "International business and trade",
+            "Entrepreneurship and business planning"
+          ],
+          "careers": "Graduates join companies in management, finance, marketing, and operations, or launch ventures of their own."
+        },
+        "humanities-social": {
+          "tagline": "Language, history, and society — the foundations of critical citizenship.",
+          "overview": "The College of Humanities & Social Sciences offers programs in languages, literature, history, and the social sciences, building research, writing, and analytical skills valued across public and private sectors.",
+          "highlights": [
+            "Arabic and English language and literature",
+            "History and civilizational studies",
+            "Sociology and political science",
+            "Research methodology and academic writing",
+            "Translation and cross-cultural communication"
+          ],
+          "careers": "Graduates work in education, translation, public administration, NGOs, media, and research."
+        },
+        "tourism-hospitality": {
+          "tagline": "Service excellence and destination management for a growing regional industry.",
+          "overview": "The College of Tourism & Hospitality Management combines hospitality operations, tourism economics, and event management with practical training, preparing students for the Gulf and wider region's expanding tourism sector.",
+          "highlights": [
+            "Hospitality and hotel operations management",
+            "Tourism planning and destination marketing",
+            "Event and conference management",
+            "Food and beverage service management",
+            "Customer experience and service quality"
+          ],
+          "careers": "Graduates build careers in hotels, airlines, travel agencies, event companies, and destination authorities."
+        }
+      },
+      "detail": {
+        "overviewEyebrow": "College",
+        "overviewTitle": "Overview",
+        "curriculumTitle": "What you'll study",
+        "careersTitle": "Career paths",
+        "requirementsTitle": "Admission requirements",
+        "requirements": [
+          "High-school certificate (Baccalaureate) or recognized equivalent",
+          "National ID or passport",
+          "Completed online application",
+          "Placement interview or assessment"
+        ],
+        "durationTitle": "Degree tracks & duration",
+        "applyCta": "Apply to this college",
+        "backToPrograms": "All programs & colleges"
+      }
     },
     "admissions": {
       "title": "Your path to PIU",
@@ -2286,7 +2388,9 @@
     "help": "Help",
     "apply": "Apply now",
     "portal": "Student portal",
-    "breadcrumb": "Breadcrumb"
+    "breadcrumb": "Breadcrumb",
+    "email": "info@piu-syr.education",
+    "phone": "+963 952 800 018"
   },
   "profile": {},
   "mufadala": {
