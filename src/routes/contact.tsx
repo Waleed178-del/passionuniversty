@@ -44,19 +44,28 @@ function ContactPage() {
   // CMS ("contact" slug) overrides the hero copy and can prepend prose; the
   // department/agent directories and the form stay bundled and functional.
   const cms = useCmsPage("contact");
-  const [sending, setSending] = useState(false);
   const departments = t("piu.contact.departments", { returnObjects: true }) as Dept[];
   const agents = t("piu.contact.agents", { returnObjects: true }) as Agent[];
 
-  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setSending(true);
-    setTimeout(() => {
-      setSending(false);
-      toast.success(t("contact.sent"));
-      (e.target as HTMLFormElement).reset();
-    }, 600);
-  };
+  const form = useForm<ContactValues>({
+    resolver: zodResolver(contactSchema),
+    defaultValues: { name: "", email: "", subject: "", message: "" },
+  });
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting },
+  } = form;
+  const msg = (key?: string) => (key ? t(key, { defaultValue: key }) : null);
+
+  const onSubmit = handleSubmit(async () => {
+    // No backend endpoint yet: keep the acknowledgement UX, but validation is
+    // now enforced by the shared Zod schema before this handler runs.
+    await new Promise((r) => setTimeout(r, 600));
+    toast.success(t("contact.sent"));
+    reset();
+  });
 
   return (
     <PublicShell>
