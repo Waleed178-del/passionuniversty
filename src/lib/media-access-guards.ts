@@ -8,8 +8,9 @@
  * Keep in sync with the media bucket policies:
  *  - inserts: `cms/…` for staff/super_admin only,
  *             `course/<course_id>/…` for staff/super_admin or that course's instructor
- *  - reads:   staff/super_admin, the uploader, published `cms/` assets,
- *             `course/<course_id>/…` for that course's instructor or enrolled students
+ *  - reads:   staff/super_admin, the uploader, `cms/` assets referenced by a
+ *             published CMS page (anon included), `course/<course_id>/…` for
+ *             that course's instructor or enrolled students
  *  - updates/removals: staff/super_admin or the original uploader, and the
  *    resulting path must still satisfy the insert rule
  */
