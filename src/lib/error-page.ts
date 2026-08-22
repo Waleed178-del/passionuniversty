@@ -1,7 +1,7 @@
 export function renderErrorPage(correlationId?: string): string {
   // correlationId is a server-generated UUID (hex + dashes), safe to inline.
   const reference = correlationId
-    ? `<p style="margin:0 0 1.5rem;font-size:12px;color:#9ca3af;">Reference: ${correlationId}</p>`
+    ? `<p style="margin:1.5rem 0 0;font-size:12px;color:#9ca3af;">Reference: ${correlationId}</p>`
     : "";
   return `<!doctype html>
 <html lang="en">
