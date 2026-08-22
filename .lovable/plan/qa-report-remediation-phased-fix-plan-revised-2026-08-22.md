@@ -13,6 +13,13 @@
 
 Addresses 22 of the 23 open items from the PIU QA Testing Report (online payments excluded); item 10 (visual identity redesign) is explicitly deferred — see Out of scope. Ordered cheapest-and-safest first within and across phases; each phase ships and verifies independently.
 
+## Progress log
+
+- **Phase A — DONE (2026-08-22):** items 1–4 shipped (banner copy, nav contact removal + News reorder, `NoStudentRecordState` with registrar/dashboard CTAs). Verified: tests + Playwright.
+- **Phase B — DONE (2026-08-22):** items 5–9 shipped ("University website" sidebar entry, mobile sidebar collapse toggle, `/requests?new=<type>` single-step composer, `src/lib/auth-gate.test.ts` gating audit, redirect param preserved + `replace` navigation). 377 tests green.
+- **Phase C — DONE (2026-08-22):** items 10–13 shipped (About merge with `#accreditations`/`#faqs` anchors + JSON-LD, redirect routes, mobile table verified, compact footer with real contact data, `/programs-info/$programId` detail pages with per-college i18n + head()). Follow-up fix: adding the detail route promoted `/programs-info` to a parent — page body moved to `programs-info.index.tsx`, layout now returns `<Outlet />`. Footer SSR i18n stale-key mismatch resolved by dev-server restart. Playwright-verified at 375px and desktop.
+- **Phase D — PENDING** · **Phase E — PENDING**
+
 ## Phase A — Copy & trust quick wins (items 4, 12, 16, 1a)
 
 1. **Misleading banner copy (4):** Replace "Browse freely — no account required" in `src/i18n/en.json` / `ar.json` with accurate copy ("Explore programs and admissions — apply online") everywhere it renders (top bar + footer).
