@@ -528,6 +528,12 @@
     "returnBack": "Return to previous stage",
     "notYourStage": "This stage is handled by another role.",
     "slaDays": "{{count}} day SLA",
+    "sla": "SLA",
+    "slaDueSoon": "Due soon",
+    "slaOverdue": "Overdue",
+    "slaEscalated": "Escalated",
+    "escalateOverdue": "Escalate overdue",
+    "escalationDone": "Escalated {{count}} overdue request(s) to supervisors.",
     "action": {
       "submit": "Submitted",
       "approve": "Approved",

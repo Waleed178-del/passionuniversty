@@ -528,6 +528,12 @@
     "returnBack": "إرجاع للمرحلة السابقة",
     "notYourStage": "هذه المرحلة تُعالج من قبل دور آخر.",
     "slaDays": "مدة {{count}} يوم",
+    "sla": "اتفاقية مستوى الخدمة",
+    "slaDueSoon": "يقترب الاستحقاق",
+    "slaOverdue": "متجاوز المدة",
+    "slaEscalated": "تم التصعيد",
+    "escalateOverdue": "تصعيد المتأخرات",
+    "escalationDone": "تم تصعيد {{count}} طلبًا متأخرًا إلى المشرفين.",
     "action": {
       "submit": "تم التقديم",
       "approve": "موافقة",
