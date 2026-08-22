@@ -8,6 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { RichText } from "@/components/common/RichText";
+import { CmsBlocks } from "@/components/cms/CmsBlocks";
+import { useCmsPage } from "@/lib/cms";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/contact")({
@@ -36,6 +39,9 @@ type Agent = { city: string; phone: string };
 
 function ContactPage() {
   const { t } = useTranslation();
+  // CMS ("contact" slug) overrides the hero copy and can prepend prose; the
+  // department/agent directories and the form stay bundled and functional.
+  const cms = useCmsPage("contact");
   const [sending, setSending] = useState(false);
   const departments = t("piu.contact.departments", { returnObjects: true }) as Dept[];
   const agents = t("piu.contact.agents", { returnObjects: true }) as Agent[];
@@ -54,9 +60,19 @@ function ContactPage() {
     <PublicShell>
       <PublicHero
         eyebrow={t("publicNav.contact")}
-        title={t("contact.title")}
-        subtitle={t("contact.sub")}
+        title={cms.title ?? t("contact.title")}
+        subtitle={cms.excerpt ?? t("contact.sub")}
       />
+
+      <CmsBlocks value={cms.blocks} />
+
+      {cms.body ? (
+        <section className="bg-white py-16 text-[#0b1226] md:py-20">
+          <div className="mx-auto max-w-4xl px-6">
+            <RichText className="text-base leading-relaxed text-[#0b1226]/85" value={cms.body} />
+          </div>
+        </section>
+      ) : null}
 
       <section className="bg-white py-20 text-[#0b1226] md:py-28">
         <div className="mx-auto max-w-6xl px-6">

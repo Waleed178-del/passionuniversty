@@ -4,6 +4,9 @@ import { useTranslation } from "react-i18next";
 import { ArrowUpRight, GraduationCap, BookOpen, Users, Award } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PublicShell } from "@/components/public/PublicShell";
+import { RichText } from "@/components/common/RichText";
+import { CmsBlocks } from "@/components/cms/CmsBlocks";
+import { useCmsPage } from "@/lib/cms";
 import piusadLogo from "@/assets/piusad-logo.jpg.asset.json";
 import heroBuilding from "@/assets/hero-building.jpg";
 import communityImg from "@/assets/community.jpg";
@@ -42,6 +45,9 @@ export const Route = createFileRoute("/")({
 
 function Landing() {
   const { t } = useTranslation();
+  // CMS ("home" slug) overrides the hero headline/sub and can inject blocks or
+  // a prose section below the hero; the bundled copy is the fallback.
+  const cms = useCmsPage("home");
 
   return (
     <PublicShell>
@@ -76,10 +82,10 @@ function Landing() {
               </div>
             </div>
             <h1 className="text-balance text-2xl font-bold leading-tight sm:text-4xl md:text-5xl">
-              {t("landing.hero")}
+              {cms.title ?? t("landing.hero")}
             </h1>
             <p className="mt-5 max-w-lg text-sm leading-relaxed text-white/70 sm:text-base md:text-lg">
-              {t("landing.sub")}
+              {cms.excerpt ?? t("landing.sub")}
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <Button
