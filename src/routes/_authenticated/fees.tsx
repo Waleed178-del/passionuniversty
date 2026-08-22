@@ -28,7 +28,7 @@ import {
 
 import { PageHeader } from "@/components/common/PageHeader";
 import { AppBreadcrumbs } from "@/components/common/AppBreadcrumbs";
-import { EmptyState } from "@/components/common/EmptyState";
+import { EmptyState, NoStudentRecordState } from "@/components/common/EmptyState";
 import { ListSkeleton } from "@/components/common/DataState";
 import { Pagination } from "@/components/common/Pagination";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
@@ -1121,8 +1121,7 @@ export function MyFeesView({ studentId: forced }: { studentId?: string } = {}) {
       `my-fees-${new Date().toISOString().slice(0, 10)}.csv`,
     );
 
-  if (!studentId && !isLoading)
-    return <EmptyState title={t("documents.noStudentRecord")} description="" />;
+  if (!studentId && !isLoading) return <NoStudentRecordState />;
   if (isLoading) return <ListSkeleton rows={4} columns={4} />;
 
   return (

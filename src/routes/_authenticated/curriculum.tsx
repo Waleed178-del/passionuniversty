@@ -27,7 +27,7 @@ import {
 } from "@/lib/curriculum.functions";
 
 import { PageHeader } from "@/components/common/PageHeader";
-import { EmptyState } from "@/components/common/EmptyState";
+import { EmptyState, NoStudentRecordState } from "@/components/common/EmptyState";
 import { ListSkeleton } from "@/components/common/DataState";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 import { Badge } from "@/components/ui/badge";
@@ -758,7 +758,7 @@ export function DegreeAuditView({ studentId }: { studentId?: string } = {}) {
   });
 
   if (isLoading) return <ListSkeleton rows={6} columns={4} />;
-  if (error) return <EmptyState title={t("documents.noStudentRecord")} description="" />;
+  if (error) return <NoStudentRecordState />;
 
   const audit = data?.audit;
   const categories: CategorySummary[] = audit?.categories ?? [];
