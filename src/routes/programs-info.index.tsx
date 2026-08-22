@@ -111,16 +111,16 @@ function ProgramsPage() {
             {t("programsInfo.filtersLabel")}
           </span>
           <Select
-            value={college ?? ""}
+            value={college ?? "all"}
             onValueChange={(v) =>
-              setFilter({ college: (v || undefined) as CollegeSlug | undefined, level })
+              setFilter({ college: v === "all" ? undefined : (v as CollegeSlug), level })
             }
           >
             <SelectTrigger className="w-56 border-white/20 bg-white/5 text-white">
               <SelectValue placeholder={t("programsInfo.allColleges")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">{t("programsInfo.allColleges")}</SelectItem>
+              <SelectItem value="all">{t("programsInfo.allColleges")}</SelectItem>
               {collegeList.map((c) => (
                 <SelectItem key={c.slug} value={c.slug}>
                   {c.name}
@@ -129,16 +129,16 @@ function ProgramsPage() {
             </SelectContent>
           </Select>
           <Select
-            value={level ?? ""}
+            value={level ?? "all"}
             onValueChange={(v) =>
-              setFilter({ level: (v || undefined) as ProgramLevel | undefined, college })
+              setFilter({ level: v === "all" ? undefined : (v as ProgramLevel), college })
             }
           >
             <SelectTrigger className="w-56 border-white/20 bg-white/5 text-white">
               <SelectValue placeholder={t("programsInfo.allLevels")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">{t("programsInfo.allLevels")}</SelectItem>
+              <SelectItem value="all">{t("programsInfo.allLevels")}</SelectItem>
               {PROGRAM_LEVELS.map((l) => (
                 <SelectItem key={l} value={l}>
                   {t(`programsInfo.levels.${l}`)}
