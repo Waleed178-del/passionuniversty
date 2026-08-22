@@ -39,6 +39,8 @@ export const RATE_RULES = {
   gdprExport: { bucket: "gdpr.export", limit: 3, windowSeconds: 3600 },
   /** Erasure requests: one open request per user is enforced; this caps noise. */
   gdprErasure: { bucket: "gdpr.erasure", limit: 3, windowSeconds: 86400 },
+  /** On-site payment declarations: a few per hour is generous for real payments. */
+  onsiteDeclare: { bucket: "fees.onsite_declare", limit: 6, windowSeconds: 3600 },
 } satisfies Record<string, RateRule>;
 
 export type RateRuleKey = keyof typeof RATE_RULES;

@@ -4639,6 +4639,7 @@ export type Database = {
         | "failed"
         | "refunded"
         | "cancelled"
+        | "withdrawn"
       preference_item_outcome:
         | "pending"
         | "allocated"
@@ -4926,6 +4927,7 @@ export const Constants = {
         "failed",
         "refunded",
         "cancelled",
+        "withdrawn",
       ],
       preference_item_outcome: [
         "pending",

@@ -1151,6 +1151,48 @@
     "rateLimited": "Upload limit reached. Please try again later.",
     "notPermitted": "You are not allowed to upload to this location. Please sign in again and retry."
   },
+  "onsite": {
+    "payOnSite": "Pay on site",
+    "declareTitle": "Declare an on-site payment",
+    "declareDescription": "Tell the finance office about a payment you made in cash or by bank transfer. Your declaration is reviewed by staff before it affects your invoice.",
+    "amount": "Amount",
+    "method": "Payment method",
+    "reference": "Transfer reference (optional)",
+    "submit": "Submit declaration",
+    "declared": "Declaration submitted — it is now pending finance confirmation.",
+    "pending": "Pending confirmation",
+    "withdraw": "Withdraw",
+    "withdrawTitle": "Withdraw this declaration?",
+    "withdrawDescription": "The finance office will stop expecting this payment. You can declare again later if needed.",
+    "withdrawn": "Declaration withdrawn.",
+    "queueTitle": "On-site confirmations",
+    "queueDescription": "Student declarations waiting for a finance staff member to verify the funds.",
+    "queueEmpty": "No pending on-site declarations.",
+    "declaredAt": "Declared",
+    "confirm": "Confirm",
+    "reject": "Reject",
+    "confirmTitle": "Confirm on-site payment",
+    "confirmAttestation": "By confirming, you attest that you personally verified receiving these funds.",
+    "confirmedAmount": "Verified amount",
+    "note": "Note (optional)",
+    "confirmedToast": "Payment confirmed — invoice totals, receipt, and notification updated.",
+    "rejectTitle": "Reject declaration",
+    "reason": "Reason",
+    "reasonPlaceholder": "e.g. No transfer arrived for this reference",
+    "rejectedToast": "Declaration rejected and the student was notified.",
+    "errors": {
+      "not_a_student": "No student record is linked to your account.",
+      "not_found": "Invoice not found.",
+      "invoice_not_payable": "This invoice cannot receive payments.",
+      "nothing_due": "This invoice is already fully paid.",
+      "exceeds_outstanding": "The amount exceeds the outstanding balance.",
+      "claim_already_pending": "A pending declaration already exists for this invoice.",
+      "not_pending": "This declaration was already resolved.",
+      "forbidden": "You don't have permission to do this.",
+      "invoice_no_longer_payable": "The invoice can no longer receive payments.",
+      "amount_exceeds_current_outstanding": "The amount exceeds the invoice's current outstanding balance."
+    }
+  },
   "pay": {
     "title": "Online payments",
     "payOnline": "Pay online",
@@ -1610,6 +1652,14 @@
       "cheque": "Cheque",
       "card": "Card",
       "other": "Other"
+    },
+    "paymentStatuses": {
+      "pending": "Pending confirmation",
+      "confirmed": "Confirmed",
+      "failed": "Failed",
+      "refunded": "Refunded",
+      "cancelled": "Cancelled",
+      "withdrawn": "Withdrawn"
     },
     "errors": {
       "not_found": "Invoice not found",
