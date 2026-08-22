@@ -168,7 +168,7 @@ describe("templates", () => {
     } as const;
     for (const entity of ["students", "courses", "enrollments"] as const) {
       const { records } = rowsFromCsv(importTemplate(entity));
-      const result = checkRow(schemas[entity], records[0]);
+      const result = checkRow(schemas[entity] as never, records[0]);
       expect(result.ok).toBe(true);
     }
   });

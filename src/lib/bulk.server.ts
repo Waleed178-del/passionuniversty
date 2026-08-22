@@ -284,11 +284,15 @@ export async function commitEnrollments(
     ctx.supabase.from("academic_terms").select("id, name_en, name_ar"),
   ]);
 
-  const studentByNumber = new Map(
-    (studentsRes.data ?? []).map((s: any) => [s.student_number as string, s.id as string]),
+  const studentByNumber = new Map<string, string>(
+    (studentsRes.data ?? []).map(
+      (s: any) => [s.student_number as string, s.id as string] as [string, string],
+    ),
   );
-  const courseByCode = new Map(
-    (coursesRes.data ?? []).map((c: any) => [c.code as string, c.id as string]),
+  const courseByCode = new Map<string, string>(
+    (coursesRes.data ?? []).map(
+      (c: any) => [c.code as string, c.id as string] as [string, string],
+    ),
   );
   const termIdOf = (value: string): string | null => {
     if (UUID_RE.test(value)) return value;
@@ -386,11 +390,14 @@ async function rosterBase(ctx: Ctx, courseId: string, termId: string) {
           .in("id", userIds)
       : { data: [] };
   // RLS may hide profiles from a teacher; the export still works, names blank.
-  const nameByUser = new Map(
-    (profiles ?? []).map((p: any) => [
-      p.id as string,
-      { en: p.full_name_en as string | null, ar: p.full_name_ar as string | null },
-    ]),
+  const nameByUser = new Map<string, { en: string | null; ar: string | null }>(
+    (profiles ?? []).map(
+      (p: any) =>
+        [
+          p.id as string,
+          { en: (p.full_name_en as string | null) ?? null, ar: (p.full_name_ar as string | null) ?? null },
+        ] as [string, { en: string | null; ar: string | null }],
+    ),
   );
 
   return (enrollments ?? []).map((e: any) => {
