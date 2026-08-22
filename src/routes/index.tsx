@@ -127,6 +127,15 @@ function Landing() {
         </div>
       </section>
 
+      <CmsBlocks value={cms.blocks} />
+
+      {cms.body ? (
+        <section className="bg-white py-16 text-[#0b1226] md:py-20">
+          <div className="mx-auto max-w-4xl px-6">
+            <RichText className="text-base leading-relaxed text-[#0b1226]/85" value={cms.body} />
+          </div>
+        </section>
+      ) : null}
 
       {/* The PIU Difference */}
       <section className="bg-white py-20 text-[#0b1226] md:py-28">
