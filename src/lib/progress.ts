@@ -12,6 +12,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { db } from "@/lib/db";
+import type { Database } from "@/integrations/supabase/types";
+
+type LessonProgressInsert = Database["public"]["Tables"]["lesson_progress"]["Insert"];
 
 export type LessonState = "not_started" | "in_progress" | "completed";
 
@@ -74,14 +77,14 @@ export function useSaveLessonProgress(courseId: string | null) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (input: SaveProgressInput) => {
-      const row: Record<string, unknown> = {
+      const row: LessonProgressInsert = {
         student_id: input.studentId,
         content_id: input.contentId,
         state: input.state ?? "in_progress",
+        ...(input.positionSeconds != null
+          ? { position_seconds: Math.max(0, Math.floor(input.positionSeconds)) }
+          : {}),
       };
-      if (input.positionSeconds != null) {
-        row.position_seconds = Math.max(0, Math.floor(input.positionSeconds));
-      }
       const { error } = await db("lesson_progress").upsert(row, {
         onConflict: "student_id,content_id",
       });
