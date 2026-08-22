@@ -21,8 +21,11 @@ function AuthenticatedLayout() {
 
   useEffect(() => {
     // Carry the intended destination so sign-in can return the user here.
-    if (gate === "unauthenticated") {
-      console.log("[gate-debug] href=", JSON.stringify(href), "search=", JSON.stringify(authRedirectSearch(href)));
+    // Guard on the current path: while the router transitions to /auth the
+    // layout is still mounted and this effect re-fires with the /auth href —
+    // without the guard that second run would navigate again with an empty
+    // search (authRedirectSearch rejects /auth loops) and wipe the param.
+    if (gate === "unauthenticated" && !href.startsWith("/auth")) {
       navigate({ to: "/auth", search: authRedirectSearch(href), replace: true });
     }
   }, [gate, href, navigate]);
