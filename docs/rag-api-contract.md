@@ -1,140 +1,81 @@
-# RAG API Contract — React app ⇄ Python service
+# Assistant API Contract — UI ⇄ in-project engine
 
-Status: **frozen**. The React app in this repo is implemented against exactly this
-contract (`src/services/ragApi.ts`). The Python service implements it. Changes
-require updating both sides together.
+Status: **active**. The assistant is implemented inside this repo; there is no
+external service. The browser talks only to the same-origin Worker route
+`/api/rag/$` (`src/routes/api/rag.$.ts` → `src/lib/rag-engine.server.ts`), and
+`src/services/ragApi.ts` is the only module allowed to call it.
 
-- Base URL: injected into the React app via `VITE_RAG_API_URL` (e.g. `https://rag.example.com/api`).
-- All paths below are relative to that base URL.
-- All request and response bodies are JSON unless stated otherwise (upload is `multipart/form-data`).
-- Timestamps: ISO 8601 UTC strings (e.g. `2026-08-03T12:04:11Z`).
+- Base URL: `/api/rag` (hard-coded in `src/services/ragApi.ts`).
+- All request and response bodies are JSON unless stated otherwise (upload is
+  `multipart/form-data`, chat is SSE).
+- Timestamps: ISO 8601 UTC strings.
 
-## Authentication
+## Authentication and roles
 
-Every request carries the caller's Lovable Cloud (Supabase) session JWT:
-
-```
-Authorization: Bearer <supabase_access_token>
-```
-
-The Python service MUST verify this JWT (Supabase project JWKS / JWT secret) and
-derive the user identity from its `sub` claim. Do not trust any user id sent in a
-request body. Unverified or expired tokens return `401` with the standard error
-shape below.
-
-Knowledge-base write endpoints are additionally restricted in the UI to users
-with the `staff`, `super_admin`, or `teacher` role. The Python service SHOULD
-enforce the same rule server-side (roles are readable from `public.user_roles`
-for the authenticated user, or can be included as a custom JWT claim).
-
-## Error shape (all non-2xx responses)
-
-```json
-{ "error": { "code": "document_not_found", "message": "Document not found" } }
-```
-
-- `code`: stable machine-readable snake_case string.
-- `message`: short human-readable text; the React app renders it directly, so it
-  must never contain stack traces, SQL, or provider internals.
-- The client raises one `RagApiError { code, message, status }` for every failure,
-  including network errors (`network_error`) and malformed streams
-  (`stream_incomplete`, `stream_failed`).
+Every request carries the caller's session bearer token. The engine verifies it
+with `auth.getUser(token)` and reads roles with an RLS-scoped client as the
+caller. `/knowledge-base/*` additionally requires one of
+`staff | super_admin | teacher | trainer`, enforced server-side.
 
 ## Endpoints
 
-| Endpoint | Method | Purpose | Request | Response |
-| --- | --- | --- | --- | --- |
-| `/chat` | POST | Send a message, stream the reply | `{ conversation_id: string \| null, message: string, locale?: "ar" \| "en" }` | `text/event-stream` (see below) |
-| `/conversations` | GET | List the caller's past conversations | — | `[{ id, title, updated_at }]` |
-| `/conversations/{id}` | GET | Full message history | — | `[{ role, content, sources, created_at }]` |
-| `/knowledge-base/documents` | GET | List ingested documents | — | `[{ id, filename, title, status, uploaded_at, tags, error }]` |
-| `/knowledge-base/documents` | POST | Upload a document | `multipart/form-data`: `file` (required), `title` (optional), `tags` (optional, comma-separated) | `{ id, filename, title, status: "queued", uploaded_at, tags }` |
-| `/knowledge-base/documents/{id}` | DELETE | Remove a document (and its vectors) | — | `{ id, deleted: true }` |
-| `/knowledge-base/documents/{id}/status` | GET | Poll ingestion status | — | `{ id, status, error? }` |
-| `/knowledge-base/documents/{id}/reindex` | POST | Re-run ingestion (optional) | — | `{ id, status: "queued" }` |
+### `POST /chat` — streamed answer (SSE)
 
-`status` is one of `queued` \| `processing` \| `indexed` \| `failed`. When
-`failed`, `error` carries a short human-readable reason that the UI shows next to
-the row.
+Request: `{ conversation_id?: string | null, message: string, locale?: "ar" | "en" }`
+(the browser client sends snake_case `conversation_id`; both spellings are accepted).
 
-Raw pasted text is sent through the same upload endpoint as a generated
-`text/plain` file, so there is no separate `/text` endpoint.
+The message is validated and screened by the prompt-injection filter before any
+model call. Rate rule: `ai.ask` (10 messages / 60 s per user).
 
-`reindex` is optional: if the Python service does not implement it, return `404`
-or `501` with the standard error shape and the UI surfaces the message.
+Response: `text/event-stream` frames, each `data: <json>`:
+- `{ conversation_id }` — first frame, the (possibly newly created) thread id;
+- `{ token }` — answer text deltas;
+- `{ done: true, conversation_id, sources }` — terminal frame with citations;
+- `{ error: { code, message } }` — failure frame instead of `done`.
 
-## `/chat` SSE stream
+Answers are generated by `google/gemini-2.5-flash` through the Lovable AI
+Gateway, grounded in the top-6 similar chunks (cosine similarity ≥ 0.2) from
+`kb_chunks` via `public.kb_search` (service role only). When nothing matches,
+the model is instructed to say it does not know. Turns are persisted in
+`ai_conversations` / `ai_messages`; the last 8 messages are resent as history.
 
-Content type `text/event-stream`, no buffering (`Cache-Control: no-cache`,
-`X-Accel-Buffering: no` behind nginx). Each event is a `data:` line holding JSON,
-terminated by a blank line.
+### `GET /conversations`
 
-```
-data: {"conversation_id": "conv_01H..."}
+Returns the caller's 50 most recent conversations: `[{ id, title, updated_at }]`.
 
-data: {"token": "Admission"}
+### `GET /conversations/{id}`
 
-data: {"token": " requires"}
+Returns the thread's messages: `[{ role, content, sources, created_at }]`.
+404 when the conversation belongs to someone else.
 
-data: {"done": true, "sources": [
-  {"id": "chunk_1", "document_id": "doc_1", "filename": "regulations.pdf",
-   "title": "Academic Regulations 2026", "snippet": "Students must register…", "score": 0.91}
-]}
+### `GET /knowledge-base/documents`
 
-```
+Returns up to 200 documents: `[{ id, filename, title, status, uploaded_at, tags, error }]`.
+`status` is one of `queued | processing | indexed | failed`.
 
-Rules:
+### `POST /knowledge-base/documents`
 
-- The **first** event SHOULD carry `conversation_id`, so the client can pin a new
-  conversation to its URL before the reply finishes.
-- Token events use `token` (`delta` is accepted as an alias).
-- The stream MUST end with a single `{"done": true, "sources": [...]}` event.
-  `sources` may be an empty array. If the client never sees `done`, it treats the
-  reply as dropped and shows a **Regenerate** action.
-- Mid-stream failures emit `data: {"error": {"code": "...", "message": "..."}}`
-  and then close.
-- Client aborts (user pressed Stop, navigated away) arrive as a closed request;
-  the service should cancel work for that request.
-- `sources` fields are all optional except that at least one of `filename` or
-  `title` should be present for display.
+Either `multipart/form-data` with a `file` (plain-text formats only: txt, md,
+csv, json, html — 25 MB cap) plus optional `title` and `tags`, or JSON
+`{ text, title?, tags? }` for pasted content. Indexing (chunking + embedding via
+`openai/text-embedding-3-small`, 1536 dims) runs inline; the response carries
+the final status. Empty or unsupported content → 400/415.
 
-## `conversation_id` vs `thread_id` — decision
+### `GET /knowledge-base/documents/{id}/status`
 
-**Decided: the wire field is `conversation_id`.**
+`{ id, status, error }` — polled by the UI while documents settle.
 
-Rationale: it matches the user-facing concept in this app (`/assistant/{id}` route
-segment, "New conversation" action) and stays stable if the Python side swaps its
-orchestration library. If the Python service uses LangGraph-style checkpointing,
-it MUST map `conversation_id` onto its internal `thread_id`
-(`config={"configurable": {"thread_id": conversation_id}}`) rather than renaming
-the field. The ids are opaque strings to the React app — any format is fine as
-long as they are stable, unguessable, and scoped to the owning user.
+### `DELETE /knowledge-base/documents/{id}`
 
-## CORS (required from the Python side)
+Deletes the document and its chunks. 204 on success.
 
-Out of scope for the React app, but the Python service must allow this app's
-origins, or every call fails in the browser before reaching any handler:
+### `POST /knowledge-base/documents/{id}/reindex`
 
-- `http://localhost:8080` (local dev)
-- `https://id-preview--52f418b1-6eab-4300-af2f-22e87812493a.lovable.app` (preview)
-- `https://passionuniversty.lovable.app` (published)
-- any custom domain added later
+Re-embeds the stored raw text from scratch (replaces all chunks). 204 on success.
 
-Required CORS configuration:
+## Error shape
 
-- `Access-Control-Allow-Origin`: the specific origin (not `*`, because requests
-  send an `Authorization` header)
-- `Access-Control-Allow-Headers`: `Authorization, Content-Type, Accept`
-- `Access-Control-Allow-Methods`: `GET, POST, DELETE, OPTIONS`
-- preflight `OPTIONS` handled on every path above
-- SSE responses must not be gzip-buffered by an intermediary proxy
-
-## Limits and expectations
-
-- Upload: max 20 MB per file (client-enforced; the service should reject larger).
-- Accepted upload types: PDF, DOCX, DOC, TXT, MD, CSV, XLSX, PNG, JPEG.
-- `/conversations` and `/knowledge-base/documents` return newest-first and may cap
-  at 100 items; pagination can be added later as `?limit=&cursor=` without
-  breaking the client.
-- Ingestion is asynchronous: `POST` returns `queued` immediately and the client
-  polls the list/status endpoints while anything is `queued` or `processing`.
+Every non-2xx body is `{ error: { code, message } }`; the client normalises it
+into `RagApiError { code, message, status }`. Codes: `unauthorized`, `forbidden`,
+`not_found`, `invalid_input`, `rate_limited`, `credits_exhausted`,
+`upstream_failed`, `internal_error`.
