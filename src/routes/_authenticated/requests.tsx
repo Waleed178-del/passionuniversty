@@ -27,7 +27,7 @@ import {
   escalateOverdueRequests,
 } from "@/lib/requests-workflow.functions";
 import { canActOnStage, type StageDef } from "@/lib/requests-workflow.server";
-import { slaState } from "@/lib/sla";
+import { DUE_SOON_MS, slaState } from "@/lib/sla";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
