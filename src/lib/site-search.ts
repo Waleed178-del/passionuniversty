@@ -7,6 +7,7 @@ export type SearchEntry = {
   title: string;
   subtitle?: string;
   to: string;
+  hash?: string;
   search?: Record<string, string>;
 };
 
@@ -26,12 +27,14 @@ export function buildSearchIndex(t: TFunction): SearchEntry[] {
       title: t("publicNav.admissions"),
       to: "/admissions-info",
     },
-    { id: "page-faqs", group: "pages", title: t("piu.nav.faqs"), to: "/faqs" },
+    // FAQs and accreditations are anchored sections of the About page.
+    { id: "page-faqs", group: "pages", title: t("piu.nav.faqs"), to: "/about", hash: "faqs" },
     {
       id: "page-accreditations",
       group: "pages",
       title: t("piu.nav.accreditations"),
-      to: "/accreditations",
+      to: "/about",
+      hash: "accreditations",
     },
     { id: "page-news", group: "pages", title: t("piu.nav.news"), to: "/news" },
     { id: "page-contact", group: "pages", title: t("publicNav.contact"), to: "/contact" },
@@ -61,8 +64,7 @@ export function buildSearchIndex(t: TFunction): SearchEntry[] {
         typeof raw.count === "number"
           ? `${raw.count} ${t("piu.programs.specializationsLabel")}`
           : undefined,
-      to: "/programs-info",
-      search: { college: slug },
+      to: `/programs-info/${slug}`,
     });
   });
 
@@ -77,7 +79,8 @@ export function buildSearchIndex(t: TFunction): SearchEntry[] {
       subtitle: faq.category
         ? t(`piu.faqs.categories.${faq.category}`, { defaultValue: t("piu.nav.faqs") })
         : t("piu.nav.faqs"),
-      to: "/faqs",
+      to: "/about",
+      hash: "faqs",
     });
   });
 
