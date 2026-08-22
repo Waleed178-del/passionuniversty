@@ -315,7 +315,10 @@
     "academic": "Academic",
     "learning": "Learning",
     "services": "Services",
-    "admin": "Administration"
+    "admin": "Administration",
+    "publicSite": "University website",
+    "showMore": "Show all sections",
+    "showLess": "Show less"
   },
   "sis": {
     "nameAr": "Name (Arabic)",
