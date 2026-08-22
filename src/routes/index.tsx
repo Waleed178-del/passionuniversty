@@ -1,9 +1,12 @@
 import type { ReactNode } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+import { useQuery } from "@tanstack/react-query";
 import { ArrowUpRight, GraduationCap, BookOpen, Users, Award } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PublicShell } from "@/components/public/PublicShell";
+import { NewsStrip } from "@/components/public/NewsStrip";
+import { supabase } from "@/integrations/supabase/client";
 import { RichText } from "@/components/common/RichText";
 import { CmsBlocks } from "@/components/cms/CmsBlocks";
 import { useCmsPage } from "@/lib/cms";
@@ -45,10 +48,21 @@ export const Route = createFileRoute("/")({
 
 
 function Landing() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   // CMS ("home" slug) overrides the hero headline/sub and can inject blocks or
   // a prose section below the hero; the bundled copy is the fallback.
   const cms = useCmsPage("home");
+  // Real metrics for the stats band: live counts from the public academic
+  // catalog (faculties/programs are anon-readable), i18n copy as fallback.
+  const isAr = i18n.language.startsWith("ar");
+  const catalogStats = useCatalogStats();
+  const fmtNum = new Intl.NumberFormat(isAr ? "ar-SY" : "en-US");
+  const stat1Value = catalogStats.data
+    ? fmtNum.format(catalogStats.data.colleges)
+    : t("landing.stat1Value");
+  const stat2Value = catalogStats.data
+    ? `${fmtNum.format(catalogStats.data.programs)}+`
+    : t("landing.stat2Value");
 
   return (
     <PublicShell>
@@ -221,16 +235,16 @@ function Landing() {
         </div>
       </section>
 
-      {/* Stats band */}
+      {/* Stats band — live catalog counts, i18n fallback while loading */}
       <section className="bg-[#0b1226] py-20 text-white md:py-24">
         <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-6 md:grid-cols-3">
           <Stat
-            value={t("landing.stat1Value")}
+            value={stat1Value}
             label={t("landing.stat1Label")}
             body={t("landing.stat1Body")}
           />
           <Stat
-            value={t("landing.stat2Value")}
+            value={stat2Value}
             label={t("landing.stat2Label")}
             body={t("landing.stat2Body")}
           />
@@ -307,6 +321,8 @@ function Landing() {
         </div>
       </section>
 
+      {/* Latest news strip (renders nothing when no posts are published) */}
+      <NewsStrip />
 
       {/* Accreditation */}
       <section className="bg-[#0b1226] py-20 text-white md:py-24">
@@ -337,8 +353,26 @@ function Landing() {
 
 /* ---------------- sub-components ---------------- */
 
-
-
+/**
+ * Live counts of public catalog entities. Both tables carry an anon-readable
+ * SELECT policy, so this is safe (and cheap — head-only count queries) on the
+ * public landing page.
+ */
+function useCatalogStats() {
+  return useQuery({
+    queryKey: ["public-catalog-stats"],
+    staleTime: 300_000,
+    queryFn: async () => {
+      const [faculties, programs] = await Promise.all([
+        supabase.from("faculties").select("id", { count: "exact", head: true }),
+        supabase.from("programs").select("id", { count: "exact", head: true }),
+      ]);
+      if (faculties.error) throw faculties.error;
+      if (programs.error) throw programs.error;
+      return { colleges: faculties.count ?? 0, programs: programs.count ?? 0 };
+    },
+  });
+}
 
 function DifferenceCard({
   img,
