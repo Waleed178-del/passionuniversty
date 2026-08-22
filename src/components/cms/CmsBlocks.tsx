@@ -118,7 +118,7 @@ function Block({
             <ul className="space-y-2">
               {block.items.map((item, i) => (
                 <li key={i} className="flex items-start gap-3 text-sm text-[#0b1226]/80">
-                  <span className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-[#CC0000]" />
+                  <span className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-[#c9a84c]" />
                   <span>{pick(item.text_ar, item.text_en, isAr)}</span>
                 </li>
               ))}
@@ -136,7 +136,7 @@ function Block({
             {isInternal ? (
               <Link
                 to={block.href}
-                className="rounded-full bg-[#CC0000] px-6 py-3 text-sm font-semibold"
+                className="rounded-full bg-[#c9a84c] px-6 py-3 text-sm font-semibold text-[#0b1226] transition hover:bg-[#d8b862]"
               >
                 {label}
               </Link>
@@ -145,7 +145,7 @@ function Block({
                 href={block.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-full bg-[#CC0000] px-6 py-3 text-sm font-semibold"
+                className="rounded-full bg-[#c9a84c] px-6 py-3 text-sm font-semibold text-[#0b1226] transition hover:bg-[#d8b862]"
               >
                 {label}
               </a>

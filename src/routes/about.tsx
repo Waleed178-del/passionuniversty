@@ -107,7 +107,7 @@ function AboutPage() {
                 </p>
               </div>
               <div className="rounded-2xl bg-[#f6f4ef] p-8 ring-1 ring-black/5">
-                <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#CC0000] text-white">
+                <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#c9a84c] text-[#0b1226]">
                   <Target className="h-6 w-6" />
                 </div>
                 <h2 className="text-2xl font-bold">{t("piu.about.missionTitle")}</h2>
@@ -115,7 +115,7 @@ function AboutPage() {
                 <ul className="mt-4 space-y-2">
                   {missionList.map((m) => (
                     <li key={m} className="flex items-start gap-3 text-sm text-[#0b1226]/80">
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#CC0000]" />
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#003366]" />
                       <span>{m}</span>
                     </li>
                   ))}

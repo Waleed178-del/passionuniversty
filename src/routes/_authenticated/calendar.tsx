@@ -41,7 +41,7 @@ export const Route = createFileRoute("/_authenticated/calendar")({
 const TYPE_META = {
   session: { icon: Clock, className: "bg-primary/10 text-primary" },
   deadline: { icon: FileText, className: "bg-amber-500/15 text-amber-700 dark:text-amber-400" },
-  exam: { icon: GraduationCap, className: "bg-destructive/10 text-destructive" },
+  exam: { icon: GraduationCap, className: "bg-destructive text-destructive-foreground" },
   milestone: { icon: Flag, className: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400" },
 } as const;
 
@@ -174,14 +174,14 @@ function CalendarPage() {
               <Skeleton className="h-96 w-full" />
             ) : (
               <>
-                <div className="mb-1 grid grid-cols-7 text-center text-xs text-muted-foreground">
+                <div className="mb-1 hidden grid-cols-7 text-center text-xs text-muted-foreground md:grid">
                   {weekdays.map((w) => (
                     <div key={w} className="py-1">
                       {w}
                     </div>
                   ))}
                 </div>
-                <div className="grid grid-cols-7 gap-1">
+                <div className="hidden grid-cols-7 gap-1 md:grid">
                   {cells.map((c) => {
                     const events = byDay.get(c.key) ?? [];
                     const isToday = c.key === ymd(new Date());
@@ -226,6 +226,52 @@ function CalendarPage() {
                       </button>
                     );
                   })}
+                </div>
+
+                {/* Mobile agenda: a compact list of days that have events,
+                    replacing the cramped 7-column grid below md. */}
+                <div className="space-y-2 md:hidden">
+                  {cells.filter((c) => c.inMonth && (byDay.get(c.key)?.length ?? 0) > 0).length ===
+                  0 ? (
+                    <p className="py-6 text-center text-sm text-muted-foreground">
+                      {t("calendar.noEvents")}
+                    </p>
+                  ) : (
+                    cells
+                      .filter((c) => c.inMonth && (byDay.get(c.key)?.length ?? 0) > 0)
+                      .map((c) => (
+                        <button
+                          key={c.key}
+                          type="button"
+                          onClick={() => setSelected(c.key)}
+                          className={cn(
+                            "w-full rounded-md border border-border p-3 text-start transition-colors hover:bg-accent",
+                            selected === c.key && "ring-2 ring-primary",
+                          )}
+                        >
+                          <div className="text-xs font-semibold text-muted-foreground">
+                            {new Intl.DateTimeFormat(isAr ? "ar" : "en", {
+                              weekday: "short",
+                              day: "numeric",
+                              month: "short",
+                            }).format(c.date)}
+                          </div>
+                          <div className="mt-1.5 space-y-1">
+                            {(byDay.get(c.key) ?? []).map((e: any) => (
+                              <div
+                                key={e.id}
+                                className={cn(
+                                  "truncate rounded px-1.5 py-0.5 text-xs",
+                                  TYPE_META[e.type as keyof typeof TYPE_META].className,
+                                )}
+                              >
+                                {isAr ? e.titleAr || e.title : e.title}
+                              </div>
+                            ))}
+                          </div>
+                        </button>
+                      ))
+                  )}
                 </div>
               </>
             )}

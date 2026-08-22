@@ -106,9 +106,9 @@ function AdmissionsPage() {
                   </h3>
                   <p className="mt-3 text-white/80">{t("piu.admissions.cycleBody")}</p>
                 </div>
-                <div className="rounded-2xl bg-[#CC0000] p-8 text-white">
+                <div className="rounded-2xl bg-[#c9a84c] p-8 text-[#0b1226]">
                   <h3 className="text-xl font-bold">{t("piu.admissions.scholarshipTitle")}</h3>
-                  <p className="mt-3 text-white/90">{t("piu.admissions.scholarshipBody")}</p>
+                  <p className="mt-3 text-[#0b1226]/80">{t("piu.admissions.scholarshipBody")}</p>
                 </div>
               </div>
             </div>
