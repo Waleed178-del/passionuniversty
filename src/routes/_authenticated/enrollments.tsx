@@ -13,7 +13,7 @@ import { letterForGrade } from "@/lib/grading";
 
 import { useAccessibleCourses, useStudentId } from "@/lib/lms";
 import { PageHeader } from "@/components/common/PageHeader";
-import { EmptyState } from "@/components/common/EmptyState";
+import { EmptyState, NoStudentRecordState } from "@/components/common/EmptyState";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -115,8 +115,7 @@ function StudentView() {
     },
   });
 
-  if (!studentId && !isLoading)
-    return <EmptyState title={t("documents.noStudentRecord")} description="" />;
+  if (!studentId && !isLoading) return <NoStudentRecordState />;
   if (data.length === 0) return <EmptyState title={t("enroll.none")} description="" />;
 
   return (

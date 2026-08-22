@@ -1,7 +1,11 @@
+import { useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
   Bot,
   CalendarDays,
+  ChevronDown,
+  ChevronUp,
+  Home,
   Library,
   LayoutDashboard,
   GraduationCap,
@@ -35,6 +39,7 @@ import { useTranslation } from "react-i18next";
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
@@ -194,8 +199,16 @@ export function AppSidebar() {
   const { hasAnyRole } = useAuth();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { isMobile, setOpenMobile } = useSidebar();
+  // On mobile the full nav is overwhelming: show Overview plus the section
+  // containing the current page, with the rest behind a toggle.
+  const [mobileExpanded, setMobileExpanded] = useState(false);
 
   const canSee = (item: NavItem) => !item.roles || hasAnyRole(item.roles);
+  const isActiveItem = (item: NavItem) =>
+    pathname === item.to || pathname.startsWith(item.to + "/");
+  const activeSection = NAV.find((g) => g.items.some(isActiveItem))?.section;
+  const groupVisible = (section: string) =>
+    !isMobile || mobileExpanded || section === "overview" || section === activeSection;
   // On mobile the sidebar is a sheet overlay: keep it from covering the page
   // the user just navigated to.
   const closeOnMobile = () => {
@@ -223,14 +236,14 @@ export function AppSidebar() {
       <SidebarContent>
         {NAV.map((group) => {
           const visible = group.items.filter(canSee);
-          if (!visible.length) return null;
+          if (!visible.length || !groupVisible(group.section)) return null;
           return (
             <SidebarGroup key={group.section}>
               <SidebarGroupLabel>{t(`sidebar.${group.section}`)}</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
                   {visible.map((item) => {
-                    const active = pathname === item.to || pathname.startsWith(item.to + "/");
+                    const active = isActiveItem(item);
                     return (
                       <SidebarMenuItem key={item.to}>
                         <SidebarMenuButton asChild isActive={active}>
@@ -247,7 +260,35 @@ export function AppSidebar() {
             </SidebarGroup>
           );
         })}
+        {isMobile ? (
+          <div className="px-2 pb-2">
+            <button
+              type="button"
+              onClick={() => setMobileExpanded((v) => !v)}
+              className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs font-medium text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+            >
+              {mobileExpanded ? (
+                <ChevronUp className="h-4 w-4" />
+              ) : (
+                <ChevronDown className="h-4 w-4" />
+              )}
+              {t(mobileExpanded ? "sidebar.showLess" : "sidebar.showMore")}
+            </button>
+          </div>
+        ) : null}
       </SidebarContent>
+      <SidebarFooter>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton asChild>
+              <Link to="/" onClick={closeOnMobile}>
+                <Home />
+                <span className="truncate">{t("sidebar.publicSite")}</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
     </Sidebar>
   );
 }

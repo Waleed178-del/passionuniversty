@@ -28,7 +28,7 @@ import {
 } from "@/lib/attendance.functions";
 
 import { PageHeader } from "@/components/common/PageHeader";
-import { EmptyState } from "@/components/common/EmptyState";
+import { EmptyState, NoStudentRecordState } from "@/components/common/EmptyState";
 import { ListSkeleton } from "@/components/common/DataState";
 import { Pagination } from "@/components/common/Pagination";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
@@ -625,7 +625,7 @@ export function StudentAttendanceView({ studentId }: { studentId?: string } = {}
   });
 
   if (isLoading) return <ListSkeleton rows={4} columns={3} />;
-  if (error) return <EmptyState title={t("documents.noStudentRecord")} description="" />;
+  if (error) return <NoStudentRecordState />;
 
   const overall = data?.overall;
   const courses: any[] = data?.courses ?? [];

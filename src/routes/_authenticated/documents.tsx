@@ -9,7 +9,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useStudentId } from "@/lib/lms";
 import { generateTranscript } from "@/lib/admin.functions";
 import { PageHeader } from "@/components/common/PageHeader";
-import { EmptyState } from "@/components/common/EmptyState";
+import { EmptyState, NoStudentRecordState } from "@/components/common/EmptyState";
 import { FileUpload, FileLink } from "@/components/common/FileUpload";
 import { DOCS_BUCKET, deleteStoredFile } from "@/lib/storage";
 import { Button } from "@/components/ui/button";
@@ -72,10 +72,11 @@ function DocumentsPage() {
       <PageHeader title={t("nav.documents")} description={t("documents.subtitle")} />
       {isStaff && <StudentPicker value={selected} onChange={setSelected} />}
       {!studentId ? (
-        <EmptyState
-          title={isStaff ? t("documents.pickStudent") : t("documents.noStudentRecord")}
-          description=""
-        />
+        isStaff ? (
+          <EmptyState title={t("documents.pickStudent")} description="" />
+        ) : (
+          <NoStudentRecordState />
+        )
       ) : (
         <Tabs defaultValue="transcripts" className="mt-4">
           <TabsList>

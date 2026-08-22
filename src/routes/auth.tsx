@@ -16,13 +16,18 @@ import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import piusadLogo from "@/assets/piusad-logo.jpg.asset.json";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 import { emailOnlySchema, signInSchema, signUpSchema } from "@/schemas/auth";
+import { postAuthDestination, safeRedirectPath } from "@/lib/auth-redirect";
 
 export const Route = createFileRoute("/auth")({
   // `?mode=signup` lets public "Apply now" CTAs open the create-account form
-  // directly instead of the sign-in form.
+  // directly instead of the sign-in form. `?redirect=` carries the gated page
+  // the visitor was heading for, so sign-in returns them there.
   validateSearch: (
     search: Record<string, unknown>,
-  ): { mode?: "signup" } => (search.mode === "signup" ? { mode: "signup" } : {}),
+  ): { mode?: "signup"; redirect?: string } => ({
+    ...(search.mode === "signup" ? { mode: "signup" as const } : {}),
+    ...(typeof search.redirect === "string" ? { redirect: search.redirect } : {}),
+  }),
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
   component: AuthPage,
@@ -92,18 +97,28 @@ function AuthPage() {
     clearErrors,
   } = form;
 
-  /** New accounts go straight to the admissions application. */
+  /**
+   * Where to land once authenticated: the page the visitor originally wanted
+   * (when a gated page bounced them here), else the admissions wizard for
+   * brand-new accounts, else the dashboard. Always a history replace so the
+   * Back button never returns to the sign-in screen.
+   */
   function goAfterAuth() {
-    navigate({ to: takePendingAdmission() ? "/admissions" : "/dashboard", replace: true });
+    const destination = postAuthDestination(safeRedirectPath(search.redirect), takePendingAdmission());
+    navigate({ to: destination as "/dashboard", replace: true });
   }
 
   // Only leave the auth page once the session is fully assured (AAL2 when the
   // account has a factor), otherwise the MFA step-up is skippable.
   useEffect(() => {
     if (user && !mfaChallengeRequired) {
-      navigate({ to: takePendingAdmission() ? "/admissions" : "/dashboard", replace: true });
+      const destination = postAuthDestination(
+        safeRedirectPath(search.redirect),
+        takePendingAdmission(),
+      );
+      navigate({ to: destination as "/dashboard", replace: true });
     }
-  }, [user, mfaChallengeRequired, navigate]);
+  }, [user, mfaChallengeRequired, navigate, search.redirect]);
 
 
   // Creating an account is a full admissions flow, not just an extra name box:

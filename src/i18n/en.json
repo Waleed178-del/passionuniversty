@@ -173,7 +173,7 @@
     "admissions": "Admissions",
     "contact": "Contact",
     "locations": "Locations",
-    "visitorBanner": "Browse freely — no account required"
+    "visitorBanner": "Explore programs and admissions — apply online"
   },
   "about": {
     "title": "A university built for a globally connected generation",
@@ -315,7 +315,10 @@
     "academic": "Academic",
     "learning": "Learning",
     "services": "Services",
-    "admin": "Administration"
+    "admin": "Administration",
+    "publicSite": "University website",
+    "showMore": "Show all sections",
+    "showLess": "Show less"
   },
   "sis": {
     "nameAr": "Name (Arabic)",
@@ -1372,6 +1375,9 @@
     "nothingHere": "Nothing here yet",
     "studentRecord": "Student record",
     "noStudentRecord": "No student record is linked to your account yet.",
+    "noStudentRecordHint": "If you recently enrolled or believe this is a mistake, contact the registrar and we will link your record.",
+    "contactRegistrar": "Contact the registrar",
+    "backToDashboard": "Back to dashboard",
     "gpa": "GPA",
     "earnedCredits": "Earned credits",
     "currentCourses": "Current courses",
