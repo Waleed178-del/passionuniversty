@@ -1,10 +1,11 @@
-import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { AppHeader } from "@/components/layout/AppHeader";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
+import { authGateState, authRedirectSearch } from "@/lib/auth-redirect";
 
 export const Route = createFileRoute("/_authenticated")({
   errorComponent: RouteError,
@@ -15,12 +16,17 @@ export const Route = createFileRoute("/_authenticated")({
 function AuthenticatedLayout() {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
+  const href = useRouterState({ select: (s) => s.location.href });
+  const gate = authGateState(loading, user);
 
   useEffect(() => {
-    if (!loading && !user) navigate({ to: "/auth", replace: true });
-  }, [loading, user, navigate]);
+    // Carry the intended destination so sign-in can return the user here.
+    if (gate === "unauthenticated") {
+      navigate({ to: "/auth", search: authRedirectSearch(href), replace: true });
+    }
+  }, [gate, href, navigate]);
 
-  if (loading || !user) {
+  if (gate !== "authenticated") {
     return (
       <div className="flex min-h-dvh items-center justify-center bg-background text-sm text-muted-foreground">
         …
