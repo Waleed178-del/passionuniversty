@@ -330,15 +330,26 @@ function LearningPage() {
 function ContentCard({
   item,
   canManage,
+  isStudent,
+  progress,
   onDelete,
+  onToggleComplete,
+  onVideoProgress,
+  onVideoEnded,
 }: {
   item: Content;
   canManage: boolean;
+  isStudent: boolean;
+  progress?: LessonProgressRow;
   onDelete: () => void;
+  onToggleComplete?: () => void;
+  onVideoProgress?: (positionSeconds: number) => void;
+  onVideoEnded?: () => void;
 }) {
   const { t } = useTranslation();
   const pick = useLocaleName();
   const Icon = item.type === "video" ? Film : item.type === "file" ? Paperclip : FileText;
+  const completed = progress?.state === "completed";
   return (
     <div className="rounded-lg border border-border bg-card p-4">
       <div className="flex items-start justify-between gap-3">
@@ -347,25 +358,71 @@ function ContentCard({
             <Icon className="h-5 w-5" />
           </div>
           <div>
-            <div className="text-xs text-muted-foreground">
-              {t(`contentType.${item.type}`)} · #{item.order}
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <span>
+                {t(`contentType.${item.type}`)} · #{item.order}
+              </span>
+              {isStudent && progress?.state === "completed" && (
+                <Badge>{t("lms.completed")}</Badge>
+              )}
+              {isStudent && progress?.state === "in_progress" && (
+                <Badge variant="outline">{t("lms.inProgress")}</Badge>
+              )}
             </div>
             <h3 className="font-semibold">{pick(item)}</h3>
           </div>
         </div>
-        {canManage && (
-          <Button size="icon" variant="ghost" onClick={onDelete}>
-            <Trash2 className="h-4 w-4" />
-          </Button>
-        )}
+        <div className="flex items-center gap-1">
+          {isStudent && (
+            <Button
+              size="sm"
+              variant={completed ? "ghost" : "outline"}
+              onClick={onToggleComplete}
+              className="gap-1.5"
+            >
+              {completed ? (
+                <>
+                  <Undo2 className="h-4 w-4" />
+                  {t("lms.undoComplete")}
+                </>
+              ) : (
+                <>
+                  <Check className="h-4 w-4" />
+                  {t("lms.markComplete")}
+                </>
+              )}
+            </Button>
+          )}
+          {canManage && (
+            <Button size="icon" variant="ghost" onClick={onDelete}>
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          )}
+        </div>
       </div>
       {item.body && (
         <p className="mt-3 whitespace-pre-wrap text-sm text-foreground/90">{item.body}</p>
       )}
-      <div className="mt-3 flex gap-2">
-        {item.video_url && <FileLink value={item.video_url}>{t("lms.watchVideo")}</FileLink>}
-        {item.file_url && <FileLink value={item.file_url}>{t("lms.downloadFile")}</FileLink>}
-      </div>
+      {item.video_url &&
+        (isStudent ? (
+          <div className="mt-3">
+            <LessonVideo
+              value={item.video_url}
+              resumeAt={progress?.position_seconds ?? 0}
+              onProgress={onVideoProgress}
+              onEnded={onVideoEnded}
+            />
+          </div>
+        ) : (
+          <div className="mt-3 flex gap-2">
+            <FileLink value={item.video_url}>{t("lms.watchVideo")}</FileLink>
+          </div>
+        ))}
+      {item.file_url && (
+        <div className="mt-3 flex gap-2">
+          <FileLink value={item.file_url}>{t("lms.downloadFile")}</FileLink>
+        </div>
+      )}
     </div>
   );
 }
