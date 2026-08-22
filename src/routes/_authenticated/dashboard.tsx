@@ -32,9 +32,13 @@ const FULL_WIDTH = new Set([
   "no_student_record",
 ]);
 
-const QUICK_ACTIONS: Record<string, Array<{ to: string; key: string }>> = {
+const QUICK_ACTIONS: Record<
+  string,
+  Array<{ to: string; key: string; search?: Record<string, string> }>
+> = {
   student: [
-    { to: "/requests", key: "dash.actionNewRequest" },
+    // Deep link: lands on /requests with the composer already open.
+    { to: "/requests", key: "dash.actionNewRequest", search: { new: "1" } },
     { to: "/learning", key: "dash.actionCourses" },
     { to: "/exams", key: "dash.actionExams" },
     { to: "/documents", key: "dash.actionDocuments" },
@@ -121,8 +125,10 @@ function Dashboard() {
       {actions.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {actions.map((a) => (
-            <Button key={a.to} asChild size="sm" variant="outline">
-              <Link to={a.to}>{t(a.key)}</Link>
+            <Button key={a.to + a.key} asChild size="sm" variant="outline">
+              <Link to={a.to} search={a.search}>
+                {t(a.key)}
+              </Link>
             </Button>
           ))}
         </div>
