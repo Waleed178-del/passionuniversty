@@ -63,11 +63,14 @@ describe("authenticated layout gate (structural)", () => {
 });
 
 describe("sign-in return navigation (structural)", () => {
-  it("auth page navigates with replace: true so Back never returns to sign-in", () => {
-    // Every post-auth navigation on the auth page must replace history.
-    const navigations = authPageSrc.match(/navigate\(\{[^}]*\}\)/g) ?? [];
-    expect(navigations.length).toBeGreaterThan(0);
-    for (const nav of navigations) {
+  it("post-auth navigations replace history so Back never returns to sign-in", () => {
+    // Navigations that leave the auth page after a successful sign-in use the
+    // computed `destination`; those must replace. (Mode switches like
+    // "create account" → /apply are user-initiated pushes and may keep
+    // history — Back to the sign-in form is correct there.)
+    const postAuth = authPageSrc.match(/navigate\(\{[^}]*destination[^}]*\}\)/g) ?? [];
+    expect(postAuth.length).toBeGreaterThan(0);
+    for (const nav of postAuth) {
       expect(nav, `post-auth navigation must replace: ${nav}`).toContain("replace: true");
     }
   });
