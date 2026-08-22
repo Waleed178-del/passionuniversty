@@ -81,3 +81,11 @@ Reordered within the phase: the three small, well-scoped fixes ship and verify f
 A → B → C → D → E, one phase per turn, verified before moving on. Phase A is uniformly small. Phase B's size depends mostly on item 2's full-route audit — unknown until you count the `_authenticated` routes — so treat "combine A+B into one turn" as provisional on that audit being quick, not assumed.
 
 If timeline pressure means stopping before Phase E, keyboard-nav/focus-ring work (21b) is what's left outstanding — WCAG AA contrast itself now ships in Phase D (21a), specifically so the compliance-relevant piece doesn't depend on reaching the last phase.
+## Phase D progress log (2026-08-22)
+- Item 5 hero overflow: `lg:min-h-[min(620px,calc(100dvh-4.5rem))]` — verified 0px overflow at 950x590 and 1440x590.
+- Item 6 imagery: replaced photorealistic Difference card images with 4 abstract geometric brand patterns (navy/gold).
+- Item 14 red clash: removed all decorative `#CC0000` from components (eyebrow, hovers, CTAs, bullets, mission icon, counts, check icons) → navy #003366 / gold #c9a84c. Scholarship card now gold bg + navy text. `rg '#CC0000' src` clean.
+- Item 7 dark mode: `--accent` now neutral navy (oklch 0.27 0.03 260); `--destructive-foreground` dark-on-red (4.85:1); exam badge solid destructive.
+- Item 21a contrast audit: computed WCAG ratios for all token pairs — all pass AA (report in /tmp/browser/contrast). Fixed gold-on-white links/icons → royal blue.
+- Item 17 calendar mobile: month grid hidden below md, replaced with agenda list of event days.
+- 377 tests passing; no console errors.
