@@ -148,32 +148,51 @@ function ContactPage() {
         <div className="mx-auto max-w-3xl px-6">
           <form
             onSubmit={onSubmit}
+            noValidate
             className="space-y-4 rounded-2xl bg-[#f6f4ef] p-8 ring-1 ring-black/5"
           >
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="name">{t("contact.name")}</Label>
-                <Input id="name" required />
+                <Input id="name" autoComplete="name" aria-invalid={!!errors.name} {...register("name")} />
+                {errors.name ? (
+                  <p className="text-xs text-destructive">{msg(errors.name.message)}</p>
+                ) : null}
               </div>
               <div className="space-y-2">
                 <Label htmlFor="email">{t("contact.email")}</Label>
-                <Input id="email" type="email" required />
+                <Input
+                  id="email"
+                  type="email"
+                  autoComplete="email"
+                  aria-invalid={!!errors.email}
+                  {...register("email")}
+                />
+                {errors.email ? (
+                  <p className="text-xs text-destructive">{msg(errors.email.message)}</p>
+                ) : null}
               </div>
             </div>
             <div className="space-y-2">
               <Label htmlFor="subject">{t("contact.subject")}</Label>
-              <Input id="subject" required />
+              <Input id="subject" aria-invalid={!!errors.subject} {...register("subject")} />
+              {errors.subject ? (
+                <p className="text-xs text-destructive">{msg(errors.subject.message)}</p>
+              ) : null}
             </div>
             <div className="space-y-2">
               <Label htmlFor="message">{t("contact.message")}</Label>
-              <Textarea id="message" rows={6} required />
+              <Textarea id="message" rows={6} aria-invalid={!!errors.message} {...register("message")} />
+              {errors.message ? (
+                <p className="text-xs text-destructive">{msg(errors.message.message)}</p>
+              ) : null}
             </div>
             <Button
               type="submit"
-              disabled={sending}
+              disabled={isSubmitting}
               className="w-full rounded-full bg-[#003366] text-white hover:bg-[#002244]"
             >
-              {sending ? t("common.loading") : t("contact.send")}
+              {isSubmitting ? t("common.loading") : t("contact.send")}
             </Button>
           </form>
         </div>
