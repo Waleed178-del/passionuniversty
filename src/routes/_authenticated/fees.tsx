@@ -27,6 +27,7 @@ import {
 } from "@/lib/fees.functions";
 
 import { PageHeader } from "@/components/common/PageHeader";
+import { AppBreadcrumbs } from "@/components/common/AppBreadcrumbs";
 import { EmptyState } from "@/components/common/EmptyState";
 import { ListSkeleton } from "@/components/common/DataState";
 import { Pagination } from "@/components/common/Pagination";
@@ -134,6 +135,9 @@ function FeesPage() {
 
   return (
     <>
+      <AppBreadcrumbs
+        items={[{ label: t("nav.dashboard"), to: "/dashboard" }, { label: t("fees.title") }]}
+      />
       <PageHeader title={t("fees.title")} description={t("fees.subtitle")} />
       {isFinance ? <FinanceView /> : <MyFeesView />}
     </>
