@@ -16,33 +16,29 @@ export const PUBLIC_PRIMARY_NAV: readonly PublicNavItem[] = [
 ] as const;
 
 /**
- * Grouped sitemap used by the footer. Every public destination appears
- * exactly once; Accreditations and FAQs live as anchored sections of About.
+ * Grouped sitemap used by the footer. QA v1.2 item 10: destinations already
+ * in the primary navbar (About, Programs, News, Admissions) are NOT repeated
+ * here — the footer carries only deep links and utility destinations, so the
+ * two navigations never duplicate each other.
  */
 export const PUBLIC_NAV_GROUPS: readonly PublicNavGroup[] = [
   {
     id: "explore",
     titleKey: "publicFooter.explore",
     items: [
-      { to: "/about", labelKey: "publicNav.about" },
       { to: "/about", labelKey: "piu.nav.accreditations", hash: "accreditations" },
-      { to: "/news", labelKey: "piu.nav.news" },
+      { to: "/about", labelKey: "piu.nav.faqs", hash: "faqs" },
     ],
   },
   {
     id: "study",
     titleKey: "publicFooter.study",
-    items: [
-      { to: "/programs-info", labelKey: "publicNav.programs" },
-      { to: "/admissions-info", labelKey: "publicNav.admissions" },
-      { to: "/apply", labelKey: "publicFooter.apply" },
-    ],
+    items: [{ to: "/apply", labelKey: "publicFooter.apply" }],
   },
   {
     id: "help",
     titleKey: "publicFooter.help",
     items: [
-      { to: "/about", labelKey: "piu.nav.faqs", hash: "faqs" },
       { to: "/contact", labelKey: "publicNav.contact" },
       { to: "/auth", labelKey: "publicFooter.portal" },
     ],

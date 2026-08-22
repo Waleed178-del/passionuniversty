@@ -144,9 +144,22 @@ export function AdmissionWizard({ userId }: { userId: string }) {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["my-student"] });
+      qc.invalidateQueries({ queryKey: ["my-application"] });
+      qc.invalidateQueries({ queryKey: ["my-application-active"] });
       toast.success(t("sis.applicationSubmitted"));
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => {
+      // Unique-index violation (students_single_active_application) means the
+      // user already has an active application — show the status view instead.
+      if ((e as { code?: string }).code === "23505") {
+        qc.invalidateQueries({ queryKey: ["my-application-active"] });
+        toast.info(t("confirmation.alreadyApplied", {
+          defaultValue: "You already have an active application.",
+        }));
+        return;
+      }
+      toast.error(e.message);
+    },
   });
 
   const total = ADMISSION_WIZARD_STEPS.length;

@@ -1,9 +1,7 @@
-import { useEffect, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { ArrowUpRight, LayoutDashboard, LogOut, Settings } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
-import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -17,13 +15,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { LanguageToggle } from "@/components/layout/LanguageToggle";
 import { useDirection } from "@/hooks/useDirection";
-
-function initialsOf(name: string | null, email: string | null) {
-  const source = (name ?? email ?? "").trim();
-  if (!source) return "?";
-  const parts = source.split(/[\s.@_-]+/).filter(Boolean);
-  return (parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "");
-}
+import { useMyDisplay } from "@/lib/use-my-display";
 
 /**
  * Single auth-aware control for the public navbar.
@@ -35,37 +27,7 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
   const { user, loading, signOut } = useAuth();
   const navigate = useNavigate();
   const { rtl } = useDirection();
-  const [display, setDisplay] = useState<{ name: string | null; avatar: string | null }>({
-    name: null,
-    avatar: null,
-  });
-
-  useEffect(() => {
-    if (!user) {
-      setDisplay({ name: null, avatar: null });
-      return;
-    }
-    let cancelled = false;
-    void (async () => {
-      const { data } = await supabase
-        .from("profiles")
-        .select("full_name_en, full_name_ar, avatar_url")
-        .eq("id", user.id)
-        .maybeSingle();
-      if (cancelled) return;
-      let avatar: string | null = null;
-      if (data?.avatar_url) {
-        const path = data.avatar_url.replace(/^avatars\//, "");
-        const signed = await supabase.storage.from("avatars").createSignedUrl(path, 3600);
-        avatar = signed.data?.signedUrl ?? null;
-      }
-      if (cancelled) return;
-      setDisplay({ name: data?.full_name_en ?? data?.full_name_ar ?? null, avatar });
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [user]);
+  const display = useMyDisplay(user?.id, user?.email);
 
   if (loading) {
     return <Skeleton className="h-8 w-24 rounded-full bg-white/15" aria-hidden />;
@@ -86,8 +48,6 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
     );
   }
 
-  const label = display.name ?? user.email ?? "";
-
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -99,14 +59,14 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
           <Avatar className="h-6 w-6">
             {display.avatar && <AvatarImage src={display.avatar} alt="" />}
             <AvatarFallback className="bg-white text-[10px] font-semibold uppercase text-[#0b1226]">
-              {initialsOf(display.name, user.email ?? null)}
+              {display.initials}
             </AvatarFallback>
           </Avatar>
-          {!compact && <span className="max-w-[10rem] truncate">{label}</span>}
+          {!compact && <span className="max-w-[10rem] truncate">{display.label}</span>}
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align={rtl ? "start" : "end"} className="w-56">
-        <DropdownMenuLabel className="truncate text-start">{label}</DropdownMenuLabel>
+        <DropdownMenuLabel className="truncate text-start">{display.label}</DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
           <Link to="/dashboard" className="flex items-center gap-2">

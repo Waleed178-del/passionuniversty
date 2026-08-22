@@ -22,8 +22,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
-function when(value: string) {
-  return new Date(value).toLocaleString();
+function when(value: string, locale: string) {
+  return new Date(value).toLocaleString(locale, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
 export function ApplicantInterviews({
@@ -37,7 +43,8 @@ export function ApplicantInterviews({
   conditions: string | null;
   offerResponse: string | null;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language === "ar" ? "ar-SY" : "en-GB";
   const qc = useQueryClient();
   const fetchSlots = useServerFn(listInterviewSlots);
   const fetchInterviews = useServerFn(listInterviews);
@@ -92,9 +99,17 @@ export function ApplicantInterviews({
   const interviews = ((interviewsQuery.data as any)?.interviews ?? []).filter(
     (i: any) => i.status !== "cancelled",
   );
-  const slots = ((slotsQuery.data as any)?.slots ?? []).filter(
-    (s: any) => s.is_available && !s.booked_by_student_id,
-  );
+  // Belt-and-braces with the server filter: never render a past slot as
+  // bookable, even if the cached query outlives the slot's start time.
+  const now = Date.now();
+  const slots = ((slotsQuery.data as any)?.slots ?? [])
+    .filter(
+      (s: any) =>
+        s.is_available && !s.booked_by_student_id && new Date(s.starts_at).getTime() > now,
+    )
+    .sort(
+      (a: any, b: any) => new Date(a.starts_at).getTime() - new Date(b.starts_at).getTime(),
+    );
   const hasScheduled = interviews.some((i: any) => i.status === "scheduled");
 
   return (
@@ -148,7 +163,7 @@ export function ApplicantInterviews({
                 className="flex items-center justify-between rounded-md border border-border p-3 text-sm"
               >
                 <div>
-                  <div className="font-medium">{when(i.starts_at)}</div>
+                  <div className="font-medium">{when(i.starts_at, locale)}</div>
                   <div className="flex items-center gap-1 text-xs text-muted-foreground">
                     {i.mode === "online" ? (
                       <Video className="h-3 w-3" />
@@ -196,7 +211,7 @@ export function ApplicantInterviews({
                   className="flex items-center justify-between rounded-md border border-border p-3 text-sm"
                 >
                   <div>
-                    <div className="font-medium">{when(s.starts_at)}</div>
+                    <div className="font-medium">{when(s.starts_at, locale)}</div>
                     <div className="flex items-center gap-1 text-xs text-muted-foreground">
                       {s.mode === "online" ? (
                         <Video className="h-3 w-3" />

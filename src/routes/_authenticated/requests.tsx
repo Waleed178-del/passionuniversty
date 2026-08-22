@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useFormatDate } from "@/lib/format-date";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { requestSubmissionSchema, type RequestSubmissionValues } from "@/schemas/requests";
@@ -150,6 +151,7 @@ function RequestsPage() {
 
 function StudentRequests() {
   const { t } = useTranslation();
+  const formatDate = useFormatDate();
   const { user } = useAuth();
   const navigate = useNavigate();
   const { request: openId, new: newParam } = Route.useSearch();
@@ -249,7 +251,7 @@ function StudentRequests() {
                         {t(`requestStatus.${r.status}`)}
                       </Badge>
                     </TableCell>
-                    <TableCell>{new Date(r.created_at).toLocaleDateString()}</TableCell>
+                    <TableCell>{formatDate(r.created_at)}</TableCell>
                     <TableCell>
                       <Button
                         size="sm"
@@ -439,6 +441,7 @@ function NewRequestDialog({
 
 function StaffQueue() {
   const { t } = useTranslation();
+  const formatDate = useFormatDate();
   const { user } = useAuth();
   const navigate = useNavigate();
   const { request: openId } = Route.useSearch();
@@ -675,7 +678,7 @@ function StaffQueue() {
                       <TableCell className={overdue ? "text-sm text-destructive" : "text-sm"}>
                         <div className="flex flex-col gap-1">
                           <span>
-                            {r.due_at ? new Date(r.due_at).toLocaleDateString() : "—"}
+                            {formatDate(r.due_at)}
                             {overdue ? ` · ${t("requests.overdue")}` : ""}
                           </span>
                           {sla === "overdue" ? (
@@ -732,6 +735,7 @@ function StaffQueue() {
 
 function RequestDetailsDialog({ request }: { request: RequestRow }) {
   const { t } = useTranslation();
+  const formatDate = useFormatDate();
   const qc = useQueryClient();
   const pick = useLocaleName();
   const workflow = useWorkflow();
@@ -836,7 +840,7 @@ function RequestDetailsDialog({ request }: { request: RequestRow }) {
           )}
           {request.due_at && (
             <span className="text-muted-foreground">
-              {t("requests.dueAt")}: {new Date(request.due_at).toLocaleDateString()}
+              {t("requests.dueAt")}: {formatDate(request.due_at)}
             </span>
           )}
         </div>

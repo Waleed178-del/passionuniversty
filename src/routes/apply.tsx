@@ -3,11 +3,13 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { guardAuthAction } from "@/lib/rate-limit.functions";
 import { AdmissionWizard } from "@/components/admissions/AdmissionWizard";
+import { ApplicationConfirmation } from "@/components/admissions/ApplicationConfirmation";
 import { InstructorIntakeForm } from "@/components/intake/InstructorIntakeForm";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -48,6 +50,24 @@ function ApplyPage() {
   const navigate = useNavigate();
   const [awaitingEmail, setAwaitingEmail] = useState(false);
   const [role, setRole] = useState<"student" | "instructor">("student");
+
+  // QA v1.2 item 1: if the signed-in user already has an active (non-rejected,
+  // not yet enrolled) application, show the confirmation/status view instead of
+  // the form — survives refresh and prevents double submission.
+  const { data: hasActiveApplication = false } = useQuery({
+    queryKey: ["my-application-active", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("students")
+        .select("id")
+        .eq("user_id", user!.id)
+        .in("admission_status", ["draft", "submitted", "under_review", "conditional_accept"])
+        .limit(1);
+      if (error) throw error;
+      return (data?.length ?? 0) > 0;
+    },
+  });
 
   const form = useForm<SignUpValues>({
     resolver: zodResolver(signUpSchema),
@@ -170,6 +190,8 @@ function ApplyPage() {
           {signedIn ? (
             role === "instructor" ? (
               <InstructorIntakeForm userId={user.id} />
+            ) : hasActiveApplication ? (
+              <ApplicationConfirmation userId={user.id} />
             ) : (
               <AdmissionWizard userId={user.id} />
             )

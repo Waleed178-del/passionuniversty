@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useFormatDate } from "@/lib/format-date";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Download, FileSpreadsheet, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -481,6 +482,7 @@ function FinanceView() {
 function InvoiceDetailDialog({ invoiceId, onClose }: { invoiceId: string; onClose: () => void }) {
   const { t } = useTranslation();
   const money = useMoney();
+  const formatDate = useFormatDate();
   const qc = useQueryClient();
 
   const { data, isLoading } = useQuery({
@@ -567,7 +569,7 @@ function InvoiceDetailDialog({ invoiceId, onClose }: { invoiceId: string; onClos
               </span>
               {invoice.due_at ? (
                 <span className="text-muted-foreground">
-                  {t("fees.dueAt")}: {new Date(invoice.due_at).toLocaleDateString()}
+                  {t("fees.dueAt")}: {formatDate(invoice.due_at)}
                 </span>
               ) : null}
             </div>
@@ -620,7 +622,7 @@ function InvoiceDetailDialog({ invoiceId, onClose }: { invoiceId: string; onClos
                       <span>
                         {t(`fees.methods.${p.payment_method}`, { defaultValue: p.payment_method })}
                         {" · "}
-                        {p.payment_date ? new Date(p.payment_date).toLocaleDateString() : "—"}
+                        {formatDate(p.payment_date)}
                         {p.receipts?.[0]?.receipt_number ? (
                           <span className="ms-2 text-xs text-muted-foreground">
                             {p.receipts[0].receipt_number}
@@ -722,6 +724,16 @@ function RecordPaymentDialog({
   const [method, setMethod] = useState<PaymentMethod>("cash");
   const [reference, setReference] = useState("");
 
+  // Default to the full outstanding balance every time the dialog opens —
+  // the invoice may change between openings, so a stale amount is wrong.
+  useEffect(() => {
+    if (open) {
+      setAmount(String(outstanding));
+      setMethod("cash");
+      setReference("");
+    }
+  }, [open, outstanding]);
+
   const save = useMutation({
     mutationFn: async () => {
       const result: any = await recordPayment({
@@ -787,7 +799,7 @@ function RecordPaymentDialog({
           </div>
         </div>
         <DialogFooter>
-          <Button onClick={() => save.mutate()} disabled={save.isPending || !(Number(amount) > 0)}>
+          <Button onClick={() => save.mutate()} disabled={save.isPending || !(Number(amount) > 0) || Number(amount) > outstanding}>
             {t("common.save")}
           </Button>
         </DialogFooter>
@@ -1051,6 +1063,7 @@ function FeeCatalogueDialog() {
   const { t } = useTranslation();
   const pick = useLocaleName();
   const money = useMoney();
+  const formatDate = useFormatDate();
   const { data: items = [], isLoading } = useFeeItems();
 
   return (
@@ -1226,7 +1239,7 @@ export function MyFeesView({ studentId: forced }: { studentId?: string } = {}) {
                         </Badge>
                       </TableCell>
                       <TableCell>
-                        {i.due_at ? new Date(i.due_at).toLocaleDateString() : "—"}
+                        {formatDate(i.due_at)}
                       </TableCell>
                       <TableCell>{money(i.total_amount, i.currency)}</TableCell>
                       <TableCell>{money(due, i.currency)}</TableCell>
@@ -1295,7 +1308,7 @@ export function MyFeesView({ studentId: forced }: { studentId?: string } = {}) {
                   <span>
                     {t(`fees.methods.${p.payment_method}`, { defaultValue: p.payment_method })}
                     {" · "}
-                    {p.payment_date ? new Date(p.payment_date).toLocaleDateString() : "—"}
+                    {formatDate(p.payment_date)}
                     <PaymentStatusNote payment={p} />
                     {p.receipts?.[0]?.receipt_number ? (
                       <span className="ms-2 text-xs text-muted-foreground">
