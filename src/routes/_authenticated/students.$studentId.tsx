@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 
 import { PageHeader } from "@/components/common/PageHeader";
+import { AppBreadcrumbs } from "@/components/common/AppBreadcrumbs";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 import { EmptyState } from "@/components/common/EmptyState";
 import { CardSkeleton, ListSkeleton } from "@/components/common/DataState";
@@ -94,6 +95,13 @@ function StudentDetail() {
 
   return (
     <>
+      <AppBreadcrumbs
+        items={[
+          { label: t("nav.dashboard"), to: "/dashboard" },
+          { label: t("nav.students"), to: "/students" },
+          { label: name || data.student.student_number },
+        ]}
+      />
       <PageHeader
         title={name || data.student.student_number}
         description={data.profile?.email ?? undefined}

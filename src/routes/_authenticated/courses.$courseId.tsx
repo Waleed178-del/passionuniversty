@@ -6,6 +6,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { ClipboardList, FileText, GraduationCap, Users, Video } from "lucide-react";
 import { getCourseOverview } from "@/lib/courses.functions";
 import { PageHeader } from "@/components/common/PageHeader";
+import { AppBreadcrumbs } from "@/components/common/AppBreadcrumbs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -90,6 +91,13 @@ function CourseDetailPage() {
 
   return (
     <>
+      <AppBreadcrumbs
+        items={[
+          { label: t("nav.dashboard"), to: "/dashboard" },
+          { label: t("nav.courses"), to: "/courses" },
+          { label: `${course.code} — ${pickText(course)}` },
+        ]}
+      />
       <PageHeader
         title={`${course.code} — ${pickText(course)}`}
         description={
