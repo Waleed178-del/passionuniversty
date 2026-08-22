@@ -24,8 +24,10 @@ import {
   decideRequest,
   assignRequest,
   getRequestWorkflow,
+  escalateOverdueRequests,
 } from "@/lib/requests-workflow.functions";
 import { canActOnStage, type StageDef } from "@/lib/requests-workflow.server";
+import { slaState } from "@/lib/sla";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -59,7 +61,7 @@ import {
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { useLocaleName } from "@/lib/sis";
-import { Plus } from "lucide-react";
+import { Plus, ShieldAlert } from "lucide-react";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/_authenticated/requests")({
@@ -80,6 +82,7 @@ type RequestRow = {
   student_id: string | null;
   assigned_to: string | null;
   due_at: string | null;
+  escalated_at: string | null;
   type: RequestType;
   status: RequestStatus;
   current_stage: string;
