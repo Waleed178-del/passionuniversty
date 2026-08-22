@@ -91,7 +91,9 @@ export interface ErasureRequestLike {
   metadata?: Record<string, unknown> | null;
 }
 
-export function isErasureRequest(request: ErasureRequestLike | null | undefined): boolean {
+export function isErasureRequest(
+  request: ErasureRequestLike | null | undefined,
+): request is ErasureRequestLike {
   return request?.metadata?.["kind"] === ERASURE_KIND;
 }
 
