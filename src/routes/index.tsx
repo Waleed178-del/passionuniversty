@@ -322,7 +322,9 @@ function Landing() {
               variant="outline"
               className="mt-6 rounded-full border-white/30 bg-transparent text-white hover:bg-white hover:text-[#0b1226]"
             >
-              <Link to="/accreditations">{t("landing.accredCta")}</Link>
+              <Link to="/about" hash="accreditations">
+                {t("landing.accredCta")}
+              </Link>
             </Button>
           </div>
         </div>
@@ -435,8 +437,8 @@ function SchoolCard({
 }) {
   return (
     <Link
-      to="/programs-info"
-      search={{ college }}
+      to="/programs-info/$programId"
+      params={{ programId: college }}
       className="group relative block overflow-hidden rounded-2xl bg-[#0b1226] text-start text-white shadow-lg"
     >
       <img
