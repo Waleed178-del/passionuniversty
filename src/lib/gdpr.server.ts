@@ -148,7 +148,7 @@ export async function executeErasure(ctx: Ctx, requestId: string) {
   const target = request!.requester_id as string;
   const done: string[] = [];
   const failedSteps: string[] = [];
-  const step = async (name: string, fn: () => Promise<any>) => {
+  const step = async (name: string, fn: () => PromiseLike<any>) => {
     try {
       const result = await fn();
       if (result?.error) throw result.error;
@@ -232,7 +232,7 @@ export async function executeErasure(ctx: Ctx, requestId: string) {
       .from("requests")
       .update({
         metadata: {
-          ...(request!.metadata ?? {}),
+          ...((request!.metadata ?? {}) as Record<string, unknown>),
           executed_at: new Date().toISOString(),
           executed_by: ctx.userId,
         } as never,
