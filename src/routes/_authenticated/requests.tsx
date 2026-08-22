@@ -65,8 +65,11 @@ import { Plus, ShieldAlert } from "lucide-react";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/_authenticated/requests")({
+  // `?new=<type>` opens the composer directly (dashboard quick action) and
+  // preselects the request type when it names one.
   validateSearch: (search: Record<string, unknown>) => ({
     request: typeof search.request === "string" ? search.request : undefined,
+    new: typeof search.new === "string" ? search.new : undefined,
   }),
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
@@ -149,8 +152,13 @@ function StudentRequests() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
-  const { request: openId } = Route.useSearch();
-  const [open, setOpen] = useState(false);
+  const { request: openId, new: newParam } = Route.useSearch();
+  // `?new=<type>` deep link: composer opens immediately, no second click.
+  const initialType =
+    newParam && (REQUEST_TYPES as string[]).includes(newParam)
+      ? (newParam as RequestType)
+      : undefined;
+  const [open, setOpen] = useState(!!newParam);
   const { page, limit, setPage, setLimit, from, to } = usePagination();
 
   const {
@@ -181,7 +189,15 @@ function StudentRequests() {
 
   const selected = data.find((r) => r.id === openId) ?? null;
   const closeDetails = () =>
-    navigate({ to: "/requests", search: { request: undefined }, replace: true });
+    navigate({ to: "/requests", search: { request: undefined, new: undefined }, replace: true });
+  // Closing the composer also clears the deep-link param so a refresh or a
+  // Back navigation doesn't reopen it.
+  const setComposerOpen = (next: boolean) => {
+    setOpen(next);
+    if (!next && newParam) {
+      navigate({ to: "/requests", search: { request: openId, new: undefined }, replace: true });
+    }
+  };
 
   return (
     <>
@@ -191,14 +207,14 @@ function StudentRequests() {
       <PageHeader
         title={t("requests.myRequests")}
         actions={
-          <Dialog open={open} onOpenChange={setOpen}>
+          <Dialog open={open} onOpenChange={setComposerOpen}>
             <DialogTrigger asChild>
               <Button>
                 <Plus className="me-2 h-4 w-4" />
                 {t("requests.new")}
               </Button>
             </DialogTrigger>
-            <NewRequestDialog onClose={() => setOpen(false)} />
+            <NewRequestDialog initialType={initialType} onClose={() => setComposerOpen(false)} />
           </Dialog>
         }
       />
@@ -264,7 +280,13 @@ function StudentRequests() {
   );
 }
 
-function NewRequestDialog({ onClose }: { onClose: () => void }) {
+function NewRequestDialog({
+  initialType,
+  onClose,
+}: {
+  initialType?: RequestType;
+  onClose: () => void;
+}) {
   const { t } = useTranslation();
   const { user } = useAuth();
   const qc = useQueryClient();
@@ -274,7 +296,7 @@ function NewRequestDialog({ onClose }: { onClose: () => void }) {
   const form = useForm<RequestSubmissionValues>({
     resolver: zodResolver(requestSubmissionSchema),
     defaultValues: {
-      type: "document",
+      type: initialType ?? "document",
       title: "",
       description: "",
       courseId: "",
