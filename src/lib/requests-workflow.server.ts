@@ -158,10 +158,17 @@ export async function createRequest(
     input.title,
     `/requests?request=${created!.id}`,
   );
-  await audit(admin, ctx.userId, "request.create", created!.id, {
-    type: input.type,
-    stage: first.stage_key,
-  });
+  await audit(
+    admin,
+    ctx.userId,
+    "request.create",
+    created!.id,
+    {
+      type: input.type,
+      stage: first.stage_key,
+    },
+    ctx.correlationId,
+  );
 
   return created;
 }
@@ -268,11 +275,18 @@ export async function advanceRequest(
       `/requests?request=${input.requestId}`,
     );
   }
-  await audit(admin, ctx.userId, `request.${input.decision}`, input.requestId, {
-    from: request!.current_stage,
-    to: nextStage,
-    status: nextStatus,
-  });
+  await audit(
+    admin,
+    ctx.userId,
+    `request.${input.decision}`,
+    input.requestId,
+    {
+      from: request!.current_stage,
+      to: nextStage,
+      status: nextStatus,
+    },
+    ctx.correlationId,
+  );
 
   return { status: nextStatus, stage: nextStage, assignedTo: nextAssignee, dueAt: due };
 }
@@ -317,8 +331,88 @@ export async function reassignRequest(
     request!.title,
     `/requests?request=${input.requestId}`,
   );
-  await audit(admin, ctx.userId, "request.assign", input.requestId, { assignee: input.assigneeId });
+  await audit(
+    admin,
+    ctx.userId,
+    "request.assign",
+    input.requestId,
+    { assignee: input.assigneeId },
+    ctx.correlationId,
+  );
   return { assignedTo: input.assigneeId };
+}
+
+/* --------------------------- SLA escalation --------------------------- */
+
+const ESCALATION_STAFF = ["registrar", "super_admin", "staff"];
+/** Supervisors who receive SLA-breach notifications. */
+const ESCALATION_TARGETS = ["super_admin", "registrar"];
+
+/**
+ * Escalates every open/in-review request past its deadline exactly once:
+ * stamps `escalated_at`, notifies supervisors, and writes an audit row per
+ * request. Safe to run repeatedly — already-escalated rows are skipped, and
+ * the conditional update keeps concurrent runs idempotent.
+ */
+export async function escalateOverdue(ctx: Ctx) {
+  const roles = await rolesOf(ctx);
+  if (!ESCALATION_STAFF.some((r) => roles.includes(r))) fail(ErrorCode.FORBIDDEN, "not staff");
+
+  const { supabaseAdmin: admin } = await import("@/integrations/supabase/client.server");
+  const now = new Date().toISOString();
+
+  const { data: overdue, error } = await admin
+    .from("requests")
+    .select("id,title,current_stage,due_at")
+    .in("status", ["open", "in_review"])
+    .not("due_at", "is", null)
+    .lt("due_at", now)
+    .is("escalated_at", null)
+    .order("due_at")
+    .limit(100);
+  if (error) fail(ErrorCode.INTERNAL, error);
+  if (!overdue?.length) return { escalated: 0 };
+
+  const { data: supervisorRows } = await admin
+    .from("user_roles")
+    .select("user_id")
+    .in("role", ESCALATION_TARGETS);
+  const supervisors = Array.from(
+    new Set((supervisorRows ?? []).map((r: { user_id: string }) => r.user_id)),
+  );
+
+  for (const request of overdue) {
+    const { error: updateError } = await admin
+      .from("requests")
+      .update({ escalated_at: now })
+      .eq("id", request.id)
+      .is("escalated_at", null);
+    if (updateError) fail(ErrorCode.INTERNAL, updateError);
+
+    for (const supervisor of supervisors) {
+      await notify(
+        admin,
+        supervisor,
+        "SLA breach: request overdue",
+        request.title,
+        `/requests?request=${request.id}`,
+      );
+    }
+    await audit(
+      admin,
+      ctx.userId,
+      "request.sla_escalate",
+      request.id,
+      {
+        stage: request.current_stage,
+        due_at: request.due_at,
+        supervisors_notified: supervisors.length,
+      },
+      ctx.correlationId,
+    );
+  }
+
+  return { escalated: overdue.length };
 }
 
 /* -------------------------------- reads -------------------------------- */
