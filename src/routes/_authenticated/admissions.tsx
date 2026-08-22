@@ -188,6 +188,7 @@ function StudentApply({ userId }: { userId: string }) {
 
 function StaffReview() {
   const { t } = useTranslation();
+  const pick = useLocaleName();
   const qc = useQueryClient();
   const [filter, setFilter] = useState<AdmissionStatus | "all">("submitted");
   const { page, limit, setPage, setLimit, reset, from, to } = usePagination();
@@ -210,10 +211,21 @@ function StaffReview() {
       if (filter !== "all") q = q.eq("status", filter);
       const { data, error, count } = await q;
       if (error) throw error;
-      return {
-        rows: (data ?? []) as unknown as (Admission & { students: Student })[],
-        total: count ?? 0,
-      };
+      const rows = (data ?? []) as unknown as (Admission & { students: Student })[];
+      // profiles sits behind auth.users, so PostgREST cannot join it from
+      // admissions — fetch the names for this page's user ids in one query.
+      const userIds = [...new Set(rows.map((r) => r.students.user_id))];
+      const nameByUserId = new Map<string, string>();
+      if (userIds.length > 0) {
+        const { data: profs } = await supabase
+          .from("profiles")
+          .select("id, full_name_en, full_name_ar")
+          .in("id", userIds);
+        for (const p of profs ?? []) {
+          nameByUserId.set(p.id, pick({ name_en: p.full_name_en, name_ar: p.full_name_ar }));
+        }
+      }
+      return { rows, total: count ?? 0, nameByUserId };
     },
   });
   const data = pageData?.rows ?? [];
@@ -294,6 +306,7 @@ function StaffReview() {
         <Table>
           <TableHeader>
             <TableRow>
+              <TableHead>{t("sis.studentName", { defaultValue: "Student" })}</TableHead>
               <TableHead>{t("sis.studentNumber")}</TableHead>
               <TableHead>{t("sis.status")}</TableHead>
               <TableHead>{t("sis.nationality")}</TableHead>
@@ -304,17 +317,20 @@ function StaffReview() {
           <TableBody>
             {isLoading ? (
               <TableRow>
-                <TableCell colSpan={5}>{t("common.loading")}</TableCell>
+                <TableCell colSpan={6}>{t("common.loading")}</TableCell>
               </TableRow>
             ) : data.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={5} className="text-center text-muted-foreground">
+                <TableCell colSpan={6} className="text-center text-muted-foreground">
                   {t("sis.noResults")}
                 </TableCell>
               </TableRow>
             ) : (
               data.map((a) => (
                 <TableRow key={a.id}>
+                  <TableCell className="text-sm font-medium">
+                    {pageData?.nameByUserId.get(a.students.user_id) || "—"}
+                  </TableCell>
                   <TableCell className="font-mono text-sm">{a.students.student_number}</TableCell>
                   <TableCell>
                     <Badge variant={statusVariant(a.status)}>

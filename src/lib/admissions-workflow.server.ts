@@ -120,7 +120,12 @@ export async function listSlots(ctx: Ctx) {
   let q = ctx.supabase
     .from("interview_slots")
     .select("*")
-    .gte("starts_at", new Date(Date.now() - 86_400_000).toISOString())
+    // Applicants only see strictly-future slots; staff keep a 24h look-back
+    // so recently finished interviews remain visible for follow-up.
+    .gte(
+      "starts_at",
+      new Date(staff ? Date.now() - 86_400_000 : Date.now()).toISOString(),
+    )
     .order("starts_at");
   if (!staff) q = q.eq("is_available", true).is("booked_by_student_id", null);
   const { data, error } = await q;
@@ -164,6 +169,15 @@ export async function createSlots(
     const { data } = await admin.from("user_roles").select("role").eq("user_id", ctx.userId);
     const roles = (data ?? []).map((r: any) => r.role as string);
     if (!roles.includes("teacher")) fail(ErrorCode.FORBIDDEN, "not an interviewer");
+  }
+
+  const now = Date.now();
+  for (const s of input.slots) {
+    const start = new Date(s.starts_at).getTime();
+    const end = new Date(s.ends_at).getTime();
+    if (Number.isNaN(start) || Number.isNaN(end)) fail(ErrorCode.INVALID_INPUT, "bad slot time");
+    if (start <= now) fail(ErrorCode.INVALID_INPUT, "slot starts in the past");
+    if (end <= start) fail(ErrorCode.INVALID_INPUT, "slot ends before it starts");
   }
 
   const rows = input.slots.map((s) => ({

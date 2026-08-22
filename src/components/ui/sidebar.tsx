@@ -2,8 +2,10 @@ import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import { PanelLeft } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import { useIsMobile } from "@/hooks/use-mobile";
+import { isRtl } from "@/i18n/config";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -170,6 +172,8 @@ const Sidebar = React.forwardRef<
     ref,
   ) => {
     const { isMobile, state, openMobile, setOpenMobile } = useSidebar();
+    const { i18n } = useTranslation();
+    const rtl = isRtl(i18n.language);
 
     if (collapsible === "none") {
       return (
@@ -187,7 +191,8 @@ const Sidebar = React.forwardRef<
     }
 
     if (isMobile) {
-      const rtl = typeof document !== "undefined" && document.documentElement.dir === "rtl";
+      // Direction derives from the i18n language (single source of truth),
+      // not a one-off read of <html dir> that can disagree during hydration.
       const physicalSide = rtl ? (side === "left" ? "right" : "left") : side;
       return (
         <Sheet open={openMobile} onOpenChange={setOpenMobile} {...props}>
@@ -548,6 +553,8 @@ const SidebarMenuButton = React.forwardRef<
   ) => {
     const Comp = asChild ? Slot : "button";
     const { isMobile, state } = useSidebar();
+    const { i18n } = useTranslation();
+    const rtl = isRtl(i18n.language);
 
     const button = (
       <Comp
@@ -574,11 +581,7 @@ const SidebarMenuButton = React.forwardRef<
       <Tooltip>
         <TooltipTrigger asChild>{button}</TooltipTrigger>
         <TooltipContent
-          side={
-            typeof document !== "undefined" && document.documentElement.dir === "rtl"
-              ? "left"
-              : "right"
-          }
+          side={rtl ? "left" : "right"}
           align="center"
           hidden={state !== "collapsed" || isMobile}
           {...tooltip}

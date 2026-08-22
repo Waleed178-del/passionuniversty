@@ -42,6 +42,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { AlertTriangle, Plus, Trash2 } from "lucide-react";
 import { enrollWithPrerequisiteCheck } from "@/lib/curriculum.functions";
@@ -301,7 +302,17 @@ function StaffView() {
   });
 
   return (
-    <div className="mt-4 space-y-4">
+    <Tabs defaultValue="roster" className="mt-4">
+      <TabsList>
+        <TabsTrigger value="roster">
+          {t("enroll.tabRoster", { defaultValue: "Roster by course" })}
+        </TabsTrigger>
+        <TabsTrigger value="all">
+          {t("enroll.tabAll", { defaultValue: "All enrollments" })}
+        </TabsTrigger>
+      </TabsList>
+      <TabsContent value="roster">
+        <div className="mt-4 space-y-4">
       <div className="flex flex-wrap items-center gap-2">
         <Select value={courseId} onValueChange={setCourseId}>
           <SelectTrigger className="w-64">
@@ -397,7 +408,130 @@ function StaffView() {
           </CardContent>
         </Card>
       )}
-    </div>
+        </div>
+      </TabsContent>
+      <TabsContent value="all">
+        <AllEnrollments />
+      </TabsContent>
+    </Tabs>
+  );
+}
+
+/**
+ * General enrollment register for staff: every enrollment across courses and
+ * terms, most recent first, with the student name resolved from profiles
+ * (which sits behind auth.users and cannot be joined by PostgREST).
+ */
+function AllEnrollments() {
+  const { t } = useTranslation();
+  const pick = useLocaleName();
+  const { page, limit, setPage, setLimit, from, to } = usePagination();
+
+  type Row = {
+    id: string;
+    grade: number | null;
+    grade_letter: string | null;
+    created_at: string;
+    students: { student_number: string; user_id: string } | null;
+    courses: { code: string; title_en: string; title_ar: string } | null;
+    academic_terms: { name_en: string; name_ar: string } | null;
+  };
+
+  const query = useQuery({
+    queryKey: ["all-enrollments", page, limit],
+    placeholderData: keepPreviousData,
+    queryFn: async () => {
+      const { data, error, count } = await supabase
+        .from("enrollments")
+        .select(
+          "id, grade, grade_letter, created_at, students(student_number, user_id), courses(code, title_en, title_ar), academic_terms(name_en, name_ar)",
+          { count: "exact" },
+        )
+        .order("created_at", { ascending: false })
+        .range(from, to);
+      if (error) throw error;
+      const rows = (data ?? []) as unknown as Row[];
+      const userIds = [...new Set(rows.map((r) => r.students?.user_id).filter(Boolean))] as string[];
+      const nameByUserId = new Map<string, string>();
+      if (userIds.length > 0) {
+        const { data: profs } = await supabase
+          .from("profiles")
+          .select("id, full_name_en, full_name_ar")
+          .in("id", userIds);
+        for (const p of profs ?? []) nameByUserId.set(p.id, pick(p));
+      }
+      return { rows, meta: paginationMeta(page, limit, count ?? 0), nameByUserId };
+    },
+  });
+
+  const rows = query.data?.rows ?? [];
+
+  return (
+    <Card className="mt-4">
+      <CardContent className="p-0">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t("sis.studentName", { defaultValue: "Student name" })}</TableHead>
+              <TableHead>{t("sis.studentNumber")}</TableHead>
+              <TableHead>{t("lms.course", { defaultValue: "Course" })}</TableHead>
+              <TableHead>{t("sis.term")}</TableHead>
+              <TableHead>{t("documents.grade")}</TableHead>
+              <TableHead>{t("sis.created")}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {query.isLoading ? (
+              <TableRow>
+                <TableCell colSpan={6}>{t("common.loading")}</TableCell>
+              </TableRow>
+            ) : rows.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={6} className="text-center text-muted-foreground">
+                  {t("enroll.none")}
+                </TableCell>
+              </TableRow>
+            ) : (
+              rows.map((r) => (
+                <TableRow key={r.id}>
+                  <TableCell className="text-sm font-medium">
+                    {(r.students && query.data?.nameByUserId.get(r.students.user_id)) || "—"}
+                  </TableCell>
+                  <TableCell className="font-mono text-sm">
+                    {r.students?.student_number ?? "—"}
+                  </TableCell>
+                  <TableCell className="text-sm">
+                    {r.courses ? `${r.courses.code} — ${pick(r.courses)}` : "—"}
+                  </TableCell>
+                  <TableCell className="text-sm">
+                    {r.academic_terms ? pick(r.academic_terms) : "—"}
+                  </TableCell>
+                  <TableCell>
+                    {r.grade != null ? (
+                      <span className="flex items-center gap-2">
+                        {r.grade}
+                        {r.grade_letter && <Badge variant="secondary">{r.grade_letter}</Badge>}
+                      </span>
+                    ) : (
+                      "—"
+                    )}
+                  </TableCell>
+                  <TableCell className="text-xs text-muted-foreground">
+                    {new Date(r.created_at).toLocaleDateString()}
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+        <Pagination
+          meta={query.data?.meta}
+          onPageChange={setPage}
+          onLimitChange={setLimit}
+          isFetching={query.isFetching}
+        />
+      </CardContent>
+    </Card>
   );
 }
 

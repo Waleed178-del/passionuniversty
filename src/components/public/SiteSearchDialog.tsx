@@ -95,6 +95,12 @@ export function SiteSearchDialog({
         placeholder={t("publicSearch.placeholder")}
       />
       <CommandList>
+        <p className="border-b border-border px-3 py-2 text-xs text-muted-foreground">
+          {t("publicSearch.scope", {
+            defaultValue:
+              "Searches public pages, programs, colleges and FAQs — not student records or dashboards.",
+          })}
+        </p>
         <CommandEmpty>{t("publicSearch.empty")}</CommandEmpty>
         {groups.map(({ group, items }) => (
           <CommandGroup key={group} heading={t(GROUP_LABEL_KEYS[group])}>

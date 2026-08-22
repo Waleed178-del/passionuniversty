@@ -94,12 +94,29 @@ const NAV: { section: string; items: NavItem[] }[] = [
         icon: UserCog,
         roles: ["staff", "super_admin"],
       },
-      { to: "/programs", labelKey: "nav.programs", icon: FolderTree },
-      { to: "/faculties", labelKey: "nav.faculties", icon: Landmark },
+      {
+        to: "/programs",
+        labelKey: "nav.programs",
+        icon: FolderTree,
+        // QA v1.2 item 14: catalog administration is staff tooling — students
+        // browse the public catalog instead.
+        roles: ["staff", "super_admin", "teacher"],
+      },
+      {
+        to: "/faculties",
+        labelKey: "nav.faculties",
+        icon: Landmark,
+        roles: ["staff", "super_admin", "teacher"],
+      },
       { to: "/courses", labelKey: "nav.courses", icon: BookOpen },
       { to: "/enrollments", labelKey: "nav.enrollments", icon: ClipboardList },
       { to: "/course-selection", labelKey: "nav.courseSelection", icon: ListOrdered },
-      { to: "/curriculum", labelKey: "nav.curriculum", icon: FolderTree },
+      {
+        to: "/curriculum",
+        labelKey: "nav.curriculum",
+        icon: FolderTree,
+        roles: ["staff", "super_admin", "teacher"],
+      },
     ],
   },
   {

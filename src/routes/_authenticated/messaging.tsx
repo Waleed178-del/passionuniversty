@@ -2,12 +2,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { assertSubscriptionAllowed, createChangesChannel, removeChannel } from "@/lib/realtime";
 import { isPayloadAuthorized } from "@/lib/realtime-guards";
 import { reportRealtimeDenied } from "@/lib/security-events";
 import { db } from "@/lib/db";
 import { useAuth } from "@/contexts/AuthContext";
+import { findChatParticipant } from "@/lib/messaging.functions";
 import { PageHeader } from "@/components/common/PageHeader";
 import { EmptyState } from "@/components/common/EmptyState";
 import { Button } from "@/components/ui/button";
@@ -23,7 +25,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Plus, Send } from "lucide-react";
+import { Plus, Send, UserCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
@@ -166,7 +168,7 @@ function MessagingPage() {
                 {t("messaging.noConversations")}
               </div>
             ) : (
-              <ul className="divide-y divide-border">
+              <ul className="divide-y divide-border" aria-label={t("messaging.listLabel")}>
                 {conversations.map((c) => (
                   <li key={c.id}>
                     <button
@@ -296,7 +298,13 @@ function ChatPanel({
 
   return (
     <>
-      <div ref={scrollRef} className="flex-1 space-y-2 overflow-y-auto p-4">
+      <div
+        ref={scrollRef}
+        role="log"
+        aria-live="polite"
+        aria-label={t("messaging.logLabel")}
+        className="flex-1 space-y-2 overflow-y-auto p-4"
+      >
         {messages.length === 0 ? (
           <EmptyState title={t("messaging.noMessages")} description="" />
         ) : (
@@ -345,20 +353,37 @@ function NewConversationDialog({ onCreated }: { onCreated: (id: string) => void 
   const { t } = useTranslation();
   const { user } = useAuth();
   const qc = useQueryClient();
+  const findParticipant = useServerFn(findChatParticipant);
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
+  const [found, setFound] = useState<{ id: string; label: string } | null>(null);
+
+  // Debounced lookup goes through the server function: profiles RLS hides
+  // other users from browser queries, so a client-side email search can
+  // never succeed. The server lookup is rate-limited and returns only a
+  // display name.
+  useEffect(() => {
+    setFound(null);
+    const trimmed = email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) return;
+    const timer = setTimeout(() => {
+      findParticipant({ data: { email: trimmed } })
+        .then((res: any) => {
+          const p = res?.participant;
+          setFound(
+            p
+              ? { id: p.id as string, label: (p.full_name_ar || p.full_name_en || p.email) as string }
+              : null,
+          );
+        })
+        .catch(() => setFound(null));
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [email, findParticipant]);
 
   const create = useMutation({
     mutationFn: async () => {
-      const { data: prof, error: pe } = await supabase
-        .from("profiles")
-        .select("id")
-        .eq("email", email)
-        .maybeSingle();
-      if (pe) throw pe;
-      if (!prof) throw new Error(t("messaging.notFound"));
-      if (prof.id === user!.id) throw new Error(t("messaging.notFound"));
-
+      if (!found) throw new Error(t("messaging.notFound"));
       const { data: conv, error: ce } = await supabase
         .from("conversations")
         .insert({ created_by: user!.id, is_group: false })
@@ -368,7 +393,7 @@ function NewConversationDialog({ onCreated }: { onCreated: (id: string) => void 
 
       const { error: pe2 } = await db("conversation_participants").insert([
         { conversation_id: conv.id, user_id: user!.id },
-        { conversation_id: conv.id, user_id: prof.id },
+        { conversation_id: conv.id, user_id: found.id },
       ]);
       if (pe2) throw pe2;
       return conv.id as string;
@@ -380,6 +405,7 @@ function NewConversationDialog({ onCreated }: { onCreated: (id: string) => void 
       onCreated(id);
       setOpen(false);
       setEmail("");
+      setFound(null);
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -396,12 +422,28 @@ function NewConversationDialog({ onCreated }: { onCreated: (id: string) => void 
         <DialogHeader>
           <DialogTitle>{t("messaging.startWith")}</DialogTitle>
         </DialogHeader>
-        <div>
+        <div className="space-y-2">
           <Label>{t("messaging.userEmail")}</Label>
-          <Input value={email} onChange={(e) => setEmail(e.target.value)} />
+          <Input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="name@example.edu"
+            dir="ltr"
+          />
+          {email.trim() && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ? (
+            found ? (
+              <p className="flex items-center gap-1.5 text-sm text-foreground">
+                <UserCheck className="h-4 w-4 text-primary" aria-hidden />
+                {found.label}
+              </p>
+            ) : (
+              <p className="text-sm text-muted-foreground">{t("messaging.notFound")}</p>
+            )
+          ) : null}
         </div>
         <DialogFooter>
-          <Button onClick={() => create.mutate()} disabled={!email || create.isPending}>
+          <Button onClick={() => create.mutate()} disabled={!found || create.isPending}>
             {t("messaging.send")}
           </Button>
         </DialogFooter>

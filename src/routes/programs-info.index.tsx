@@ -3,6 +3,13 @@ import { useTranslation } from "react-i18next";
 import { ArrowUpRight, GraduationCap, X } from "lucide-react";
 import { PublicShell, PublicHero } from "@/components/public/PublicShell";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { RichText } from "@/components/common/RichText";
 import { CmsBlocks } from "@/components/cms/CmsBlocks";
 import { useCmsPage } from "@/lib/cms";
@@ -58,6 +65,7 @@ function ProgramsPage() {
   // college cards and degree matrix stay functional regardless.
   const cms = useCmsPage("programs");
   const search = Route.useSearch();
+  const navigate = Route.useNavigate();
   // Defensive: unknown values coming from the URL degrade to "no filter".
   const level = (PROGRAM_LEVELS as readonly string[]).includes(String(search.level))
     ? (search.level as ProgramLevel)
@@ -65,6 +73,15 @@ function ProgramsPage() {
   const college = (COLLEGE_SLUGS as readonly string[]).includes(String(search.college))
     ? (search.college as CollegeSlug)
     : undefined;
+
+  // QA v1.2 item 15: simple college + degree-level dropdowns drive the URL
+  // search params, so filtered views stay shareable/bookmarkable.
+  const setFilter = (patch: ProgramsSearch) =>
+    void navigate({
+      to: "/programs-info",
+      search: { level: patch.level ?? level, college: patch.college ?? college },
+      replace: true,
+    });
   const rawColleges = t("piu.programs.colleges", { returnObjects: true }) as College[];
   const rawMatrix = t("piu.programs.matrix", { returnObjects: true }) as MatrixRow[];
   const colleges = Array.isArray(rawColleges) ? rawColleges : [];
@@ -86,6 +103,51 @@ function ProgramsPage() {
       />
 
       <CmsBlocks value={cms.blocks} />
+
+      {/* Filter bar: always visible so visitors can narrow the catalog. */}
+      <section className="border-b border-white/10 bg-[#101a36] px-6 py-4">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3">
+          <span className="text-xs uppercase tracking-[0.2em] text-white/50">
+            {t("programsInfo.filtersLabel")}
+          </span>
+          <Select
+            value={college ?? "all"}
+            onValueChange={(v) =>
+              setFilter({ college: v === "all" ? undefined : (v as CollegeSlug), level })
+            }
+          >
+            <SelectTrigger className="w-56 border-white/20 bg-white/5 text-white">
+              <SelectValue placeholder={t("programsInfo.allColleges")} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{t("programsInfo.allColleges")}</SelectItem>
+              {collegeList.map((c) => (
+                <SelectItem key={c.slug} value={c.slug}>
+                  {c.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select
+            value={level ?? "all"}
+            onValueChange={(v) =>
+              setFilter({ level: v === "all" ? undefined : (v as ProgramLevel), college })
+            }
+          >
+            <SelectTrigger className="w-56 border-white/20 bg-white/5 text-white">
+              <SelectValue placeholder={t("programsInfo.allLevels")} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{t("programsInfo.allLevels")}</SelectItem>
+              {PROGRAM_LEVELS.map((l) => (
+                <SelectItem key={l} value={l}>
+                  {t(`programsInfo.levels.${l}`)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </section>
 
       {cms.body ? (
         <section className="bg-white py-16 text-[#0b1226] md:py-20">

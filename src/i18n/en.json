@@ -36,7 +36,9 @@
     "previous": "Previous",
     "noPermission": "You do not have permission",
     "selectAll": "Select all",
-    "close": "Close"
+    "close": "Close",
+    "actions": "Actions",
+    "error": "Something went wrong"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -106,7 +108,8 @@
     "confirmPassword": "Confirm password",
     "savePassword": "Save password",
     "passwordMismatch": "Passwords do not match",
-    "passwordUpdated": "Password updated"
+    "passwordUpdated": "Password updated",
+    "email": "Email"
   },
   "landing": {
     "welcome": "Welcome to",
@@ -229,7 +232,9 @@
       "masters": "Master's",
       "doctorate": "Doctorate",
       "certificates": "Honorary & certificates"
-    }
+    },
+    "allColleges": "All colleges",
+    "allLevels": "All degree levels"
   },
   "admissionsInfo": {
     "title": "Your path to PIU starts here",
@@ -295,7 +300,10 @@
     "super_admin": "Super Admin",
     "registrar": "Registrar",
     "dean": "Dean",
-    "department_head": "Department head"
+    "department_head": "Department head",
+    "student_affairs": "Student affairs",
+    "exam_board": "Exam board",
+    "finance_staff": "Finance staff"
   },
   "teachers": {
     "promote": "Grant teacher role",
@@ -357,7 +365,9 @@
     "created": "Created",
     "gpa": "GPA",
     "grade": "Grade",
-    "term": "Term"
+    "term": "Term",
+    "studentName": "Student name",
+    "gradeLetter": "Grade letter"
   },
   "admissionStatus": {
     "submitted": "Submitted",
@@ -408,7 +418,9 @@
     "inProgress": "In progress",
     "rosterProgress": "Student completion",
     "videoUnavailable": "Video unavailable",
-    "noEnrolledStudents": "No students enrolled yet"
+    "noEnrolledStudents": "No students enrolled yet",
+    "course": "Course",
+    "noStudents": "No students found"
   },
   "contentType": {
     "text": "Text",
@@ -672,7 +684,9 @@
     "selectConversation": "Select a conversation",
     "direct": "Direct",
     "group": "Group",
-    "you": "You"
+    "you": "You",
+    "listLabel": "Conversations",
+    "logLabel": "Chat messages"
   },
   "analytics": {
     "title": "Analytics",
@@ -1243,7 +1257,9 @@
     "add": "Enroll student",
     "enrolled": "Student enrolled",
     "gradeSaved": "Grade saved",
-    "seats": "{{taken}} / {{capacity}} seats"
+    "seats": "{{taken}} / {{capacity}} seats",
+    "tabRoster": "Roster by course",
+    "tabAll": "All enrollments"
   },
   "upload": {
     "choose": "Upload file",
@@ -1411,7 +1427,10 @@
     "notFound": "We could not find what you were looking for.",
     "notFoundTitle": "Not found",
     "rateLimited": "Too many requests. Please wait a moment and try again.",
-    "section_full": "All sections of this course are full for the selected term"
+    "section_full": "All sections of this course are full for the selected term",
+    "forbiddenTitle": "Access denied",
+    "forbiddenBody": "You don't have permission to view this page.",
+    "generic": "Unexpected error"
   },
   "grading": {
     "released": "Grade visibility updated",
@@ -1471,7 +1490,8 @@
       "devtools": "Developer tools shortcut",
       "print": "Print attempt",
       "resize": "Window resized"
-    }
+    },
+    "fullscreenBlocked": "Fullscreen was blocked by the browser"
   },
   "dash": {
     "nothingHere": "Nothing here yet",
@@ -1665,8 +1685,19 @@
       "programs": "Programs",
       "requests": "Requests",
       "exams": "Exams",
-      "pages": "Pages"
-    }
+      "pages": "Pages",
+      "actions": "Quick actions"
+    },
+    "actions": {
+      "assistant": "Ask the assistant",
+      "calendar": "Open calendar",
+      "documents": "Open documents",
+      "newCourse": "New course",
+      "newRequest": "New request"
+    },
+    "noResults": "No results",
+    "recent": "Recent",
+    "typeMore": "Keep typing to search…"
   },
   "pagination": {
     "summary": "Showing {{from}}–{{to}} of {{total}}",
@@ -2381,7 +2412,8 @@
       "levels": "Degree levels",
       "colleges": "Colleges",
       "faqs": "FAQs"
-    }
+    },
+    "scope": "Searches public pages, programs, colleges and FAQs — not student records or dashboards."
   },
   "publicFooter": {
     "explore": "Explore",
@@ -2579,5 +2611,34 @@
     "exportReady": "Export downloaded.",
     "noTargets": "No courses available for export.",
     "forbidden": "Bulk tools are limited to staff."
+  },
+  "header": {
+    "backToSite": "Back to site"
+  },
+  "confirmation": {
+    "title": "Application received",
+    "intro": "Your application has been submitted successfully. Save your reference number — you will need it for any inquiries.",
+    "reference": "Application reference",
+    "progress": "Application progress",
+    "current": "Current",
+    "step": {
+      "submitted": "Application submitted",
+      "under_review": "Admissions review",
+      "conditional_accept": "Interview & decision",
+      "final_accept": "Accepted — enrollment"
+    },
+    "nextTitle": "What happens next",
+    "next1": "Admissions reviews your application and documents.",
+    "next2": "You may be invited to book an interview slot.",
+    "next3": "Once accepted, an invoice is issued and appears under Fees.",
+    "next4": "Pay on site and the finance office confirms your payment.",
+    "trackCta": "Track my application",
+    "feesCta": "View fees & payments",
+    "dashboardCta": "Go to dashboard",
+    "finances": "Financial status",
+    "noInvoices": "No invoices yet. An invoice is issued once your application is accepted, and your on-site payment confirmations will appear here.",
+    "paymentPending": "Payment awaiting finance confirmation",
+    "outstanding": "Outstanding: {{amount}}",
+    "alreadyApplied": "You already have an active application."
   }
 }
