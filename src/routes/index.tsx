@@ -9,10 +9,11 @@ import { CmsBlocks } from "@/components/cms/CmsBlocks";
 import { useCmsPage } from "@/lib/cms";
 import piusadLogo from "@/assets/piusad-logo.jpg.asset.json";
 import heroBuilding from "@/assets/hero-building.jpg";
-import communityImg from "@/assets/community.jpg";
-import leadershipImg from "@/assets/leadership.jpg";
 import researchImg from "@/assets/research.jpg";
-import campusLifeImg from "@/assets/campus-life.jpg";
+import patternCommunity from "@/assets/pattern-community.jpg";
+import patternCampus from "@/assets/pattern-campus.jpg";
+import patternLeadership from "@/assets/pattern-leadership.jpg";
+import patternResearch from "@/assets/pattern-research.jpg";
 import businessImg from "@/assets/business.jpg";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 import type { CollegeSlug, ProgramLevel } from "@/lib/program-filters";
@@ -52,7 +53,7 @@ function Landing() {
   return (
     <PublicShell>
       {/* Hero: content-first on mobile, split panel on large screens */}
-      <section className="relative grid grid-cols-1 lg:min-h-[620px] lg:grid-cols-[1.05fr_1fr]">
+      <section className="relative grid grid-cols-1 lg:min-h-[min(620px,calc(100dvh-4.5rem))] lg:grid-cols-[1.05fr_1fr]">
         {/* Left dark panel with seal watermark */}
         <div className="relative order-2 flex items-center overflow-hidden bg-[#0b1226] px-5 py-12 sm:px-8 md:px-14 md:py-20 lg:order-1">
           <img
@@ -146,28 +147,28 @@ function Landing() {
 
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
             <DifferenceCard
-              img={communityImg}
+              img={patternCommunity}
               title={t("landing.communityTitle")}
               body={t("landing.communityBody")}
               cta={t("landing.communityCta")}
               to="/about"
             />
             <DifferenceCard
-              img={leadershipImg}
+              img={patternCampus}
               title={t("landing.diversityTitle")}
               body={t("landing.diversityBody")}
               cta={t("landing.diversityCta")}
               to="/programs-info"
             />
             <DifferenceCard
-              img={campusLifeImg}
+              img={patternLeadership}
               title={t("landing.leadershipTitle")}
               body={t("landing.leadershipBody")}
               cta={t("landing.leadershipCta")}
               to="/admissions-info"
             />
             <DifferenceCard
-              img={researchImg}
+              img={patternResearch}
               title={t("landing.researchTitle")}
               body={t("landing.researchBody")}
               cta={t("landing.researchCta")}
@@ -246,7 +247,7 @@ function Landing() {
       <section className="relative overflow-hidden bg-white py-20 text-[#0b1226] md:py-28">
         <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-6 lg:grid-cols-2">
           <div>
-            <div className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-[#CC0000]">
+            <div className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-[#003366]">
               {t("landing.campusEyebrow")}
             </div>
             <h2 className="text-3xl font-bold leading-tight md:text-4xl">
@@ -371,7 +372,7 @@ function DifferenceCard({
       <div className="flex flex-1 flex-col p-6">
         <h3 className="text-lg font-bold">{title}</h3>
         <p className="mt-2 flex-1 text-sm leading-relaxed text-[#0b1226]/70">{body}</p>
-        <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[#003366] group-hover:text-[#CC0000]">
+        <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[#003366] group-hover:text-[#0b1226] group-hover:underline">
           {cta} <ArrowUpRight className="h-4 w-4" />
         </span>
       </div>
@@ -403,7 +404,7 @@ function ProgramTier({
       </div>
       <h3 className="text-base font-bold">{title}</h3>
       <p className="mt-2 flex-1 text-sm leading-relaxed text-[#0b1226]/70">{body}</p>
-      <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[#CC0000]">
+      <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[#003366] group-hover:text-[#0b1226]">
         {cta} <ArrowUpRight className="h-4 w-4" />
       </span>
     </Link>
