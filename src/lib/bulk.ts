@@ -216,6 +216,14 @@ export type RowCheck<T> =
   | { ok: true; value: T }
   | { ok: false; errors: string[] };
 
+/** Per-row outcome of a committed import, plus the totals. */
+export type BulkRowResult = { row: number; ok: boolean; error?: string };
+export type BulkCommitSummary = {
+  results: BulkRowResult[];
+  succeeded: number;
+  failed: number;
+};
+
 /** Validates one raw CSV record against an entity schema. */
 export function checkRow<T>(schema: z.ZodType<T, z.ZodTypeDef, unknown>, record: unknown): RowCheck<T> {
   const parsed = schema.safeParse(record);

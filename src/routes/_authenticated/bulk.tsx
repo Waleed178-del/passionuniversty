@@ -49,7 +49,7 @@ import {
   bulkImportEnrollments,
   bulkImportStudents,
 } from "@/lib/bulk.functions";
-import type { BulkCommitSummary } from "@/lib/bulk.server";
+import type { BulkCommitSummary } from "@/lib/bulk";
 
 export const Route = createFileRoute("/_authenticated/bulk")({
   errorComponent: RouteError,
