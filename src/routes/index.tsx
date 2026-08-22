@@ -265,15 +265,15 @@ function Landing() {
           <div className="rounded-2xl border border-[#0b1226]/10 bg-[#f6f4ef] p-8">
             <ul className="space-y-4 text-sm text-[#0b1226]/80">
               <li className="flex items-start gap-3">
-                <GraduationCap className="mt-0.5 h-5 w-5 shrink-0 text-[#c9a84c]" />
+                <GraduationCap className="mt-0.5 h-5 w-5 shrink-0 text-[#003366]" />
                 <span>{t("landing.undergradBody")}</span>
               </li>
               <li className="flex items-start gap-3">
-                <BookOpen className="mt-0.5 h-5 w-5 shrink-0 text-[#c9a84c]" />
+                <BookOpen className="mt-0.5 h-5 w-5 shrink-0 text-[#003366]" />
                 <span>{t("landing.masterBody")}</span>
               </li>
               <li className="flex items-start gap-3">
-                <Award className="mt-0.5 h-5 w-5 shrink-0 text-[#c9a84c]" />
+                <Award className="mt-0.5 h-5 w-5 shrink-0 text-[#003366]" />
                 <span>{t("landing.doctorateBody")}</span>
               </li>
             </ul>

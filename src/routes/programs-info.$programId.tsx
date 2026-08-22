@@ -135,7 +135,7 @@ function ProgramDetailPage() {
               <ul className="mt-3 space-y-2">
                 {(Array.isArray(requirements) ? requirements : []).map((r) => (
                   <li key={r} className="flex items-start gap-2 text-sm text-[#0b1226]/80">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#CC0000]" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#003366]" />
                     <span>{r}</span>
                   </li>
                 ))}
@@ -182,7 +182,7 @@ function ProgramDetailPage() {
           <div className="mt-10">
             <Link
               to="/programs-info"
-              className="inline-flex items-center gap-1 text-sm font-semibold text-[#003366] hover:text-[#CC0000]"
+              className="inline-flex items-center gap-1 text-sm font-semibold text-[#003366] hover:text-[#0b1226] hover:underline"
             >
               <BackChevron className="h-4 w-4" />
               {t("piu.programs.detail.backToPrograms")}

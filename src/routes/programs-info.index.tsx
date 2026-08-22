@@ -118,7 +118,7 @@ function ProgramsPage() {
             <Link
               to="/programs-info"
               search={{}}
-              className="ms-auto text-xs font-semibold text-[#c9a84c] hover:underline"
+              className="ms-auto text-xs font-semibold text-[#003366] hover:underline"
             >
               {t("programsInfo.clearAll")}
             </Link>
@@ -141,7 +141,7 @@ function ProgramsPage() {
                 </div>
                 <h3 className="text-lg font-bold leading-tight">{c.name}</h3>
                 <p className="mt-3 text-sm text-[#0b1226]/70">
-                  <span className="font-semibold text-[#CC0000]">{c.count}</span>{" "}
+                  <span className="font-semibold text-[#003366]">{c.count}</span>{" "}
                   {t("piu.programs.specializationsLabel")}
                 </p>
               </Link>

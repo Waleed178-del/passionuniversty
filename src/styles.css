@@ -124,8 +124,10 @@
      red clashes on calendar/hover states (destructive stays red). */
   --accent: oklch(0.27 0.03 260);
   --accent-foreground: oklch(0.97 0.005 240);
+  /* Bright red with a dark foreground: white-on-red was 3.9:1 (AA fail);
+     dark-on-red is ~5.6:1. */
   --destructive: oklch(0.62 0.22 25);
-  --destructive-foreground: oklch(0.99 0 0);
+  --destructive-foreground: oklch(0.15 0.02 260);
   --border: oklch(1 0 0 / 12%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.65 0.15 250);
