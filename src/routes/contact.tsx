@@ -1,6 +1,7 @@
-import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Mail, Phone, MapPin } from "lucide-react";
 import { toast } from "sonner";
 import { PublicShell, PublicHero } from "@/components/public/PublicShell";
@@ -11,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { RichText } from "@/components/common/RichText";
 import { CmsBlocks } from "@/components/cms/CmsBlocks";
 import { useCmsPage } from "@/lib/cms";
+import { contactSchema, type ContactValues } from "@/schemas/contact";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/contact")({
@@ -42,19 +44,28 @@ function ContactPage() {
   // CMS ("contact" slug) overrides the hero copy and can prepend prose; the
   // department/agent directories and the form stay bundled and functional.
   const cms = useCmsPage("contact");
-  const [sending, setSending] = useState(false);
   const departments = t("piu.contact.departments", { returnObjects: true }) as Dept[];
   const agents = t("piu.contact.agents", { returnObjects: true }) as Agent[];
 
-  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setSending(true);
-    setTimeout(() => {
-      setSending(false);
-      toast.success(t("contact.sent"));
-      (e.target as HTMLFormElement).reset();
-    }, 600);
-  };
+  const form = useForm<ContactValues>({
+    resolver: zodResolver(contactSchema),
+    defaultValues: { name: "", email: "", subject: "", message: "" },
+  });
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting },
+  } = form;
+  const msg = (key?: string) => (key ? t(key, { defaultValue: key }) : null);
+
+  const onSubmit = handleSubmit(async () => {
+    // No backend endpoint yet: keep the acknowledgement UX, but validation is
+    // now enforced by the shared Zod schema before this handler runs.
+    await new Promise((r) => setTimeout(r, 600));
+    toast.success(t("contact.sent"));
+    reset();
+  });
 
   return (
     <PublicShell>
@@ -137,32 +148,51 @@ function ContactPage() {
         <div className="mx-auto max-w-3xl px-6">
           <form
             onSubmit={onSubmit}
+            noValidate
             className="space-y-4 rounded-2xl bg-[#f6f4ef] p-8 ring-1 ring-black/5"
           >
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="name">{t("contact.name")}</Label>
-                <Input id="name" required />
+                <Input id="name" autoComplete="name" aria-invalid={!!errors.name} {...register("name")} />
+                {errors.name ? (
+                  <p className="text-xs text-destructive">{msg(errors.name.message)}</p>
+                ) : null}
               </div>
               <div className="space-y-2">
                 <Label htmlFor="email">{t("contact.email")}</Label>
-                <Input id="email" type="email" required />
+                <Input
+                  id="email"
+                  type="email"
+                  autoComplete="email"
+                  aria-invalid={!!errors.email}
+                  {...register("email")}
+                />
+                {errors.email ? (
+                  <p className="text-xs text-destructive">{msg(errors.email.message)}</p>
+                ) : null}
               </div>
             </div>
             <div className="space-y-2">
               <Label htmlFor="subject">{t("contact.subject")}</Label>
-              <Input id="subject" required />
+              <Input id="subject" aria-invalid={!!errors.subject} {...register("subject")} />
+              {errors.subject ? (
+                <p className="text-xs text-destructive">{msg(errors.subject.message)}</p>
+              ) : null}
             </div>
             <div className="space-y-2">
               <Label htmlFor="message">{t("contact.message")}</Label>
-              <Textarea id="message" rows={6} required />
+              <Textarea id="message" rows={6} aria-invalid={!!errors.message} {...register("message")} />
+              {errors.message ? (
+                <p className="text-xs text-destructive">{msg(errors.message.message)}</p>
+              ) : null}
             </div>
             <Button
               type="submit"
-              disabled={sending}
+              disabled={isSubmitting}
               className="w-full rounded-full bg-[#003366] text-white hover:bg-[#002244]"
             >
-              {sending ? t("common.loading") : t("contact.send")}
+              {isSubmitting ? t("common.loading") : t("contact.send")}
             </Button>
           </form>
         </div>

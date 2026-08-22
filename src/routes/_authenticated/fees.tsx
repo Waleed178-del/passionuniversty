@@ -108,9 +108,19 @@ const STATUSES = ["draft", "issued", "sent", "partial", "paid", "overdue", "canc
 
 /** Confirmed payments carry the receipts; drafts and failures contribute nothing. */
 function receiptsOf(invoice: any): any[] {
-  return (invoice.payment_records ?? [])
+  const records = Array.isArray(invoice.payment_records)
+    ? invoice.payment_records
+    : invoice.payment_records
+      ? [invoice.payment_records]
+      : [];
+  return records
     .filter((p: any) => p.status === "confirmed")
-    .flatMap((p: any) => p.receipts ?? []);
+    .flatMap((p: any) => {
+      // PostgREST may return a one-to-one relation as a single object instead
+      // of an array — normalize so callers never trip over `.map`.
+      const r = p.receipts;
+      return Array.isArray(r) ? r : r ? [r] : [];
+    });
 }
 
 /** Flattens one invoice row (with its receipts) into the CSV shape. */
@@ -1168,7 +1178,11 @@ export function MyFeesView({ studentId: forced }: { studentId?: string } = {}) {
               ...invoices.flatMap((i: any) =>
                 allPayments
                   .filter((p: any) => p.invoice_id === i.id && p.status === "confirmed")
-                  .flatMap((p: any) => (p.receipts ?? []).map((r: any) => ({ kind: "receipt" as const, id: r.id }))),
+                  .flatMap((p: any) =>
+                    (Array.isArray(p.receipts) ? p.receipts : p.receipts ? [p.receipts] : []).map(
+                      (r: any) => ({ kind: "receipt" as const, id: r.id }),
+                    ),
+                  ),
               ),
             ]}
           />

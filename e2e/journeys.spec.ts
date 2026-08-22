@@ -108,4 +108,45 @@ test.describe("critical journeys", () => {
     const body = await page.locator("body").innerText();
     expect(body.length).toBeGreaterThan(0);
   });
+
+  test("document upload round-trips end to end", async ({ page }) => {
+    // Regression for QA item 8 ("document upload failing"): upload a file on
+    // the personal-documents tab, see it listed, open its signed URL, then
+    // delete it so runs don't accumulate rows.
+    await page.goto("/documents", { waitUntil: "domcontentloaded" });
+    await page.waitForTimeout(2500);
+
+    const tab = page.getByText(/الوثائق الشخصية|Personal documents/).first();
+    if (!(await tab.isVisible().catch(() => false))) {
+      test.skip(true, "signed-in account has no linked student record");
+    }
+    await tab.click();
+    await page.waitForTimeout(1000);
+
+    await page.getByRole("button", { name: /رفع وثيقة|Upload document/ }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.locator("input").first().fill("E2E upload regression");
+    await dialog.locator('input[type="file"]').setInputFiles({
+      name: "e2e-doc.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("e2e upload regression"),
+    });
+    const save = dialog.getByRole("button", { name: /حفظ|Save/ });
+    await expect(save).toBeEnabled({ timeout: 15_000 });
+    await save.click();
+    await expect(dialog).toBeHidden({ timeout: 15_000 });
+
+    const row = page.locator("tr", { hasText: "E2E upload regression" }).first();
+    await expect(row).toBeVisible({ timeout: 10_000 });
+
+    // The open link must resolve to a working signed URL, not a 403.
+    const href = await row.getByRole("link").first().getAttribute("href");
+    expect(href).toBeTruthy();
+    const resp = await page.context().request.get(href!);
+    expect(resp.status()).toBe(200);
+
+    // Cleanup: delete the uploaded document.
+    await row.getByRole("button").last().click();
+    await expect(row).toHaveCount(0, { timeout: 10_000 });
+  });
 });
