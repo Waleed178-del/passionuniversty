@@ -381,7 +381,7 @@ export async function enrollStudent(ctx: Ctx, input: EnrollValue) {
     _term_id: input.termId,
     _actor: ctx.userId,
     _overridden: !verdict.satisfied,
-    _override_reason: input.overrideReason ?? null,
+    _override_reason: input.overrideReason ?? undefined,
     _missing: verdict.missingCodes,
   });
   if (error) throw error;

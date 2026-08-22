@@ -346,7 +346,7 @@ export async function reassignRequest(
 
 const ESCALATION_STAFF = ["registrar", "super_admin", "staff"];
 /** Supervisors who receive SLA-breach notifications. */
-const ESCALATION_TARGETS = ["super_admin", "registrar"];
+const ESCALATION_TARGETS = ["super_admin", "registrar"] as const;
 
 /**
  * Escalates every open/in-review request past its deadline exactly once:

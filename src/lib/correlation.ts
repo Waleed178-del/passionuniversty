@@ -5,6 +5,7 @@
  * user-reported failure can be traced end to end.
  */
 import { createMiddleware } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
 
 const STORAGE_KEY = "piu.lastCorrelationId";
 
@@ -42,8 +43,8 @@ export const correlationMiddleware = createMiddleware({ type: "function" })
     rememberCorrelationId(id);
     return next({ headers: { "x-correlation-id": id } });
   })
-  .server(async ({ next, request }) => {
-    const id = request.headers.get("x-correlation-id") ?? newCorrelationId();
+  .server(async ({ next }) => {
+    const id = getRequest().headers.get("x-correlation-id") ?? newCorrelationId();
     try {
       return await next({ context: { correlationId: id } });
     } catch (error) {
