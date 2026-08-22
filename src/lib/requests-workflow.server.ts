@@ -8,7 +8,7 @@
  */
 import { ErrorCode, fail } from "@/lib/server-errors";
 
-type Ctx = { supabase: any; userId: string };
+type Ctx = { supabase: any; userId: string; correlationId?: string | null };
 
 export type StageDef = {
   id: string;
@@ -89,13 +89,18 @@ async function audit(
   action: string,
   entityId: string,
   metadata: unknown,
+  correlationId?: string | null,
 ) {
+  const base =
+    typeof metadata === "object" && metadata !== null
+      ? (metadata as Record<string, unknown>)
+      : { value: metadata };
   await admin.from("audit_log").insert({
     actor_id: actorId,
     action,
     entity: "requests",
     entity_id: entityId,
-    metadata: metadata as never,
+    metadata: { ...base, ...(correlationId ? { correlation_id: correlationId } : {}) } as never,
   });
 }
 
