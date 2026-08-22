@@ -68,8 +68,8 @@ export const Route = createFileRoute("/_authenticated/requests")({
   // `?new=<type>` opens the composer directly (dashboard quick action) and
   // preselects the request type when it names one.
   validateSearch: (search: Record<string, unknown>) => ({
-    request: typeof search.request === "string" ? search.request : undefined,
-    new: typeof search.new === "string" ? search.new : undefined,
+    ...(typeof search.request === "string" ? { request: search.request } : {}),
+    ...(typeof search.new === "string" ? { new: search.new } : {}),
   }),
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
