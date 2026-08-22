@@ -582,6 +582,34 @@ function StaffQueue() {
             </SelectContent>
           </Select>
         </div>
+        <div className="w-48">
+          <Label>{t("requests.sla")}</Label>
+          <Select
+            value={slaFilter}
+            onValueChange={(v) => {
+              setSlaFilter(v as typeof slaFilter);
+              reset();
+            }}
+          >
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">—</SelectItem>
+              <SelectItem value="due_soon">{t("requests.slaDueSoon")}</SelectItem>
+              <SelectItem value="overdue">{t("requests.slaOverdue")}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <Button
+          variant="outline"
+          onClick={() => escalate.mutate()}
+          disabled={escalate.isPending}
+          className="gap-2"
+        >
+          <ShieldAlert className="h-4 w-4" />
+          {escalate.isPending ? t("common.loading") : t("requests.escalateOverdue")}
+        </Button>
       </div>
 
       {isLoading ? (
