@@ -415,17 +415,17 @@ async function rosterBase(ctx: Ctx, courseId: string, termId: string): Promise<R
     ),
   );
 
-  return (enrollments ?? []).map((e: any) => {
+  return (enrollments ?? []).map((e: any): RosterRow => {
     const names = nameByUser.get(e.students?.user_id) ?? { en: null, ar: null };
     return {
       student_number: e.students?.student_number ?? "",
       full_name_en: names.en ?? "",
       full_name_ar: names.ar ?? "",
-      grade: e.grade,
-      grade_letter: e.grade_letter,
-      grade_code: e.grade_code,
-      computed_total: e.computed_total,
-      final_released: e.final_released,
+      grade: e.grade ?? null,
+      grade_letter: e.grade_letter ?? null,
+      grade_code: e.grade_code ?? null,
+      computed_total: e.computed_total ?? null,
+      final_released: Boolean(e.final_released),
     };
   });
 }
