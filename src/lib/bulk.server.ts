@@ -372,7 +372,18 @@ async function canExportCourse(ctx: Ctx, courseId: string, termId: string): Prom
   throw new Error("forbidden");
 }
 
-async function rosterBase(ctx: Ctx, courseId: string, termId: string) {
+type RosterRow = {
+  student_number: string;
+  full_name_en: string;
+  full_name_ar: string;
+  grade: number | null;
+  grade_letter: string | null;
+  grade_code: string | null;
+  computed_total: number | null;
+  final_released: boolean;
+};
+
+async function rosterBase(ctx: Ctx, courseId: string, termId: string): Promise<RosterRow[]> {
   const { data: enrollments, error } = await ctx.supabase
     .from("enrollments")
     .select(
