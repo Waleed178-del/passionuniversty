@@ -70,3 +70,11 @@ Source: `PIU_QA_Testing_Report_v1.2.pdf` (Aug 22, 2026). Online payment gateway 
 ## Deliverables per phase
 
 - Code + i18n keys (EN/AR), tests updated, build green, screenshot verification for UI phases.
+
+## Completion log (2026-08-22)
+
+- **Phases 1–3 (items 1–13):** done in earlier sessions — confirmation screen + server-side double-submit guard, applicant financial visibility, Home link pinned outside collapsible groups + header "Back to site", RTL/LTR single-source direction, student-name columns, interview slot UX, enrollments default list, chat lookup via `findChatParticipant`, search scope copy, navbar/footer dedup, avatar + desktop dropdown, i18n parity (1941/1941 keys, 19 gaps filled), messaging a11y roles.
+- **Phase 4 (items 14–21):** 14 role-scoped sidebar catalog, 15 program filter dropdowns (URL-synced), 16 scoped to existing card linking (no new surface), 17 intentionally not built (reverses v1.0 funnel decision), 18 homepage news strip (`NewsStrip.tsx`, 3 latest posts, localized dates, hidden when empty), 19 covered by 3/14 sidebar work, 20 verified — all four DifferenceCard images are abstract navy/gold geometric patterns (no photorealism), 21 stats band now live-counts faculties/programs from the anon-readable catalog with i18n fallback ("counted live from the academic catalog").
+- **Phase 5 (items 22–29):** verified — 0px horizontal overflow at 1280/1440/390 (home + contact), contact page contrast clean (dark-on-tan, bordered inputs), scholarships widget is dark-on-gold (no red), gold token `#c9a84c` consistent, mobile calendar agenda list present below `md` with empty state, "browse freely" copy absent — current copy correctly scopes accounts to applicants ("Set up a free applicant account"), deep-link guard live: `/fees` signed-out → `/auth?redirect=%2Ffees` with safe same-origin handling + history replace (unit-tested in `auth-redirect.test.ts`).
+- **Phase 6 (item 30):** blocked on authenticated session — minting a specific demo user requires workspace-admin approval. Code paths and unit/integration tests (377 passing) cover the flow legs.
+- Build green; 377 tests pass / 9 skipped.
