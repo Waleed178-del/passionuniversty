@@ -1699,7 +1699,8 @@
     "institutionMin": "Enter the institution name",
     "nationalityMin": "Enter your nationality",
     "gpaRange": "Enter a score between 0 and 100",
-    "documentRequired": "Upload this document to continue"
+    "documentRequired": "Upload this document to continue",
+    "messageMin": "Enter at least 10 characters"
   },
   "fees": {
     "title": "Fees & Billing",
