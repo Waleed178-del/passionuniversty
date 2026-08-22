@@ -29,7 +29,7 @@ export type ParsedCsv = {
 
 /** Splits CSV text into rows of cells, honouring quoted segments. */
 export function parseCsvGrid(text: string): string[][] {
-  const input = text.replace(/^﻿/, "");
+  const input = text.replace(/^﻿/, ""); // strips a UTF-8 BOM
   const rows: string[][] = [];
   let row: string[] = [];
   let cell = "";
