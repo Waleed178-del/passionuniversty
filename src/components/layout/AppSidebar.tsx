@@ -15,6 +15,7 @@ import {
   FileCheck2,
   Inbox,
   FileText,
+  FileUp,
   Bell,
   MessageSquare,
   FileCog,
