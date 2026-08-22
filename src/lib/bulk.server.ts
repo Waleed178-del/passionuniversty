@@ -22,6 +22,8 @@ import {
   CourseImportRow,
   EnrollmentImportRow,
   StudentImportRow,
+  type BulkCommitSummary,
+  type BulkRowResult,
   type CourseImportValue,
   type EnrollmentImportValue,
   type StudentImportValue,
@@ -31,13 +33,6 @@ import { enrollStudent } from "@/lib/curriculum.server";
 type Ctx = { supabase: any; userId: string };
 
 const STAFF_ROLES = ["staff", "registrar", "super_admin", "dean", "department_head"];
-
-export type BulkRowResult = { row: number; ok: boolean; error?: string };
-export type BulkCommitSummary = {
-  results: BulkRowResult[];
-  succeeded: number;
-  failed: number;
-};
 
 async function rolesOf(ctx: Ctx): Promise<string[]> {
   const { data } = await ctx.supabase.from("user_roles").select("role").eq("user_id", ctx.userId);

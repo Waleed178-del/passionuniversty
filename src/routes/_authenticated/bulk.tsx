@@ -86,7 +86,7 @@ type ParsedFile = {
 };
 
 function BulkToolsPage() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { hasAnyRole } = useAuth();
   const isStaff = hasAnyRole([...STAFF]);
   const canExport = isStaff || hasAnyRole(["teacher"]);
