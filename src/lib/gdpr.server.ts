@@ -102,7 +102,10 @@ export async function requestErasure(ctx: Ctx, note?: string) {
     .eq("metadata->>kind", ERASURE_KIND)
     .in("status", ["open", "in_review", "approved"]);
   if (error) fail(ErrorCode.INTERNAL, error);
-  if ((existing ?? []).some((r: ErasureRequestLike) => isPendingErasure(r))) {
+  const pending = (existing ?? []).some((r) =>
+    isPendingErasure(r as unknown as ErasureRequestLike),
+  );
+  if (pending) {
     fail(ErrorCode.INVALID_INPUT, "erasure_already_pending");
   }
 
