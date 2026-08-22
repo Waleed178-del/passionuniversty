@@ -31,7 +31,9 @@ Goal: the assistant answers from our own knowledge base, with no external servic
 - Downloadable template per entity so column names are unambiguous (Arabic-safe UTF-8 BOM, same helper as the fees CSV).
 - Exports: course roster and gradebook to CSV and PDF, reusing the fees export logging so every export is traceable.
 
-## Phase 4 — Public site completeness
+## Phase 4 — Public site completeness — DONE
+
+> Implemented: `admissions-info`, `programs-info`, `contact` and the home page now use the `about`-style CMS-with-bundled-fallback pattern (`useCmsPage` on slugs `admissions` / `programs` / `contact` / `home`; hero copy overridable, `CmsBlocks` injected, optional CMS body prose; interactive directories and the apply CTA stay bundled). Breadcrumbs: new `AppBreadcrumbs` component (`src/components/common/AppBreadcrumbs.tsx`) on course detail, student detail, requests (student + staff views and the details dialog) and fees; the breadcrumb primitive's separator chevron now mirrors in RTL.
 
 - Move `admissions-info`, `programs-info`, `contact` and the home page onto the same CMS-with-bundled-fallback pattern the `about` page already uses, so editors can change copy without a deploy and nothing goes blank when unauthored.
 - Breadcrumbs: add a trail driven by the route hierarchy to authenticated detail routes (course, student, request, invoice) using the existing breadcrumb primitive and i18n keys, RTL-correct.
