@@ -28,16 +28,19 @@ Under Development.
   **Gap / open question** block instead of a confident sentence — those are your
   interview questions, and several of them are real defects.
 - This pack is task-oriented onboarding. The reference set
-  (`docs/01-architecture.md` … `docs/08-payments-shamcash-frozen.md`,
-  `docs/rag-api-contract.md`) remains the per-domain source of truth.
+  (`docs/01-architecture.md` … `docs/08-payments-shamcash-frozen.md`) remains
+  the per-domain source of truth.
 - Update the relevant chapter in the same PR that changes documented behaviour.
 
 ## Known gaps this pack surfaces (summary for reviewers)
 
-1. Course-offering **capacity is not enforced**; `enrolled_count` is never
-   maintained and `enrollment_status` is not consulted at write time (ch. 30).
+1. ~~Course-offering capacity~~ — resolved: `enforce_enrollment_capacity()` and
+   `sync_offering_enrolled_count()` triggers enforce capacity and maintain
+   `enrolled_count` at write time (ch. 30).
 2. Enrollment insert and its audit write are **not in one transaction** (ch. 30, 70).
-3. **No per-lesson progress tracking** and **no CDN/streaming** for video (ch. 40).
+3. ~~No per-lesson progress tracking~~ — resolved: `lesson_progress` with
+   student/instructor RLS, video resume, and roster aggregates (ch. 40).
+   **Still open:** no CDN/adaptive streaming for video (ch. 40 §3).
 4. **No APM/alerting/correlation ids** — a broken policy grant fails silently
    across many pages (ch. 70).
 5. **No erasure/export path** and no retention schedule for personal data;

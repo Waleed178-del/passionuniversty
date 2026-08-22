@@ -395,7 +395,16 @@
     "noAssignments": "No assignments yet",
     "overdue": "Overdue",
     "pending": "Pending",
-    "assignment": "Assignment"
+    "assignment": "Assignment",
+    "progress": "Your progress",
+    "completeOf": "{{done}} of {{total}} complete",
+    "markComplete": "Mark as complete",
+    "undoComplete": "Undo completion",
+    "completed": "Completed",
+    "inProgress": "In progress",
+    "rosterProgress": "Student completion",
+    "videoUnavailable": "Video unavailable",
+    "noEnrolledStudents": "No students enrolled yet"
   },
   "contentType": {
     "text": "Text",

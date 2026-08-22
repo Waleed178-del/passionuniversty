@@ -170,13 +170,14 @@ before the expensive one, and no step can be skipped by input shape.
 | `student_credits_earned(student)` | authoritative earned-credit definition |
 | `is_registry_officer(uid)` / `is_support_agent(uid)` | non-recursive role checks for policies |
 
-## 5.7 External service contracts
+## 5.7 AI services
 
-- **In-project RAG engine** — SSE streaming chat with citations; see
-  [rag-api-contract.md](./rag-api-contract.md). Client: `src/services/ragApi.ts`
-  (+ `ragApi.types.ts`); engine: `src/lib/rag-engine.server.ts` behind
-  `/api/rag/$`. Failures degrade to a typed `upstream_failed` state rather than
-  an exception.
+- **In-project RAG engine** — SSE streaming chat with citations, served by
+  `src/lib/rag-engine.server.ts` behind `/api/rag/$` (allow-listed paths, bearer
+  auth, knowledge-base manager role gate, injection pre-filter). Client:
+  `src/services/ragApi.ts` (+ `ragApi.types.ts`). Full walkthrough in
+  [System Bible 50](./system-bible/50-rag-chatbot.md). Failures degrade to a
+  typed `upstream_failed` SSE event rather than an exception.
 - **Lovable AI Gateway** — model calls with `LOVABLE_API_KEY`, read inside the
   handler. Usage recorded in `ai_usage`; quota exhaustion maps to
   `credits_exhausted`.

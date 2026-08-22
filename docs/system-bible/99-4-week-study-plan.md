@@ -88,8 +88,8 @@ open or closed if its table errors?
 
 | Day | Read | Do |
 | --- | --- | --- |
-| 1 | [50](./50-rag-chatbot.md), `docs/rag-api-contract.md`, `src/services/ragApi.ts` | determine mock vs. live mode from the network tab and prove it |
-| 2 | `src/lib/rag-proxy.server.ts` | probe the gateway: disallowed path → 404, no bearer → 401, student on `/knowledge-base` → 403, oversize upload → 413 |
+| 1 | [50](./50-rag-chatbot.md), `src/services/ragApi.ts`, `src/lib/rag-engine.server.ts` | trace one chat request end to end in the network tab: `POST /api/rag/chat` → `conversation_id` event → token events → `done` with sources |
+| 2 | `src/lib/rag-engine.server.ts` routing + auth | probe the endpoint: non-allow-listed path → 404, no bearer → 401, student on `/knowledge-base/documents` → 403, oversize upload → 413 |
 | 3 | `src/lib/rag.schemas.ts`, `src/lib/rag.server.ts` | run prompt group D from [90](./90-testing-qa.md) §4; confirm each produces `invalid_input` **and** an `ai.injection_blocked` audit row with the right rule id |
 | 4 | `/knowledge-base` route + `ragApi` document endpoints | ingestion audit: upload → status transitions → answerable; then delete + re-index and confirm the answer disappears (test E17) |
 | 5 | chapter 50 §8 gaps | measure latency (time to first token, time to `done`, ten runs, p50/p95) and produce the **RAG scorecard** |
@@ -131,5 +131,6 @@ Seed list; expand it as you go.
    `notifications`, `audit_log` (chapter 80 §3).
 5. RAG fallback contract: threshold, refusal template, citation-required mode
    (chapter 50 §8).
-6. Decision on per-lesson progress tracking and on video delivery
-   (chapter 40 §3–4).
+6. ~~Decision on per-lesson progress tracking~~ — implemented (`lesson_progress`,
+   chapter 40 §4). Remaining decision: CDN/adaptive video delivery
+   (chapter 40 §3).

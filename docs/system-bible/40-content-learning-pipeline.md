@@ -50,12 +50,17 @@ disclosure bug.
   and `storage.upload_bytes` 200 MB / 10 min), and a UUID-prefixed sanitised path.
 - Paths are user-scoped (`<userId>/…`) so Storage RLS can express ownership.
 
-**Gap / open question — there is no CDN or streaming pipeline.** No HLS/DASH
-manifest, no transcoding, no signed CDN edge. `video/mp4` is served as a single
-private object over a signed URL, which means: no adaptive bitrate, no seek-ahead
-optimisation, and each signed URL expiry interrupts long playback. If video is
-strategic, this is the largest missing piece in the learning pipeline and needs a
-product decision (external video host vs. platform CDN + transcoding).
+**Video playback is in-app and resumable.** `src/components/common/LessonVideo.tsx`
+resolves the storage ref to a short-lived signed URL and hands it to a native
+`<video>` element; the storage backend honours HTTP range requests on signed
+URLs, so seeking works without downloading the whole object. Playback position is
+throttled into `lesson_progress.position_seconds` (§4) and restored on the next
+open.
+
+**Remaining gap — no CDN or adaptive streaming.** No HLS/DASH manifest, no
+transcoding, no signed CDN edge: no adaptive bitrate, and each signed-URL expiry
+interrupts very long playback. If video is strategic, that still needs a product
+decision (external video host vs. platform CDN + transcoding).
 
 ## 4. Progress tracking and data integrity
 
@@ -71,15 +76,26 @@ What exists:
 - Grade visibility is gated by `grades_released` / `final_released`, released
   through `src/lib/grade-release.server.ts`.
 
-What does **not** exist: per-lesson completion. There is no
-`content_progress`/`lesson_views` table, so "student viewed lesson 3" is not
-recorded anywhere. Any dashboard percentage today derives from assignments,
-exams, and attendance only.
+Per-lesson completion exists since Phase 2 of the gaps plan:
 
-**Gap / open question:** if per-lesson completion is required (it usually is for
-accreditation reporting), it needs a new table plus a decision on write frequency
-(per open, per scroll-complete, per video position) — and see chapter 80 for the
-privacy implications of storing viewing behaviour.
+- `lesson_progress` — one row per student × `course_content` item, with
+  `state` (`not_started|in_progress|completed`), `position_seconds` (video
+  resume), and `completed_at` stamped by the `stamp_lesson_completion` trigger
+  (never posted by the client).
+- RLS: students manage only their own rows; instructors read rows for courses
+  they teach (`private.is_instructor_of_course`); staff read all.
+- Client surface: `src/lib/progress.ts` hooks — `useMyCourseProgress`,
+  `useSaveLessonProgress` (upsert on `student_id,content_id`),
+  `useRosterProgress` (per-student completion counts for instructors).
+  `countCompletedByStudent` is the pure aggregator, unit-tested in
+  `src/lib/progress.test.ts`.
+- UI: `/learning` shows a per-course "x of y complete" bar for students,
+  state badges + a mark-complete/undo toggle on each lesson, and an instructor
+  roster table with per-student completion bars. Completion derives from these
+  rows; assignment/exam/attendance progress remains as listed above.
+
+**Privacy note:** viewing behaviour (position, timestamps) is personal data —
+see chapter 80 before adding retention or reporting on it.
 
 ## 5. Exam attempt lifecycle (the integrity-critical path)
 
@@ -139,5 +155,6 @@ Edge cases to study deliberately:
 2. Force a signed-URL expiry and document the user-visible behaviour.
 3. Take an exam as a student, kill the network mid-attempt, resume, and write down
    exactly what was lost.
-4. Draft the `content_progress` table you would add, including the RLS policies
-   and the retention rule from chapter 80.
+4. Read the `lesson_progress` RLS policies and the `stamp_lesson_completion`
+   trigger; then draft the retention rule chapter 80 would require for this
+   viewing-behaviour data.

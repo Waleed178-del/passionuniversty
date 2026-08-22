@@ -395,7 +395,16 @@
     "noAssignments": "لا توجد واجبات بعد",
     "overdue": "متأخر",
     "pending": "قيد التسليم",
-    "assignment": "الواجب"
+    "assignment": "الواجب",
+    "progress": "تقدّمك",
+    "completeOf": "أُنجز {{done}} من {{total}}",
+    "markComplete": "تحديد كمكتمل",
+    "undoComplete": "التراجع عن الإكمال",
+    "completed": "مكتمل",
+    "inProgress": "قيد التقدّم",
+    "rosterProgress": "إنجاز الطلبة",
+    "videoUnavailable": "الفيديو غير متاح",
+    "noEnrolledStudents": "لا يوجد طلاب مسجّلون بعد"
   },
   "contentType": {
     "text": "نص",

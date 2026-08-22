@@ -1,6 +1,7 @@
 /**
- * Shared types for the external Python RAG service.
- * The wire contract lives in docs/rag-api-contract.md — keep both in sync.
+ * Shared types for the in-project assistant engine served at `/api/rag/*`
+ * (`src/lib/rag-engine.server.ts`). The event shapes below are the wire
+ * contract — keep both sides in sync.
  */
 
 export type RagRole = "user" | "assistant";
