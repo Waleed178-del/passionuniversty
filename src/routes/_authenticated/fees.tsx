@@ -1178,7 +1178,11 @@ export function MyFeesView({ studentId: forced }: { studentId?: string } = {}) {
               ...invoices.flatMap((i: any) =>
                 allPayments
                   .filter((p: any) => p.invoice_id === i.id && p.status === "confirmed")
-                  .flatMap((p: any) => (p.receipts ?? []).map((r: any) => ({ kind: "receipt" as const, id: r.id }))),
+                  .flatMap((p: any) =>
+                    (Array.isArray(p.receipts) ? p.receipts : p.receipts ? [p.receipts] : []).map(
+                      (r: any) => ({ kind: "receipt" as const, id: r.id }),
+                    ),
+                  ),
               ),
             ]}
           />
