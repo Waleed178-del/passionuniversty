@@ -6,7 +6,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { ErrorCode, fail } from "@/lib/server-errors";
+import { ErrorCode } from "@/lib/server-errors";
 import {
   commitCourses,
   commitEnrollments,
