@@ -19,11 +19,25 @@ import { LanguageToggle } from "@/components/layout/LanguageToggle";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { toast } from "sonner";
 import { Plus } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 import {
   MyChangeRequests,
   RequestFieldChangeDialog,
 } from "@/components/profile/ProfileChangeRequests";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { buildExportFilename } from "@/lib/gdpr";
+import { exportMyData, requestAccountErasure } from "@/lib/gdpr.functions";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   errorComponent: RouteError,
