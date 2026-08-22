@@ -172,10 +172,11 @@ before the expensive one, and no step can be skipped by input shape.
 
 ## 5.7 External service contracts
 
-- **RAG service** — SSE streaming chat with citations; see
+- **In-project RAG engine** — SSE streaming chat with citations; see
   [rag-api-contract.md](./rag-api-contract.md). Client: `src/services/ragApi.ts`
-  (+ `ragApi.types.ts`, `ragApi.mock.ts`). Failures degrade to a typed
-  `upstream_failed` state rather than an exception.
+  (+ `ragApi.types.ts`); engine: `src/lib/rag-engine.server.ts` behind
+  `/api/rag/$`. Failures degrade to a typed `upstream_failed` state rather than
+  an exception.
 - **Lovable AI Gateway** — model calls with `LOVABLE_API_KEY`, read inside the
   handler. Usage recorded in `ai_usage`; quota exhaustion maps to
   `credits_exhausted`.

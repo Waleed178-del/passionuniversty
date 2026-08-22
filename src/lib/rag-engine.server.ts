@@ -167,7 +167,7 @@ async function indexDocument(documentId: string): Promise<void> {
         ordinal: i + j,
         content,
         char_count: content.length,
-        embedding: JSON.stringify(vectors[j]) as unknown as string,
+        embedding: `[${vectors[j].join(",")}]`,
       }));
       const { error } = await supabaseAdmin.from("kb_chunks").insert(rows as never);
       if (error) throw error;
