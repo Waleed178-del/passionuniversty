@@ -232,7 +232,9 @@
       "masters": "Master's",
       "doctorate": "Doctorate",
       "certificates": "Honorary & certificates"
-    }
+    },
+    "allColleges": "All colleges",
+    "allLevels": "All degree levels"
   },
   "admissionsInfo": {
     "title": "Your path to PIU starts here",

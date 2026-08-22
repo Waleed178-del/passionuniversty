@@ -232,7 +232,9 @@
       "masters": "الماجستير",
       "doctorate": "الدكتوراه",
       "certificates": "الشهادات الفخرية"
-    }
+    },
+    "allColleges": "كل الكليات",
+    "allLevels": "كل الدرجات"
   },
   "admissionsInfo": {
     "title": "طريقك إلى PIU يبدأ هنا",
