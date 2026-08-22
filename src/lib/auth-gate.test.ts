@@ -36,6 +36,14 @@ describe("authenticated layout gate (structural)", () => {
     expect(layoutSrc).toContain('navigate({ to: "/auth", search: authRedirectSearch(href), replace: true })');
   });
 
+  it("does not re-fire the bounce once the router is already heading to /auth", () => {
+    // During the route transition the layout is still mounted while the
+    // location is already /auth?redirect=…; without this guard the effect
+    // re-runs, authRedirectSearch rejects the /auth loop, and the second
+    // navigate wipes the redirect param.
+    expect(layoutSrc).toContain('!href.startsWith("/auth")');
+  });
+
   it("has exactly one gate definition — no child route re-declares the layout route", () => {
     const files = readdirSync(ROUTES_DIR).filter((f) => f.endsWith(".tsx"));
     const gateDeclarations = files.filter((f) =>
