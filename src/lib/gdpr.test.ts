@@ -141,12 +141,14 @@ describe("executeErasure", () => {
   });
 
   it("refuses non-erasure requests", async () => {
-    db["requests"].push({
-      id: "plain-1",
-      requester_id: USER,
-      status: "approved",
-      metadata: { kind: "something_else" },
-    });
+    db["requests"] = [
+      {
+        id: "plain-1",
+        requester_id: USER,
+        status: "approved",
+        metadata: { kind: "something_else" },
+      },
+    ];
     await expect(executeErasure(ctx(STAFF_USER), "plain-1")).rejects.toThrow(
       ErrorCode.INVALID_INPUT,
     );
