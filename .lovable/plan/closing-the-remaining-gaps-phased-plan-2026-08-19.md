@@ -38,12 +38,16 @@ Goal: the assistant answers from our own knowledge base, with no external servic
 - Move `admissions-info`, `programs-info`, `contact` and the home page onto the same CMS-with-bundled-fallback pattern the `about` page already uses, so editors can change copy without a deploy and nothing goes blank when unauthored.
 - Breadcrumbs: add a trail driven by the route hierarchy to authenticated detail routes (course, student, request, invoice) using the existing breadcrumb primitive and i18n keys, RTL-correct.
 
-## Phase 5 — Requests SLA + operations and quality
+## Phase 5 — Requests SLA + operations and quality (in progress)
 
-- SLA tracking on requests: per-stage due targets on the stage definitions, a computed breach state, "due soon / overdue" badges and filters, plus escalation that notifies the stage owner's supervisor and records an audit row. Needs your decision on the policy (see Open question).
-- Correlation IDs: one request id generated at the edge, attached to server-function logs, error reports and audit rows, and surfaced in the error UI so a user-reported failure can be traced end to end. A failing grant surfaces as one visible error state rather than a quietly empty page.
+> Done so far:
+> - SLA escalation (default policy: per-stage SLA days already data-driven, 48h "due soon" window, calendar days, notify-only escalation to supervisors — see Open question to change): `requests.escalated_at` + index (migration), pure `src/lib/sla.ts` state/filters, `escalateOverdue` in `src/lib/requests-workflow.server.ts` (one-shot stamp, supervisor notifications, audit rows) exposed as `escalateOverdueRequests`, staff queue SLA filter, "due soon"/"overdue"/"escalated" badges, and the "Escalate overdue" action in `/requests`.
+> - Correlation IDs: `src/lib/correlation.ts` middleware (client mints `x-correlation-id`, server logs failures under it, handlers read it via `correlationIdOf`), registered first in `src/start.ts` `functionMiddleware`; audit rows in the request workflow now carry `correlation_id`; `RouteError` and the SSR error page surface a reference id.
+> - Enrollment atomicity: `enroll_student_atomic` security-definer routine (service-role only) commits the enrollment row and its audit entry in one transaction; `enrollStudent` in `src/lib/curriculum.server.ts` now calls the RPC after staff/eligibility checks.
+
+Remaining in this phase:
+
 - Database-level authorization tests: a suite that connects as `anon` and as seeded per-role users and asserts real Postgres behaviour (read/write allowed or denied) for the sensitive tables, replacing the TypeScript mirrors as the source of truth.
-- Enrollment atomicity: move the enrollment insert and its audit write into a single database function so both commit or neither does.
 - GDPR: a data export path (a student's own record bundle) and an erasure request workflow with staff approval, plus a documented retention schedule for admissions files, ID scans and audit rows.
 
 ## Phase 6 — ShamCash unfreeze (last)

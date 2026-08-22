@@ -3700,6 +3700,7 @@ export type Database = {
           current_stage: string
           description: string | null
           due_at: string | null
+          escalated_at: string | null
           id: string
           metadata: Json | null
           requester_id: string
@@ -3715,6 +3716,7 @@ export type Database = {
           current_stage?: string
           description?: string | null
           due_at?: string | null
+          escalated_at?: string | null
           id?: string
           metadata?: Json | null
           requester_id: string
@@ -3730,6 +3732,7 @@ export type Database = {
           current_stage?: string
           description?: string | null
           due_at?: string | null
+          escalated_at?: string | null
           id?: string
           metadata?: Json | null
           requester_id?: string
@@ -4500,6 +4503,18 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      enroll_student_atomic: {
+        Args: {
+          _actor: string
+          _course_id: string
+          _missing?: string[]
+          _overridden?: boolean
+          _override_reason?: string
+          _student_id: string
+          _term_id: string
+        }
+        Returns: string
       }
       grade_points_for_letter: { Args: { _letter: string }; Returns: number }
       is_intake_reviewer: { Args: { _uid: string }; Returns: boolean }

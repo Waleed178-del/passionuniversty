@@ -1,4 +1,8 @@
-export function renderErrorPage(): string {
+export function renderErrorPage(correlationId?: string): string {
+  // correlationId is a server-generated UUID (hex + dashes), safe to inline.
+  const reference = correlationId
+    ? `<p style="margin:1.5rem 0 0;font-size:12px;color:#9ca3af;">Reference: ${correlationId}</p>`
+    : "";
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -24,6 +28,7 @@ export function renderErrorPage(): string {
         <button class="primary" onclick="location.reload()">Try again</button>
         <a class="secondary" href="/">Go home</a>
       </div>
+      ${reference}
     </div>
   </body>
 </html>`;

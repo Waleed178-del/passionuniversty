@@ -24,8 +24,10 @@ import {
   decideRequest,
   assignRequest,
   getRequestWorkflow,
+  escalateOverdueRequests,
 } from "@/lib/requests-workflow.functions";
 import { canActOnStage, type StageDef } from "@/lib/requests-workflow.server";
+import { DUE_SOON_MS, slaState } from "@/lib/sla";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -59,7 +61,7 @@ import {
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { useLocaleName } from "@/lib/sis";
-import { Plus } from "lucide-react";
+import { Plus, ShieldAlert } from "lucide-react";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/_authenticated/requests")({
@@ -80,6 +82,7 @@ type RequestRow = {
   student_id: string | null;
   assigned_to: string | null;
   due_at: string | null;
+  escalated_at: string | null;
   type: RequestType;
   status: RequestStatus;
   current_stage: string;
@@ -419,9 +422,12 @@ function StaffQueue() {
   const { request: openId } = Route.useSearch();
   const pick = useLocaleName();
   const workflow = useWorkflow();
+  const qc = useQueryClient();
+  const runEscalation = useServerFn(escalateOverdueRequests);
   const [scope, setScope] = useState<"mine" | "all">("mine");
   const [statusFilter, setStatusFilter] = useState<RequestStatus | "all">("all");
   const [typeFilter, setTypeFilter] = useState<RequestType | "all">("all");
+  const [slaFilter, setSlaFilter] = useState<"all" | "due_soon" | "overdue">("all");
 
   const { page, limit, setPage, setLimit, reset, from, to } = usePagination();
 
@@ -430,7 +436,7 @@ function StaffQueue() {
     isLoading,
     isFetching,
   } = useQuery({
-    queryKey: ["requests-queue", statusFilter, typeFilter, page, limit],
+    queryKey: ["requests-queue", statusFilter, typeFilter, slaFilter, page, limit],
     queryFn: async () => {
       let q = supabase
         .from("requests")
@@ -439,10 +445,32 @@ function StaffQueue() {
         .range(from, to);
       if (statusFilter !== "all") q = q.eq("status", statusFilter);
       if (typeFilter !== "all") q = q.eq("type", typeFilter);
+      if (slaFilter !== "all") {
+        const nowIso = new Date().toISOString();
+        q =
+          slaFilter === "overdue"
+            ? q.not("due_at", "is", null).lt("due_at", nowIso)
+            : q
+                .not("due_at", "is", null)
+                .gte("due_at", nowIso)
+                .lte("due_at", new Date(Date.now() + DUE_SOON_MS).toISOString());
+        // SLA states only exist for undecided requests; apply the open-status
+        // filter only when the user hasn't already pinned one status.
+        if (statusFilter === "all") q = q.in("status", ["open", "in_review"]);
+      }
       const { data, error, count } = await q;
       if (error) throw error;
       return { rows: data as unknown as RequestRow[], total: count ?? 0 };
     },
+  });
+
+  const escalate = useMutation({
+    mutationFn: () => runEscalation({}) as Promise<{ escalated: number }>,
+    onSuccess: (res) => {
+      toast.success(t("requests.escalationDone", { count: res.escalated }));
+      qc.invalidateQueries({ queryKey: ["requests-queue"] });
+    },
+    onError: () => toast.error(t("errors.routeBody")),
   });
   const data = pageData?.rows ?? [];
   const meta = paginationMeta(page, limit, pageData?.total ?? 0);
@@ -554,6 +582,34 @@ function StaffQueue() {
             </SelectContent>
           </Select>
         </div>
+        <div className="w-48">
+          <Label>{t("requests.sla")}</Label>
+          <Select
+            value={slaFilter}
+            onValueChange={(v) => {
+              setSlaFilter(v as typeof slaFilter);
+              reset();
+            }}
+          >
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">—</SelectItem>
+              <SelectItem value="due_soon">{t("requests.slaDueSoon")}</SelectItem>
+              <SelectItem value="overdue">{t("requests.slaOverdue")}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <Button
+          variant="outline"
+          onClick={() => escalate.mutate()}
+          disabled={escalate.isPending}
+          className="gap-2"
+        >
+          <ShieldAlert className="h-4 w-4" />
+          {escalate.isPending ? t("common.loading") : t("requests.escalateOverdue")}
+        </Button>
       </div>
 
       {isLoading ? (
@@ -582,6 +638,7 @@ function StaffQueue() {
                     (d) => d.request_type === r.type && d.stage_key === r.current_stage,
                   );
                   const overdue = r.due_at && new Date(r.due_at).getTime() < nowMs;
+                  const sla = slaState(r.due_at, r.status, nowMs);
                   return (
                     <TableRow key={r.id}>
                       <TableCell className="font-medium">{r.title}</TableCell>
@@ -594,8 +651,24 @@ function StaffQueue() {
                       </TableCell>
                       <TableCell className="text-sm">{nameOf(r.assigned_to)}</TableCell>
                       <TableCell className={overdue ? "text-sm text-destructive" : "text-sm"}>
-                        {r.due_at ? new Date(r.due_at).toLocaleDateString() : "—"}
-                        {overdue ? ` · ${t("requests.overdue")}` : ""}
+                        <div className="flex flex-col gap-1">
+                          <span>
+                            {r.due_at ? new Date(r.due_at).toLocaleDateString() : "—"}
+                            {overdue ? ` · ${t("requests.overdue")}` : ""}
+                          </span>
+                          {sla === "overdue" ? (
+                            <Badge variant="destructive" className="w-fit gap-1">
+                              <ShieldAlert className="h-3 w-3" />
+                              {r.escalated_at
+                                ? t("requests.slaEscalated")
+                                : t("requests.slaOverdue")}
+                            </Badge>
+                          ) : sla === "due_soon" ? (
+                            <Badge variant="secondary" className="w-fit">
+                              {t("requests.slaDueSoon")}
+                            </Badge>
+                          ) : null}
+                        </div>
                       </TableCell>
                       <TableCell>
                         <Badge variant={statusVariant(r.status)}>

@@ -1,8 +1,10 @@
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useRouter } from "@tanstack/react-router";
 import { AlertTriangle, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ErrorCode } from "@/lib/server-errors";
+import { lastCorrelationId } from "@/lib/correlation";
 
 /**
  * Leaf-route error boundary. Without this, a single failing query bubbles to the
@@ -12,6 +14,9 @@ import { ErrorCode } from "@/lib/server-errors";
 export function RouteError({ error }: { error?: unknown }) {
   const { t } = useTranslation();
   const router = useRouter();
+  // Read after mount only: sessionStorage does not exist during SSR.
+  const [reference, setReference] = useState<string | null>(null);
+  useEffect(() => setReference(lastCorrelationId()), []);
 
   return (
     <div className="flex min-h-[50vh] flex-col items-center justify-center rounded-lg border border-destructive/30 bg-destructive/5 p-10 text-center">
@@ -20,6 +25,11 @@ export function RouteError({ error }: { error?: unknown }) {
       </div>
       <h2 className="text-lg font-semibold text-foreground">{t("errors.routeTitle")}</h2>
       <p className="mt-2 max-w-md text-sm text-muted-foreground">{describe(error, t)}</p>
+      {reference && (
+        <p className="mt-1 max-w-md truncate text-xs text-muted-foreground/70">
+          {t("errors.reference", { id: reference })}
+        </p>
+      )}
       <Button
         variant="outline"
         className="mt-6"

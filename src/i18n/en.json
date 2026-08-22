@@ -528,6 +528,12 @@
     "returnBack": "Return to previous stage",
     "notYourStage": "This stage is handled by another role.",
     "slaDays": "{{count}} day SLA",
+    "sla": "SLA",
+    "slaDueSoon": "Due soon",
+    "slaOverdue": "Overdue",
+    "slaEscalated": "Escalated",
+    "escalateOverdue": "Escalate overdue",
+    "escalationDone": "Escalated {{count}} overdue request(s) to supervisors.",
     "action": {
       "submit": "Submitted",
       "approve": "Approved",
@@ -1239,6 +1245,7 @@
   "errors": {
     "routeTitle": "Something went wrong",
     "routeBody": "This section couldn't be loaded. The rest of the app is still available.",
+    "reference": "Reference: {{id}}",
     "retry": "Try again",
     "forbidden": "You do not have permission to view this.",
     "unauthorized": "Please sign in again to continue.",
