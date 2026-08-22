@@ -23,7 +23,9 @@ Goal: the assistant answers from our own knowledge base, with no external servic
 - Instructor view: completion percentage per enrolled student for the selected course.
 - Video delivery: serve course video through signed, short-lived storage URLs with range requests so seeking works, rather than a plain public link.
 
-## Phase 3 — Bulk import and roster/grade export
+## Phase 3 — Bulk import and roster/grade export — DONE
+
+> Implemented: `/bulk` staff console (`src/routes/_authenticated/bulk.tsx`), pure CSV/Zod layer (`src/lib/bulk.ts`), staff-only commit/export logic (`src/lib/bulk.server.ts`, thin wrappers in `src/lib/bulk.functions.ts`), templates with BOM, per-row error preview, per-row commit results, roster + gradebook CSV exports scoped to staff or the assigned instructor, everything audited in `fee_export_log` (action/scope CHECK widened). Student imports create Auth accounts with rollback on failure; enrollment imports reuse `enrollStudent` so capacity/prerequisite/billing triggers fire.
 
 - CSV/Excel import for students, courses and enrollments: upload → parse → validate row-by-row against the existing Zod schemas → preview table with per-row errors → commit only valid rows, with a summary written to the audit log. Imports reuse existing insert paths so capacity, prerequisite and billing triggers still fire.
 - Downloadable template per entity so column names are unambiguous (Arabic-safe UTF-8 BOM, same helper as the fees CSV).
