@@ -131,5 +131,6 @@ Seed list; expand it as you go.
    `notifications`, `audit_log` (chapter 80 §3).
 5. RAG fallback contract: threshold, refusal template, citation-required mode
    (chapter 50 §8).
-6. Decision on per-lesson progress tracking and on video delivery
-   (chapter 40 §3–4).
+6. ~~Decision on per-lesson progress tracking~~ — implemented (`lesson_progress`,
+   chapter 40 §4). Remaining decision: CDN/adaptive video delivery
+   (chapter 40 §3).
