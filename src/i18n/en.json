@@ -1245,6 +1245,7 @@
   "errors": {
     "routeTitle": "Something went wrong",
     "routeBody": "This section couldn't be loaded. The rest of the app is still available.",
+    "reference": "Reference: {{id}}",
     "retry": "Try again",
     "forbidden": "You do not have permission to view this.",
     "unauthorized": "Please sign in again to continue.",
