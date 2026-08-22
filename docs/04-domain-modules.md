@@ -177,9 +177,10 @@ Routes: `/messaging`, `/notifications`.
 
 Routes: `/assistant`, `/assistant/$conversationId`, `/knowledge-base`.
 
-- Chat streams over SSE via `src/services/ragApi.ts` against the external
-  retrieval service (contract: [rag-api-contract.md](./rag-api-contract.md));
-  `ragApi.mock.ts` allows UI work and tests without the service.
+- Chat streams over SSE via `src/services/ragApi.ts` against the in-project
+  engine (`src/lib/rag-engine.server.ts`, contract:
+  [rag-api-contract.md](./rag-api-contract.md)); retrieval runs against
+  `kb_chunks` with pgvector and answers come from the Lovable AI Gateway.
 - Answers are grounded in `knowledge_base`; citations are rendered with the reply.
 - Model calls go through the Lovable AI Gateway using `LOVABLE_API_KEY`; usage is
   recorded in `ai_usage`. The earlier duplicate `/ai` route was retired to keep a
