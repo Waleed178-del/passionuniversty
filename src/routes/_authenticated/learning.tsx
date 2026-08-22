@@ -140,6 +140,7 @@ function LearningPage() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["course-content", courseId] });
       qc.invalidateQueries({ queryKey: ["course-content-max-order", courseId] });
+      qc.invalidateQueries({ queryKey: ["course-content-ids", courseId] });
       setOpen(false);
       toast.success(t("common.save"));
     },
@@ -154,6 +155,7 @@ function LearningPage() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["course-content", courseId] });
       qc.invalidateQueries({ queryKey: ["course-content-max-order", courseId] });
+      qc.invalidateQueries({ queryKey: ["course-content-ids", courseId] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -212,6 +214,20 @@ function LearningPage() {
         }
       />
 
+      {courseId && isStudent && courseContentIds.length > 0 && (
+        <div className="mt-4 space-y-2 rounded-lg border border-border bg-card p-4">
+          <div className="flex items-center justify-between text-sm">
+            <span className="font-medium">{t("lms.progress")}</span>
+            <span className="text-muted-foreground">
+              {t("lms.completeOf", { done: completedCount, total: courseContentIds.length })}
+            </span>
+          </div>
+          <Progress
+            value={courseContentIds.length ? (completedCount / courseContentIds.length) * 100 : 0}
+          />
+        </div>
+      )}
+
       {!courseId ? (
         <EmptyState title={t("lms.selectCourse")} />
       ) : isLoading ? (
@@ -225,8 +241,29 @@ function LearningPage() {
               key={c.id}
               item={c}
               canManage={canManage}
+              isStudent={isStudent && !!studentId}
+              progress={myProgress.data?.[c.id]}
               onDelete={() => {
                 if (confirm(t("sis.confirmDelete"))) del.mutate(c.id);
+              }}
+              onToggleComplete={() => {
+                if (!studentId) return;
+                saveProgress.mutate({
+                  studentId,
+                  contentId: c.id,
+                  state:
+                    myProgress.data?.[c.id]?.state === "completed"
+                      ? "in_progress"
+                      : "completed",
+                });
+              }}
+              onVideoProgress={(positionSeconds) => {
+                if (!studentId) return;
+                saveProgress.mutate({ studentId, contentId: c.id, positionSeconds });
+              }}
+              onVideoEnded={() => {
+                if (!studentId) return;
+                saveProgress.mutate({ studentId, contentId: c.id, state: "completed" });
               }}
             />
           ))}
@@ -236,6 +273,54 @@ function LearningPage() {
             onLimitChange={setLimit}
             isFetching={isFetching}
           />
+        </div>
+      )}
+
+      {canManage && courseId && (
+        <div className="mt-6 rounded-lg border border-border bg-card">
+          <h3 className="border-b border-border p-4 text-sm font-semibold">
+            {t("lms.rosterProgress")}
+          </h3>
+          {(roster.data ?? []).length === 0 ? (
+            <p className="p-6 text-center text-sm text-muted-foreground">
+              {t("lms.noEnrolledStudents")}
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t("sis.studentNumber")}</TableHead>
+                    <TableHead>{t("sis.student")}</TableHead>
+                    <TableHead className="w-1/2">{t("lms.progress")}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {roster.data!.map((r) => (
+                    <TableRow key={r.studentId}>
+                      <TableCell className="font-mono text-xs">{r.studentNumber}</TableCell>
+                      <TableCell className="text-sm">
+                        {i18n.language.startsWith("ar")
+                          ? r.nameAr || r.nameEn
+                          : r.nameEn || r.nameAr}
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-2">
+                          <Progress
+                            value={r.total ? (r.completed / r.total) * 100 : 0}
+                            className="h-2"
+                          />
+                          <span className="whitespace-nowrap text-xs text-muted-foreground">
+                            {t("lms.completeOf", { done: r.completed, total: r.total })}
+                          </span>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
         </div>
       )}
     </>
