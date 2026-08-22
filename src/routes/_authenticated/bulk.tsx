@@ -371,7 +371,11 @@ function ExportPanel() {
   const exporter = useMutation({
     mutationFn: async (kind: "roster" | "gradebook") => {
       if (kind === "roster") {
-        const rows = await bulkCourseRoster({ data: { courseId, termId } });
+        const rows = (await bulkCourseRoster({ data: { courseId, termId } })) as Array<{
+          studentNumber: string;
+          fullNameEn: string;
+          fullNameAr: string;
+        }>;
         return {
           filename: `roster-${courseId}.csv`,
           csv: toCsv(
@@ -380,7 +384,16 @@ function ExportPanel() {
           ),
         };
       }
-      const rows = await bulkCourseGradebook({ data: { courseId, termId } });
+      const rows = (await bulkCourseGradebook({ data: { courseId, termId } })) as Array<{
+        student_number: string;
+        full_name_en: string;
+        full_name_ar: string;
+        grade: number | null;
+        grade_letter: string | null;
+        grade_code: string | null;
+        computed_total: number | null;
+        final_released: boolean;
+      }>;
       return {
         filename: `gradebook-${courseId}.csv`,
         csv: toCsv(
