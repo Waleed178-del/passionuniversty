@@ -80,7 +80,7 @@ export function SiteSearchDialog({
   function go(entry: SearchEntry) {
     onOpenChange(false);
     setQuery("");
-    navigate({ to: entry.to, search: (entry.search ?? {}) as never });
+    navigate({ to: entry.to, hash: entry.hash, search: (entry.search ?? {}) as never });
   }
 
   return (

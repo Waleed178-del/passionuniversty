@@ -14,6 +14,21 @@ export const COLLEGE_SLUGS = [
 
 export type CollegeSlug = (typeof COLLEGE_SLUGS)[number];
 
+/**
+ * Locale-independent English college names keyed by slug. Used where i18n is
+ * unavailable or must stay stable — route head() metadata, URLs, emails.
+ * The localized display names come from `piu.programs.colleges`.
+ */
+export const COLLEGE_NAMES_EN: Record<CollegeSlug, string> = {
+  "computing-ai": "Computing & Artificial Intelligence",
+  "media-communication": "Media & Communication Technologies",
+  "islamic-studies": "Developmental Islamic Studies",
+  "education-psychology": "Educational & Psychological Sciences",
+  "business-administration": "International Business & Administration",
+  "humanities-social": "Humanities & Social Sciences",
+  "tourism-hospitality": "Tourism & Hospitality Management",
+};
+
 export const PROGRAM_LEVELS = [
   "undergraduate",
   "masters",

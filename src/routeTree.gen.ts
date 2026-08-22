@@ -21,6 +21,7 @@ import { Route as AccreditationsRouteImport } from './routes/accreditations'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ProgramsInfoProgramIdRouteImport } from './routes/programs-info.$programId'
 import { Route as AuthenticatedTimetableRouteImport } from './routes/_authenticated/timetable'
 import { Route as AuthenticatedTeachersRouteImport } from './routes/_authenticated/teachers'
 import { Route as AuthenticatedSupportRouteImport } from './routes/_authenticated/support'
@@ -125,6 +126,11 @@ const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const ProgramsInfoProgramIdRoute = ProgramsInfoProgramIdRouteImport.update({
+  id: '/$programId',
+  path: '/$programId',
+  getParentRoute: () => ProgramsInfoRoute,
 } as any)
 const AuthenticatedTimetableRoute = AuthenticatedTimetableRouteImport.update({
   id: '/timetable',
@@ -378,7 +384,7 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/faqs': typeof FaqsRoute
   '/news': typeof NewsRoute
-  '/programs-info': typeof ProgramsInfoRoute
+  '/programs-info': typeof ProgramsInfoRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
   '/administration': typeof AuthenticatedAdministrationRoute
   '/admissions': typeof AuthenticatedAdmissionsRoute
@@ -417,6 +423,7 @@ export interface FileRoutesByFullPath {
   '/support': typeof AuthenticatedSupportRoute
   '/teachers': typeof AuthenticatedTeachersRoute
   '/timetable': typeof AuthenticatedTimetableRoute
+  '/programs-info/$programId': typeof ProgramsInfoProgramIdRoute
   '/assistant/$conversationId': typeof AuthenticatedAssistantConversationIdRoute
   '/courses/$courseId': typeof AuthenticatedCoursesCourseIdRoute
   '/students/$studentId': typeof AuthenticatedStudentsStudentIdRoute
@@ -436,7 +443,7 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/faqs': typeof FaqsRoute
   '/news': typeof NewsRoute
-  '/programs-info': typeof ProgramsInfoRoute
+  '/programs-info': typeof ProgramsInfoRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
   '/administration': typeof AuthenticatedAdministrationRoute
   '/admissions': typeof AuthenticatedAdmissionsRoute
@@ -473,6 +480,7 @@ export interface FileRoutesByTo {
   '/support': typeof AuthenticatedSupportRoute
   '/teachers': typeof AuthenticatedTeachersRoute
   '/timetable': typeof AuthenticatedTimetableRoute
+  '/programs-info/$programId': typeof ProgramsInfoProgramIdRoute
   '/assistant/$conversationId': typeof AuthenticatedAssistantConversationIdRoute
   '/courses/$courseId': typeof AuthenticatedCoursesCourseIdRoute
   '/students/$studentId': typeof AuthenticatedStudentsStudentIdRoute
@@ -494,7 +502,7 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/faqs': typeof FaqsRoute
   '/news': typeof NewsRoute
-  '/programs-info': typeof ProgramsInfoRoute
+  '/programs-info': typeof ProgramsInfoRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/administration': typeof AuthenticatedAdministrationRoute
   '/_authenticated/admissions': typeof AuthenticatedAdmissionsRoute
@@ -533,6 +541,7 @@ export interface FileRoutesById {
   '/_authenticated/support': typeof AuthenticatedSupportRoute
   '/_authenticated/teachers': typeof AuthenticatedTeachersRoute
   '/_authenticated/timetable': typeof AuthenticatedTimetableRoute
+  '/programs-info/$programId': typeof ProgramsInfoProgramIdRoute
   '/_authenticated/assistant/$conversationId': typeof AuthenticatedAssistantConversationIdRoute
   '/_authenticated/courses/$courseId': typeof AuthenticatedCoursesCourseIdRoute
   '/_authenticated/students/$studentId': typeof AuthenticatedStudentsStudentIdRoute
@@ -593,6 +602,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/teachers'
     | '/timetable'
+    | '/programs-info/$programId'
     | '/assistant/$conversationId'
     | '/courses/$courseId'
     | '/students/$studentId'
@@ -649,6 +659,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/teachers'
     | '/timetable'
+    | '/programs-info/$programId'
     | '/assistant/$conversationId'
     | '/courses/$courseId'
     | '/students/$studentId'
@@ -708,6 +719,7 @@ export interface FileRouteTypes {
     | '/_authenticated/support'
     | '/_authenticated/teachers'
     | '/_authenticated/timetable'
+    | '/programs-info/$programId'
     | '/_authenticated/assistant/$conversationId'
     | '/_authenticated/courses/$courseId'
     | '/_authenticated/students/$studentId'
@@ -729,7 +741,7 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   FaqsRoute: typeof FaqsRoute
   NewsRoute: typeof NewsRoute
-  ProgramsInfoRoute: typeof ProgramsInfoRoute
+  ProgramsInfoRoute: typeof ProgramsInfoRouteWithChildren
   ResetPasswordRoute: typeof ResetPasswordRoute
   ApiRagSplatRoute: typeof ApiRagSplatRoute
   ApiPublicPaymentsShamcashRoute: typeof ApiPublicPaymentsShamcashRoute
@@ -820,6 +832,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/programs-info/$programId': {
+      id: '/programs-info/$programId'
+      path: '/$programId'
+      fullPath: '/programs-info/$programId'
+      preLoaderRoute: typeof ProgramsInfoProgramIdRouteImport
+      parentRoute: typeof ProgramsInfoRoute
     }
     '/_authenticated/timetable': {
       id: '/_authenticated/timetable'
@@ -1255,6 +1274,18 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface ProgramsInfoRouteChildren {
+  ProgramsInfoProgramIdRoute: typeof ProgramsInfoProgramIdRoute
+}
+
+const ProgramsInfoRouteChildren: ProgramsInfoRouteChildren = {
+  ProgramsInfoProgramIdRoute: ProgramsInfoProgramIdRoute,
+}
+
+const ProgramsInfoRouteWithChildren = ProgramsInfoRoute._addFileChildren(
+  ProgramsInfoRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
@@ -1266,7 +1297,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   FaqsRoute: FaqsRoute,
   NewsRoute: NewsRoute,
-  ProgramsInfoRoute: ProgramsInfoRoute,
+  ProgramsInfoRoute: ProgramsInfoRouteWithChildren,
   ResetPasswordRoute: ResetPasswordRoute,
   ApiRagSplatRoute: ApiRagSplatRoute,
   ApiPublicPaymentsShamcashRoute: ApiPublicPaymentsShamcashRoute,

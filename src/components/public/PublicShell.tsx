@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { ChevronRight, ChevronLeft, Menu } from "lucide-react";
+import { ChevronRight, ChevronLeft, Mail, MapPin, Menu, Phone } from "lucide-react";
 import { LanguageToggle } from "@/components/layout/LanguageToggle";
 import { AccountMenu } from "@/components/layout/AccountMenu";
 import { SiteSearchButton } from "@/components/public/SiteSearchDialog";
@@ -31,46 +31,70 @@ export function PublicShell({ children }: { children: ReactNode }) {
 
 function PublicFooter() {
   const { t } = useTranslation();
+  const phone = t("publicFooter.phone");
   return (
     <footer className="border-t border-white/10 bg-[#070d1c] text-white/70">
-      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-6 py-12 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="min-w-0">
-          <div className="flex min-w-0 items-center gap-3">
-            <img
-              src={piusadLogo.url}
-              alt="PIUSAD"
-              className="h-10 w-10 shrink-0 rounded-full bg-white object-contain p-0.5"
-            />
-            <div className="min-w-0 leading-tight">
-              <div className="text-sm font-bold text-white">{t("app.shortName")}</div>
-              <div className="truncate text-[10px] uppercase tracking-[0.2em] text-white/40">
-                {t("app.name")}
+      <div className="mx-auto max-w-6xl px-6 py-10">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
+          <div className="col-span-2 min-w-0 sm:col-span-3 lg:col-span-1">
+            <div className="flex min-w-0 items-center gap-3">
+              <img
+                src={piusadLogo.url}
+                alt="PIUSAD"
+                className="h-10 w-10 shrink-0 rounded-full bg-white object-contain p-0.5"
+              />
+              <div className="min-w-0 leading-tight">
+                <div className="text-sm font-bold text-white">{t("app.shortName")}</div>
+                <div className="truncate text-[10px] uppercase tracking-[0.2em] text-white/40">
+                  {t("app.name")}
+                </div>
               </div>
             </div>
-          </div>
-          <p className="mt-4 text-xs leading-relaxed text-white/50">
-            {t("publicNav.visitorBanner")}
-          </p>
-        </div>
-
-        {PUBLIC_NAV_GROUPS.map((g) => (
-          <nav key={g.id} className="min-w-0" aria-label={t(g.titleKey)}>
-            <h2 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/40">
-              {t(g.titleKey)}
-            </h2>
-            <ul className="mt-4 space-y-2 text-sm">
-              {g.items.map((i) => (
-                <li key={i.to}>
-                  <Link to={i.to} className="hover:text-white">
-                    {t(i.labelKey)}
-                  </Link>
-                </li>
-              ))}
+            <ul className="mt-4 space-y-2 text-xs text-white/50">
+              <li className="flex items-center gap-2">
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-[#c9a84c]" />
+                <span>{t("piu.contact.address")}</span>
+              </li>
+              <li>
+                <a
+                  href={`mailto:${t("publicFooter.email")}`}
+                  className="flex items-center gap-2 hover:text-white"
+                >
+                  <Mail className="h-3.5 w-3.5 shrink-0 text-[#c9a84c]" />
+                  <span dir="ltr">{t("publicFooter.email")}</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href={`tel:${phone.replace(/[^+\d]/g, "")}`}
+                  className="flex items-center gap-2 hover:text-white"
+                >
+                  <Phone className="h-3.5 w-3.5 shrink-0 text-[#c9a84c]" />
+                  <span dir="ltr">{phone}</span>
+                </a>
+              </li>
             </ul>
-          </nav>
-        ))}
+          </div>
+
+          {PUBLIC_NAV_GROUPS.map((g) => (
+            <nav key={g.id} className="min-w-0" aria-label={t(g.titleKey)}>
+              <h2 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/40">
+                {t(g.titleKey)}
+              </h2>
+              <ul className="mt-3 space-y-2 text-sm">
+                {g.items.map((i) => (
+                  <li key={`${i.to}#${i.hash ?? ""}`}>
+                    <Link to={i.to} hash={i.hash} className="hover:text-white">
+                      {t(i.labelKey)}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+        </div>
       </div>
-      <div className="border-t border-white/10 py-6 text-center text-xs text-white/40">
+      <div className="border-t border-white/10 py-5 text-center text-xs text-white/40">
         © {new Date().getFullYear()} {t("app.name")} — {t("landing.footerRights")}
       </div>
     </footer>
