@@ -1,6 +1,7 @@
-import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Mail, Phone, MapPin } from "lucide-react";
 import { toast } from "sonner";
 import { PublicShell, PublicHero } from "@/components/public/PublicShell";
@@ -11,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { RichText } from "@/components/common/RichText";
 import { CmsBlocks } from "@/components/cms/CmsBlocks";
 import { useCmsPage } from "@/lib/cms";
+import { contactSchema, type ContactValues } from "@/schemas/contact";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/contact")({
