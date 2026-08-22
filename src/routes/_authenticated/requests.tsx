@@ -12,6 +12,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { PageHeader } from "@/components/common/PageHeader";
+import { AppBreadcrumbs } from "@/components/common/AppBreadcrumbs";
 import { EmptyState } from "@/components/common/EmptyState";
 import { ListSkeleton } from "@/components/common/DataState";
 import { FileUpload, FileLink } from "@/components/common/FileUpload";
@@ -181,6 +182,9 @@ function StudentRequests() {
 
   return (
     <>
+      <AppBreadcrumbs
+        items={[{ label: t("nav.dashboard"), to: "/dashboard" }, { label: t("nav.requests") }]}
+      />
       <PageHeader
         title={t("requests.myRequests")}
         actions={
@@ -493,6 +497,9 @@ function StaffQueue() {
 
   return (
     <>
+      <AppBreadcrumbs
+        items={[{ label: t("nav.dashboard"), to: "/dashboard" }, { label: t("requests.queue") }]}
+      />
       <PageHeader title={t("requests.queue")} />
 
       <Tabs value={scope} onValueChange={(v) => setScope(v as typeof scope)}>
@@ -715,6 +722,10 @@ function RequestDetailsDialog({ request }: { request: RequestRow }) {
   return (
     <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
       <DialogHeader>
+        <AppBreadcrumbs
+          className="mb-1"
+          items={[{ label: t("nav.requests") }, { label: request.title }]}
+        />
         <DialogTitle>{request.title}</DialogTitle>
       </DialogHeader>
       <div className="space-y-4">

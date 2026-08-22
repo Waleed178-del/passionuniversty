@@ -3,6 +3,9 @@ import { useTranslation } from "react-i18next";
 import { ArrowUpRight, GraduationCap, X } from "lucide-react";
 import { PublicShell, PublicHero } from "@/components/public/PublicShell";
 import { Button } from "@/components/ui/button";
+import { RichText } from "@/components/common/RichText";
+import { CmsBlocks } from "@/components/cms/CmsBlocks";
+import { useCmsPage } from "@/lib/cms";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 import {
   COLLEGE_SLUGS,
@@ -51,6 +54,9 @@ type MatrixRow = { name: string; credits: string; duration: string; note: string
 
 function ProgramsPage() {
   const { t } = useTranslation();
+  // CMS ("programs" slug) overrides the hero copy and can prepend prose; the
+  // college cards and degree matrix stay functional regardless.
+  const cms = useCmsPage("programs");
   const search = Route.useSearch();
   // Defensive: unknown values coming from the URL degrade to "no filter".
   const level = (PROGRAM_LEVELS as readonly string[]).includes(String(search.level))
@@ -75,9 +81,19 @@ function ProgramsPage() {
     <PublicShell>
       <PublicHero
         eyebrow={t("publicNav.programs")}
-        title={t("piu.programs.title")}
-        subtitle={t("piu.programs.sub")}
+        title={cms.title ?? t("piu.programs.title")}
+        subtitle={cms.excerpt ?? t("piu.programs.sub")}
       />
+
+      <CmsBlocks value={cms.blocks} />
+
+      {cms.body ? (
+        <section className="bg-white py-16 text-[#0b1226] md:py-20">
+          <div className="mx-auto max-w-4xl px-6">
+            <RichText className="text-base leading-relaxed text-[#0b1226]/85" value={cms.body} />
+          </div>
+        </section>
+      ) : null}
 
       {(level || college) && (
         <section className="border-b border-white/10 bg-[#101a36] px-6 py-4">
