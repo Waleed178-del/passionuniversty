@@ -638,6 +638,7 @@ function StaffQueue() {
                     (d) => d.request_type === r.type && d.stage_key === r.current_stage,
                   );
                   const overdue = r.due_at && new Date(r.due_at).getTime() < nowMs;
+                  const sla = slaState(r.due_at, r.status, nowMs);
                   return (
                     <TableRow key={r.id}>
                       <TableCell className="font-medium">{r.title}</TableCell>
@@ -650,8 +651,24 @@ function StaffQueue() {
                       </TableCell>
                       <TableCell className="text-sm">{nameOf(r.assigned_to)}</TableCell>
                       <TableCell className={overdue ? "text-sm text-destructive" : "text-sm"}>
-                        {r.due_at ? new Date(r.due_at).toLocaleDateString() : "—"}
-                        {overdue ? ` · ${t("requests.overdue")}` : ""}
+                        <div className="flex flex-col gap-1">
+                          <span>
+                            {r.due_at ? new Date(r.due_at).toLocaleDateString() : "—"}
+                            {overdue ? ` · ${t("requests.overdue")}` : ""}
+                          </span>
+                          {sla === "overdue" ? (
+                            <Badge variant="destructive" className="w-fit gap-1">
+                              <ShieldAlert className="h-3 w-3" />
+                              {r.escalated_at
+                                ? t("requests.slaEscalated")
+                                : t("requests.slaOverdue")}
+                            </Badge>
+                          ) : sla === "due_soon" ? (
+                            <Badge variant="secondary" className="w-fit">
+                              {t("requests.slaDueSoon")}
+                            </Badge>
+                          ) : null}
+                        </div>
                       </TableCell>
                       <TableCell>
                         <Badge variant={statusVariant(r.status)}>
