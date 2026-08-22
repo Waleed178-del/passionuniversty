@@ -157,17 +157,14 @@ export function useRosterProgress(courseId: string | null, enabled: boolean) {
         ]),
       );
 
-      const completedByStudent = new Map<string, number>();
+      let completedByStudent = new Map<string, number>();
       if (contentIds.length > 0) {
         const { data: progressRows, error: progressErr } = await supabase
           .from("lesson_progress")
           .select("student_id, state")
-          .in("content_id", contentIds)
-          .eq("state", "completed");
+          .in("content_id", contentIds);
         if (progressErr) throw progressErr;
-        for (const r of progressRows ?? []) {
-          completedByStudent.set(r.student_id, (completedByStudent.get(r.student_id) ?? 0) + 1);
-        }
+        completedByStudent = countCompletedByStudent(progressRows ?? []);
       }
 
       return students.map((s) => ({
