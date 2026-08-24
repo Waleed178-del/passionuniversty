@@ -73,7 +73,7 @@ export async function buildCalendar(
         ctx.supabase
           .from("class_sessions")
           .select(
-            "id,course_id,scheduled_date,start_time,end_time,session_type,is_cancelled,notes,rooms(code,name_en,name_ar),courses(code,title_ar,title_en)",
+            "id,course_id,scheduled_date,start_time,end_time,session_type,is_cancelled,notes,rooms(room_number,name_ar),courses(code,title_ar,title_en)",
           )
           .gte("scheduled_date", start)
           .lte("scheduled_date", end),
@@ -109,7 +109,7 @@ export async function buildCalendar(
         end: iso(s.scheduled_date, s.end_time),
         allDay: false,
         link: `/courses/${s.course_id}`,
-        description: s.rooms?.code ?? s.notes ?? null,
+        description: s.rooms?.room_number ?? s.notes ?? null,
       });
     }
 
