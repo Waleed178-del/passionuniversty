@@ -21,7 +21,7 @@ import piusadLogo from "@/assets/piusad-logo.jpg.asset.json";
 
 export function PublicShell({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-dvh bg-[#0b1226] text-white">
+    <div className="min-h-dvh bg-navy text-white">
       <PublicTopBar />
       {children}
       <PublicFooter />
@@ -33,7 +33,7 @@ function PublicFooter() {
   const { t } = useTranslation();
   const phone = t("publicFooter.phone");
   return (
-    <footer className="border-t border-white/10 bg-[#070d1c] text-white/70">
+    <footer className="border-t border-white/10 bg-navy-deep text-white/70">
       <div className="mx-auto max-w-6xl px-6 py-10">
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
           <div className="col-span-2 min-w-0 sm:col-span-3 lg:col-span-1">
@@ -52,7 +52,7 @@ function PublicFooter() {
             </div>
             <ul className="mt-4 space-y-2 text-xs text-white/50">
               <li className="flex items-center gap-2">
-                <MapPin className="h-3.5 w-3.5 shrink-0 text-[#c9a84c]" />
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-gold" />
                 <span>{t("piu.contact.address")}</span>
               </li>
               <li>
@@ -60,7 +60,7 @@ function PublicFooter() {
                   href={`mailto:${t("publicFooter.email")}`}
                   className="flex items-center gap-2 hover:text-white"
                 >
-                  <Mail className="h-3.5 w-3.5 shrink-0 text-[#c9a84c]" />
+                  <Mail className="h-3.5 w-3.5 shrink-0 text-gold" />
                   <span dir="ltr">{t("publicFooter.email")}</span>
                 </a>
               </li>
@@ -69,7 +69,7 @@ function PublicFooter() {
                   href={`tel:${phone.replace(/[^+\d]/g, "")}`}
                   className="flex items-center gap-2 hover:text-white"
                 >
-                  <Phone className="h-3.5 w-3.5 shrink-0 text-[#c9a84c]" />
+                  <Phone className="h-3.5 w-3.5 shrink-0 text-gold" />
                   <span dir="ltr">{phone}</span>
                 </a>
               </li>
@@ -94,8 +94,20 @@ function PublicFooter() {
           ))}
         </div>
       </div>
-      <div className="border-t border-white/10 py-5 text-center text-xs text-white/40">
-        © {new Date().getFullYear()} {t("app.name")} — {t("landing.footerRights")}
+      <div className="border-t border-white/10 py-5 text-xs text-white/40">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-4 gap-y-2 px-6">
+          <span>
+            © {new Date().getFullYear()} {t("app.name")} — {t("landing.footerRights")}
+          </span>
+          <span aria-hidden="true">·</span>
+          <Link to="/privacy" className="hover:text-white">
+            {t("publicFooter.privacy")}
+          </Link>
+          <span aria-hidden="true">·</span>
+          <Link to="/terms" className="hover:text-white">
+            {t("publicFooter.terms")}
+          </Link>
+        </div>
       </div>
     </footer>
   );
@@ -110,7 +122,7 @@ export function PublicTopBar() {
 
   return (
     <>
-      <div className="hidden items-center justify-between gap-4 border-b border-white/10 bg-[#070d1c] px-6 py-4 xl:flex">
+      <div className="hidden items-center justify-between gap-4 border-b border-white/10 bg-navy-deep px-6 py-4 xl:flex">
         <Link to="/" className="flex min-w-0 items-center gap-3">
           <img
             src={piusadLogo.url}
@@ -143,7 +155,7 @@ export function PublicTopBar() {
         </div>
       </div>
 
-      <div className="hidden items-center justify-between gap-4 border-b border-white/10 bg-[#101a36] px-6 py-3 text-sm xl:flex">
+      <div className="hidden items-center justify-between gap-4 border-b border-white/10 bg-navy-panel px-6 py-3 text-sm xl:flex">
         <div className="min-w-0 text-white/60">
           <span className="text-[10px] uppercase tracking-[0.2em] text-white/40">
             {t("publicNav.locations")}
@@ -155,7 +167,7 @@ export function PublicTopBar() {
       </div>
 
       {/* Compact bar with drawer navigation below xl */}
-      <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-[#070d1c] px-4 py-3 xl:hidden">
+      <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-navy-deep px-4 py-3 xl:hidden">
         <Link to="/" className="flex min-w-0 items-center gap-2">
           <img
             src={piusadLogo.url}
@@ -180,7 +192,7 @@ export function PublicTopBar() {
             </SheetTrigger>
             <SheetContent
               side={rtl ? "left" : "right"}
-              className="flex w-[86vw] max-w-sm flex-col gap-0 border-white/10 bg-[#0b1226] p-0 text-white"
+              className="flex w-[86vw] max-w-sm flex-col gap-0 border-white/10 bg-navy p-0 text-white"
             >
               <SheetHeader className="border-b border-white/10 p-4 text-start">
                 <SheetTitle className="text-start text-base text-white">
@@ -232,7 +244,7 @@ export function PublicHero({
   const Chevron = rtl ? ChevronLeft : ChevronRight;
 
   return (
-    <section className="border-b border-white/10 bg-[#0b1226] px-6 py-20 md:px-16 md:py-28">
+    <section className="border-b border-white/10 bg-navy px-6 py-20 md:px-16 md:py-28">
       <div className="mx-auto max-w-5xl">
         {current && (
           <nav aria-label={t("publicFooter.breadcrumb")} className="mb-4">
@@ -253,10 +265,10 @@ export function PublicHero({
         )}
         {eyebrow && (
           <div className="mb-4 inline-flex items-center gap-3">
-            <span className="text-xs font-semibold uppercase tracking-[0.3em] text-[#c9a84c]">
+            <span className="text-xs font-semibold uppercase tracking-[0.3em] text-gold">
               {eyebrow}
             </span>
-            <span className="h-px w-10 bg-[#c9a84c]" />
+            <span className="h-px w-10 bg-gold" />
           </div>
         )}
 

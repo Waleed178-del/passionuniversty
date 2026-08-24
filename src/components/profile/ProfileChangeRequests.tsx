@@ -1,3 +1,4 @@
+import { ListSkeleton } from "@/components/common/DataState";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -119,7 +120,7 @@ export function MyChangeRequests() {
     onError: () => toast.error(t("dcr.error.generic")),
   });
 
-  if (isLoading) return <p className="text-sm text-muted-foreground">{t("common.loading")}</p>;
+  if (isLoading) return <ListSkeleton rows={3} />;
   if (!data || data.length === 0)
     return <p className="text-sm text-muted-foreground">{t("dcr.none")}</p>;
 

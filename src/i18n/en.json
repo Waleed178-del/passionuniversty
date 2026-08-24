@@ -113,8 +113,8 @@
   },
   "landing": {
     "welcome": "Welcome to",
-    "hero": "Blended global education — international academic standards",
-    "sub": "Passion International University — Syria & Gulf branch. Seven colleges and four study tracks, accredited by ASIC (UK, 2021).",
+    "hero": "Blended global education at international academic standards",
+    "sub": "Passion International University, Syria & Gulf branch. Seven colleges and four study tracks, accredited by ASIC (UK, 2021).",
     "cta": "Explore our programs",
     "learnMore": "Learn more",
     "applyNow": "Apply now",
@@ -130,12 +130,12 @@
     "leadershipBody": "120 credit hours over 2 to 4 years depending on age and prior credentials, plus accelerated paths for technical-institute graduates.",
     "leadershipCta": "See admission tracks",
     "researchTitle": "Master's & Doctorate",
-    "researchBody": "Professional and research tracks — Master of Engineering / Science and Doctorate of Engineering / Science, plus an honorary PUHD.",
+    "researchBody": "Professional and research tracks: Master of Engineering / Science and Doctorate of Engineering / Science, plus an honorary PUHD.",
     "researchCta": "View postgraduate tracks",
     "pathsTitle": "Choose your academic track",
-    "pathsSub": "Preliminary Diploma, Bachelor's, or PostGraduate — pick the path that matches your credentials and goals.",
+    "pathsSub": "Preliminary Diploma, Bachelor's, or PostGraduate. Pick the path that matches your credentials and goals.",
     "undergrad": "Preliminary Diploma",
-    "undergradBody": "15 credit hours, 1 semester — for students without a matching high-school credential (age 17+).",
+    "undergradBody": "15 credit hours in 1 semester, for students without a matching high-school credential (age 17+).",
     "master": "Bachelor's",
     "masterBody": "120 credit hours over 2–4 years, based on age and prior credentials.",
     "doctorate": "Master's",
@@ -150,10 +150,10 @@
     "newsReadMore": "Read more",
     "stat1Value": "7",
     "stat1Label": "Specialized colleges",
-    "stat1Body": "From Computing & AI to Tourism & Hospitality — seven colleges covering the full academic spectrum.",
+    "stat1Body": "From Computing & AI to Tourism & Hospitality, seven colleges cover the full academic spectrum.",
     "stat2Value": "60+",
     "stat2Label": "Academic programs",
-    "stat2Body": "Counted live from the academic catalog — spanning Diploma, Bachelor's, Master's, and Doctorate levels.",
+    "stat2Body": "Counted live from the academic catalog, spanning Diploma, Bachelor's, Master's, and Doctorate levels.",
     "stat3Value": "50–100%",
     "stat3Label": "Scholarship support",
     "stat3Body": "Merit and needs-based scholarships, from partial to full. Eligibility is reviewed for each application.",
@@ -181,7 +181,7 @@
     "admissions": "Admissions",
     "contact": "Contact",
     "locations": "Locations",
-    "visitorBanner": "Explore programs and admissions — apply online"
+    "visitorBanner": "Explore programs and admissions. Apply online."
   },
   "about": {
     "title": "A university built for a globally connected generation",
@@ -189,7 +189,7 @@
     "missionTitle": "Our Mission",
     "missionBody": "Deliver internationally accredited programs that empower students to lead, innovate, and serve their communities.",
     "visionTitle": "Our Vision",
-    "visionBody": "Be the leading bilingual university across Syria and the Gulf — recognized for academic excellence and graduate impact.",
+    "visionBody": "Be the leading bilingual university across Syria and the Gulf, recognized for academic excellence and graduate impact.",
     "valuesTitle": "Our Values",
     "valuesBody": "Integrity, excellence, inclusion, and lifelong learning guide every classroom, lab, and student service we offer.",
     "historyTitle": "Our story",
@@ -274,7 +274,7 @@
     "tuitionTitle": "Tuition & financial aid",
     "tuitionBody": "Competitive tuition with scholarships, need-based aid, and installment plans available for qualifying students.",
     "deadlinesTitle": "Application deadlines",
-    "deadlinesBody": "Fall term — August 15  ·  Spring term — January 10  ·  Summer term — May 20",
+    "deadlinesBody": "Fall term: August 15  ·  Spring term: January 10  ·  Summer term: May 20",
     "startApp": "Start your application",
     "colAge": "Age",
     "colDuration": "Duration",
@@ -286,7 +286,7 @@
     "emailLabel": "Email",
     "phoneLabel": "Phone",
     "addrLabel": "Address",
-    "addrValue": "Main Campus — Syria & Gulf regional offices",
+    "addrValue": "Main Campus, with regional offices in Syria & the Gulf",
     "hoursTitle": "Office hours",
     "hoursBody": "Sunday – Thursday · 9:00 AM – 5:00 PM",
     "name": "Full name",
@@ -294,7 +294,7 @@
     "subject": "Subject",
     "message": "Message",
     "send": "Send message",
-    "sent": "Thanks — we'll get back to you shortly."
+    "sent": "Thanks. We'll get back to you shortly."
   },
   "roles": {
     "student": "Student",
@@ -756,7 +756,7 @@
     },
     "about": {
       "eyebrow": "About us",
-      "title": "Passion International University — Syria & Gulf",
+      "title": "Passion International University: Syria & Gulf",
       "sub": "A blended learning model that combines in-person and online study, delivered to global academic standards.",
       "visionTitle": "Vision",
       "visionBody": "To be a leading global model in blended higher education, both electronic and traditional.",
@@ -782,7 +782,7 @@
       ]
     },
     "programs": {
-      "title": "Seven colleges — dozens of specializations",
+      "title": "Seven colleges, dozens of specializations",
       "sub": "Integrated programs across three tracks: Preliminary Diploma, Bachelor's, and PostGraduate.",
       "colleges": [
         {
@@ -2428,7 +2428,10 @@
     "portal": "Student portal",
     "breadcrumb": "Breadcrumb",
     "email": "info@piu-syr.education",
-    "phone": "+963 952 800 018"
+    "phone": "+963 952 800 018",
+    "legal": "Legal",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service"
   },
   "profile": {},
   "mufadala": {
@@ -2645,5 +2648,135 @@
     "paymentPending": "Payment awaiting finance confirmation",
     "outstanding": "Outstanding: {{amount}}",
     "alreadyApplied": "You already have an active application."
+  },
+  "legal": {
+    "eyebrow": "Legal",
+    "privacy": {
+      "title": "Privacy Policy",
+      "lastUpdated": "Last updated: August 2026",
+      "intro": "This policy explains what personal data Passion International University — Syria & Gulf collects through its website and academic portal, how it is used and protected, and your rights over it.",
+      "sections": [
+        {
+          "h": "Data we collect",
+          "body": [
+            "Identity and admissions data: full name, date of birth, national ID or passport number, contact details, and the supporting documents uploaded with your application.",
+            "Academic data: course registrations, attendance, grades, tuition fees and payments, and student-services records.",
+            "Technical data: IP address and browser type at sign-in, used solely for security purposes such as detecting anomalous sessions."
+          ]
+        },
+        {
+          "h": "How we use data",
+          "body": [
+            "To process admissions and registration, manage your academic and financial record, deliver e-learning and support services, and contact you about your requests and official notices.",
+            "We do not use your data for advertising and we do not sell it to any third party."
+          ]
+        },
+        {
+          "h": "Legal basis and consent",
+          "body": [
+            "We process data based on the consent you grant when applying, on the contractual necessity of managing your studies, and on the regulatory obligations that apply to us as an accredited educational institution."
+          ]
+        },
+        {
+          "h": "Data sharing",
+          "body": [
+            "Internal access is strictly role-scoped: admissions and registration, finance, your college, and system administration.",
+            "We may share academic accreditation data with international accreditation bodies (such as ASIC) where accreditation requires it, limited to the minimum necessary."
+          ]
+        },
+        {
+          "h": "Retention",
+          "body": [
+            "Academic and financial records are kept for the duration of your enrolment and afterwards as required for university records. Rejected or withdrawn applications are reviewed periodically and deleted under our internal retention policy."
+          ]
+        },
+        {
+          "h": "Your rights",
+          "body": [
+            "You may request access to or correction of your data, download a copy of it, or request account deletion from within the portal under Settings → Privacy.",
+            "Deletion requests are reviewed against regulatory obligations for academic and financial records before they are carried out."
+          ]
+        },
+        {
+          "h": "Security measures",
+          "body": [
+            "Data is encrypted in transit and at rest, with row-level access controls, audit logging of sensitive operations, least-privilege role assignment, and monitoring for unusual session patterns."
+          ]
+        },
+        {
+          "h": "Cookies and local storage",
+          "body": [
+            "We use local storage only for operational essentials: your sign-in session and your language and appearance preferences. We do not use advertising trackers."
+          ]
+        },
+        {
+          "h": "Privacy contact",
+          "body": [
+            "For any request or question about your personal data: info@piu-syr.education or via the Contact page."
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "title": "Terms of Service",
+      "lastUpdated": "Last updated: August 2026",
+      "intro": "These terms govern your use of the Passion International University — Syria & Gulf website, academic portal, and all related services.",
+      "sections": [
+        {
+          "h": "Acceptance of terms",
+          "body": [
+            "By using the website or portal you agree to these terms and to the Privacy Policy. If you do not agree, please stop using the services."
+          ]
+        },
+        {
+          "h": "Accounts and eligibility",
+          "body": [
+            "Portal accounts are created following official admission or by authorization of the university administration. You are responsible for keeping your credentials confidential, for all activity under your account, and for the accuracy of the information you submit."
+          ]
+        },
+        {
+          "h": "Academic integrity",
+          "body": [
+            "Cheating, plagiarism, and impersonation in exams and assignments are prohibited. Violations are handled under the approved academic regulations and may lead to disciplinary action up to dismissal."
+          ]
+        },
+        {
+          "h": "Acceptable use",
+          "body": [
+            "You must not misuse the systems, attempt unauthorized access, disrupt the services, scrape data, or violate other users' privacy. We reserve the right to suspend accounts that breach these rules."
+          ]
+        },
+        {
+          "h": "Fees and payments",
+          "body": [
+            "Invoices are issued through the portal and are payable via the announced approved channels. On-site payments are credited only after confirmation by a finance officer inside the system; a student's own notice alone is not proof of payment."
+          ]
+        },
+        {
+          "h": "Intellectual property",
+          "body": [
+            "All content, curricula, marks, and logos displayed are the property of the university or its licensors and may not be reproduced or distributed without prior written permission."
+          ]
+        },
+        {
+          "h": "Privacy",
+          "body": [
+            "The collection and processing of personal data is governed by the Privacy Policy published on this site, which forms an integral part of these terms."
+          ]
+        },
+        {
+          "h": "Changes to these terms",
+          "body": [
+            "We may update these terms from time to time; an update takes effect upon publication with a revised \"Last updated\" date. Continued use after publication constitutes acceptance of the updated terms."
+          ]
+        },
+        {
+          "h": "Governing law and contact",
+          "body": [
+            "These terms are subject to the regulations in force at the university's campuses in Syria and the Gulf states. For inquiries: info@piu-syr.education."
+          ]
+        }
+      ]
+    }
   }
 }

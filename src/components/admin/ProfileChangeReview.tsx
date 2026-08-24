@@ -1,3 +1,4 @@
+import { ListSkeleton } from "@/components/common/DataState";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -66,7 +67,7 @@ export function ProfileChangeReview() {
         </Select>
       </CardHeader>
       <CardContent className="grid gap-3">
-        {isLoading && <p className="text-sm text-muted-foreground">{t("common.loading")}</p>}
+        {isLoading && <ListSkeleton rows={3} />}
         {error && <p className="text-sm text-destructive">{t("dcr.error.generic")}</p>}
         {data?.length === 0 && <p className="text-sm text-muted-foreground">{t("dcr.none")}</p>}
         {data?.map((r) => (

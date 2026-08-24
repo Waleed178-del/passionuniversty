@@ -59,22 +59,22 @@ export function NewsStrip() {
   return (
     <section
       aria-labelledby="home-news-heading"
-      className="bg-white py-20 text-[#0b1226] md:py-28"
+      className="bg-white py-20 text-navy md:py-28"
     >
       <div className="mx-auto max-w-6xl px-6">
         <div className="mb-12 flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-2xl">
-            <div className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-[#003366]">
+            <div className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-brand">
               {t("landing.newsEyebrow")}
             </div>
             <h2 id="home-news-heading" className="text-3xl font-bold md:text-4xl">
               {t("landing.newsTitle")}
             </h2>
-            <p className="mt-3 text-base text-[#0b1226]/70">{t("landing.newsSub")}</p>
+            <p className="mt-3 text-base text-navy/70">{t("landing.newsSub")}</p>
           </div>
           <Link
             to="/news"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-[#003366] underline-offset-4 hover:text-[#0b1226] hover:underline"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-brand underline-offset-4 hover:text-navy hover:underline"
           >
             {t("landing.newsAll")} <ArrowUpRight className="h-4 w-4" />
           </Link>
@@ -92,25 +92,25 @@ export function NewsStrip() {
               <Link
                 key={post.id}
                 to="/news"
-                className="group flex flex-col rounded-2xl bg-[#f6f4ef] p-6 ring-1 ring-black/5 transition hover:shadow-lg"
+                className="group flex flex-col rounded-xl bg-cream p-6 ring-1 ring-navy/10 transition hover:ring-navy/30"
               >
                 <div className="mb-4 flex items-center justify-between gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#003366] text-white">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand text-white">
                     <Newspaper className="h-5 w-5" />
                   </div>
                   {post.published_at ? (
-                    <time className="text-xs text-[#0b1226]/50" dateTime={post.published_at}>
+                    <time className="text-xs text-navy/50" dateTime={post.published_at}>
                       {formatDate(post.published_at)}
                     </time>
                   ) : null}
                 </div>
                 <h3 className="text-lg font-bold leading-snug">{title}</h3>
                 {excerpt ? (
-                  <p className="mt-2 flex-1 text-sm leading-relaxed text-[#0b1226]/70">
+                  <p className="mt-2 flex-1 text-sm leading-relaxed text-navy/70">
                     {excerpt}
                   </p>
                 ) : null}
-                <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[#003366] group-hover:text-[#0b1226] group-hover:underline">
+                <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand group-hover:text-navy group-hover:underline">
                   {t("landing.newsReadMore")} <ArrowUpRight className="h-4 w-4" />
                 </span>
               </Link>

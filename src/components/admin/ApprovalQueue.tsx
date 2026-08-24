@@ -1,3 +1,4 @@
+import { ListSkeleton } from "@/components/common/DataState";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -71,7 +72,7 @@ export function ApprovalQueue() {
         <CardTitle>{t("mpa.queue")}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        {isLoading && <p className="text-sm text-muted-foreground">{t("common.loading")}</p>}
+        {isLoading && <ListSkeleton rows={3} />}
         {error && <p className="text-sm text-destructive">{t("mpa.error.generic")}</p>}
         {!isLoading && !error && rows.length === 0 && (
           <EmptyState title={t("mpa.empty")} description={t("mpa.emptyHint")} />

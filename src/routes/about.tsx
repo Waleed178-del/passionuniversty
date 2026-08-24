@@ -88,34 +88,34 @@ function AboutPage() {
       <CmsBlocks value={cms.blocks} />
 
       {cms.body ? (
-        <section className="bg-white py-20 text-[#0b1226] md:py-28">
+        <section className="bg-white py-20 text-navy md:py-28">
           <div className="mx-auto max-w-4xl px-6">
-            <RichText className="text-base leading-relaxed text-[#0b1226]/85" value={cms.body} />
+            <RichText className="text-base leading-relaxed text-navy/85" value={cms.body} />
           </div>
         </section>
       ) : (
         <>
-          <section className="bg-white py-20 text-[#0b1226] md:py-28">
+          <section className="bg-white py-20 text-navy md:py-28">
             <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-6 lg:grid-cols-2">
-              <div className="rounded-2xl bg-[#f6f4ef] p-8 ring-1 ring-black/5">
-                <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#003366] text-white">
+              <div className="rounded-2xl bg-cream p-8 ring-1 ring-black/5">
+                <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-lg bg-brand text-white">
                   <Compass className="h-6 w-6" />
                 </div>
                 <h2 className="text-2xl font-bold">{t("piu.about.visionTitle")}</h2>
-                <p className="mt-3 leading-relaxed text-[#0b1226]/75">
+                <p className="mt-3 leading-relaxed text-navy/75">
                   {t("piu.about.visionBody")}
                 </p>
               </div>
-              <div className="rounded-2xl bg-[#f6f4ef] p-8 ring-1 ring-black/5">
-                <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#c9a84c] text-[#0b1226]">
+              <div className="rounded-2xl bg-cream p-8 ring-1 ring-black/5">
+                <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-lg bg-gold text-navy">
                   <Target className="h-6 w-6" />
                 </div>
                 <h2 className="text-2xl font-bold">{t("piu.about.missionTitle")}</h2>
-                <p className="mt-3 text-[#0b1226]/75">{t("piu.about.missionIntro")}</p>
+                <p className="mt-3 text-navy/75">{t("piu.about.missionIntro")}</p>
                 <ul className="mt-4 space-y-2">
                   {missionList.map((m) => (
-                    <li key={m} className="flex items-start gap-3 text-sm text-[#0b1226]/80">
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#003366]" />
+                    <li key={m} className="flex items-start gap-3 text-sm text-navy/80">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-brand" />
                       <span>{m}</span>
                     </li>
                   ))}
@@ -124,7 +124,7 @@ function AboutPage() {
             </div>
           </section>
 
-          <section className="bg-[#f6f4ef] py-20 text-[#0b1226] md:py-28">
+          <section className="bg-cream py-20 text-navy md:py-28">
             <div className="mx-auto max-w-6xl px-6">
               <h2 className="text-3xl font-bold md:text-4xl">{t("piu.about.goalsTitle")}</h2>
               <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -133,10 +133,10 @@ function AboutPage() {
                     key={g}
                     className="flex items-start gap-4 rounded-xl bg-white p-5 ring-1 ring-black/5"
                   >
-                    <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-[#003366] font-bold text-white">
+                    <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-brand font-bold text-white">
                       {i + 1}
                     </div>
-                    <p className="text-sm leading-relaxed text-[#0b1226]/80">{g}</p>
+                    <p className="text-sm leading-relaxed text-navy/80">{g}</p>
                   </div>
                 ))}
               </div>
@@ -146,35 +146,35 @@ function AboutPage() {
       )}
 
       {/* Merged from the retired /accreditations page (redirects here). */}
-      <section id="accreditations" className="scroll-mt-8 bg-white py-20 text-[#0b1226] md:py-28">
+      <section id="accreditations" className="scroll-mt-8 bg-white py-20 text-navy md:py-28">
         <div className="mx-auto max-w-6xl px-6">
           <div className="mb-4 inline-flex items-center gap-3">
-            <span className="text-xs font-semibold uppercase tracking-[0.3em] text-[#003366]">
+            <span className="text-xs font-semibold uppercase tracking-[0.3em] text-brand">
               {t("piu.nav.accreditations")}
             </span>
-            <span className="h-px w-10 bg-[#c9a84c]" />
+            <span className="h-px w-10 bg-gold" />
           </div>
           <h2 className="text-3xl font-bold md:text-4xl">{t("piu.accreditations.title")}</h2>
-          <p className="mt-4 max-w-3xl leading-relaxed text-[#0b1226]/70">
+          <p className="mt-4 max-w-3xl leading-relaxed text-navy/70">
             {t("piu.accreditations.sub")}
           </p>
           <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
             {accredItems.map((i) => (
-              <div key={i.name} className="rounded-2xl bg-[#f6f4ef] p-6 ring-1 ring-black/5">
+              <div key={i.name} className="rounded-2xl bg-cream p-6 ring-1 ring-black/5">
                 <div className="mb-4 flex items-center gap-3">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#c9a84c] text-[#0b1226]">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-gold text-navy">
                     <Award className="h-5 w-5" />
                   </div>
-                  <span className="rounded-full bg-[#003366] px-3 py-1 text-xs font-semibold text-white">
+                  <span className="rounded-md bg-brand px-3 py-1 text-xs font-semibold text-white">
                     {i.date}
                   </span>
                 </div>
                 <h3 className="text-lg font-bold">{i.name}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#0b1226]/75">{i.body}</p>
+                <p className="mt-2 text-sm leading-relaxed text-navy/75">{i.body}</p>
               </div>
             ))}
           </div>
-          <div className="mt-10 rounded-2xl bg-[#0b1226] p-8 text-white">
+          <div className="mt-10 rounded-2xl bg-navy p-8 text-white">
             <h3 className="text-xl font-bold md:text-2xl">{t("piu.accreditations.valueTitle")}</h3>
             <p className="mt-3 leading-relaxed text-white/80">
               {t("piu.accreditations.valueBody")}
@@ -184,20 +184,20 @@ function AboutPage() {
       </section>
 
       {/* Merged from the retired /faqs page (redirects here). */}
-      <section id="faqs" className="scroll-mt-8 bg-[#f6f4ef] py-20 text-[#0b1226] md:py-28">
+      <section id="faqs" className="scroll-mt-8 bg-cream py-20 text-navy md:py-28">
         <div className="mx-auto max-w-4xl px-6">
           <div className="mb-4 inline-flex items-center gap-3">
-            <span className="text-xs font-semibold uppercase tracking-[0.3em] text-[#003366]">
+            <span className="text-xs font-semibold uppercase tracking-[0.3em] text-brand">
               {t("piu.nav.faqs")}
             </span>
-            <span className="h-px w-10 bg-[#c9a84c]" />
+            <span className="h-px w-10 bg-gold" />
           </div>
           <h2 className="text-3xl font-bold md:text-4xl">{t("piu.faqs.title")}</h2>
-          <p className="mt-4 leading-relaxed text-[#0b1226]/70">{t("piu.faqs.sub")}</p>
+          <p className="mt-4 leading-relaxed text-navy/70">{t("piu.faqs.sub")}</p>
 
           {faqGroups.map((g) => (
             <div key={g.category} className="mt-10">
-              <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-[#003366]">
+              <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-brand">
                 {t(`piu.faqs.categories.${g.category}`)}
               </h3>
               <Accordion type="single" collapsible className="mt-3">
@@ -207,10 +207,10 @@ function AboutPage() {
                     value={i.q}
                     className="border-b border-black/10 last:border-b-0"
                   >
-                    <AccordionTrigger className="min-h-[44px] text-start text-base font-semibold text-[#0b1226] hover:no-underline">
+                    <AccordionTrigger className="min-h-[44px] text-start text-base font-semibold text-navy hover:no-underline">
                       {i.q}
                     </AccordionTrigger>
-                    <AccordionContent className="text-sm leading-relaxed text-[#0b1226]/75">
+                    <AccordionContent className="text-sm leading-relaxed text-navy/75">
                       {i.a}
                     </AccordionContent>
                   </AccordionItem>
@@ -219,11 +219,11 @@ function AboutPage() {
             </div>
           ))}
 
-          <div className="mt-12 rounded-2xl bg-[#0b1226] p-8 text-center text-white">
+          <div className="mt-12 rounded-2xl bg-navy p-8 text-center text-white">
             <h3 className="text-xl font-bold md:text-2xl">{t("piu.faqs.stillNeedHelpTitle")}</h3>
             <p className="mt-3 text-white/75">{t("piu.faqs.stillNeedHelpBody")}</p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-              <Button asChild className="min-h-[44px] bg-[#c9a84c] text-[#0b1226] hover:bg-[#d8b95f]">
+              <Button asChild className="min-h-[44px] bg-gold text-navy hover:bg-gold-bright">
                 <Link to="/apply">{t("piu.faqs.applyCta")}</Link>
               </Button>
               <Button

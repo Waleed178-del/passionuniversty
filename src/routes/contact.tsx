@@ -85,30 +85,30 @@ function ContactPage() {
       <CmsBlocks value={cms.blocks} />
 
       {cms.body ? (
-        <section className="bg-white py-16 text-[#0b1226] md:py-20">
+        <section className="bg-white py-16 text-navy md:py-20">
           <div className="mx-auto max-w-4xl px-6">
-            <RichText className="text-base leading-relaxed text-[#0b1226]/85" value={cms.body} />
+            <RichText className="text-base leading-relaxed text-navy/85" value={cms.body} />
           </div>
         </section>
       ) : null}
 
-      <section className="bg-white py-20 text-[#0b1226] md:py-28">
+      <section className="bg-white py-20 text-navy md:py-28">
         <div className="mx-auto max-w-6xl px-6">
           <h2 className="text-2xl font-bold md:text-3xl">{t("piu.contact.departmentsTitle")}</h2>
           <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {departments.map((d) => (
-              <div key={d.email} className="rounded-2xl bg-[#f6f4ef] p-5 ring-1 ring-black/5">
+              <div key={d.email} className="rounded-2xl bg-cream p-5 ring-1 ring-black/5">
                 <div className="text-sm font-bold">{d.name}</div>
                 <a
                   href={`mailto:${d.email}`}
-                  className="mt-3 flex items-center gap-2 text-sm text-[#003366] hover:underline"
+                  className="mt-3 flex items-center gap-2 text-sm text-brand hover:underline"
                 >
                   <Mail className="h-4 w-4" /> {d.email}
                 </a>
                 <a
                   href={`tel:${d.phone}`}
                   dir="ltr"
-                  className="mt-1 flex items-center gap-2 text-sm text-[#0b1226]/80 hover:underline"
+                  className="mt-1 flex items-center gap-2 text-sm text-navy/80 hover:underline"
                 >
                   <Phone className="h-4 w-4" /> {d.phone}
                 </a>
@@ -116,8 +116,8 @@ function ContactPage() {
             ))}
           </div>
 
-          <div className="mt-10 flex items-start gap-4 rounded-2xl bg-[#0b1226] p-6 text-white">
-            <MapPin className="mt-1 h-5 w-5 text-[#c9a84c]" />
+          <div className="mt-10 flex items-start gap-4 rounded-2xl bg-navy p-6 text-white">
+            <MapPin className="mt-1 h-5 w-5 text-gold" />
             <div>
               <div className="text-xs font-semibold uppercase tracking-wider text-white/60">
                 {t("contact.addrLabel")}
@@ -128,7 +128,7 @@ function ContactPage() {
         </div>
       </section>
 
-      <section className="bg-[#f6f4ef] py-20 text-[#0b1226] md:py-24">
+      <section className="bg-cream py-20 text-navy md:py-24">
         <div className="mx-auto max-w-6xl px-6">
           <h2 className="text-2xl font-bold md:text-3xl">{t("piu.contact.agentsTitle")}</h2>
           <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
@@ -141,7 +141,7 @@ function ContactPage() {
                 <a
                   href={`tel:${a.phone}`}
                   dir="ltr"
-                  className="mt-1 block text-xs text-[#003366] hover:underline"
+                  className="mt-1 block text-xs text-brand hover:underline"
                 >
                   {a.phone}
                 </a>
@@ -151,12 +151,12 @@ function ContactPage() {
         </div>
       </section>
 
-      <section className="bg-white py-20 text-[#0b1226] md:py-28">
+      <section className="bg-white py-20 text-navy md:py-28">
         <div className="mx-auto max-w-3xl px-6">
           <form
             onSubmit={onSubmit}
             noValidate
-            className="space-y-4 rounded-2xl bg-[#f6f4ef] p-8 ring-1 ring-black/5"
+            className="space-y-4 rounded-2xl bg-cream p-8 ring-1 ring-black/5"
           >
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-2">
@@ -197,7 +197,7 @@ function ContactPage() {
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="w-full rounded-full bg-[#003366] text-white hover:bg-[#002244]"
+              className="w-full rounded-lg bg-brand text-white hover:bg-brand-deep"
             >
               {isSubmitting ? t("common.loading") : t("contact.send")}
             </Button>

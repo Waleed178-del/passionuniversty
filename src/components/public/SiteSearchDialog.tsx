@@ -41,8 +41,8 @@ export function SiteSearchButton({ compact = false }: { compact?: boolean }) {
         aria-label={t("publicSearch.open")}
         className={
           compact
-            ? "rounded-full p-2 text-white/70 hover:bg-white/10 hover:text-white"
-            : "rounded-full p-2 text-white/60 hover:bg-white/10 hover:text-white"
+            ? "rounded-lg p-2 text-white/70 hover:bg-white/10 hover:text-white"
+            : "rounded-lg p-2 text-white/60 hover:bg-white/10 hover:text-white"
         }
       >
         <Search className="h-4 w-4" />

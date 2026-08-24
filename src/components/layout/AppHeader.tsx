@@ -36,7 +36,7 @@ export function AppHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-10 flex h-14 min-w-0 items-center gap-2 border-b border-border bg-background/95 px-3 backdrop-blur">
+    <header className="sticky top-0 z-10 flex h-14 min-w-0 items-center gap-2 border-b border-border bg-background px-3">
       <SidebarTrigger className="shrink-0" />
       <GlobalSearch />
       <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
@@ -50,7 +50,7 @@ export function AppHeader() {
           </Link>
         </Button>
         {user && roles.length > 0 ? (
-          <span className="hidden shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary lg:inline-flex">
+          <span className="hidden shrink-0 rounded-md bg-primary/10 px-2 py-0.5 text-xs text-primary lg:inline-flex">
             {t(`roles.${roles[0]}`)}
           </span>
         ) : null}

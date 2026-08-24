@@ -84,65 +84,65 @@ function ProgramDetailPage() {
       <CmsBlocks value={cms.blocks} />
 
       {cms.body ? (
-        <section className="bg-white py-16 text-[#0b1226] md:py-20">
+        <section className="bg-white py-16 text-navy md:py-20">
           <div className="mx-auto max-w-4xl px-6">
-            <RichText className="text-base leading-relaxed text-[#0b1226]/85" value={cms.body} />
+            <RichText className="text-base leading-relaxed text-navy/85" value={cms.body} />
           </div>
         </section>
       ) : null}
 
-      <section className="bg-white py-20 text-[#0b1226] md:py-28">
+      <section className="bg-white py-20 text-navy md:py-28">
         <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-6 lg:grid-cols-3">
           <div className="min-w-0 lg:col-span-2">
             <div className="mb-4 inline-flex items-center gap-3">
-              <span className="text-xs font-semibold uppercase tracking-[0.3em] text-[#003366]">
+              <span className="text-xs font-semibold uppercase tracking-[0.3em] text-brand">
                 {t("piu.programs.detail.overviewEyebrow")}
               </span>
-              <span className="h-px w-10 bg-[#c9a84c]" />
+              <span className="h-px w-10 bg-gold" />
             </div>
             <h2 className="text-3xl font-bold md:text-4xl">
               {t("piu.programs.detail.overviewTitle")}
             </h2>
-            <p className="mt-4 leading-relaxed text-[#0b1226]/75">{detail.overview}</p>
+            <p className="mt-4 leading-relaxed text-navy/75">{detail.overview}</p>
 
             <h3 className="mt-10 text-xl font-bold">{t("piu.programs.detail.curriculumTitle")}</h3>
             <ul className="mt-4 space-y-2">
               {(Array.isArray(detail.highlights) ? detail.highlights : []).map((h) => (
-                <li key={h} className="flex items-start gap-3 text-sm text-[#0b1226]/80">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#003366]" />
+                <li key={h} className="flex items-start gap-3 text-sm text-navy/80">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-brand" />
                   <span>{h}</span>
                 </li>
               ))}
             </ul>
 
             <h3 className="mt-10 text-xl font-bold">{t("piu.programs.detail.careersTitle")}</h3>
-            <p className="mt-3 text-sm leading-relaxed text-[#0b1226]/75">{detail.careers}</p>
+            <p className="mt-3 text-sm leading-relaxed text-navy/75">{detail.careers}</p>
           </div>
 
           <aside className="min-w-0">
-            <div className="rounded-2xl bg-[#f6f4ef] p-6 ring-1 ring-black/5 lg:sticky lg:top-6">
+            <div className="rounded-2xl bg-cream p-6 ring-1 ring-black/5 lg:sticky lg:top-6">
               <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#003366] text-white">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-brand text-white">
                   <GraduationCap className="h-5 w-5" />
                 </div>
                 <div className="text-sm font-semibold">
                   {college?.count} {t("piu.programs.specializationsLabel")}
                 </div>
               </div>
-              <h3 className="mt-6 text-sm font-semibold uppercase tracking-[0.2em] text-[#003366]">
+              <h3 className="mt-6 text-sm font-semibold uppercase tracking-[0.2em] text-brand">
                 {t("piu.programs.detail.requirementsTitle")}
               </h3>
               <ul className="mt-3 space-y-2">
                 {(Array.isArray(requirements) ? requirements : []).map((r) => (
-                  <li key={r} className="flex items-start gap-2 text-sm text-[#0b1226]/80">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#003366]" />
+                  <li key={r} className="flex items-start gap-2 text-sm text-navy/80">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-brand" />
                     <span>{r}</span>
                   </li>
                 ))}
               </ul>
               <Button
                 asChild
-                className="mt-6 min-h-[44px] w-full rounded-full bg-[#c9a84c] text-[#0b1226] hover:bg-[#d8b862]"
+                className="mt-6 min-h-[44px] w-full rounded-lg bg-gold text-navy hover:bg-gold-bright"
               >
                 <Link to="/apply">
                   {t("piu.programs.detail.applyCta")} <ArrowUpRight className="ms-1 h-4 w-4" />
@@ -153,7 +153,7 @@ function ProgramDetailPage() {
         </div>
       </section>
 
-      <section className="bg-[#f6f4ef] py-20 text-[#0b1226] md:py-28">
+      <section className="bg-cream py-20 text-navy md:py-28">
         <div className="mx-auto max-w-6xl px-6">
           <h2 className="text-3xl font-bold md:text-4xl">
             {t("piu.programs.detail.durationTitle")}
@@ -164,16 +164,16 @@ function ProgramDetailPage() {
                 <p className="font-semibold">{r.name}</p>
                 <dl className="mt-3 space-y-1.5 text-sm">
                   <div className="flex gap-2">
-                    <dt className="shrink-0 text-[#0b1226]/50">{t("programsInfo.colCredits")}</dt>
-                    <dd className="min-w-0 text-[#0b1226]/80">{r.credits}</dd>
+                    <dt className="shrink-0 text-navy/50">{t("programsInfo.colCredits")}</dt>
+                    <dd className="min-w-0 text-navy/80">{r.credits}</dd>
                   </div>
                   <div className="flex gap-2">
-                    <dt className="shrink-0 text-[#0b1226]/50">{t("programsInfo.colDuration")}</dt>
-                    <dd className="min-w-0 text-[#0b1226]/80">{r.duration}</dd>
+                    <dt className="shrink-0 text-navy/50">{t("programsInfo.colDuration")}</dt>
+                    <dd className="min-w-0 text-navy/80">{r.duration}</dd>
                   </div>
                   <div className="flex gap-2">
-                    <dt className="shrink-0 text-[#0b1226]/50">{t("programsInfo.colNotes")}</dt>
-                    <dd className="min-w-0 text-[#0b1226]/70">{r.note}</dd>
+                    <dt className="shrink-0 text-navy/50">{t("programsInfo.colNotes")}</dt>
+                    <dd className="min-w-0 text-navy/70">{r.note}</dd>
                   </div>
                 </dl>
               </li>
@@ -182,7 +182,7 @@ function ProgramDetailPage() {
           <div className="mt-10">
             <Link
               to="/programs-info"
-              className="inline-flex items-center gap-1 text-sm font-semibold text-[#003366] hover:text-[#0b1226] hover:underline"
+              className="inline-flex items-center gap-1 text-sm font-semibold text-brand hover:text-navy hover:underline"
             >
               <BackChevron className="h-4 w-4" />
               {t("piu.programs.detail.backToPrograms")}
@@ -191,14 +191,14 @@ function ProgramDetailPage() {
         </div>
       </section>
 
-      <section className="bg-[#0b1226] py-16 text-white">
+      <section className="bg-navy py-16 text-white">
         <div className="mx-auto flex max-w-5xl flex-col items-center gap-6 px-6 text-center">
           <h2 className="text-2xl font-bold md:text-3xl">{t("programsInfo.ctaTitle")}</h2>
           <p className="max-w-2xl text-white/70">{t("programsInfo.ctaBody")}</p>
           <Button
             asChild
             size="lg"
-            className="rounded-full bg-[#c9a84c] px-8 text-[#0b1226] hover:bg-[#d8b862]"
+            className="rounded-lg bg-gold px-8 text-navy hover:bg-gold-bright"
           >
             <Link to="/apply">
               {t("landing.applyNow")} <ArrowUpRight className="ms-1 h-4 w-4" />

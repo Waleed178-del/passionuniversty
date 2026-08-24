@@ -1,3 +1,4 @@
+import { ListSkeleton } from "@/components/common/DataState";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -83,7 +84,7 @@ export function ApplicationConfirmation({ userId }: { userId: string }) {
   });
 
   if (isLoading) {
-    return <p className="text-sm text-muted-foreground">{t("common.loading")}</p>;
+    return <ListSkeleton rows={3} />;
   }
   if (!application) return null;
 
