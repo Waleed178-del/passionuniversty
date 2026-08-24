@@ -640,3 +640,208 @@ invoice state and records `confirmed_by/at`; every step audited.
 
 ---
 
+## 6. Pages & navigation
+
+### 6.1 Public routes (SSR, `PublicShell`, per-route `head()`)
+
+| Path | Purpose |
+| --- | --- |
+| `/` | Landing: hero, "PIU Difference", pathway steps, live catalog stats (anon count query), news strip, accreditation teaser |
+| `/about` | Vision/mission/goals + merged `#accreditations` and `#faqs` anchors, FAQPage JSON-LD |
+| `/accreditations`, `/faqs` | Permanent redirects into `/about` anchors |
+| `/admissions-info` | Steps, age-based tracks, cycles, scholarships |
+| `/apply` | Applicant landing; role toggle student/instructor; embeds `AdmissionWizard` / `InstructorIntakeForm` after account creation |
+| `/contact` | Directories + rate-limited contact form → `contact_messages` |
+| `/news` | Published CMS posts (`slug LIKE 'news-%'`) |
+| `/programs-info`, `/programs-info/$programId` | College/level filter UI (URL search params) + per-college detail (`notFound()` on bad slug) |
+| `/privacy`, `/terms` | Bilingual legal content (GDPR-aligned) |
+| `/auth` | signin / signup(→`/apply`) / forgot / magic-link + MFA challenge |
+| `/reset-password` | Recovery completion, `noindex` |
+| `/sitemap.xml` | Server-rendered XML sitemap |
+
+### 6.2 Authenticated routes (under the `_authenticated` gate)
+
+Gate (`_authenticated/route.tsx`): resolves Supabase session + AAL state;
+unauthenticated → redirect to `/auth?redirect=<sanitized path>`; renders
+`AppSidebar` + `AppHeader` + `<Outlet/>` only when authenticated.
+
+- **Overview**: `/dashboard` (role-driven widgets), `/calendar` (unified events;
+  mobile agenda list).
+- **Academic**: `/admissions` (staff/super_admin/student decision workflow),
+  `/admissions-audit` (staff/super_admin), `/students` + `/students/$id`
+  (staff/super_admin/teacher), `/teachers`, `/programs`, `/faculties`,
+  `/courses` + `/courses/$courseId`, `/enrollments`, `/course-selection`
+  (Mufadala), `/curriculum` (degree audit).
+- **Learning**: `/learning` (progress bars, video resume), `/assignments`,
+  `/exams` (MFA-gated start), `/grading` + `/gradebook` (teacher/staff),
+  `/attendance` (roll call + roster PDF), `/timetable`, `/proctoring`.
+- **Services**: `/requests` (stage timeline), `/support`, `/id-card` (student),
+  `/id-cards` (staff/registrar/student_affairs bulk), `/fees`,
+  `/fees-exports`, `/documents` (transcripts), `/notifications`, `/messaging`,
+  `/assistant` + `/assistant/$conversationId`.
+- **Admin**: `/cms`, `/reports`, `/bulk` (CSV import/export), `/analytics`,
+  `/administration` (super_admin: roles, instructor queue, approval queue,
+  profile-change review), `/security-audit`, `/knowledge-base`, `/settings`
+  (GDPR self-service).
+
+Sidebar visibility is role-filtered client-side (`hasAnyRole`); server
+functions re-enforce authorization. Mobile sidebar shows only `overview` +
+the active section behind a "show more" toggle.
+
+### 6.3 UX patterns
+
+Wizards (`/apply`, `/course-selection`), paginated tables with
+`keepPreviousData` + URL-param pagination, decision queues, chart dashboards
+(recharts), PDF generation/download/preview, SSE chat with Stop/Regenerate,
+`RouteError`/`RouteNotFound` on every route.
+
+---
+
+## 7. UI/UX & internationalization
+
+### 7.1 Design system
+
+- Tailwind v4, config-free (`@theme inline` in `src/styles.css`); semantic
+  tokens only — no hardcoded color utilities in components.
+- Brand palette: Deep Royal Blue `#003366` primary, Academic Red `#CC0000`
+  destructive; public-site surfaces use navy/gold/cream (`#0b1226`, `#c9a84c`,
+  `#f6f4ef` …).
+- Typography: Cairo (Arabic/display) + Roboto (Latin body), loaded via `<link>`
+  in root head; per-direction font-metric normalization so toggling language
+  never shifts vertical rhythm.
+- Radius scale derived from `--radius: 0.625rem`; class-based dark mode with
+  WCAG fixes (destructive foreground flipped for 3.9:1 → ~5.6:1 contrast;
+  accent recolored to avoid red-on-calendar clashes).
+
+### 7.2 i18n & RTL
+
+- Default locale `ar` (RTL), supported `en`; detector order cookie →
+  localStorage only (SSR Arabic markup never mismatches).
+- Locale resolved server-side (`locale.functions.ts`), applied pre-paint by
+  `I18nProvider`; `DirectionSync` keeps `<html lang/dir>` in sync;
+  `persistLocale()` writes cookie + localStorage.
+- Catalogs: `ar.json` / `en.json`, 2,782 lines each, domain-namespaced; both
+  updated together.
+- Logical-properties-only rule enforced by custom ESLint (`ms-/me-/ps-/pe-/
+  start-/end-`); `src/components/ui` exempt as vendored shadcn.
+- `useDirection()` mirrors directional icons (arrows/chevrons swap; clocks and
+  downloads do not); `.force-ltr` pins numeric/Latin cells LTR inside RTL pages.
+- Money/documents pin Western digits (`en-US`) for financial PDFs; UI numbers
+  use `Intl.NumberFormat(locale)`.
+
+### 7.3 Component library
+
+`DataState` (loading/empty/content switch) + `TableSkeleton`/`ListSkeleton`/
+`CardSkeleton` (aria-busy, aria-live), `EmptyState` (+ `NoStudentRecordState`
+with CTAs), `PageHeader`, `AppBreadcrumbs`, `Pagination` (URL-driven),
+`FileUpload`, `PdfDownloadButton`/`PdfPreviewDialog`, `RichText`,
+`LessonVideo` (signed-URL native `<video>` with range seeking + throttled
+position save), `GlobalSearch`, `SiteSearchDialog`, `StageTimeline`,
+`LanguageToggle`, `ThemeToggle`, `NotificationBell`, `AccountMenu`.
+
+### 7.4 Accessibility & responsive
+
+Single `<h1>` per page, landmark regions, Radix focus traps, status always
+color + label, DB-enforced bilingual alt text, skeletons with accessible text,
+mobile agenda view for calendar, dual-direction QA for charts/tables/grids.
+
+---
+
+## 8. End-to-end user flows
+
+**(a) Applicant** — `/apply` → account → `AdmissionWizard` (react-hook-form +
+Zod, step pills) → `students` row (`APP-<ts>` number, `submitted`) +
+`admissions` row + `student_documents` uploads → staff schedule interview
+(`admissions-workflow`) → decision (`decideAdmission`, protected fields) →
+offer response → enrollment by staff (`enrollWithPrerequisiteCheck`) → learning
+access derives purely from the `enrollments` row.
+
+**(b) Instructor intake** — 5-step `InstructorIntakeForm` (identity, required
+docs, optional docs, competencies, review) with manifest validation →
+`submitInstructorApplication` re-validates server-side, national-ID uniqueness
+via `national_id_registry` constraint → `InstructorApplicationQueue` review →
+approval grants the `teacher` role via audited `setUserRole`.
+
+**(c) Student learning** — dashboard → Mufadala course selection (one ranked
+list per round; `allocate_preference_round` awards highest-ranked passing
+offering with a free seat, one transaction, advisory lock) → enrollment →
+`/courses/$id` overview (`resolveCourseAccess` = staff | instructor |
+enrolled) → lessons with `lesson_progress` + video resume → exams
+(`openExamAttempt` checks window + enrollment + MFA; violations via
+`useProctor`; auto-grade vs. human queue; void/clear-flags audited) → grades
+released via `releaseAssessmentGrades`/`releaseFinalGrades` (MPA for finals),
+hidden until release.
+
+**(d) Finance** — enrollment auto-bills invoice lines; totals recomputed by
+triggers. Payment: student `declareOnsitePayment` (claim only) → finance queue
+`confirmOnsitePayment`/`rejectOnsitePayment` → receipt PDF (`RCP-YYYY-XXXX`),
+emailable via `emailFeeDocument`. Online ShamCash checkout exists but frozen.
+
+**(e) Requests/service desk** — single-step `submitRequest` (+ attachment) →
+data-driven FSM (`request_transitions`) with per-stage `canActOnStage`,
+auto-escalation of overdue items, `StageTimeline` visualization, realtime
+refresh; support tickets with internal notes hidden from requesters.
+
+**(f) CMS** — `BlockEditor` (add/move/patch/delete blocks, live Zod validation,
+server re-parses regardless) → media via `registerMediaAsset` + bilingual alt
+enforcement → publish → public pages render via `useCmsPage`.
+
+**(g) AI assistant** — `/assistant` streams via `/api/rag/$`: auth → role gate
+→ Zod + injection filter → rate limit → `embedOne` → `kb_search` (cosine, top
+6, ≥0.2) → `gemini-2.5-flash` SSE with last-8-message history → citations in
+the terminal `done` frame as collapsible Sources; conversations persisted
+owner-scoped; explicit "I don't know" fallback; Stop/Regenerate UX; typed
+`RagApiError` surfacing. KB admin at `/knowledge-base`: upload/paste, chunk
+(~1800 chars, 200 overlap), embed, transactional re-index.
+
+**(h) Admin** — `/administration` (roles ≤2, instructor queue, MPA approval
+queue, profile-change review), `/bulk` (CSV round-trip with per-row results,
+BOM-prefixed for Excel/Arabic, everything logged to `fee_export_log`),
+`/security-audit` (charts + filters + acknowledge), `/admissions-audit`.
+
+---
+
+## 9. Feature catalogue (status)
+
+| Feature | Status |
+| --- | --- |
+| SIS: students, programs, faculties, terms, transcripts | Live |
+| Admissions pipeline + interviews + audit trail | Live |
+| Instructor intake + national-ID registry | Live |
+| Enrollment with prerequisite engine + capacity triggers | Live |
+| Mufadala ranked preference allocation | Live |
+| LMS content, assignments, lesson progress, video resume | Live |
+| Exams: attempts, proctoring flags, MFA gating, grading queues | Live |
+| Gradebook, weighted grading, GPA, release workflow (MPA on finals) | Live |
+| Attendance roll call + reports + 25% at-risk rule | Live |
+| Timetable + rooms (app-level conflict detection) | Live |
+| Requests FSM + support desk + SLAs | Live |
+| Invoices, on-site payment attestation, receipts, exports | Live |
+| ShamCash online checkout | **Frozen** (feature flag) |
+| CMS blocks + media library + public site | Live |
+| AI assistant (in-house RAG, pgvector, streaming) | Live |
+| Knowledge-base management | Live |
+| MFA/TOTP + recovery codes + session anomaly step-up | Live |
+| MPA dual control | Live |
+| GDPR export + erasure workflow | Live (retention pruning pending) |
+| Bulk CSV import/export | Live |
+| Security audit + admissions audit dashboards | Live |
+| ID cards (CR80 PDF, bulk print jobs) | Live |
+| Bilingual RTL/LTR site + transliteration-aware search | Live |
+
+## 10. Testing, operations, known gaps
+
+- **Tests**: 386 total (377 passed, 9 skipped, 35 files) — engines, guards,
+  schemas, MPA, realtime guards, pagination, site search, session binding.
+  Playwright e2e: public, authenticated, journeys.
+- **CI**: `.github/workflows/ci.yml` — lint, typecheck (incl.
+  `check-workflow-nulls.sh` strict-null gate), unit tests.
+- **Observability**: audit_log + security-audit dashboard; no APM/alerting/
+  correlation ids — a broken policy grant can fail silently (known SPOF).
+- **Open gaps**: retention pruning jobs not deployed; national IDs unencrypted
+  at rest; no OAuth providers wired; video has no CDN/adaptive streaming;
+  room-schedule conflicts enforced in app code only; no DB-level authorization
+  test harness (policies verified via live RLS test scripts instead).
+- **Reference docs**: `docs/01-architecture.md` … `docs/08-payments-shamcash-
+  frozen.md` (per-domain source of truth) and `docs/system-bible/` (13-chapter
+  onboarding pack with runbooks and a 4-week study plan).
