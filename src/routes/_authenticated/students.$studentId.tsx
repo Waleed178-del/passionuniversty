@@ -61,8 +61,6 @@ function StudentDetail() {
   useRealtimeRefresh(`student-${studentId}`, [
     { table: "enrollments", invalidate: [["student-record", studentId]] },
     { table: "attendance_records", invalidate: [["student-record", studentId]] },
-    { table: "invoices", invalidate: [["student-record", studentId]] },
-    { table: "payment_records", invalidate: [["student-record", studentId]] },
     { table: "requests", invalidate: [["student-record", studentId]] },
   ]);
 

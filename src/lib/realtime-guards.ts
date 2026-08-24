@@ -31,8 +31,9 @@ export const REALTIME_TABLES = [
   "support_ticket_messages",
   "support_tickets",
   "preference_submissions",
-  "invoices",
-  "payment_records",
+  // Financial tables (invoices, payment_records) are intentionally NOT here:
+  // they are removed from the realtime publication so change events can never
+  // leak to subscribers if a helper function is weakened.
 ] as const;
 
 export type RealtimeTable = (typeof REALTIME_TABLES)[number];
