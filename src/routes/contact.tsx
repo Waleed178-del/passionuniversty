@@ -61,12 +61,17 @@ function ContactPage() {
   } = form;
   const msg = (key?: string) => (key ? t(key, { defaultValue: key }) : null);
 
-  const onSubmit = handleSubmit(async () => {
-    // No backend endpoint yet: keep the acknowledgement UX, but validation is
-    // now enforced by the shared Zod schema before this handler runs.
-    await new Promise((r) => setTimeout(r, 600));
-    toast.success(t("contact.sent"));
-    reset();
+  const submit = useServerFn(submitContactMessage);
+  const onSubmit = handleSubmit(async (values) => {
+    // Real delivery: the message is stored server-side (rate-limited per
+    // sender) and the success toast only fires on a confirmed server write.
+    try {
+      await submit({ data: values });
+      toast.success(t("contact.sent"));
+      reset();
+    } catch {
+      toast.error(t("common.error", { defaultValue: "Something went wrong" }));
+    }
   });
 
   return (
