@@ -94,8 +94,20 @@ function PublicFooter() {
           ))}
         </div>
       </div>
-      <div className="border-t border-white/10 py-5 text-center text-xs text-white/40">
-        © {new Date().getFullYear()} {t("app.name")} — {t("landing.footerRights")}
+      <div className="border-t border-white/10 py-5 text-xs text-white/40">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-4 gap-y-2 px-6">
+          <span>
+            © {new Date().getFullYear()} {t("app.name")} — {t("landing.footerRights")}
+          </span>
+          <span aria-hidden="true">·</span>
+          <Link to="/privacy" className="hover:text-white">
+            {t("publicFooter.privacy")}
+          </Link>
+          <span aria-hidden="true">·</span>
+          <Link to="/terms" className="hover:text-white">
+            {t("publicFooter.terms")}
+          </Link>
+        </div>
       </div>
     </footer>
   );

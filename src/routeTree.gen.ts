@@ -9,9 +9,11 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ProgramsInfoRouteImport } from './routes/programs-info'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as NewsRouteImport } from './routes/news'
 import { Route as FaqsRouteImport } from './routes/faqs'
 import { Route as ContactRouteImport } from './routes/contact'
@@ -70,6 +72,11 @@ import { Route as AuthenticatedCoursesCourseIdRouteImport } from './routes/_auth
 import { Route as AuthenticatedAssistantConversationIdRouteImport } from './routes/_authenticated/assistant/$conversationId'
 import { Route as ApiPublicPaymentsShamcashRouteImport } from './routes/api/public/payments/shamcash'
 
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
@@ -83,6 +90,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const ProgramsInfoRoute = ProgramsInfoRouteImport.update({
   id: '/programs-info',
   path: '/programs-info',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NewsRoute = NewsRouteImport.update({
@@ -396,9 +408,11 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/faqs': typeof FaqsRoute
   '/news': typeof NewsRoute
+  '/privacy': typeof PrivacyRoute
   '/programs-info': typeof ProgramsInfoRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/terms': typeof TermsRoute
   '/administration': typeof AuthenticatedAdministrationRoute
   '/admissions': typeof AuthenticatedAdmissionsRoute
   '/admissions-audit': typeof AuthenticatedAdmissionsAuditRoute
@@ -457,8 +471,10 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/faqs': typeof FaqsRoute
   '/news': typeof NewsRoute
+  '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/terms': typeof TermsRoute
   '/administration': typeof AuthenticatedAdministrationRoute
   '/admissions': typeof AuthenticatedAdmissionsRoute
   '/admissions-audit': typeof AuthenticatedAdmissionsAuditRoute
@@ -517,9 +533,11 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/faqs': typeof FaqsRoute
   '/news': typeof NewsRoute
+  '/privacy': typeof PrivacyRoute
   '/programs-info': typeof ProgramsInfoRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/terms': typeof TermsRoute
   '/_authenticated/administration': typeof AuthenticatedAdministrationRoute
   '/_authenticated/admissions': typeof AuthenticatedAdmissionsRoute
   '/_authenticated/admissions-audit': typeof AuthenticatedAdmissionsAuditRoute
@@ -580,9 +598,11 @@ export interface FileRouteTypes {
     | '/contact'
     | '/faqs'
     | '/news'
+    | '/privacy'
     | '/programs-info'
     | '/reset-password'
     | '/sitemap.xml'
+    | '/terms'
     | '/administration'
     | '/admissions'
     | '/admissions-audit'
@@ -641,8 +661,10 @@ export interface FileRouteTypes {
     | '/contact'
     | '/faqs'
     | '/news'
+    | '/privacy'
     | '/reset-password'
     | '/sitemap.xml'
+    | '/terms'
     | '/administration'
     | '/admissions'
     | '/admissions-audit'
@@ -700,9 +722,11 @@ export interface FileRouteTypes {
     | '/contact'
     | '/faqs'
     | '/news'
+    | '/privacy'
     | '/programs-info'
     | '/reset-password'
     | '/sitemap.xml'
+    | '/terms'
     | '/_authenticated/administration'
     | '/_authenticated/admissions'
     | '/_authenticated/admissions-audit'
@@ -763,15 +787,24 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   FaqsRoute: typeof FaqsRoute
   NewsRoute: typeof NewsRoute
+  PrivacyRoute: typeof PrivacyRoute
   ProgramsInfoRoute: typeof ProgramsInfoRouteWithChildren
   ResetPasswordRoute: typeof ResetPasswordRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  TermsRoute: typeof TermsRoute
   ApiRagSplatRoute: typeof ApiRagSplatRoute
   ApiPublicPaymentsShamcashRoute: typeof ApiPublicPaymentsShamcashRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sitemap.xml': {
       id: '/sitemap.xml'
       path: '/sitemap.xml'
@@ -791,6 +824,13 @@ declare module '@tanstack/react-router' {
       path: '/programs-info'
       fullPath: '/programs-info'
       preLoaderRoute: typeof ProgramsInfoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/news': {
@@ -1336,9 +1376,11 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   FaqsRoute: FaqsRoute,
   NewsRoute: NewsRoute,
+  PrivacyRoute: PrivacyRoute,
   ProgramsInfoRoute: ProgramsInfoRouteWithChildren,
   ResetPasswordRoute: ResetPasswordRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  TermsRoute: TermsRoute,
   ApiRagSplatRoute: ApiRagSplatRoute,
   ApiPublicPaymentsShamcashRoute: ApiPublicPaymentsShamcashRoute,
 }
