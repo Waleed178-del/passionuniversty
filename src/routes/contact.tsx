@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useTranslation } from "react-i18next";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -13,6 +14,7 @@ import { RichText } from "@/components/common/RichText";
 import { CmsBlocks } from "@/components/cms/CmsBlocks";
 import { useCmsPage } from "@/lib/cms";
 import { contactSchema, type ContactValues } from "@/schemas/contact";
+import { submitContactMessage } from "@/lib/contact.functions";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/contact")({
@@ -59,12 +61,17 @@ function ContactPage() {
   } = form;
   const msg = (key?: string) => (key ? t(key, { defaultValue: key }) : null);
 
-  const onSubmit = handleSubmit(async () => {
-    // No backend endpoint yet: keep the acknowledgement UX, but validation is
-    // now enforced by the shared Zod schema before this handler runs.
-    await new Promise((r) => setTimeout(r, 600));
-    toast.success(t("contact.sent"));
-    reset();
+  const submit = useServerFn(submitContactMessage);
+  const onSubmit = handleSubmit(async (values) => {
+    // Real delivery: the message is stored server-side (rate-limited per
+    // sender) and the success toast only fires on a confirmed server write.
+    try {
+      await submit({ data: values });
+      toast.success(t("contact.sent"));
+      reset();
+    } catch {
+      toast.error(t("common.error", { defaultValue: "Something went wrong" }));
+    }
   });
 
   return (

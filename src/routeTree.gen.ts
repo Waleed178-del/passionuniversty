@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ProgramsInfoRouteImport } from './routes/programs-info'
 import { Route as NewsRouteImport } from './routes/news'
@@ -69,6 +70,11 @@ import { Route as AuthenticatedCoursesCourseIdRouteImport } from './routes/_auth
 import { Route as AuthenticatedAssistantConversationIdRouteImport } from './routes/_authenticated/assistant/$conversationId'
 import { Route as ApiPublicPaymentsShamcashRouteImport } from './routes/api/public/payments/shamcash'
 
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
@@ -392,6 +398,7 @@ export interface FileRoutesByFullPath {
   '/news': typeof NewsRoute
   '/programs-info': typeof ProgramsInfoRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/administration': typeof AuthenticatedAdministrationRoute
   '/admissions': typeof AuthenticatedAdmissionsRoute
   '/admissions-audit': typeof AuthenticatedAdmissionsAuditRoute
@@ -451,6 +458,7 @@ export interface FileRoutesByTo {
   '/faqs': typeof FaqsRoute
   '/news': typeof NewsRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/administration': typeof AuthenticatedAdministrationRoute
   '/admissions': typeof AuthenticatedAdmissionsRoute
   '/admissions-audit': typeof AuthenticatedAdmissionsAuditRoute
@@ -511,6 +519,7 @@ export interface FileRoutesById {
   '/news': typeof NewsRoute
   '/programs-info': typeof ProgramsInfoRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_authenticated/administration': typeof AuthenticatedAdministrationRoute
   '/_authenticated/admissions': typeof AuthenticatedAdmissionsRoute
   '/_authenticated/admissions-audit': typeof AuthenticatedAdmissionsAuditRoute
@@ -573,6 +582,7 @@ export interface FileRouteTypes {
     | '/news'
     | '/programs-info'
     | '/reset-password'
+    | '/sitemap.xml'
     | '/administration'
     | '/admissions'
     | '/admissions-audit'
@@ -632,6 +642,7 @@ export interface FileRouteTypes {
     | '/faqs'
     | '/news'
     | '/reset-password'
+    | '/sitemap.xml'
     | '/administration'
     | '/admissions'
     | '/admissions-audit'
@@ -691,6 +702,7 @@ export interface FileRouteTypes {
     | '/news'
     | '/programs-info'
     | '/reset-password'
+    | '/sitemap.xml'
     | '/_authenticated/administration'
     | '/_authenticated/admissions'
     | '/_authenticated/admissions-audit'
@@ -753,12 +765,20 @@ export interface RootRouteChildren {
   NewsRoute: typeof NewsRoute
   ProgramsInfoRoute: typeof ProgramsInfoRouteWithChildren
   ResetPasswordRoute: typeof ResetPasswordRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiRagSplatRoute: typeof ApiRagSplatRoute
   ApiPublicPaymentsShamcashRoute: typeof ApiPublicPaymentsShamcashRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reset-password': {
       id: '/reset-password'
       path: '/reset-password'
@@ -1318,6 +1338,7 @@ const rootRouteChildren: RootRouteChildren = {
   NewsRoute: NewsRoute,
   ProgramsInfoRoute: ProgramsInfoRouteWithChildren,
   ResetPasswordRoute: ResetPasswordRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiRagSplatRoute: ApiRagSplatRoute,
   ApiPublicPaymentsShamcashRoute: ApiPublicPaymentsShamcashRoute,
 }
