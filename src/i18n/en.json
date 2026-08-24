@@ -113,8 +113,8 @@
   },
   "landing": {
     "welcome": "Welcome to",
-    "hero": "Blended global education — international academic standards",
-    "sub": "Passion International University — Syria & Gulf branch. Seven colleges and four study tracks, accredited by ASIC (UK, 2021).",
+    "hero": "Blended global education at international academic standards",
+    "sub": "Passion International University, Syria & Gulf branch. Seven colleges and four study tracks, accredited by ASIC (UK, 2021).",
     "cta": "Explore our programs",
     "learnMore": "Learn more",
     "applyNow": "Apply now",
@@ -130,12 +130,12 @@
     "leadershipBody": "120 credit hours over 2 to 4 years depending on age and prior credentials, plus accelerated paths for technical-institute graduates.",
     "leadershipCta": "See admission tracks",
     "researchTitle": "Master's & Doctorate",
-    "researchBody": "Professional and research tracks — Master of Engineering / Science and Doctorate of Engineering / Science, plus an honorary PUHD.",
+    "researchBody": "Professional and research tracks: Master of Engineering / Science and Doctorate of Engineering / Science, plus an honorary PUHD.",
     "researchCta": "View postgraduate tracks",
     "pathsTitle": "Choose your academic track",
-    "pathsSub": "Preliminary Diploma, Bachelor's, or PostGraduate — pick the path that matches your credentials and goals.",
+    "pathsSub": "Preliminary Diploma, Bachelor's, or PostGraduate. Pick the path that matches your credentials and goals.",
     "undergrad": "Preliminary Diploma",
-    "undergradBody": "15 credit hours, 1 semester — for students without a matching high-school credential (age 17+).",
+    "undergradBody": "15 credit hours in 1 semester, for students without a matching high-school credential (age 17+).",
     "master": "Bachelor's",
     "masterBody": "120 credit hours over 2–4 years, based on age and prior credentials.",
     "doctorate": "Master's",
@@ -150,10 +150,10 @@
     "newsReadMore": "Read more",
     "stat1Value": "7",
     "stat1Label": "Specialized colleges",
-    "stat1Body": "From Computing & AI to Tourism & Hospitality — seven colleges covering the full academic spectrum.",
+    "stat1Body": "From Computing & AI to Tourism & Hospitality, seven colleges cover the full academic spectrum.",
     "stat2Value": "60+",
     "stat2Label": "Academic programs",
-    "stat2Body": "Counted live from the academic catalog — spanning Diploma, Bachelor's, Master's, and Doctorate levels.",
+    "stat2Body": "Counted live from the academic catalog, spanning Diploma, Bachelor's, Master's, and Doctorate levels.",
     "stat3Value": "50–100%",
     "stat3Label": "Scholarship support",
     "stat3Body": "Merit and needs-based scholarships, from partial to full. Eligibility is reviewed for each application.",
@@ -181,7 +181,7 @@
     "admissions": "Admissions",
     "contact": "Contact",
     "locations": "Locations",
-    "visitorBanner": "Explore programs and admissions — apply online"
+    "visitorBanner": "Explore programs and admissions. Apply online."
   },
   "about": {
     "title": "A university built for a globally connected generation",
@@ -189,7 +189,7 @@
     "missionTitle": "Our Mission",
     "missionBody": "Deliver internationally accredited programs that empower students to lead, innovate, and serve their communities.",
     "visionTitle": "Our Vision",
-    "visionBody": "Be the leading bilingual university across Syria and the Gulf — recognized for academic excellence and graduate impact.",
+    "visionBody": "Be the leading bilingual university across Syria and the Gulf, recognized for academic excellence and graduate impact.",
     "valuesTitle": "Our Values",
     "valuesBody": "Integrity, excellence, inclusion, and lifelong learning guide every classroom, lab, and student service we offer.",
     "historyTitle": "Our story",
@@ -274,7 +274,7 @@
     "tuitionTitle": "Tuition & financial aid",
     "tuitionBody": "Competitive tuition with scholarships, need-based aid, and installment plans available for qualifying students.",
     "deadlinesTitle": "Application deadlines",
-    "deadlinesBody": "Fall term — August 15  ·  Spring term — January 10  ·  Summer term — May 20",
+    "deadlinesBody": "Fall term: August 15  ·  Spring term: January 10  ·  Summer term: May 20",
     "startApp": "Start your application",
     "colAge": "Age",
     "colDuration": "Duration",
@@ -286,7 +286,7 @@
     "emailLabel": "Email",
     "phoneLabel": "Phone",
     "addrLabel": "Address",
-    "addrValue": "Main Campus — Syria & Gulf regional offices",
+    "addrValue": "Main Campus, with regional offices in Syria & the Gulf",
     "hoursTitle": "Office hours",
     "hoursBody": "Sunday – Thursday · 9:00 AM – 5:00 PM",
     "name": "Full name",
@@ -294,7 +294,7 @@
     "subject": "Subject",
     "message": "Message",
     "send": "Send message",
-    "sent": "Thanks — we'll get back to you shortly."
+    "sent": "Thanks. We'll get back to you shortly."
   },
   "roles": {
     "student": "Student",
@@ -756,7 +756,7 @@
     },
     "about": {
       "eyebrow": "About us",
-      "title": "Passion International University — Syria & Gulf",
+      "title": "Passion International University: Syria & Gulf",
       "sub": "A blended learning model that combines in-person and online study, delivered to global academic standards.",
       "visionTitle": "Vision",
       "visionBody": "To be a leading global model in blended higher education, both electronic and traditional.",
@@ -782,7 +782,7 @@
       ]
     },
     "programs": {
-      "title": "Seven colleges — dozens of specializations",
+      "title": "Seven colleges, dozens of specializations",
       "sub": "Integrated programs across three tracks: Preliminary Diploma, Bachelor's, and PostGraduate.",
       "colleges": [
         {

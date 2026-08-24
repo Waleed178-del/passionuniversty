@@ -5,6 +5,7 @@
  * review. Nothing is submitted until every rule in `intake-files.ts` and
  * `intake.schemas.ts` is satisfied; the same schema runs again on the server.
  */
+import { ListSkeleton } from "@/components/common/DataState";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useForm } from "react-hook-form";
@@ -112,7 +113,7 @@ export function InstructorIntakeForm({ userId }: { userId: string }) {
   const doneCode = reference ?? (existing?.status ? existing.reference_code : null);
 
   if (isLoading) {
-    return <p className="text-sm text-muted-foreground">{t("common.loading")}</p>;
+    return <ListSkeleton rows={3} />;
   }
 
   if (doneCode) {

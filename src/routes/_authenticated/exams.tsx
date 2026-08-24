@@ -1,3 +1,4 @@
+import { ListSkeleton } from "@/components/common/DataState";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -128,7 +129,7 @@ function ExamsPage() {
   const { data: courses = [], isLoading: cLoading } = useAccessibleCourses();
   const pick = useLocaleName();
 
-  if (cLoading) return <div className="p-4 text-muted-foreground">{t("common.loading")}</div>;
+  if (cLoading) return <div className="p-4"><ListSkeleton /></div>;
   if (courses.length === 0)
     return (
       <>
@@ -258,7 +259,7 @@ function QuestionBankTab({ courseId }: { courseId: string }) {
         </Dialog>
       </div>
       {isLoading ? (
-        <div className="text-muted-foreground">{t("common.loading")}</div>
+        <ListSkeleton rows={3} />
       ) : questions.length === 0 ? (
         <EmptyState title={t("exams.noQuestions")} />
       ) : (
@@ -529,7 +530,7 @@ function ExamsTab({
         </div>
       )}
       {isLoading ? (
-        <div className="text-muted-foreground">{t("common.loading")}</div>
+        <ListSkeleton rows={3} />
       ) : exams.length === 0 ? (
         <EmptyState title={t("exams.noExams")} />
       ) : (
@@ -1508,7 +1509,7 @@ function TakeExamDialog({
       </div>
 
       {isLoading ? (
-        <div className="text-muted-foreground">{t("common.loading")}</div>
+        <ListSkeleton rows={3} />
       ) : questions.length === 0 ? (
         <EmptyState title={t("exams.noQuestions")} />
       ) : (

@@ -1,3 +1,4 @@
+import { TableSkeleton } from "@/components/common/DataState";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -316,9 +317,7 @@ function StaffReview() {
           </TableHeader>
           <TableBody>
             {isLoading ? (
-              <TableRow>
-                <TableCell colSpan={6}>{t("common.loading")}</TableCell>
-              </TableRow>
+              <TableSkeleton columns={6} />
             ) : data.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={6} className="text-center text-muted-foreground">

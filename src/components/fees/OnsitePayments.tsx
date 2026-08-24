@@ -6,6 +6,7 @@
  * of pending declarations with confirm (attestation) and reject (reason).
  * A declaration never affects an invoice until finance confirms it.
  */
+import { ListSkeleton } from "@/components/common/DataState";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -428,7 +429,7 @@ export function OnsiteConfirmationsQueue() {
       </CardHeader>
       <CardContent className="p-0">
         {isLoading ? (
-          <p className="p-4 text-sm text-muted-foreground">{t("common.loading")}</p>
+          <div className="p-4"><ListSkeleton rows={3} /></div>
         ) : items.length === 0 ? (
           <p className="p-4 text-sm text-muted-foreground">{t("onsite.queueEmpty")}</p>
         ) : (

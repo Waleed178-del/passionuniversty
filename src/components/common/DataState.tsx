@@ -1,6 +1,27 @@
 import type { ReactNode } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { TableCell, TableRow } from "@/components/ui/table";
 import { EmptyState } from "@/components/common/EmptyState";
+
+/**
+ * In-table loading placeholder: renders real TableRow/TableCell pairs so it can
+ * sit inside <TableBody> while a query is in flight.
+ */
+export function TableSkeleton({ columns, rows = 5 }: { columns: number; rows?: number }) {
+  return (
+    <>
+      {Array.from({ length: rows }).map((_, r) => (
+        <TableRow key={r} aria-hidden="true">
+          {Array.from({ length: columns }).map((_, c) => (
+            <TableCell key={c}>
+              <Skeleton className={c === 0 ? "h-4 w-32" : "h-4 w-full max-w-40"} />
+            </TableCell>
+          ))}
+        </TableRow>
+      ))}
+    </>
+  );
+}
 
 /** Table-shaped placeholder used while a list query is loading. */
 export function ListSkeleton({ rows = 5, columns = 4 }: { rows?: number; columns?: number }) {

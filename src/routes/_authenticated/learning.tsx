@@ -1,3 +1,4 @@
+import { ListSkeleton } from "@/components/common/DataState";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -160,7 +161,7 @@ function LearningPage() {
     onError: (e: Error) => toast.error(e.message),
   });
 
-  if (coursesLoading) return <div className="p-4 text-muted-foreground">{t("common.loading")}</div>;
+  if (coursesLoading) return <div className="p-4"><ListSkeleton /></div>;
   if (courses.length === 0)
     return (
       <>
@@ -231,7 +232,7 @@ function LearningPage() {
       {!courseId ? (
         <EmptyState title={t("lms.selectCourse")} />
       ) : isLoading ? (
-        <div className="p-4 text-muted-foreground">{t("common.loading")}</div>
+        <div className="p-4"><ListSkeleton rows={3} /></div>
       ) : content.length === 0 ? (
         <EmptyState title={t("lms.noContent")} />
       ) : (

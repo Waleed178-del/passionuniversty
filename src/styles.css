@@ -56,10 +56,33 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-navy: var(--navy);
+  --color-navy-deep: var(--navy-deep);
+  --color-navy-panel: var(--navy-panel);
+  --color-gold: var(--gold);
+  --color-gold-bright: var(--gold-bright);
+  --color-cream: var(--cream);
+  --color-brand: var(--brand);
+  --color-brand-deep: var(--brand-deep);
 }
 
 :root {
   --radius: 0.625rem;
+
+  /*
+   * Public-site brand surface palette (navy / gold / cream). These were
+   * previously hardcoded hex literals across the public pages; codified here
+   * as tokens so theming, dark-mode tuning, and contrast audits have a single
+   * source of truth. App-side surfaces keep using the semantic tokens above.
+   */
+  --navy: oklch(0.188 0.042 267.7); /* #0b1226 */
+  --navy-deep: oklch(0.162 0.033 265.6); /* #070d1c */
+  --navy-panel: oklch(0.226 0.056 267.1); /* #101a36 */
+  --gold: oklch(0.743 0.117 89.5); /* #c9a84c */
+  --gold-bright: oklch(0.793 0.112 89.3); /* #d8b862 */
+  --cream: oklch(0.967 0.007 88.6); /* #f6f4ef */
+  --brand: oklch(0.323 0.103 253.9); /* #003366 Deep Royal Blue */
+  --brand-deep: oklch(0.251 0.075 251.9); /* #002244 */
 
   /* Base surfaces */
   --background: oklch(0.99 0.003 240);

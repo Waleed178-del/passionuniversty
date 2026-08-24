@@ -1,3 +1,4 @@
+import { ListSkeleton } from "@/components/common/DataState";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -337,7 +338,7 @@ function DocumentsTable() {
           </Button>
         </div>
         {docs.isLoading ? (
-          <p className="p-4 text-sm text-muted-foreground">{t("common.loading")}</p>
+          <div className="p-4"><ListSkeleton rows={3} /></div>
         ) : docs.isError ? (
           <p className="p-4 text-sm text-destructive">{ragErrorMessage(docs.error)}</p>
         ) : (docs.data ?? []).length === 0 ? (

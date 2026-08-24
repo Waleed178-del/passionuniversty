@@ -30,7 +30,7 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
   const display = useMyDisplay(user?.id, user?.email);
 
   if (loading) {
-    return <Skeleton className="h-8 w-24 rounded-full bg-white/15" aria-hidden />;
+    return <Skeleton className="h-8 w-24 rounded-lg bg-white/15" aria-hidden />;
   }
 
   if (!user) {
@@ -38,7 +38,7 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
       <Button
         asChild
         size="sm"
-        className="rounded-full bg-white px-4 text-[#0b1226] hover:bg-white/90"
+        className="rounded-lg bg-white px-4 text-navy hover:bg-white/90"
       >
         <Link to="/auth">
           {t("common.signIn")}
@@ -53,12 +53,12 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="flex h-8 items-center gap-2 rounded-full border border-white/20 bg-white/10 pe-3 ps-1 text-sm text-white hover:bg-white/20"
+          className="flex h-8 items-center gap-2 rounded-lg border border-white/20 bg-white/10 pe-3 ps-1 text-sm text-white hover:bg-white/20"
           aria-label={t("nav.profile")}
         >
           <Avatar className="h-6 w-6">
             {display.avatar && <AvatarImage src={display.avatar} alt="" />}
-            <AvatarFallback className="bg-white text-[10px] font-semibold uppercase text-[#0b1226]">
+            <AvatarFallback className="bg-white text-[10px] font-semibold uppercase text-navy">
               {display.initials}
             </AvatarFallback>
           </Avatar>

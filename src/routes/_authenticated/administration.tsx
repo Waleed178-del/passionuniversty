@@ -1,3 +1,4 @@
+import { ListSkeleton, TableSkeleton } from "@/components/common/DataState";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -182,7 +183,8 @@ function UsersTab() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {rows.map((u) => (
+               {isLoading && <TableSkeleton columns={ROLES.length + 2} />}
+               {rows.map((u) => (
                 <TableRow key={u.id}>
                   <TableCell className="text-xs">{u.email}</TableCell>
                   <TableCell className="text-xs">
@@ -417,7 +419,9 @@ function EmailsTab() {
             {t("admin.emailsPending")}
           </p>
         ) : null}
-        {isLoading ? null : data.length === 0 ? (
+        {isLoading ? (
+          <ListSkeleton rows={3} />
+        ) : data.length === 0 ? (
           <EmptyState title={t("admin.noEmails")} />
         ) : (
           <Table>

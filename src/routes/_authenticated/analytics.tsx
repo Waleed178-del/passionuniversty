@@ -1,3 +1,4 @@
+import { CardSkeleton } from "@/components/common/DataState";
 import { createFileRoute } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
@@ -236,7 +237,7 @@ function AnalyticsPage() {
     return (
       <>
         <PageHeader title={t("analytics.title")} description={t("analytics.subtitle")} />
-        <div className="p-6 text-muted-foreground">{t("common.loading")}</div>
+        <div className="p-6"><CardSkeleton count={3} /></div>
       </>
     );
 

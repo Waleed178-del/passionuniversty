@@ -105,7 +105,7 @@ function ProgramsPage() {
       <CmsBlocks value={cms.blocks} />
 
       {/* Filter bar: always visible so visitors can narrow the catalog. */}
-      <section className="border-b border-white/10 bg-[#101a36] px-6 py-4">
+      <section className="border-b border-white/10 bg-navy-panel px-6 py-4">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3">
           <span className="text-xs uppercase tracking-[0.2em] text-white/50">
             {t("programsInfo.filtersLabel")}
@@ -150,15 +150,15 @@ function ProgramsPage() {
       </section>
 
       {cms.body ? (
-        <section className="bg-white py-16 text-[#0b1226] md:py-20">
+        <section className="bg-white py-16 text-navy md:py-20">
           <div className="mx-auto max-w-4xl px-6">
-            <RichText className="text-base leading-relaxed text-[#0b1226]/85" value={cms.body} />
+            <RichText className="text-base leading-relaxed text-navy/85" value={cms.body} />
           </div>
         </section>
       ) : null}
 
       {(level || college) && (
-        <section className="border-b border-white/10 bg-[#101a36] px-6 py-4">
+        <section className="border-b border-white/10 bg-navy-panel px-6 py-4">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3">
             <span className="text-xs uppercase tracking-[0.2em] text-white/50">
               {t("programsInfo.filtersLabel")}
@@ -180,7 +180,7 @@ function ProgramsPage() {
             <Link
               to="/programs-info"
               search={{}}
-              className="ms-auto text-xs font-semibold text-[#003366] hover:underline"
+              className="ms-auto text-xs font-semibold text-brand hover:underline"
             >
               {t("programsInfo.clearAll")}
             </Link>
@@ -188,7 +188,7 @@ function ProgramsPage() {
         </section>
       )}
 
-      <section className="bg-white py-20 text-[#0b1226] md:py-28">
+      <section className="bg-white py-20 text-navy md:py-28">
         <div className="mx-auto max-w-6xl px-6">
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
             {visibleColleges.map((c) => (
@@ -196,14 +196,14 @@ function ProgramsPage() {
                 key={c.slug}
                 to="/programs-info/$programId"
                 params={{ programId: c.slug }}
-                className="block rounded-2xl bg-[#f6f4ef] p-6 text-start ring-1 ring-black/5 transition hover:-translate-y-1 hover:shadow-lg"
+                className="block rounded-xl bg-cream p-6 text-start ring-1 ring-navy/10 transition hover:ring-navy/30"
               >
-                <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#003366] text-white">
+                <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-lg bg-brand text-white">
                   <GraduationCap className="h-5 w-5" />
                 </div>
                 <h3 className="text-lg font-bold leading-tight">{c.name}</h3>
-                <p className="mt-3 text-sm text-[#0b1226]/70">
-                  <span className="font-semibold text-[#003366]">{c.count}</span>{" "}
+                <p className="mt-3 text-sm text-navy/70">
+                  <span className="font-semibold text-brand">{c.count}</span>{" "}
                   {t("piu.programs.specializationsLabel")}
                 </p>
               </Link>
@@ -212,7 +212,7 @@ function ProgramsPage() {
         </div>
       </section>
 
-      <section className="bg-[#f6f4ef] py-20 text-[#0b1226] md:py-28">
+      <section className="bg-cream py-20 text-navy md:py-28">
         <div className="mx-auto max-w-6xl px-6">
           <h2 className="text-3xl font-bold md:text-4xl">{t("piu.programs.degreeMatrixTitle")}</h2>
           {/* Mobile: stacked cards (a 4-column table overflows narrow screens). */}
@@ -222,16 +222,16 @@ function ProgramsPage() {
                 <p className="font-semibold">{r.name}</p>
                 <dl className="mt-3 space-y-1.5 text-sm">
                   <div className="flex gap-2">
-                    <dt className="shrink-0 text-[#0b1226]/50">{t("programsInfo.colCredits")}</dt>
-                    <dd className="min-w-0 text-[#0b1226]/80">{r.credits}</dd>
+                    <dt className="shrink-0 text-navy/50">{t("programsInfo.colCredits")}</dt>
+                    <dd className="min-w-0 text-navy/80">{r.credits}</dd>
                   </div>
                   <div className="flex gap-2">
-                    <dt className="shrink-0 text-[#0b1226]/50">{t("programsInfo.colDuration")}</dt>
-                    <dd className="min-w-0 text-[#0b1226]/80">{r.duration}</dd>
+                    <dt className="shrink-0 text-navy/50">{t("programsInfo.colDuration")}</dt>
+                    <dd className="min-w-0 text-navy/80">{r.duration}</dd>
                   </div>
                   <div className="flex gap-2">
-                    <dt className="shrink-0 text-[#0b1226]/50">{t("programsInfo.colNotes")}</dt>
-                    <dd className="min-w-0 text-[#0b1226]/70">{r.note}</dd>
+                    <dt className="shrink-0 text-navy/50">{t("programsInfo.colNotes")}</dt>
+                    <dd className="min-w-0 text-navy/70">{r.note}</dd>
                   </div>
                 </dl>
               </li>
@@ -240,7 +240,7 @@ function ProgramsPage() {
 
           <div className="mt-8 hidden overflow-hidden rounded-2xl bg-white ring-1 ring-black/5 md:block">
             <table className="w-full text-sm">
-              <thead className="bg-[#0b1226] text-white">
+              <thead className="bg-navy text-white">
                 <tr className="text-start">
                   <th className="px-4 py-3 text-start">{t("programsInfo.colProgram")}</th>
                   <th className="px-4 py-3 text-start">{t("programsInfo.colCredits")}</th>
@@ -250,11 +250,11 @@ function ProgramsPage() {
               </thead>
               <tbody>
                 {visibleMatrix.map((r, i) => (
-                  <tr key={r.name} className={i % 2 ? "bg-[#f6f4ef]" : ""}>
+                  <tr key={r.name} className={i % 2 ? "bg-cream" : ""}>
                     <td className="px-4 py-3 font-semibold">{r.name}</td>
-                    <td className="px-4 py-3 text-[#0b1226]/75">{r.credits}</td>
-                    <td className="px-4 py-3 text-[#0b1226]/75">{r.duration}</td>
-                    <td className="px-4 py-3 text-[#0b1226]/60">{r.note}</td>
+                    <td className="px-4 py-3 text-navy/75">{r.credits}</td>
+                    <td className="px-4 py-3 text-navy/75">{r.duration}</td>
+                    <td className="px-4 py-3 text-navy/60">{r.note}</td>
                   </tr>
                 ))}
               </tbody>
@@ -263,14 +263,14 @@ function ProgramsPage() {
         </div>
       </section>
 
-      <section className="bg-[#0b1226] py-16 text-white">
+      <section className="bg-navy py-16 text-white">
         <div className="mx-auto flex max-w-5xl flex-col items-center gap-6 px-6 text-center">
           <h2 className="text-2xl font-bold md:text-3xl">{t("programsInfo.ctaTitle")}</h2>
           <p className="max-w-2xl text-white/70">{t("programsInfo.ctaBody")}</p>
           <Button
             asChild
             size="lg"
-            className="rounded-full bg-[#c9a84c] px-8 text-[#0b1226] hover:bg-[#d8b862]"
+            className="rounded-lg bg-gold px-8 text-navy hover:bg-gold-bright"
           >
             <Link to="/apply">
               {t("landing.applyNow")} <ArrowUpRight className="ms-1 h-4 w-4" />
@@ -292,13 +292,13 @@ function FilterChip({
   removeLabel: string;
 }) {
   return (
-    <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs text-white">
+    <span className="inline-flex items-center gap-2 rounded-lg bg-white/10 px-3 py-1 text-xs text-white">
       {label}
       <Link
         to="/programs-info"
         search={removeTo}
         aria-label={`${removeLabel}: ${label}`}
-        className="rounded-full p-0.5 text-white/70 hover:bg-white/20 hover:text-white"
+        className="rounded-md p-0.5 text-white/70 hover:bg-white/20 hover:text-white"
       >
         <X className="h-3 w-3" />
       </Link>

@@ -1,3 +1,4 @@
+import { TableSkeleton } from "@/components/common/DataState";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -178,9 +179,7 @@ function CoursesPage() {
           </TableHeader>
           <TableBody>
             {isLoading ? (
-              <TableRow>
-                <TableCell colSpan={5}>{t("common.loading")}</TableCell>
-              </TableRow>
+              <TableSkeleton columns={5} />
             ) : data.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={5} className="text-center text-muted-foreground">

@@ -1,8 +1,8 @@
-import type { ReactNode } from "react";
+
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUpRight, GraduationCap, BookOpen, Users, Award } from "lucide-react";
+import { ArrowUpRight, GraduationCap, BookOpen, Award } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PublicShell } from "@/components/public/PublicShell";
 import { NewsStrip } from "@/components/public/NewsStrip";
@@ -69,7 +69,7 @@ function Landing() {
       {/* Hero: content-first on mobile, split panel on large screens */}
       <section className="relative grid grid-cols-1 lg:min-h-[min(620px,calc(100dvh-4.5rem))] lg:grid-cols-[1.05fr_1fr]">
         {/* Left dark panel with seal watermark */}
-        <div className="relative order-2 flex items-center overflow-hidden bg-[#0b1226] px-5 py-12 sm:px-8 md:px-14 md:py-20 lg:order-1">
+        <div className="relative order-2 flex items-center overflow-hidden bg-navy px-5 py-12 sm:px-8 md:px-14 md:py-20 lg:order-1">
           <img
             src={piusadLogo.url}
             alt=""
@@ -81,7 +81,7 @@ function Landing() {
               <span className="text-xs font-medium uppercase tracking-[0.18em] text-white/70 sm:text-sm">
                 {t("landing.welcome")}
               </span>
-              <span className="h-px w-8 bg-[#c9a84c]" />
+              <span className="h-px w-8 bg-gold" />
             </div>
             <div className="mb-7 flex items-center gap-3 sm:gap-4">
               <img
@@ -106,7 +106,7 @@ function Landing() {
               <Button
                 asChild
                 size="lg"
-                className="w-full rounded-full bg-[#c9a84c] px-8 text-[#0b1226] shadow-lg hover:bg-[#d8b862] sm:w-auto"
+                className="w-full rounded-lg bg-gold px-8 text-navy hover:bg-gold-bright sm:w-auto"
               >
                 <Link to="/apply">{t("landing.applyNow")}</Link>
               </Button>
@@ -114,13 +114,13 @@ function Landing() {
                 asChild
                 size="lg"
                 variant="outline"
-                className="w-full rounded-full border-white/30 bg-transparent px-8 text-white hover:bg-white/10 hover:text-white sm:w-auto"
+                className="w-full rounded-lg border-white/30 bg-transparent px-8 text-white hover:bg-white/10 hover:text-white sm:w-auto"
               >
                 <Link to="/programs-info">{t("landing.cta")}</Link>
               </Button>
               <Link
                 to="/contact"
-                className="inline-flex items-center justify-center gap-1 rounded-full px-2 py-2 text-sm font-semibold text-[#c9a84c] underline-offset-4 hover:underline"
+                className="inline-flex items-center justify-center gap-1 rounded-lg px-2 py-2 text-sm font-semibold text-gold underline-offset-4 hover:underline"
               >
                 {t("landing.scheduleConsult")} <ArrowUpRight className="h-4 w-4" />
               </Link>
@@ -138,105 +138,106 @@ function Landing() {
             height={1600}
             className="absolute inset-0 h-full w-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0b1226]/70 via-[#0b1226]/10 to-transparent lg:bg-gradient-to-l lg:from-transparent lg:via-transparent lg:to-[#0b1226]/60" />
+          <div className="absolute inset-0 bg-gradient-to-t from-navy/70 via-navy/10 to-transparent lg:bg-gradient-to-l lg:from-transparent lg:via-transparent lg:to-navy/60" />
         </div>
       </section>
 
       <CmsBlocks value={cms.blocks} />
 
       {cms.body ? (
-        <section className="bg-white py-16 text-[#0b1226] md:py-20">
+        <section className="bg-white py-16 text-navy md:py-20">
           <div className="mx-auto max-w-4xl px-6">
-            <RichText className="text-base leading-relaxed text-[#0b1226]/85" value={cms.body} />
+            <RichText className="text-base leading-relaxed text-navy/85" value={cms.body} />
           </div>
         </section>
       ) : null}
 
       {/* The PIU Difference */}
-      <section className="bg-white py-20 text-[#0b1226] md:py-28">
+      <section className="bg-white py-20 text-navy md:py-28">
         <div className="mx-auto max-w-6xl px-6">
           <h2 className="mb-14 text-center text-3xl font-bold md:text-4xl">
             {t("landing.diffTitle")}
           </h2>
 
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
             <DifferenceCard
+              lead
               img={patternCommunity}
               title={t("landing.communityTitle")}
               body={t("landing.communityBody")}
               cta={t("landing.communityCta")}
               to="/about"
             />
-            <DifferenceCard
-              img={patternCampus}
-              title={t("landing.diversityTitle")}
-              body={t("landing.diversityBody")}
-              cta={t("landing.diversityCta")}
-              to="/programs-info"
-            />
-            <DifferenceCard
-              img={patternLeadership}
-              title={t("landing.leadershipTitle")}
-              body={t("landing.leadershipBody")}
-              cta={t("landing.leadershipCta")}
-              to="/admissions-info"
-            />
-            <DifferenceCard
-              img={patternResearch}
-              title={t("landing.researchTitle")}
-              body={t("landing.researchBody")}
-              cta={t("landing.researchCta")}
-              to="/programs-info"
-              search={{ level: "masters" }}
-            />
-
+            <div className="flex flex-col gap-6 lg:col-span-2">
+              <DifferenceCard
+                img={patternCampus}
+                title={t("landing.diversityTitle")}
+                body={t("landing.diversityBody")}
+                cta={t("landing.diversityCta")}
+                to="/programs-info"
+              />
+              <DifferenceCard
+                img={patternLeadership}
+                title={t("landing.leadershipTitle")}
+                body={t("landing.leadershipBody")}
+                cta={t("landing.leadershipCta")}
+                to="/admissions-info"
+              />
+              <DifferenceCard
+                img={patternResearch}
+                title={t("landing.researchTitle")}
+                body={t("landing.researchBody")}
+                cta={t("landing.researchCta")}
+                to="/programs-info"
+                search={{ level: "masters" }}
+              />
+            </div>
           </div>
         </div>
       </section>
 
       {/* Discover your path */}
-      <section className="bg-[#f6f4ef] py-20 text-[#0b1226] md:py-28">
+      <section className="bg-cream py-20 text-navy md:py-28">
         <div className="mx-auto max-w-6xl px-6">
           <div className="mb-14 max-w-3xl">
             <h2 className="text-3xl font-bold md:text-4xl">{t("landing.pathsTitle")}</h2>
-            <p className="mt-4 text-base text-[#0b1226]/70 md:text-lg">{t("landing.pathsSub")}</p>
+            <p className="mt-4 text-base text-navy/70 md:text-lg">{t("landing.pathsSub")}</p>
           </div>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-            <ProgramTier
-              icon={<GraduationCap className="h-6 w-6" />}
+          <ol className="grid grid-cols-1 gap-px overflow-hidden rounded-xl bg-navy/10 ring-1 ring-navy/10 sm:grid-cols-2 lg:grid-cols-4">
+            <PathwayStep
+              num={fmtNum.format(1)}
               title={t("landing.undergrad")}
               body={t("landing.undergradBody")}
               cta={t("landing.seePrograms")}
               level="undergraduate"
             />
-            <ProgramTier
-              icon={<BookOpen className="h-6 w-6" />}
+            <PathwayStep
+              num={fmtNum.format(2)}
               title={t("landing.master")}
               body={t("landing.masterBody")}
               cta={t("landing.seePrograms")}
               level="masters"
             />
-            <ProgramTier
-              icon={<Award className="h-6 w-6" />}
+            <PathwayStep
+              num={fmtNum.format(3)}
               title={t("landing.doctorate")}
               body={t("landing.doctorateBody")}
               cta={t("landing.seePrograms")}
               level="doctorate"
             />
-            <ProgramTier
-              icon={<Users className="h-6 w-6" />}
+            <PathwayStep
+              num={fmtNum.format(4)}
               title={t("landing.certificates")}
               body={t("landing.certificatesBody")}
               cta={t("landing.seePrograms")}
               level="certificates"
             />
-
-          </div>
+          </ol>
         </div>
       </section>
 
       {/* Stats band — live catalog counts, i18n fallback while loading */}
-      <section className="bg-[#0b1226] py-20 text-white md:py-24">
+      <section className="bg-navy py-20 text-white md:py-24">
         <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-6 md:grid-cols-3">
           <Stat
             value={stat1Value}
@@ -258,36 +259,36 @@ function Landing() {
 
       {/* Admissions cycle — no stock imagery: nothing here should imply a
           physical campus the branch does not operate. */}
-      <section className="relative overflow-hidden bg-white py-20 text-[#0b1226] md:py-28">
+      <section className="relative overflow-hidden bg-white py-20 text-navy md:py-28">
         <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-6 lg:grid-cols-2">
           <div>
-            <div className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-[#003366]">
+            <div className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-brand">
               {t("landing.campusEyebrow")}
             </div>
             <h2 className="text-3xl font-bold leading-tight md:text-4xl">
               {t("landing.campusTitle")}
             </h2>
-            <p className="mt-6 text-base text-[#0b1226]/70 md:text-lg">{t("landing.campusBody")}</p>
+            <p className="mt-6 text-base text-navy/70 md:text-lg">{t("landing.campusBody")}</p>
             <Button
               asChild
               variant="outline"
-              className="mt-6 rounded-full border-[#0b1226]/20 bg-transparent text-[#0b1226] hover:bg-[#0b1226] hover:text-white"
+              className="mt-6 rounded-lg border-navy/20 bg-transparent text-navy hover:bg-navy hover:text-white"
             >
               <Link to="/admissions-info">{t("landing.campusCta")}</Link>
             </Button>
           </div>
-          <div className="rounded-2xl border border-[#0b1226]/10 bg-[#f6f4ef] p-8">
-            <ul className="space-y-4 text-sm text-[#0b1226]/80">
+          <div className="rounded-2xl border border-navy/10 bg-cream p-8">
+            <ul className="space-y-4 text-sm text-navy/80">
               <li className="flex items-start gap-3">
-                <GraduationCap className="mt-0.5 h-5 w-5 shrink-0 text-[#003366]" />
+                <GraduationCap className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
                 <span>{t("landing.undergradBody")}</span>
               </li>
               <li className="flex items-start gap-3">
-                <BookOpen className="mt-0.5 h-5 w-5 shrink-0 text-[#003366]" />
+                <BookOpen className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
                 <span>{t("landing.masterBody")}</span>
               </li>
               <li className="flex items-start gap-3">
-                <Award className="mt-0.5 h-5 w-5 shrink-0 text-[#003366]" />
+                <Award className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
                 <span>{t("landing.doctorateBody")}</span>
               </li>
             </ul>
@@ -296,7 +297,7 @@ function Landing() {
       </section>
 
       {/* Schools */}
-      <section className="bg-[#f6f4ef] py-20 text-[#0b1226] md:py-28">
+      <section className="bg-cream py-20 text-navy md:py-28">
         <div className="mx-auto max-w-6xl px-6">
           <h2 className="mb-12 text-3xl font-bold md:text-4xl">{t("landing.schoolsTitle")}</h2>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -325,10 +326,10 @@ function Landing() {
       <NewsStrip />
 
       {/* Accreditation */}
-      <section className="bg-[#0b1226] py-20 text-white md:py-24">
+      <section className="bg-navy py-20 text-white md:py-24">
         <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-6 lg:grid-cols-3">
           <div className="lg:col-span-1">
-            <div className="text-6xl font-bold text-[#c9a84c]">ASIC</div>
+            <div className="text-6xl font-bold text-gold">ASIC</div>
             <div className="mt-2 text-sm text-white/60">UK · June 2021</div>
           </div>
           <div className="lg:col-span-2">
@@ -337,7 +338,7 @@ function Landing() {
             <Button
               asChild
               variant="outline"
-              className="mt-6 rounded-full border-white/30 bg-transparent text-white hover:bg-white hover:text-[#0b1226]"
+              className="mt-6 rounded-lg border-white/30 bg-transparent text-white hover:bg-white hover:text-navy"
             >
               <Link to="/about" hash="accreditations">
                 {t("landing.accredCta")}
@@ -381,6 +382,7 @@ function DifferenceCard({
   cta,
   to,
   search,
+  lead = false,
 }: {
   img: string;
   title: string;
@@ -388,25 +390,44 @@ function DifferenceCard({
   cta: string;
   to: "/about" | "/programs-info" | "/admissions-info";
   search?: { level?: ProgramLevel; college?: CollegeSlug };
+  lead?: boolean;
 }) {
+  if (lead) {
+    return (
+      <Link
+        to={to}
+        search={search as never}
+        className="group flex flex-col overflow-hidden rounded-xl bg-cream ring-1 ring-navy/10 transition hover:ring-navy/30 lg:col-span-3"
+      >
+        <div className="aspect-[16/9] overflow-hidden">
+          <img src={img} alt="" loading="lazy" className="h-full w-full object-cover" />
+        </div>
+        <div className="flex flex-1 flex-col p-8">
+          <h3 className="text-xl font-bold">{title}</h3>
+          <p className="mt-3 flex-1 text-base leading-relaxed text-navy/70">{body}</p>
+          <span className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-brand group-hover:underline">
+            {cta} <ArrowUpRight className="h-4 w-4" />
+          </span>
+        </div>
+      </Link>
+    );
+  }
   return (
     <Link
       to={to}
       search={search as never}
-      className="group flex flex-col overflow-hidden rounded-2xl bg-white text-start shadow-sm ring-1 ring-black/5 transition hover:shadow-lg"
+      className="group flex flex-1 items-center gap-4 rounded-xl bg-cream p-4 ring-1 ring-navy/10 transition hover:ring-navy/30"
     >
-      <div className="aspect-[4/3] overflow-hidden">
-        <img
-          src={img}
-          alt=""
-          loading="lazy"
-          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-        />
-      </div>
-      <div className="flex flex-1 flex-col p-6">
-        <h3 className="text-lg font-bold">{title}</h3>
-        <p className="mt-2 flex-1 text-sm leading-relaxed text-[#0b1226]/70">{body}</p>
-        <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[#003366] group-hover:text-[#0b1226] group-hover:underline">
+      <img
+        src={img}
+        alt=""
+        loading="lazy"
+        className="h-20 w-20 shrink-0 rounded-lg object-cover"
+      />
+      <div className="min-w-0">
+        <h3 className="text-base font-bold">{title}</h3>
+        <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-navy/70">{body}</p>
+        <span className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-brand group-hover:underline">
           {cta} <ArrowUpRight className="h-4 w-4" />
         </span>
       </div>
@@ -414,41 +435,41 @@ function DifferenceCard({
   );
 }
 
-function ProgramTier({
-  icon,
+function PathwayStep({
+  num,
   title,
   body,
   cta,
   level,
 }: {
-  icon: ReactNode;
+  num: string;
   title: string;
   body: string;
   cta: string;
   level: ProgramLevel;
 }) {
   return (
-    <Link
-      to="/programs-info"
-      search={{ level }}
-      className="flex flex-col rounded-2xl bg-white p-6 text-start ring-1 ring-black/5 transition hover:-translate-y-1 hover:shadow-lg"
-    >
-      <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#003366]/10 text-[#003366]">
-        {icon}
-      </div>
-      <h3 className="text-base font-bold">{title}</h3>
-      <p className="mt-2 flex-1 text-sm leading-relaxed text-[#0b1226]/70">{body}</p>
-      <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[#003366] group-hover:text-[#0b1226]">
-        {cta} <ArrowUpRight className="h-4 w-4" />
-      </span>
-    </Link>
+    <li className="bg-cream">
+      <Link
+        to="/programs-info"
+        search={{ level }}
+        className="group flex h-full flex-col p-6 transition hover:bg-white"
+      >
+        <span className="text-3xl font-bold tabular-nums text-brand">{num}</span>
+        <h3 className="mt-3 text-base font-bold">{title}</h3>
+        <p className="mt-2 flex-1 text-sm leading-relaxed text-navy/70">{body}</p>
+        <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand group-hover:underline">
+          {cta} <ArrowUpRight className="h-4 w-4" />
+        </span>
+      </Link>
+    </li>
   );
 }
 
 function Stat({ value, label, body }: { value: string; label: string; body: string }) {
   return (
     <div>
-      <div className="text-6xl font-bold text-[#c9a84c]">{value}</div>
+      <div className="text-6xl font-bold text-gold">{value}</div>
       <div className="mt-2 text-sm font-semibold uppercase tracking-wide text-white">{label}</div>
       <p className="mt-3 text-sm text-white/60">{body}</p>
     </div>
@@ -474,22 +495,22 @@ function SchoolCard({
     <Link
       to="/programs-info/$programId"
       params={{ programId: college }}
-      className="group relative block overflow-hidden rounded-2xl bg-[#0b1226] text-start text-white shadow-lg"
+      className="group relative block overflow-hidden rounded-xl bg-navy text-start text-white ring-1 ring-navy/20 transition hover:ring-navy/40"
     >
       <img
         src={img}
         alt=""
         loading="lazy"
-        className="h-72 w-full object-cover opacity-70 transition duration-500 group-hover:scale-105 group-hover:opacity-90"
+        className="h-72 w-full object-cover opacity-70 transition duration-300 group-hover:opacity-90"
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#0b1226] via-[#0b1226]/50 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-t from-navy via-navy/50 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 p-6">
-        <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[#c9a84c]">
+        <div className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">
           {eyebrow}
         </div>
         <h3 className="mt-2 text-xl font-bold">{title}</h3>
         <p className="mt-2 text-sm text-white/70">{body}</p>
-        <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold group-hover:text-[#c9a84c]">
+        <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold group-hover:text-gold">
           {cta} <ArrowUpRight className="h-4 w-4" />
         </span>
       </div>

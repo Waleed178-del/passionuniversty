@@ -1,3 +1,4 @@
+import { ListSkeleton } from "@/components/common/DataState";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "@tanstack/react-router";
@@ -232,7 +233,7 @@ export function AssistantChat({ conversationId }: { conversationId?: string }) {
         <CardContent className="flex h-full flex-col p-0">
           <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto p-4">
             {history.isLoading ? (
-              <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
+              <ListSkeleton rows={3} />
             ) : history.isError ? (
               <p className="text-sm text-destructive">{ragErrorMessage(history.error)}</p>
             ) : turns.length === 0 ? (
