@@ -1,0 +1,372 @@
+# Passion International University — Master Technical Documentation
+
+> Generated 2026-08-24. This is the single-source deep reference for the whole
+> platform: codebase, database, security, UI/UX, user flows, pages, functions,
+> and features. It consolidates `docs/system-bible/*`, `docs/01..08-*.md`, and a
+> full static inventory of the repository (83 migrations, 60 route files, 38
+> server-function modules, 386 automated tests — 377 passing).
+
+## Table of contents
+
+1. System overview & architecture
+2. Codebase structure & conventions
+3. Database layer (tables, enums, functions, RLS, storage, realtime, triggers)
+4. Server logic (server functions, server modules, pure engines, API routes)
+5. Security architecture
+6. Pages & navigation
+7. UI/UX & internationalization system
+8. End-to-end user flows
+9. Feature catalogue
+10. Testing, operations, and known gaps
+
+---
+
+## 1. System overview & architecture
+
+One deployed web application for Passion International University: student
+information system (SIS), learning management (LMS), online exams, service
+requests, admissions/intake, finance (invoices + on-site payment attestation;
+online checkout frozen), a bilingual public website with CMS, and an in-house AI
+assistant grounded in a pgvector knowledge base.
+
+It is **not** a microservice fleet. One Vite-built TanStack Start app renders
+the UI and executes server logic, deployed to a Cloudflare Worker, talking to
+one managed Postgres + Auth + Storage backend (Lovable Cloud / Supabase).
+
+### The four execution tiers
+
+```text
+Tier 1  Browser (React 19, TanStack Router + Query, i18next, Tailwind v4)
+        └─ src/routes/**, src/components/**, src/contexts/**, src/hooks/**
+Tier 2  Worker (SSR + createServerFn RPC + api routes)
+        └─ src/lib/*.functions.ts (thin) → src/lib/*.server.ts (logic)
+Tier 3  Postgres (RLS policies, SECURITY DEFINER helpers in `private`, triggers)
+        └─ the actual authorization and invariant layer
+Tier 4  External (Auth, Storage buckets, email outbox, Lovable AI Gateway,
+        frozen ShamCash payment gateway)
+```
+
+Rule of thumb: **UI checks are cosmetic, Worker checks are the contract,
+Postgres checks are the truth.** If a permission question matters, the answer is
+a policy or a trigger, not a component.
+
+### Tech stack
+
+| Layer | Technology |
+| --- | --- |
+| Framework | TanStack Start v1 (React 19), Vite 7 |
+| Data fetching | TanStack Query (`ensureQueryData` loaders + `useSuspenseQuery`) |
+| Backend | Lovable Cloud (Supabase): Postgres + RLS, Auth, Storage, Realtime |
+| AI | Lovable AI Gateway: `openai/text-embedding-3-small` (1536-dim) embeddings, `google/gemini-2.5-flash` chat (SSE streaming) |
+| Vector search | pgvector (`kb_chunks`, `private.match_kb_chunks` / `kb_search` RPC) |
+| Styling | Tailwind CSS v4 (config-free, `@theme` in `src/styles.css`), shadcn/Radix primitives |
+| i18n | i18next, Arabic default (RTL) + English, cookie-based SSR-safe detection |
+| PDF | `pdf-lib` (pure JS, Worker-safe) for transcripts, invoices, receipts, rosters, ID cards |
+| Email | `email_outbox` table + Resend dispatch seam (`email.server.ts`) |
+| Tests | Vitest (377 passing / 9 skipped across 35 files), Playwright e2e |
+
+### Run, test, debug
+
+```bash
+bun run dev            # dev server on :8080
+bun run test           # Vitest unit suite
+bunx tsgo --noEmit     # typecheck
+bun run lint           # ESLint incl. logical-properties rule
+bun run test:e2e       # Playwright
+```
+
+Debugging order: (1) browser console/network — a failing page usually shows one
+failed RPC with a code from `src/lib/server-errors.ts`; (2) read the code, not
+the message — errors are deliberately opaque; (3) ask the database — most
+"returns empty" bugs are RLS or a missing `EXECUTE` grant on a `private.*`
+helper.
+
+---
+
+## 2. Codebase structure & conventions
+
+```text
+src/
+  routes/                 file-based routes
+    index.tsx, about.tsx … public, SSR on
+    _authenticated/       every signed-in surface (~42 pages)
+    api/rag.$.ts          RAG gateway (in-house engine)
+    api/public/payments/  ShamCash webhook (frozen)
+  lib/
+    *.schemas.ts          Zod, isomorphic (browser + Worker share the rules)
+    *.server.ts           server-only logic; may import client.server
+    *.functions.ts        createServerFn wrappers ONLY (thin by rule)
+    pure engines          grading.ts, curriculum.ts, attendance-calc.ts,
+                          session-binding.ts, cms-blocks.ts, site-search.ts
+  components/ui/          shadcn primitives (RTL-hardened, lint-exempt vendored)
+  components/common/      DataState, EmptyState, PageHeader, skeletons, …
+  contexts/               AuthContext, I18nProvider
+  integrations/supabase/  generated clients + middleware — DO NOT EDIT
+  services/               ragApi.ts — the only RAG client (BASE_URL="/api/rag")
+  i18n/                   ar.json (default, RTL), en.json (2,782 lines each)
+e2e/                      Playwright: public.spec, authenticated.spec, journeys.spec
+docs/                     reference docs; docs/system-bible/ = onboarding pack
+supabase/migrations/      83 migrations, full schema history
+```
+
+### Naming convention that carries real meaning
+
+| Suffix | Runs where | May import `client.server`? | Imported by routes? |
+| --- | --- | --- | --- |
+| `*.schemas.ts` | both | no | yes |
+| `*.server.ts` | Worker only | yes | never directly |
+| `*.functions.ts` | Worker entry, called from browser | only inside a handler via `await import()` | yes |
+
+Breaking this leaks the service-role key path into a client bundle or breaks
+route splitting. See `AGENTS.md`.
+
+### Vocabulary
+
+- **server fn** — RPC declared with `createServerFn`; bearer auto-attached in
+  the browser by `attachSupabaseAuth` (`src/start.ts`).
+- **`requireSupabaseAuth`** — middleware validating the bearer and injecting
+  `{ supabase, userId, claims }`; the injected client is RLS-scoped **as the
+  caller**. `userId` comes only from `claims.sub`, never the request body.
+- **`requireBoundSession`** — adds session-fingerprint verification on top;
+  used for destructive/financial mutations.
+- **`supabaseAdmin`** — service-role client, **bypasses RLS**; used only for
+  audit writes, rate-limit ledger, deliberate overrides, role grants.
+- **step-up** — a privileged session that changed network must re-prove TOTP
+  (`forbidden:requires_mfa`).
+
+### Error code system (`src/lib/server-errors.ts`)
+
+Stable client-safe codes (never leak Postgres/gateway detail):
+`unauthorized`, `forbidden`, `not_found`, `invalid_input`, `rate_limited`,
+`credits_exhausted`, `upstream_failed`, `internal_error`.
+`fail(code, detail?)` logs full detail server-side, throws only the code.
+
+### Feature flags (`src/lib/feature-flags.ts`)
+
+`FEATURE_FLAGS.onlinePayments = false` — freezes the ShamCash surface (checkout,
+attempts ledger, reconciliation, webhook) without deleting code/tests/schema.
+Flipping the flag is the only re-enable step. Invoices, balances, manually
+recorded payments, and receipts are unaffected.
+
+---
+
+## 3. Database layer
+
+91 `public.*` tables, 27 enum types, 23 `private.*` SECURITY DEFINER helpers
+plus public helper functions, 204 `CREATE POLICY` statements, 4 storage
+buckets, and a deliberately narrowed `supabase_realtime` publication. Every
+domain enforces invariants with triggers rather than app code; time-dependent
+and cross-row rules never live in `CHECK` constraints.
+
+### 3.1 Tables by domain
+
+**Identity, roles, security**
+| Table | Purpose | Notes |
+| --- | --- | --- |
+| `profiles` | 1 row per auth user | triggers `profiles_protect_identity_fields`, `profiles_protect_mfa_flag` |
+| `user_roles` | sole role store | unique `(user_id, role)`; `enforce_max_two_roles_trg` caps at 2 roles |
+| `roles_permissions` | capability matrix reference | |
+| `mfa_recovery_codes` | hashed single-use TOTP backup codes | service-role write only |
+| `data_change_requests` | locked-identity-field change requests | decided only via `decide_profile_change()` |
+| `audit_log` | append-only audit trail | insert-only via triggers/service role |
+| `rate_limit_events` | sliding-window abuse counters | written with service role only |
+| `session_fingerprints` | device/network binding | unique `token_hash`; status `active/step_up_required/revoked` |
+| `approval_requests` | MPA dual-control envelope | FSM guard trigger; 48h expiry |
+| `national_id_registry` | cross-table national-ID uniqueness authority | PK `national_id_normalized`; service-role only |
+
+**SIS — academic structure & records**
+`faculties`, `programs`, `courses`, `academic_terms`, `students`, `admissions`,
+`interview_slots`/`interviews`, `enrollments`, `course_offerings`,
+`instructor_assignments`/`course_instructors`, `study_plans`/
+`study_plan_courses`, `program_requirements`/`prerequisite_groups`/
+`prerequisite_group_items`, `transcripts`, `student_documents`,
+`student_id_cards`.
+
+Key invariants:
+- `enrollments_enforce_prerequisites` trigger raises `PREREQUISITES_NOT_MET:`
+  unless `service_role`; `unmet_prerequisites(student, course)` is the central
+  evaluation function (grade thresholds, corequisites, min credits/standing).
+- `enrollments_enforce_capacity` + `enrollments_sync_offering_count` enforce
+  `course_offerings.capacity` and maintain `enrolled_count` at write time.
+- `enrollments_bill` / `enrollments_unbill` auto-create/reverse the tuition
+  invoice line on enrollment insert/drop; never rewrite an issued/partly-paid
+  invoice.
+- `admissions_protect_decision_fields`, `interview_slots_protect_fields`,
+  `students_protect_sensitive_fields` block client tampering of
+  decision-bearing columns.
+
+**LMS — teaching, assessment, attendance**
+`course_content`, `assignments`/`assignment_submissions`,
+`course_grade_categories`, `class_sessions`, `attendance_records`,
+`course_attendance_summary`, `lesson_progress`.
+Invariant: `enforce_category_weight_total()` rejects grade-category weights
+pushing a course total >100% (0.0001 tolerance).
+
+**Exams & integrity**
+`question_bank`, `exams`, `exam_sections`, `exam_questions`, `exam_attempts`,
+`exam_attempt_questions`, `exam_answer_grades` (manual marks), `exam_results`,
+`exam_violations` (soft-lockdown proctoring). `question_type` drives auto-grade
+vs. human grading queue. Exams can demand MFA (`exams.requires_mfa`,
+`exam_attempts.mfa_verified`).
+
+**Requests, support, workflow**
+`requests`, `request_transitions` (data-driven FSM: legal `(type, from, to)`
+triples), `request_stage_definitions` (multi-stage SLA metadata),
+`request_history` (immutable stage trail), `request_payments` (unique per
+request), `support_tickets`/`support_ticket_messages` (with `internal_note`),
+`print_jobs`, `notifications`.
+Invariants: `requests_assert_transition` raises `ILLEGAL_TRANSITION:`;
+`support_ticket_messages_touch` advances `last_activity_at`, recomputes ticket
+status, notifies the requester; `claim_print_job()` uses `FOR UPDATE SKIP
+LOCKED` + advisory lock for single-claim; idempotency partial unique indexes on
+support tickets and print jobs.
+
+**Finance**
+`fee_items`, `fee_schedules`, `fee_export_log`, `fee_filter_presets`,
+`invoices`, `invoice_lines`, `invoice_line_items`, `payment_records`,
+`receipts`, `student_balances`, `payment_providers` (service-role only),
+`payment_attempts` (unique `idempotency_key`), `payment_webhook_events`
+(unique `(provider_code, event_ref)`).
+
+Money rules:
+1. `invoice_lines_recompute_totals` — `subtotal = SUM(line_total)`,
+   `total = GREATEST(subtotal - discount, 0)`; totals never client-writable.
+2. `payment_records_recompute_invoice` — derives `paid_amount` and
+   `invoice_status` (paid/partial/overdue/issued; cancelled/draft sticky).
+3. `settle_payment_attempt()` — sole path converting a gateway result into a
+   `payment_records` row; advisory-locked; idempotent against terminal states.
+4. `payment_attempts_protect_fields`, `payment_records_protect_fields` block
+   post-write status/amount mutation.
+5. Partial unique index `payment_records_one_pending_per_invoice` guarantees
+   one pending on-site claim per invoice.
+
+**CMS, media, communication**
+`cms_pages` (bilingual, versioned `blocks jsonb`), `media_assets` (bilingual
+alt text required), `knowledge_base`, `kb_documents`/`kb_chunks` (RAG corpus),
+`email_templates`/`email_outbox`, `conversations`/`conversation_participants`/
+`messages`, `ai_usage`, `ai_conversations`/`ai_messages`, `contact_messages`.
+Invariants: `cms_pages_validate_blocks_media` walks block JSON and raises
+`MEDIA_ASSET_NOT_FOUND`/`MEDIA_ASSET_MISSING_ALT`;
+`protect_media_asset_ownership` makes `uploaded_by` immutable;
+`private.is_published_media_reference()` gates anon media reads.
+
+**Rooms & timetable**
+`buildings`, `rooms`, `room_schedules`. Conflict detection (double-booking,
+instructor clash, section clash) is app logic in `src/lib/timetable.ts`,
+applied before write — not DB-enforced.
+
+**Intake & preference allocation**
+`instructor_applications` (generated `national_id_normalized`, competencies
+array `CHECK array_length >= 1`), `instructor_application_files`,
+`preference_rounds`, `preference_submissions`, `preference_items`.
+Invariants: `preference_items_protect_outcome`;
+`assert_preference_count_on_submit`; `preference_submissions_assert_transition`;
+`allocate_preference_round()` runs whole-round allocation in one transaction
+under an advisory lock, seats consumed against `course_offerings.capacity`;
+`national_id_registry` enforces cross-table national-ID uniqueness.
+
+### 3.2 Enums (27 types)
+
+- `app_role`: `student, teacher, staff, trainer, company, super_admin,
+  registrar, department_head, dean, student_affairs, exam_board, finance_staff`
+  (12 values).
+- `admission_status`: submitted → under_review → conditional_accept /
+  final_accept / rejected; `admission_decision`: admit/reject/conditional;
+  `offer_response`: accepted/declined.
+- `content_type`: text/file/video/mixed. `question_type`: mcq_single,
+  mcq_multi, true_false, short_answer, essay. `question_difficulty`:
+  easy/medium/hard.
+- `request_type`: document, grade_objection, grievance, scholarship, other;
+  `request_status`: open, in_review, approved, rejected, closed.
+- `interview_mode/status/result`, `email_status` (queued/sent/failed/skipped),
+  `data_change_status`, `profile_change_field` (names, email, phone),
+  `support_ticket_status/category/priority`, `print_job_status`,
+  `payment_attempt_status`, `intake_status`, `competency_code` (management,
+  marketing_sales, software_engineering, database_systems,
+  networking_infrastructure), `intake_file_category`, and the three
+  preference-round enums.
+- `approval_requests.status` and `session_fingerprints.status` are deliberately
+  text + `CHECK` so values can extend without an enum migration.
+
+### 3.3 `private.*` SECURITY DEFINER helpers
+
+All `STABLE SECURITY DEFINER SET search_path`, with `REVOKE ALL FROM PUBLIC,
+anon` and `GRANT EXECUTE TO authenticated, service_role`. Purpose: bypass
+RLS recursion by centralizing role/ownership checks so policies never query
+`user_roles` directly.
+
+- `has_role` — the atomic role check (public wrapper also exists).
+- `is_member` — any assigned role → "provisioned user" gate.
+- Role shortcuts: `is_registrar`, `is_registry_officer`, `is_support_agent`,
+  `is_finance_staff`, `is_kb_manager`, `is_intake_reviewer`,
+  `is_selection_officer`.
+- Scoped checks: `is_instructor_of_course`, `is_enrolled_in_course`,
+  `teaches_student`, `is_grader`, `can_grade_attempt`, `can_grade_course`,
+  `is_conversation_participant`, `owns_attempt`, `owns_student_row`,
+  `owns_preference_submission`, `preference_submission_is_editable`.
+- `is_published_media_reference` — anon media visibility gate.
+- `uuid_or_null` — IMMUTABLE regex cast for parsing course IDs from storage
+  paths without raising.
+- `match_kb_chunks` — vector similarity search over RAG chunks.
+
+Public SECURITY DEFINER helpers include `set_updated_at()`, `handle_new_user()`
+(creates profile + default `student` role on signup), `enforce_max_two_roles()`,
+`assert_request_transition()`, `assert_approval_transition()`,
+`touch_support_ticket()`, `recompute_invoice_totals()`,
+`recompute_invoice_payment_state()`, `settle_payment_attempt()`,
+`enforce_enrollment_capacity()`, `sync_offering_enrolled_count()`,
+`bill_enrollment()`/`unbill_enrollment()`, `enforce_category_weight_total()`,
+`validate_cms_blocks_media()`, the `protect_*` field guards, and
+`allocate_preference_round()`.
+
+### 3.4 RLS policy summary (204 policies)
+
+- Every table: `ENABLE ROW LEVEL SECURITY` immediately after `CREATE TABLE` +
+  matching `GRANT`s; grants match policies exactly.
+- Self-scoped tables (`profiles`, `session_fingerprints`, `ai_usage`,
+  `notifications`, `data_change_requests`): owner + privileged roles.
+- Academic reference data: SELECT gated to `private.is_member(auth.uid())`;
+  writes staff/super_admin only.
+- `course_offerings`: finance staff, the course's instructor, or provisioned
+  members when not `draft`; never anon.
+- `enrollments`: student sees own; instructor sees taught courses;
+  staff/registrar full; INSERT additionally gated by the prerequisites trigger.
+- `requests`/`support_*`: requester + assigned agent + staff; `internal_note`
+  excluded from requester feeds.
+- Finance: students read own invoices/payments; finance staff manage;
+  `payment_providers` service-role only.
+- `media_assets`: authenticated read; anon only for `cms/%` paths referenced by
+  a published page.
+- `national_id_registry`, `payment_providers`: `FOR ALL TO service_role` only.
+- Preference tables: owner-only edits while editable; officer roles manage.
+- `kb_chunks`, `ai_messages`: RLS enabled with **zero policies on purpose** —
+  reachable only via service role from the RAG engine.
+
+### 3.5 Storage buckets
+
+| Bucket | Access |
+| --- | --- |
+| `media` | SELECT: owner, staff/super_admin, published `cms/` (incl. anon via `is_published_media_reference`), `course/<id>/` for instructor/enrolled. INSERT: `cms/` staff-only; `course/<id>/` staff or that course's instructor. UPDATE/DELETE: owner or role+folder match. |
+| `private-docs` | own folder or staff/super_admin (teacher blanket access revoked); INSERT own folder; DELETE own or super_admin |
+| `avatars` | owner or staff/super_admin reads; writes own folder only |
+| `submissions` | student writes own folder; reads by owner, teacher/staff/super_admin |
+
+`src/lib/media-access-guards.ts` is a pure, testable mirror of the `media`
+bucket policies — the DB policies remain the real boundary.
+
+### 3.6 Realtime publication
+
+Current membership: `messages, conversations, notifications, enrollments,
+requests, request_history, attendance_records`. Financial tables (`invoices`,
+`payment_records`) were explicitly **removed** — financial state is never
+fanned out to subscribers.
+
+### 3.7 Other invariants
+
+- Partial unique idempotency indexes: support tickets, print jobs, payment
+  attempts, webhook events.
+- `idx_request_payments_request`: at most one payment row per request.
+- `session_fingerprints.token_hash` unique.
+- Convention: no `CHECK` constraints for time-dependent rules — triggers only.
+
+---
