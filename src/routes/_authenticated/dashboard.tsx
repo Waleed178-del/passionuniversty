@@ -89,8 +89,6 @@ function Dashboard() {
     { table: "requests", invalidate: [["dashboard"]] },
     { table: "enrollments", invalidate: [["dashboard"]] },
     { table: "attendance_records", invalidate: [["dashboard"]] },
-    { table: "invoices", invalidate: [["dashboard"]] },
-    { table: "payment_records", invalidate: [["dashboard"]] },
   ]);
 
   const activeRole = data?.role ?? "student";
