@@ -14,6 +14,7 @@ import { RichText } from "@/components/common/RichText";
 import { CmsBlocks } from "@/components/cms/CmsBlocks";
 import { useCmsPage } from "@/lib/cms";
 import { contactSchema, type ContactValues } from "@/schemas/contact";
+import { submitContactMessage } from "@/lib/contact.functions";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/contact")({
