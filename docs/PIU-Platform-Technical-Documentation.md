@@ -370,3 +370,273 @@ fanned out to subscribers.
 - Convention: no `CHECK` constraints for time-dependent rules — triggers only.
 
 ---
+## 4. Server logic
+
+### 4.1 Server functions by module (`*.functions.ts`)
+
+All use `createServerFn`. Financial/grade/onsite-payment/MPA mutations use
+`requireBoundSession`; everything else authenticated uses `requireSupabaseAuth`;
+`contact` and `locale` are public.
+
+| Module | Functions (purpose) |
+| --- | --- |
+| `admin` | recordAudit, setUserRole (max-2-roles enforced), generateTranscript |
+| `admissions-audit` | listAdmissionsAudit (filterable audit trail reader) |
+| `admissions-workflow` | interview slots CRUD, bookInterviewSlot, completeInterview, cancelInterview, decideAdmission, respondToAdmissionOffer |
+| `attendance` | markable offerings, sessions CRUD, roll-call sheet load/save, offering + student reports |
+| `bulk` | CSV import (students/courses/enrollments), roster/gradebook export, export targets — all audited in `fee_export_log` |
+| `calendar` | getCalendar — unified aggregation of sessions/deadlines/exams/milestones |
+| `cms-blocks` | saveCmsBlocks, getCmsBlocks, registerMediaAsset, updateMediaAsset, listMediaAssets |
+| `contact` | submitContactMessage (public, rate-limited 5/hr) |
+| `courses` | getCourseOverview — single-call course page assembly |
+| `curriculum` | program requirements + prerequisite CRUD, getDegreeAudit, getEnrollmentEligibility, enrollWithPrerequisiteCheck |
+| `dashboard` | getDashboard — role-driven widget aggregation |
+| `exams` | openExamAttempt, logExamViolation, submitExamAttempt, voidExamAttempt, clearExamFlags |
+| `fees-exports` | logFeeExport, listFeeExports, filter presets CRUD |
+| `fees` *(bound)* | createInvoice, issueInvoice, cancelInvoice, recordPayment, getStudentFees |
+| `gdpr` | exportMyData, requestAccountErasure, executeErasureRequest |
+| `grading` *(bound)* | gradeExamAnswer, gradeAssignmentSubmission, releaseAssessmentGrades, recomputeCourseTotals, releaseFinalGrades, setSpecialGrade |
+| `id-cards` | list/get/issue/revoke cards, single + bulk PDF, print jobs |
+| `intake` | submitInstructorApplication, queue listing, decideInstructorApplication, amIIntakeReviewer |
+| `locale` | getRequestLocale — reads `piu.locale` cookie (public) |
+| `messaging` | findChatParticipant — PII-minimized email→participant lookup |
+| `mfa` | syncMfaState, issueRecoveryCodes, redeemRecoveryCode, startExamAttempt, unlockExamAttempt |
+| `mpa` *(bound)* | proposeApproval, decideApproval, cancelApproval, listApprovals |
+| `mufadala` | preference rounds CRUD, ranked list save/submit/withdraw, decidePreferenceSubmission, allocatePreferenceRound |
+| `onsite-payments` *(bound)* | declareOnsitePayment, withdraw, listPending, confirm, reject |
+| `payments` | ShamCash checkout/attempts/reconcile/webhook events — feature-flagged off |
+| `pdf-docs` | transcript/invoice/receipt/roster PDF documents, emailFeeDocument |
+| `proctoring` | getProctoringOverview, getAttemptIntegrity |
+| `profile-changes` | create/cancel/decide/list locked-identity-field change requests |
+| `rate-limit` | guardAuthAction, guardUpload — client pre-checks |
+| `requests-workflow` | submitRequest, decideRequest, assignRequest, escalateOverdueRequests, getRequestWorkflow |
+| `search` | globalSearch across domain tables |
+| `security-audit` | listSecurityAudit, securityAuditSummary, acknowledgeSecurityAlert |
+| `security-events` | reportSecurityEvent, readSecurityMetrics — sink for denied-permission events |
+| `seed-demo` | one-shot demo dataset builder |
+| `session-binding` | middleware `requireBoundSession`, fn `confirmSessionStepUp` |
+| `student-record` | getStudentRecord, getMyStudentId |
+| `support` | ticket list/get/open/reply/triage |
+| `timetable` | buildings/rooms CRUD, offerings, timetable, schedule preview/save, room usage |
+
+### 4.2 Server modules (`*.server.ts`) — highlights
+
+- **ai-gateway.server** — Lovable AI Gateway client (`embedTexts`, `embedOne`,
+  `streamChatCompletion`); the key never leaves the server.
+- **rag-engine.server / rag.server** — the entire in-house RAG pipeline (see
+  §5.6 and §8g).
+- **admissions-workflow.server** — interview booking + decisions; reads via the
+  caller's RLS client, privileged writes via admin after explicit role check.
+- **intake.server** — ownership from session not payload; national-ID
+  uniqueness enforced by the DB constraint (no TOCTOU race).
+- **mufadala.server** — round CRUD; allocation delegated to
+  `allocate_preference_round()` under advisory lock.
+- **onsite-payments.server** — trust/attestation model: student declares,
+  finance confirms; confirmation re-validates against the invoice's *current*
+  outstanding and moves `pending→confirmed` via conditional update
+  (double-confirmation race loses); `confirmed_by/at` audit fields.
+- **payments.server** — idempotent checkout via client UUID + unique
+  `idempotency_key`; settlement only via `settle_payment_attempt`.
+- **course-access.server** — per-course teacher scoping; a `teacher` can never
+  grade a course they don't teach.
+- **pdf-docs.server** — pdf-lib rendering (transcript/invoice/receipt/roster);
+  money pinned to `en-US` digits in documents.
+- **gdpr.server** — export reads the caller's bundle under RLS; erasure
+  (staff-gated) anonymizes the profile, nulls national IDs, deletes registry
+  entries, sessions, MFA codes, notifications, AI history, and owned storage
+  objects — each step individually try/caught, one audit row at the end.
+- **email.server** — single seam for outgoing email; always writes
+  `email_outbox`; sends only when `RESEND_API_KEY`+`EMAIL_FROM` configured,
+  else `status: skipped`.
+- **rate-limit.server** — single rolling-window limiter; every throttled
+  action writes one service-role ledger row; `hashSubject` SHA-256 keys so raw
+  emails aren't stored. Buckets: `ai.ask` 10/60s, `auth.sign_in` 8/5min,
+  `auth.sign_up` 5/60min, `auth.recovery` 4/60min, `auth.magic_link` 5/60min,
+  `auth.mfa` 10/5min, `storage.upload` 40/10min + 200MB bytes cap,
+  `admissions.*` (slot booking, cancel, offer response, decision),
+  `gdpr.export` 3/hr, `gdpr.erasure` 3/day, `fees.onsite_declare` 6/hr,
+  `messaging.lookup` 20/10min, `contact.submit` 5/hr.
+
+### 4.3 Pure engines (isomorphic, unit-tested)
+
+- **grading.ts** — letter scale (A+ ≥95 … D ≥50, else F), grade points
+  (A+/A=4.0 … F=0), special codes `I/P/NC/AU` excluded from GPA; `courseTotal`
+  averages graded items per category and renormalizes weights when categories
+  have no graded work; `gpa` is credit-weighted and tracks earned credits.
+- **curriculum.ts** — `evaluatePrerequisites` (completion + min-grade,
+  corequisite-in-progress, all/any group logic, min credits/standing shortfalls;
+  verdicts `ok/not_taken/in_progress/grade_too_low`); `buildDegreeAudit`
+  per-requirement status rolled up by category.
+- **attendance-calc.ts** — present/absent/late/excused; late counts as
+  attended, excused removed from denominator; `ABSENCE_THRESHOLD = 0.25`
+  at-risk rule.
+- **session-binding.ts** — drift decision table (see §5.2).
+- **cms-blocks.ts** — block document schema v1.0.0: hero, rich_text, image,
+  list, cta (href restricted to `/`, `http(s)://`, `mailto:`, `tel:`);
+  `parseDocument` never throws (falls back to empty).
+- **site-search.ts** — public search index + Arabic-aware matching: diacritic/
+  tatweel stripping, letter folding (أإآ→ا, ىي→ي, ة→ه), full Arabic→Latin
+  transliteration (longest-match digraphs), vowel-stripped skeletons, and a
+  hardcoded bilingual ALIASES bridge.
+
+### 4.4 API routes
+
+- **`/api/rag/$`** — dispatcher to `handleRagRequest`. Path allow-list
+  (`/chat`, `/conversations[/:id]`, `/knowledge-base/documents[...]`); bearer
+  verified against Supabase; roles read via a second RLS-scoped client (never
+  trusted from payload); `/knowledge-base*` requires
+  `staff|super_admin|teacher|trainer`; injection pre-filter before any model
+  call; SSE streaming; conversation ownership re-verified before append.
+- **`/api/public/payments/shamcash`** — frozen: returns
+  `503 {error:"provider_disabled"}` before touching DB/secret. If enabled:
+  requires `SHAMCASH_WEBHOOK_SECRET`, HMAC-SHA256 over `timestamp.rawBody` via
+  constant-time compare, fresh-timestamp check, dedupe via
+  `payment_webhook_events`, settlement only via `settle_payment_attempt`.
+
+### 4.5 Zod schema modules
+
+`admissions` (ComprehensiveAdmissionSchema + wizard steps), `admissions-workflow`,
+`attendance`, `curriculum`, `fees` (invoice/payment/onsite payloads), `id-cards`,
+`intake` (national-ID normalize, file descriptors, competencies), `mpa`
+(action registry + payload map + state helpers), `mufadala`, `payments`,
+`profile-changes`, `rag` (`ChatMessageInput` 1–4000 chars + `detectInjection`),
+`security-events` (discriminated union media/realtime), `support`, `auth`,
+`cms`, `contact`, `profile`, `requests`, `academics`.
+
+---
+
+## 5. Security architecture
+
+Doctrine: **the database is the last line of defence.** UI and Worker checks
+are convenience; every meaningful restriction is re-enforced by RLS,
+SECURITY DEFINER functions/triggers, and service-role-only tables.
+
+### 5.1 Authentication pipeline
+
+- Email/password + magic link + recovery only; OAuth documented but not wired.
+- Sign-in: Zod → `guardAuthAction` rate limit → `supabase.auth.signInWithPassword`
+  (password never touches this repo) → AAL read via
+  `mfa.getAuthenticatorAssuranceLevel()` → navigation blocked until
+  `user && !mfaChallengeRequired`.
+- Sessions in localStorage (browser only); protected routes are a client-side
+  gate (`_authenticated/route.tsx` redirects to `/auth?redirect=…` with a
+  sanitized same-origin path) because the Worker cannot read localStorage.
+- Bearer attached to every RPC by `attachSupabaseAuth`; server identity from
+  `claims.sub` only.
+- MFA/TOTP via Supabase Auth native factors; `profiles.mfa_enabled` is
+  display-only (trigger reverts non-service writes); recovery codes hashed,
+  single-use, rate-limited.
+- Exams can demand MFA; `startExamAttempt`/`unlockExamAttempt` gate on it.
+
+### 5.2 Session anomaly detection (session binding)
+
+- Fingerprint = SHA-256(access token), SHA-256(user-agent), IP prefix
+  (`/24` IPv4, `/48` IPv6) — deliberate minimization, tolerant of NAT roaming.
+- Privileged tier: super_admin, staff, registrar, finance_staff, teacher,
+  student_affairs, exam_board, department_head, dean.
+- Decision table: revoked → revoke; UA mismatch → **revoke** unconditionally
+  (`user_agent_drift`); IP change on privileged tier → **step_up**
+  (`forbidden:requires_mfa`); IP change on standard tier → tolerated, prefix
+  refreshed.
+- Client side: `src/router.tsx` QueryCache/MutationCache `onError` →
+  `handlePossibleStepUp` → global `SessionStepUpDialog` (never signs out).
+- `rebindSession` requires a genuine AAL2 session **and** matching UA hash — a
+  different browser cannot regain trust with a TOTP code.
+- All outcomes audited: `session.revoked`, `session.step_up_required`,
+  `session.step_up_verified`.
+
+### 5.3 RBAC
+
+- Roles live **only** in `user_roles` (never on `profiles`) — 12-role enum.
+- **2-role maximum enforced twice**: app layer in `setUserRole`
+  (`max_two_roles`) and DB trigger `enforce_max_two_roles()`.
+- Role checks through `private.*` helpers to avoid recursive RLS; `anon`/
+  `PUBLIC` EXECUTE revoked; a missing `authenticated` grant silently empties
+  pages (known SPOF).
+
+### 5.4 RLS & grants doctrine
+
+Seven rules: own-row via `auth.uid()` never client-supplied id; course-scoped
+teacher access; config tables authenticated/service-role; anon limited to
+published CMS safe columns; internal notes hidden from ticket owners;
+write-own ≠ read-own; grants match policies exactly.
+
+### 5.5 Media/storage security
+
+Four private buckets, no public URLs; folder grammar `cms/…` (staff write) and
+`course/<uuid>/…` (staff or that course's instructor); `media-access-guards.ts`
+mirrors policies in pure TS for early refusal + audit (`security.media.denied`
+events feed the security-audit page); bilingual alt text enforced by trigger
+before a CMS page may reference an asset.
+
+### 5.6 RAG security
+
+- Path allow-list, bearer auth, role gate for knowledge-base writes —
+  server-enforced, not hidden-UI.
+- **Injection pre-filter**: zero-width/bidi stripping, ~20 English/Arabic
+  jailbreak patterns, base64/hex blob (≥400 chars) rejection. Blocks write
+  `ai.injection_blocked` audit rows (rule id + 280-char excerpt); caller sees
+  only generic `invalid_input`; an audit-write failure never lets the message
+  through.
+- Rate limit `ai.ask` 10/60s/user. Browser never learns gateway details
+  (`ragApi.ts` hard-codes `/api/rag`).
+- **Grounding boundary**: no student academic/financial data is ever injected
+  into prompts — deliberate PII isolation.
+- `kb_chunks`/`ai_messages` zero-policy RLS; conversations owner-scoped (404
+  for non-owners), GDPR-deletable.
+
+### 5.7 Multi-party authorization (MPA)
+
+Three high-blast-radius actions: `role.bulk_grant` (super_admin),
+`grades.release_final` (super_admin/registrar/exam_board), `invoice.cancel`
+(super_admin/finance_staff). Payload validated at proposal; **initiator ≠
+approver** enforced; 48h expiry; approval claimed via conditional
+`UPDATE … WHERE status='pending'` (concurrency-safe); execution runs with
+service role; full lifecycle audited. UI: `ApprovalQueue.tsx`.
+
+### 5.8 Rate limiting & audit logging
+
+Rolling-window limiter with service-role-only ledger (§4.2). Audited mutations
+include role grants/revokes, identity decisions, grade release, enrollment
+overrides, request-stage decisions, invoice/payment changes, ID card
+issue/revoke, CMS publishing, MPA lifecycle, GDPR export/erasure, and on-site
+payment declare/confirm/reject. The `/security-audit` page (staff/super_admin)
+offers paginated filtering, daily-series charts, top denial reasons, and
+acknowledgement that appends an immutable row rather than mutating the alert.
+
+### 5.9 Immutable-field triggers
+
+`protect_profile_identity_fields`, `protect_profile_mfa_flag`,
+`students_protect_sensitive_fields` (user_id, student_number,
+admission_status, national_id, phone, enrolled_at),
+`admissions_protect_decision_fields`, `interview_slots_protect_fields`,
+`payment_attempts_protect_fields`, `payment_records_protect_fields`,
+`preference_items_protect_outcome`, `protect_media_asset_ownership`.
+`self-service-guards.ts` diff-checks patches against the same field lists
+before they reach Postgres — early refusal + audit; the trigger is the truth.
+
+### 5.10 GDPR / privacy
+
+- **Export (Art. 15/20)**: bundle read as the caller under RLS, rate-limited
+  3/hr, audited.
+- **Erasure (Art. 17)**: request workflow (one pending per user, 3/day);
+  staff-gated execution anonymizes profile, deletes registry/session/MFA/
+  notification/AI/storage data; academic/financial records retained per
+  statute; `auth.users` deletion is a manual DBA step.
+- Retention policy (documented, pruning jobs not yet deployed):
+  rate_limit_events 30d, session_fingerprints 90d, notifications 12mo,
+  audit_log 7yr, email_outbox 12mo, admissions files 5yr, finance ≥7yr.
+- Open gaps: no retention enforcement jobs, national IDs not encrypted at rest
+  (RLS/trigger protected), audit metadata redaction rules undefined, no
+  cookie-consent surface.
+
+### 5.11 Payments freeze & on-site attestation
+
+`FEATURE_FLAGS.onlinePayments = false` freezes every ShamCash entry point.
+Replacement: on-site attestation — a student declaration is only a claim; RLS
+bounds it to own pending rows within current outstanding; the partial unique
+index guarantees one pending claim per invoice; confirmation re-reads current
+invoice state and records `confirmed_by/at`; every step audited.
+
+---
+
