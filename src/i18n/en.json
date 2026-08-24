@@ -2428,7 +2428,10 @@
     "portal": "Student portal",
     "breadcrumb": "Breadcrumb",
     "email": "info@piu-syr.education",
-    "phone": "+963 952 800 018"
+    "phone": "+963 952 800 018",
+    "legal": "Legal",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service"
   },
   "profile": {},
   "mufadala": {
@@ -2645,5 +2648,135 @@
     "paymentPending": "Payment awaiting finance confirmation",
     "outstanding": "Outstanding: {{amount}}",
     "alreadyApplied": "You already have an active application."
+  },
+  "legal": {
+    "eyebrow": "Legal",
+    "privacy": {
+      "title": "Privacy Policy",
+      "lastUpdated": "Last updated: August 2026",
+      "intro": "This policy explains what personal data Passion International University — Syria & Gulf collects through its website and academic portal, how it is used and protected, and your rights over it.",
+      "sections": [
+        {
+          "h": "Data we collect",
+          "body": [
+            "Identity and admissions data: full name, date of birth, national ID or passport number, contact details, and the supporting documents uploaded with your application.",
+            "Academic data: course registrations, attendance, grades, tuition fees and payments, and student-services records.",
+            "Technical data: IP address and browser type at sign-in, used solely for security purposes such as detecting anomalous sessions."
+          ]
+        },
+        {
+          "h": "How we use data",
+          "body": [
+            "To process admissions and registration, manage your academic and financial record, deliver e-learning and support services, and contact you about your requests and official notices.",
+            "We do not use your data for advertising and we do not sell it to any third party."
+          ]
+        },
+        {
+          "h": "Legal basis and consent",
+          "body": [
+            "We process data based on the consent you grant when applying, on the contractual necessity of managing your studies, and on the regulatory obligations that apply to us as an accredited educational institution."
+          ]
+        },
+        {
+          "h": "Data sharing",
+          "body": [
+            "Internal access is strictly role-scoped: admissions and registration, finance, your college, and system administration.",
+            "We may share academic accreditation data with international accreditation bodies (such as ASIC) where accreditation requires it, limited to the minimum necessary."
+          ]
+        },
+        {
+          "h": "Retention",
+          "body": [
+            "Academic and financial records are kept for the duration of your enrolment and afterwards as required for university records. Rejected or withdrawn applications are reviewed periodically and deleted under our internal retention policy."
+          ]
+        },
+        {
+          "h": "Your rights",
+          "body": [
+            "You may request access to or correction of your data, download a copy of it, or request account deletion from within the portal under Settings → Privacy.",
+            "Deletion requests are reviewed against regulatory obligations for academic and financial records before they are carried out."
+          ]
+        },
+        {
+          "h": "Security measures",
+          "body": [
+            "Data is encrypted in transit and at rest, with row-level access controls, audit logging of sensitive operations, least-privilege role assignment, and monitoring for unusual session patterns."
+          ]
+        },
+        {
+          "h": "Cookies and local storage",
+          "body": [
+            "We use local storage only for operational essentials: your sign-in session and your language and appearance preferences. We do not use advertising trackers."
+          ]
+        },
+        {
+          "h": "Privacy contact",
+          "body": [
+            "For any request or question about your personal data: info@piu-syr.education or via the Contact page."
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "title": "Terms of Service",
+      "lastUpdated": "Last updated: August 2026",
+      "intro": "These terms govern your use of the Passion International University — Syria & Gulf website, academic portal, and all related services.",
+      "sections": [
+        {
+          "h": "Acceptance of terms",
+          "body": [
+            "By using the website or portal you agree to these terms and to the Privacy Policy. If you do not agree, please stop using the services."
+          ]
+        },
+        {
+          "h": "Accounts and eligibility",
+          "body": [
+            "Portal accounts are created following official admission or by authorization of the university administration. You are responsible for keeping your credentials confidential, for all activity under your account, and for the accuracy of the information you submit."
+          ]
+        },
+        {
+          "h": "Academic integrity",
+          "body": [
+            "Cheating, plagiarism, and impersonation in exams and assignments are prohibited. Violations are handled under the approved academic regulations and may lead to disciplinary action up to dismissal."
+          ]
+        },
+        {
+          "h": "Acceptable use",
+          "body": [
+            "You must not misuse the systems, attempt unauthorized access, disrupt the services, scrape data, or violate other users' privacy. We reserve the right to suspend accounts that breach these rules."
+          ]
+        },
+        {
+          "h": "Fees and payments",
+          "body": [
+            "Invoices are issued through the portal and are payable via the announced approved channels. On-site payments are credited only after confirmation by a finance officer inside the system; a student's own notice alone is not proof of payment."
+          ]
+        },
+        {
+          "h": "Intellectual property",
+          "body": [
+            "All content, curricula, marks, and logos displayed are the property of the university or its licensors and may not be reproduced or distributed without prior written permission."
+          ]
+        },
+        {
+          "h": "Privacy",
+          "body": [
+            "The collection and processing of personal data is governed by the Privacy Policy published on this site, which forms an integral part of these terms."
+          ]
+        },
+        {
+          "h": "Changes to these terms",
+          "body": [
+            "We may update these terms from time to time; an update takes effect upon publication with a revised \"Last updated\" date. Continued use after publication constitutes acceptance of the updated terms."
+          ]
+        },
+        {
+          "h": "Governing law and contact",
+          "body": [
+            "These terms are subject to the regulations in force at the university's campuses in Syria and the Gulf states. For inquiries: info@piu-syr.education."
+          ]
+        }
+      ]
+    }
   }
 }
