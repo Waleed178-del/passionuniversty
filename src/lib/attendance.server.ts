@@ -100,7 +100,7 @@ export async function offeringSessions(ctx: Ctx, offeringId: string, page: numbe
   const { data, error, count } = await ctx.supabase
     .from("class_sessions")
     .select(
-      "id, scheduled_date, start_time, end_time, session_type, is_cancelled, notes, room_id, rooms(code,name_ar,name_en)",
+      "id, scheduled_date, start_time, end_time, session_type, is_cancelled, notes, room_id, rooms(room_number,name_ar)",
       {
         count: "exact",
       },

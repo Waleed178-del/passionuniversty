@@ -294,9 +294,9 @@ function NewSessionDialog({ offeringId }: { offeringId: string }) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("rooms")
-        .select("id, code, name_ar, name_en")
+        .select("id, room_number, name_ar")
         .eq("is_active", true)
-        .order("code")
+        .order("room_number")
         .limit(200);
       if (error) throw error;
       return data ?? [];
@@ -383,7 +383,7 @@ function NewSessionDialog({ offeringId }: { offeringId: string }) {
               <SelectContent>
                 {rooms.map((r: any) => (
                   <SelectItem key={r.id} value={r.id}>
-                    {r.code} — {pick(r)}
+                    {r.room_number} — {pick(r)}
                   </SelectItem>
                 ))}
               </SelectContent>
