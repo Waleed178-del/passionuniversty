@@ -29,6 +29,26 @@ export const FINANCE_ROLES: AppRole[] = ["super_admin", "staff", "finance_staff"
 /** Who may decide a profile data-change request. Mirrors `decide_profile_change`. */
 export const PROFILE_REVIEWER_ROLES: AppRole[] = ["super_admin", "staff", "student_affairs"];
 
+/**
+ * Who may open the AI assistant. Any provisioned account (at least one
+ * assigned role) — applicants without a role do not get access. Enforced
+ * server-side by the RAG engine as well; this list is for the UI gate.
+ */
+export const ASSISTANT_ROLES: AppRole[] = [
+  "student",
+  "teacher",
+  "staff",
+  "trainer",
+  "company",
+  "super_admin",
+  "registrar",
+  "department_head",
+  "dean",
+  "student_affairs",
+  "exam_board",
+  "finance_staff",
+];
+
 /** Profile columns the account holder may never edit directly. */
 export const LOCKED_PROFILE_FIELDS = [
   "full_name_ar",

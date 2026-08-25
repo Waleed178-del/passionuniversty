@@ -26,6 +26,26 @@ const MIN_SIMILARITY = 0.2;
 /** Roles allowed to manage the knowledge base that grounds assistant answers. */
 const KB_ROLES = new Set(["staff", "super_admin", "teacher", "trainer"]);
 
+/**
+ * Roles allowed to use the assistant at all. Any provisioned account (at
+ * least one role) may chat; applicants without an assigned role are refused.
+ * The UI hides the entry points, but this check is the enforcement.
+ */
+const ASSISTANT_ROLES = new Set([
+  "student",
+  "teacher",
+  "staff",
+  "trainer",
+  "company",
+  "super_admin",
+  "registrar",
+  "department_head",
+  "dean",
+  "student_affairs",
+  "exam_board",
+  "finance_staff",
+]);
+
 const ALLOWED: readonly { pattern: RegExp; methods: readonly string[] }[] = [
   { pattern: /^\/chat$/, methods: ["POST"] },
   { pattern: /^\/conversations$/, methods: ["GET"] },
@@ -285,6 +305,7 @@ async function handleChat(request: Request, userId: string): Promise<Response> {
 
   try {
     await enforceRateLimit(RATE_RULES.aiAsk, userId, { userId });
+    await enforceRateLimit(RATE_RULES.aiAskDaily, userId, { userId });
   } catch {
     return jsonError(ErrorCode.RATE_LIMITED, "Too many questions, please slow down", 429);
   }
@@ -512,6 +533,12 @@ export async function handleRagRequest(request: Request, splat: string): Promise
   const caller = await authenticate(request);
   if (!caller) return jsonError(ErrorCode.UNAUTHORIZED, "Sign in required", 401);
   const userId = caller.userId;
+
+  // The assistant is for provisioned accounts only: a signed-in user with no
+  // assigned role (e.g. an applicant mid-review) is refused server-side.
+  if (!caller.roles.some((r) => ASSISTANT_ROLES.has(r))) {
+    return jsonError(ErrorCode.FORBIDDEN, "Your account does not have assistant access", 403);
+  }
 
   // Managing the documents that ground assistant answers is staff/instructor
   // only. Enforced here, server-side, not by hiding UI controls.

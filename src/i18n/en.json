@@ -1367,7 +1367,10 @@
     "streamDropped": "The reply was interrupted before it finished.",
     "regenerate": "Regenerate",
     "mockMode": "Demo mode",
-    "launch": "Ask the PIU Assistant"
+    "launch": "Ask the PIU Assistant",
+    "close": "Close",
+    "history": "Past conversations",
+    "noAccess": "The assistant is available to registered university accounts. Please contact the registrar if you believe you should have access."
   },
   "kb": {
     "title": "Knowledge Base",

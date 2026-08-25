@@ -19,6 +19,8 @@ export interface RateRule {
 
 export const RATE_RULES = {
   aiAsk: { bucket: "ai.ask", limit: 10, windowSeconds: 60 },
+  /** Per-user daily AI question budget: caps cost spikes even for patient abusers. */
+  aiAskDaily: { bucket: "ai.ask_daily", limit: 120, windowSeconds: 86400 },
   authSignIn: { bucket: "auth.sign_in", limit: 8, windowSeconds: 300 },
   authSignUp: { bucket: "auth.sign_up", limit: 5, windowSeconds: 3600 },
   authRecovery: { bucket: "auth.recovery", limit: 4, windowSeconds: 3600 },
