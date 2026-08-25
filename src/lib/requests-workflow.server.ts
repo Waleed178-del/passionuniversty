@@ -421,15 +421,30 @@ export async function escalateOverdue(ctx: Ctx) {
 
 export async function loadWorkflowContext(ctx: Ctx) {
   const roles = await rolesOf(ctx);
+  const isStaff = ["registrar", "super_admin", "staff", "dean", "department_head", "teacher"].some(
+    (r) => roles.includes(r),
+  );
+  // Stage definitions are staff-only at the table level. Students still need
+  // stage labels for their own request timeline, so those are read through the
+  // service role and stripped of internal config (approver role, SLA).
+  const defsPromise = isStaff
+    ? ctx.supabase
+        .from("request_stage_definitions")
+        .select("*")
+        .order("request_type")
+        .order("position")
+    : (async () => {
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { data } = await supabaseAdmin
+          .from("request_stage_definitions")
+          .select("id,request_type,stage_key,position,label_ar,label_en,requires_upload,is_terminal")
+          .order("request_type")
+          .order("position");
+        return { data };
+      })();
   const [defs, staff] = await Promise.all([
-    ctx.supabase
-      .from("request_stage_definitions")
-      .select("*")
-      .order("request_type")
-      .order("position"),
-    ["registrar", "super_admin", "staff", "dean", "department_head", "teacher"].some((r) =>
-      roles.includes(r),
-    )
+    defsPromise,
+    isStaff
       ? ctx.supabase
           .from("user_roles")
           .select("user_id,role,profiles:user_id(full_name_ar,full_name_en,email)")
