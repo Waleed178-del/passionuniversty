@@ -139,11 +139,15 @@ export function AssistantChat({
       });
       void queryClient.invalidateQueries({ queryKey: ["rag", "conversations"] });
       if (!conversationId && res.conversationId) {
-        void navigate({
-          to: "/assistant/$conversationId",
-          params: { conversationId: res.conversationId },
-          replace: true,
-        });
+        if (popup) {
+          setLocalConversationId(res.conversationId);
+        } else {
+          void navigate({
+            to: "/assistant/$conversationId",
+            params: { conversationId: res.conversationId },
+            replace: true,
+          });
+        }
       }
     } catch (e) {
       const aborted = e instanceof RagApiError && e.code === "aborted";
