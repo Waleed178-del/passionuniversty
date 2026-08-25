@@ -37,7 +37,7 @@ function AssistantIndexPage() {
     return (
       <>
         <PageHeader title={t("assistant.title")} description={t("assistant.subtitle")} />
-        <EmptyState title={t("common.accessDenied")} description={t("assistant.noAccess")} />
+        <EmptyState title={t("common.noPermission")} description={t("assistant.noAccess")} />
       </>
     );
   }
