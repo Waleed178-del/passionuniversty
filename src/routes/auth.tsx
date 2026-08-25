@@ -211,8 +211,14 @@ function AuthPage() {
         toast.success(t("auth.signedIn"));
       }
     } catch (err) {
+      const message = (err as Error).message ?? "";
       toast.error(
-        isRateLimited(err) ? t("auth.rateLimited") : (err as Error).message || t("auth.error"),
+        isRateLimited(err)
+          ? t("auth.rateLimited")
+          : // Never surface raw auth-server strings to a localized UI.
+            /invalid login credentials/i.test(message)
+            ? t("auth.invalidCredentials")
+            : message || t("auth.error"),
       );
     }
   });

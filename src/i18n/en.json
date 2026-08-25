@@ -101,6 +101,7 @@
     "resendVerification": "Resend confirmation email",
     "verificationResent": "Confirmation email sent again.",
     "rateLimited": "Too many attempts. Please wait and try again.",
+    "invalidCredentials": "Incorrect email or password.",
     "resetTitle": "Choose a new password",
     "resetHint": "Enter a new password for your account.",
     "resetLinkNeeded": "Open the reset link from your email to continue.",
