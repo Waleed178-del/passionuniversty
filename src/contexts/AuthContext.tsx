@@ -5,12 +5,21 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 
 export type AppRole = Database["public"]["Enums"]["app_role"];
+export type AccountStatus = Database["public"]["Enums"]["account_status"];
+export type StaffDepartment = Database["public"]["Enums"]["staff_department"];
 
 interface AuthContextValue {
   user: User | null;
   session: Session | null;
   loading: boolean;
   roles: AppRole[];
+  /** guest = awaiting approval, rejected = declined, approved = provisioned. */
+  accountStatus: AccountStatus | null;
+  /** Department of a generic `staff` account, when set. */
+  department: StaffDepartment | null;
+  /** Role the user asked for at sign-up (pending accounts). */
+  requestedRole: AppRole | null;
+  accountLoading: boolean;
   hasRole: (role: AppRole) => boolean;
   hasAnyRole: (roles: AppRole[]) => boolean;
   signOut: () => Promise<void>;
@@ -77,6 +86,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
   });
 
+  const { data: account, isPending: accountPending } = useQuery({
+    queryKey: ["account_state", user?.id],
+    enabled: !!user,
+    staleTime: 30_000,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("account_status,department,requested_role")
+        .eq("id", user!.id)
+        .maybeSingle();
+      if (error) throw error;
+      return data ?? null;
+    },
+  });
+
   const hasRole = (r: AppRole) => roles.includes(r);
   const hasAnyRole = (rs: AppRole[]) => rs.some((r) => roles.includes(r));
 
@@ -91,6 +115,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         session,
         loading,
         roles,
+        accountStatus: account?.account_status ?? null,
+        department: account?.department ?? null,
+        requestedRole: account?.requested_role ?? null,
+        accountLoading: !!user && accountPending,
         hasRole,
         hasAnyRole,
         signOut,

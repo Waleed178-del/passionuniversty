@@ -14,7 +14,7 @@ export const Route = createFileRoute("/_authenticated")({
 });
 
 function AuthenticatedLayout() {
-  const { user, loading } = useAuth();
+  const { user, loading, accountStatus } = useAuth();
   const navigate = useNavigate();
   const href = useRouterState({ select: (s) => s.location.href });
   const gate = authGateState(loading, user);
@@ -29,6 +29,14 @@ function AuthenticatedLayout() {
       navigate({ to: "/auth", search: authRedirectSearch(href), replace: true });
     }
   }, [gate, href, navigate]);
+
+  // Accounts awaiting (or refused) approval hold no role, so every gated page
+  // would render empty shells. Park them on the status screen instead.
+  useEffect(() => {
+    if (gate === "authenticated" && accountStatus && accountStatus !== "approved") {
+      navigate({ to: "/pending", replace: true });
+    }
+  }, [gate, accountStatus, navigate]);
 
   if (gate !== "authenticated") {
     return (

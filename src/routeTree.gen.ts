@@ -14,6 +14,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ProgramsInfoRouteImport } from './routes/programs-info'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as PendingRouteImport } from './routes/pending'
 import { Route as NewsRouteImport } from './routes/news'
 import { Route as FaqsRouteImport } from './routes/faqs'
 import { Route as ContactRouteImport } from './routes/contact'
@@ -95,6 +96,11 @@ const ProgramsInfoRoute = ProgramsInfoRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PendingRoute = PendingRouteImport.update({
+  id: '/pending',
+  path: '/pending',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NewsRoute = NewsRouteImport.update({
@@ -408,6 +414,7 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/faqs': typeof FaqsRoute
   '/news': typeof NewsRoute
+  '/pending': typeof PendingRoute
   '/privacy': typeof PrivacyRoute
   '/programs-info': typeof ProgramsInfoRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
@@ -471,6 +478,7 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/faqs': typeof FaqsRoute
   '/news': typeof NewsRoute
+  '/pending': typeof PendingRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -533,6 +541,7 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/faqs': typeof FaqsRoute
   '/news': typeof NewsRoute
+  '/pending': typeof PendingRoute
   '/privacy': typeof PrivacyRoute
   '/programs-info': typeof ProgramsInfoRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
@@ -598,6 +607,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/faqs'
     | '/news'
+    | '/pending'
     | '/privacy'
     | '/programs-info'
     | '/reset-password'
@@ -661,6 +671,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/faqs'
     | '/news'
+    | '/pending'
     | '/privacy'
     | '/reset-password'
     | '/sitemap.xml'
@@ -722,6 +733,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/faqs'
     | '/news'
+    | '/pending'
     | '/privacy'
     | '/programs-info'
     | '/reset-password'
@@ -787,6 +799,7 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   FaqsRoute: typeof FaqsRoute
   NewsRoute: typeof NewsRoute
+  PendingRoute: typeof PendingRoute
   PrivacyRoute: typeof PrivacyRoute
   ProgramsInfoRoute: typeof ProgramsInfoRouteWithChildren
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -831,6 +844,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pending': {
+      id: '/pending'
+      path: '/pending'
+      fullPath: '/pending'
+      preLoaderRoute: typeof PendingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/news': {
@@ -1376,6 +1396,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   FaqsRoute: FaqsRoute,
   NewsRoute: NewsRoute,
+  PendingRoute: PendingRoute,
   PrivacyRoute: PrivacyRoute,
   ProgramsInfoRoute: ProgramsInfoRouteWithChildren,
   ResetPasswordRoute: ResetPasswordRoute,

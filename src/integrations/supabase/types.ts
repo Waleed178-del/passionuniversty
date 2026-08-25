@@ -3290,39 +3290,63 @@ export type Database = {
       }
       profiles: {
         Row: {
+          account_status: Database["public"]["Enums"]["account_status"]
           avatar_url: string | null
           created_at: string
+          department: Database["public"]["Enums"]["staff_department"] | null
           email: string | null
+          employee_id: string | null
           full_name_ar: string | null
           full_name_en: string | null
           id: string
+          job_title: string | null
           locale: string
           mfa_enabled: boolean
           phone: string | null
+          requested_role: Database["public"]["Enums"]["app_role"] | null
+          status_decided_at: string | null
+          status_decided_by: string | null
+          status_reason: string | null
           updated_at: string
         }
         Insert: {
+          account_status?: Database["public"]["Enums"]["account_status"]
           avatar_url?: string | null
           created_at?: string
+          department?: Database["public"]["Enums"]["staff_department"] | null
           email?: string | null
+          employee_id?: string | null
           full_name_ar?: string | null
           full_name_en?: string | null
           id: string
+          job_title?: string | null
           locale?: string
           mfa_enabled?: boolean
           phone?: string | null
+          requested_role?: Database["public"]["Enums"]["app_role"] | null
+          status_decided_at?: string | null
+          status_decided_by?: string | null
+          status_reason?: string | null
           updated_at?: string
         }
         Update: {
+          account_status?: Database["public"]["Enums"]["account_status"]
           avatar_url?: string | null
           created_at?: string
+          department?: Database["public"]["Enums"]["staff_department"] | null
           email?: string | null
+          employee_id?: string | null
           full_name_ar?: string | null
           full_name_en?: string | null
           id?: string
+          job_title?: string | null
           locale?: string
           mfa_enabled?: boolean
           phone?: string | null
+          requested_role?: Database["public"]["Enums"]["app_role"] | null
+          status_decided_at?: string | null
+          status_decided_by?: string | null
+          status_reason?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -4582,6 +4606,7 @@ export type Database = {
       }
     }
     Enums: {
+      account_status: "guest" | "approved" | "rejected"
       admission_decision: "admit" | "reject" | "conditional"
       admission_status:
         | "submitted"
@@ -4603,6 +4628,7 @@ export type Database = {
         | "student_affairs"
         | "exam_board"
         | "finance_staff"
+        | "admin"
       attendance_status: "present" | "absent" | "late" | "excused"
       cms_page_type: "page" | "news"
       competency_code:
@@ -4720,6 +4746,11 @@ export type Database = {
         | "office"
         | "online"
       session_type: "lecture" | "lab" | "seminar" | "tutorial" | "exam"
+      staff_department:
+        | "student_affairs"
+        | "examinations"
+        | "registry"
+        | "general"
       study_plan_course_status:
         | "planned"
         | "enrolled"
@@ -4861,6 +4892,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      account_status: ["guest", "approved", "rejected"],
       admission_decision: ["admit", "reject", "conditional"],
       admission_status: [
         "submitted",
@@ -4883,6 +4915,7 @@ export const Constants = {
         "student_affairs",
         "exam_board",
         "finance_staff",
+        "admin",
       ],
       attendance_status: ["present", "absent", "late", "excused"],
       cms_page_type: ["page", "news"],
@@ -5016,6 +5049,12 @@ export const Constants = {
         "online",
       ],
       session_type: ["lecture", "lab", "seminar", "tutorial", "exam"],
+      staff_department: [
+        "student_affairs",
+        "examinations",
+        "registry",
+        "general",
+      ],
       study_plan_course_status: [
         "planned",
         "enrolled",

@@ -38,7 +38,8 @@
     "selectAll": "تحديد الكل",
     "close": "إغلاق",
     "actions": "إجراءات",
-    "error": "حدث خطأ ما"
+    "error": "حدث خطأ ما",
+    "backToHome": "العودة إلى الرئيسية"
   },
   "nav": {
     "dashboard": "لوحة التحكم",
@@ -309,7 +310,8 @@
     "department_head": "رئيس القسم",
     "student_affairs": "شؤون الطلاب",
     "exam_board": "لجنة الامتحانات",
-    "finance_staff": "المالية"
+    "finance_staff": "المالية",
+    "admin": "مدير"
   },
   "teachers": {
     "promote": "منح صلاحية أستاذ",
@@ -1227,7 +1229,8 @@
     "emailTemplate": "القالب",
     "emailSubject": "الموضوع",
     "emailStatus": "الحالة",
-    "emailSent": "التسجيل"
+    "emailSent": "التسجيل",
+    "maxTwoRoles": "لا يمكن للمستخدم امتلاك أكثر من دورين."
   },
   "documents": {
     "subtitle": "كشوف الدرجات والوثائق الشخصية",
@@ -2335,12 +2338,15 @@
     "subtitle": "أنشئ حساب المتقدّم ثم أكمل جميع أقسام الطلب.",
     "stepAccount": "الحساب",
     "createAndContinue": "إنشاء الحساب والمتابعة",
-    "afterConfirm": "أكّد بريدك الإلكتروني ثم عد إلى هنا لإكمال الطلب."
+    "afterConfirm": "أكّد بريدك الإلكتروني ثم عد إلى هنا لإكمال الطلب.",
+    "stepReview": "مراجعة الإدارة",
+    "departmentRequired": "اختر القسم."
   },
   "intake": {
     "role": {
       "student": "طالب",
-      "instructor": "مدرّب / مدرّس"
+      "instructor": "مدرّب / مدرّس",
+      "staff": "موظف"
     },
     "submit": "إرسال الطلب",
     "submitted": "تم إرسال الطلب",
@@ -2782,6 +2788,41 @@
           ]
         }
       ]
+    }
+  },
+  "account": {
+    "queue": "الموافقة على الحسابات",
+    "pendingTitle": "الطلب قيد المراجعة",
+    "pendingBody": "تم إنشاء حسابك وهو بانتظار موافقة الإدارة. ستحصل على صلاحية الدخول بعد المراجعة.",
+    "rejectedTitle": "لم تتم الموافقة على الطلب",
+    "rejectedBody": "لم توافق الإدارة على هذا الحساب. يمكنك إعادة إرساله للمراجعة مرة أخرى.",
+    "reapply": "طلب مراجعة جديدة",
+    "reapplyNote": "أضف أي ملاحظة للمراجع (اختياري)",
+    "reapplySent": "تم إرسال الطلب للمراجعة.",
+    "viewStatus": "عرض الحالة",
+    "continueApplication": "متابعة الطلب",
+    "finishApplication": "يمكنك متابعة تعبئة طلبك أثناء انتظار المراجعة.",
+    "approve": "موافقة",
+    "reject": "رفض",
+    "approved": "تمت الموافقة على الحساب",
+    "rejected": "تم رفض الحساب",
+    "grantRole": "منح الدور",
+    "reason": "ملاحظة القرار",
+    "note": "ملاحظة",
+    "department": "القسم",
+    "employeeId": "الرقم الوظيفي",
+    "jobTitle": "المسمى الوظيفي",
+    "noPending": "لا يوجد ما يحتاج مراجعة.",
+    "status": {
+      "guest": "قيد الانتظار",
+      "approved": "مقبول",
+      "rejected": "مرفوض"
+    },
+    "departments": {
+      "student_affairs": "شؤون الطلاب",
+      "examinations": "الامتحانات",
+      "registry": "التسجيل",
+      "general": "عام"
     }
   }
 }
