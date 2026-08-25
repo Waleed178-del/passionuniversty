@@ -51,7 +51,7 @@ import {
 } from "@/components/ui/sidebar";
 import { useAuth, type AppRole } from "@/contexts/AuthContext";
 import { departmentOwns } from "@/lib/roles";
-import piusadLogo from "@/assets/piusad-logo.jpg.asset.json";
+import piusadLogo from "@/assets/piusad-logo.png";
 
 type NavItem = {
   to: string;
@@ -268,7 +268,7 @@ export function AppSidebar() {
       <SidebarHeader>
         <div className="flex items-center gap-2 px-2 py-3">
           <img
-            src={piusadLogo.url}
+            src={piusadLogo}
             alt="PIUSAD"
             className="h-10 w-10 rounded-md object-contain bg-white shrink-0"
           />

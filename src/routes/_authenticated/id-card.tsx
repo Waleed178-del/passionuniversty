@@ -11,7 +11,7 @@ import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 import { PdfDownloadButton } from "@/components/common/PdfDownloadButton";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import piusadLogo from "@/assets/piusad-logo.jpg.asset.json";
+import piusadLogo from "@/assets/piusad-logo.png";
 
 const TITLE = "Student ID card — University Hub";
 const DESCRIPTION = "View and download your official print-ready university ID card.";
@@ -53,7 +53,7 @@ function MyIdCardPage() {
           <Card className="max-w-sm overflow-hidden">
             <div className="flex items-center gap-3 bg-primary px-4 py-3 text-primary-foreground">
               <img
-                src={piusadLogo.url}
+                src={piusadLogo}
                 alt={t("idCard.institution")}
                 className="h-9 w-9 shrink-0 rounded-full bg-background object-contain p-0.5"
               />

@@ -35,7 +35,7 @@ import {
   RagApiError,
   type RagSource,
 } from "@/services/ragApi";
-import piusadLogo from "@/assets/piusad-logo.jpg.asset.json";
+import piusadLogo from "@/assets/piusad-logo.png";
 
 type Turn = {
   role: "user" | "assistant";
@@ -229,7 +229,7 @@ export function AssistantChat({
             ) : turns.length === 0 ? (
               <div className="flex h-full flex-col items-center justify-center text-center">
                 <img
-                  src={piusadLogo.url}
+                  src={piusadLogo}
                   alt=""
                   className="mb-4 h-14 w-14 rounded-md bg-white object-contain"
                 />
