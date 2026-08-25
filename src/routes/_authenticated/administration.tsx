@@ -20,7 +20,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { PROFILE_REVIEWER_ROLES } from "@/lib/roles";
+import { PROFILE_REVIEWER_ROLES, isFounderEmail } from "@/lib/roles";
 import { ProfileChangeReview } from "@/components/admin/ProfileChangeReview";
 import { InstructorApplicationQueue } from "@/components/intake/InstructorApplicationQueue";
 import { ApprovalQueue } from "@/components/admin/ApprovalQueue";
@@ -65,7 +65,7 @@ function AdministrationPage() {
   return (
     <>
       <PageHeader title={t("nav.administration")} description={t("admin.subtitle")} />
-      <Tabs defaultValue={isAdmin ? "users" : "changes"} className="mt-4">
+      <Tabs defaultValue={isFounder ? "users" : isAdmin ? "perms" : "changes"} className="mt-4">
         <TabsList>
           {isFounder && <TabsTrigger value="users">{t("admin.users")}</TabsTrigger>}
           {isAdmin && <TabsTrigger value="perms">{t("admin.permissions")}</TabsTrigger>}
