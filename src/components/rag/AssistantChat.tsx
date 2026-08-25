@@ -15,6 +15,13 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -37,7 +44,16 @@ type Turn = {
   failed?: boolean;
 };
 
-export function AssistantChat({ conversationId }: { conversationId?: string }) {
+export function AssistantChat({
+  conversationId: conversationIdProp,
+  popup = false,
+}: {
+  conversationId?: string;
+  /** Compact floating-panel mode: no route navigation, local conversation state. */
+  popup?: boolean;
+}) {
+  const [localConversationId, setLocalConversationId] = useState<string | undefined>(undefined);
+  const conversationId = popup ? localConversationId : conversationIdProp;
   const { t, i18n } = useTranslation();
   const locale = i18n.language?.startsWith("ar") ? "ar" : "en";
   const navigate = useNavigate();
