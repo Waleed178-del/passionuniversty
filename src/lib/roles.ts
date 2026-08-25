@@ -49,6 +49,18 @@ export const ASSISTANT_ROLES: AppRole[] = [
   "finance_staff",
 ];
 
+/**
+ * Founder accounts: the only users who may grant/revoke roles. A granted
+ * `super_admin` role does NOT confer founder powers. Must stay in sync with
+ * `public.is_founder()` in the database (the real enforcement).
+ */
+export const FOUNDER_EMAILS = new Set([
+  "waleed.halaoua.dbxv@gmail.com",
+  "abd1.attar@gmail.com",
+]);
+export const isFounderEmail = (email?: string | null) =>
+  !!email && FOUNDER_EMAILS.has(email.toLowerCase());
+
 /** Profile columns the account holder may never edit directly. */
 export const LOCKED_PROFILE_FIELDS = [
   "full_name_ar",

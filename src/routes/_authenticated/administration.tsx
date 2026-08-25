@@ -46,8 +46,10 @@ const ROLES: AppRole[] = ["student", "teacher", "staff", "trainer", "company", "
 
 function AdministrationPage() {
   const { t } = useTranslation();
-  const { hasRole } = useAuth();
+  const { hasRole, user } = useAuth();
   const isAdmin = hasRole("super_admin");
+  // Role management is founder-only; other super admins keep the rest.
+  const isFounder = isFounderEmail(user?.email);
   // Student affairs reviews identity changes without full administration access.
   const isReviewer = PROFILE_REVIEWER_ROLES.some((r) => hasRole(r));
 
