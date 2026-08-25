@@ -534,6 +534,12 @@ export async function handleRagRequest(request: Request, splat: string): Promise
   if (!caller) return jsonError(ErrorCode.UNAUTHORIZED, "Sign in required", 401);
   const userId = caller.userId;
 
+  // The assistant is for provisioned accounts only: a signed-in user with no
+  // assigned role (e.g. an applicant mid-review) is refused server-side.
+  if (!caller.roles.some((r) => ASSISTANT_ROLES.has(r))) {
+    return jsonError(ErrorCode.FORBIDDEN, "Your account does not have assistant access", 403);
+  }
+
   // Managing the documents that ground assistant answers is staff/instructor
   // only. Enforced here, server-side, not by hiding UI controls.
   if (path.startsWith("/knowledge-base") && !caller.roles.some((r) => KB_ROLES.has(r))) {
