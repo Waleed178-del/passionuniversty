@@ -5,6 +5,7 @@ import { ChevronRight, ChevronLeft, Mail, MapPin, Menu, Phone } from "lucide-rea
 import { LanguageToggle } from "@/components/layout/LanguageToggle";
 import { AccountMenu } from "@/components/layout/AccountMenu";
 import { SiteSearchButton } from "@/components/public/SiteSearchDialog";
+import { AssistantLauncher } from "@/components/public/AssistantLauncher";
 import { useDirection } from "@/hooks/useDirection";
 import { PUBLIC_NAV_GROUPS, PUBLIC_PRIMARY_NAV } from "@/lib/public-nav";
 import { Button } from "@/components/ui/button";
@@ -25,6 +26,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
       <PublicTopBar />
       <main>{children}</main>
       <PublicFooter />
+      <AssistantLauncher />
     </div>
   );
 }
