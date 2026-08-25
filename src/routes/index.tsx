@@ -11,6 +11,7 @@ import { RichText } from "@/components/common/RichText";
 import { CmsBlocks } from "@/components/cms/CmsBlocks";
 import { useCmsPage } from "@/lib/cms";
 import piusadLogo from "@/assets/piusad-logo.png";
+import piusadLogoHero from "@/assets/piusad-logo-hero.png.asset.json";
 import heroBuilding from "@/assets/hero-building.jpg";
 import researchImg from "@/assets/research.jpg";
 import patternCommunity from "@/assets/pattern-community.jpg";
