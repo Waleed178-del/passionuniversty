@@ -213,52 +213,13 @@ export function AssistantChat({
     }
   }
 
-  const chatPanel = (
+  const messagesPane = (
     <Card
       className={cn(
-        "order-1 flex flex-col lg:order-2",
-        popup ? "h-full min-h-0 border-0 shadow-none" : "h-[calc(100vh-16rem)]",
+        "flex flex-col",
+        popup ? "h-full min-h-0 border-0 shadow-none" : "order-1 h-[calc(100vh-16rem)] lg:order-2",
       )}
     >
-          <div className="mt-3 space-y-1">
-            {conversations.isLoading ? (
-              <p className="px-2 py-1 text-xs text-muted-foreground">{t("common.loading")}</p>
-            ) : conversations.isError ? (
-              <p className="px-2 py-1 text-xs text-destructive">
-                {ragErrorMessage(conversations.error)}
-              </p>
-            ) : conversations.data?.length === 0 ? (
-              <p className="px-2 py-1 text-xs text-muted-foreground">
-                {t("assistant.noConversations")}
-              </p>
-            ) : (
-              conversations.data?.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() =>
-                    void navigate({
-                      to: "/assistant/$conversationId",
-                      params: { conversationId: c.id },
-                    })
-                  }
-                  className={cn(
-                    "w-full rounded-md px-2 py-2 text-start text-xs transition-colors hover:bg-muted",
-                    c.id === conversationId && "bg-muted font-medium",
-                  )}
-                >
-                  <span className="line-clamp-1">{c.title || t("assistant.untitled")}</span>
-                  <span className="text-[10px] text-muted-foreground">
-                    {dateFmt.format(new Date(c.updated_at))}
-                  </span>
-                </button>
-              ))
-            )}
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card className="order-1 flex h-[calc(100vh-16rem)] flex-col lg:order-2">
         <CardContent className="flex h-full flex-col p-0">
           <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto p-4">
             {history.isLoading ? (
