@@ -4547,6 +4547,7 @@ export type Database = {
         Returns: string
       }
       grade_points_for_letter: { Args: { _letter: string }; Returns: number }
+      is_founder: { Args: { _uid: string }; Returns: boolean }
       is_intake_reviewer: { Args: { _uid: string }; Returns: boolean }
       is_registry_officer: { Args: { _uid: string }; Returns: boolean }
       is_support_agent: { Args: { _uid: string }; Returns: boolean }
