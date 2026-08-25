@@ -224,9 +224,10 @@ export async function getInstructorApplication(ctx: Ctx, input: GetIntakeValue) 
     (files ?? []).map(async (f) => {
       // Defence in depth: even a legacy row is never signed unless it still
       // points at an object owned by the applicant who submitted it.
-      if (own.data.user_id) {
+      const ownerId = own.data?.user_id;
+      if (ownerId) {
         try {
-          assertOwnedStorageRef(f.storage_ref, own.data.user_id);
+          assertOwnedStorageRef(f.storage_ref, ownerId);
         } catch {
           return {
             id: f.id,
