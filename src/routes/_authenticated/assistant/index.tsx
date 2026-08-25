@@ -3,6 +3,9 @@ import { useTranslation } from "react-i18next";
 import { PageHeader } from "@/components/common/PageHeader";
 import { AssistantChat } from "@/components/rag/AssistantChat";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
+import { EmptyState } from "@/components/common/EmptyState";
+import { useAuth } from "@/contexts/AuthContext";
+import { ASSISTANT_ROLES } from "@/lib/roles";
 
 export const Route = createFileRoute("/_authenticated/assistant/")({
   errorComponent: RouteError,
@@ -29,6 +32,15 @@ export const Route = createFileRoute("/_authenticated/assistant/")({
 
 function AssistantIndexPage() {
   const { t } = useTranslation();
+  const { hasAnyRole } = useAuth();
+  if (!hasAnyRole(ASSISTANT_ROLES)) {
+    return (
+      <>
+        <PageHeader title={t("assistant.title")} description={t("assistant.subtitle")} />
+        <EmptyState title={t("common.accessDenied")} description={t("assistant.noAccess")} />
+      </>
+    );
+  }
   return (
     <>
       <PageHeader title={t("assistant.title")} description={t("assistant.subtitle")} />
