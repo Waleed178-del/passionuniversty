@@ -72,10 +72,10 @@ function Landing() {
         {/* Left dark panel with seal watermark */}
         <div className="relative order-2 flex items-center overflow-hidden bg-navy px-5 py-12 sm:px-8 md:px-14 md:py-20 lg:order-1">
           <img
-            src={piusadLogo}
+            src={piusadLogoHero.url}
             alt=""
             aria-hidden
-            className="pointer-events-none absolute -start-24 top-1/2 hidden h-[520px] w-[520px] -translate-y-1/2 rounded-full bg-white object-contain opacity-[0.06] md:block"
+            className="pointer-events-none absolute -start-24 top-1/2 hidden h-[520px] w-[520px] -translate-y-1/2 rounded-full object-contain opacity-[0.06] md:block"
           />
           <div className="relative w-full min-w-0 max-w-xl">
             <div className="mb-5 inline-flex items-center gap-3">
@@ -86,7 +86,7 @@ function Landing() {
             </div>
             <div className="mb-7 flex items-center gap-3 sm:gap-4">
               <img
-                src={piusadLogo}
+                src={piusadLogoHero.url}
                 alt="PIUSAD"
                 className="h-12 w-12 shrink-0 rounded-full bg-white object-contain sm:h-16 sm:w-16"
               />
