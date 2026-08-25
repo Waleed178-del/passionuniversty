@@ -194,23 +194,32 @@ export function AssistantChat({
     [locale],
   );
 
-  return (
-    <div className="grid gap-4 lg:grid-cols-[260px_1fr]">
-      <Card className="order-2 h-fit lg:order-1">
-        <CardContent className="p-3">
-          <Button
-            className="w-full"
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              abortRef.current?.abort();
-              setTurns([]);
-              void navigate({ to: "/assistant" });
-            }}
-          >
-            <MessageSquarePlus className="me-2 h-4 w-4" />
-            {t("assistant.newChat")}
-          </Button>
+  function newChat() {
+    abortRef.current?.abort();
+    setTurns([]);
+    if (popup) {
+      setLocalConversationId(undefined);
+    } else {
+      void navigate({ to: "/assistant" });
+    }
+  }
+
+  function openConversation(id: string) {
+    abortRef.current?.abort();
+    if (popup) {
+      setLocalConversationId(id);
+    } else {
+      void navigate({ to: "/assistant/$conversationId", params: { conversationId: id } });
+    }
+  }
+
+  const chatPanel = (
+    <Card
+      className={cn(
+        "order-1 flex flex-col lg:order-2",
+        popup ? "h-full min-h-0 border-0 shadow-none" : "h-[calc(100vh-16rem)]",
+      )}
+    >
           <div className="mt-3 space-y-1">
             {conversations.isLoading ? (
               <p className="px-2 py-1 text-xs text-muted-foreground">{t("common.loading")}</p>
