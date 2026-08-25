@@ -20,7 +20,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { PROFILE_REVIEWER_ROLES } from "@/lib/roles";
+import { PROFILE_REVIEWER_ROLES, isFounderEmail } from "@/lib/roles";
 import { ProfileChangeReview } from "@/components/admin/ProfileChangeReview";
 import { InstructorApplicationQueue } from "@/components/intake/InstructorApplicationQueue";
 import { ApprovalQueue } from "@/components/admin/ApprovalQueue";
@@ -46,8 +46,10 @@ const ROLES: AppRole[] = ["student", "teacher", "staff", "trainer", "company", "
 
 function AdministrationPage() {
   const { t } = useTranslation();
-  const { hasRole } = useAuth();
+  const { hasRole, user } = useAuth();
   const isAdmin = hasRole("super_admin");
+  // Role management is founder-only; other super admins keep the rest.
+  const isFounder = isFounderEmail(user?.email);
   // Student affairs reviews identity changes without full administration access.
   const isReviewer = PROFILE_REVIEWER_ROLES.some((r) => hasRole(r));
 
@@ -63,9 +65,9 @@ function AdministrationPage() {
   return (
     <>
       <PageHeader title={t("nav.administration")} description={t("admin.subtitle")} />
-      <Tabs defaultValue={isAdmin ? "users" : "changes"} className="mt-4">
+      <Tabs defaultValue={isFounder ? "users" : isAdmin ? "perms" : "changes"} className="mt-4">
         <TabsList>
-          {isAdmin && <TabsTrigger value="users">{t("admin.users")}</TabsTrigger>}
+          {isFounder && <TabsTrigger value="users">{t("admin.users")}</TabsTrigger>}
           {isAdmin && <TabsTrigger value="perms">{t("admin.permissions")}</TabsTrigger>}
           {isAdmin && <TabsTrigger value="audit">{t("admin.audit")}</TabsTrigger>}
           {isAdmin && <TabsTrigger value="emails">{t("admin.emails")}</TabsTrigger>}
@@ -75,9 +77,11 @@ function AdministrationPage() {
         </TabsList>
         {isAdmin && (
           <>
-            <TabsContent value="users" className="mt-4">
-              <UsersTab />
-            </TabsContent>
+            {isFounder && (
+              <TabsContent value="users" className="mt-4">
+                <UsersTab />
+              </TabsContent>
+            )}
             <TabsContent value="perms" className="mt-4">
               <PermissionsTab />
             </TabsContent>
