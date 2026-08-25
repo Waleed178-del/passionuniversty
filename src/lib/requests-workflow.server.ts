@@ -17,11 +17,16 @@ export type StageDef = {
   position: number;
   label_ar: string;
   label_en: string;
-  approver_role: string;
+  /** Internal workflow config — only present for staff callers. */
+  approver_role?: string;
   requires_upload: boolean;
-  sla_days: number;
+  /** Internal workflow config — only present for staff callers. */
+  sla_days?: number;
   is_terminal: boolean;
 };
+
+/** A stage row as read from the table — internal config fields guaranteed. */
+export type FullStageDef = StageDef & { approver_role: string; sla_days: number };
 
 export type Decision = "approve" | "reject" | "return" | "comment";
 
@@ -32,7 +37,7 @@ export async function rolesOf(ctx: Ctx): Promise<string[]> {
   return (data ?? []).map((r: any) => r.role as string);
 }
 
-export async function loadChain(admin: any, type: string): Promise<StageDef[]> {
+export async function loadChain(admin: any, type: string): Promise<FullStageDef[]> {
   const { data, error } = await admin
     .from("request_stage_definitions")
     .select("*")
@@ -40,7 +45,7 @@ export async function loadChain(admin: any, type: string): Promise<StageDef[]> {
     .order("position");
   if (error) fail(ErrorCode.INTERNAL, error);
   if (!data?.length) fail(ErrorCode.INVALID_INPUT, `no stage chain for ${type}`);
-  return data as StageDef[];
+  return data as FullStageDef[];
 }
 
 export function dueDate(slaDays: number): string {
@@ -51,7 +56,7 @@ export function dueDate(slaDays: number): string {
 export function canActOnStage(roles: string[], stage: StageDef | undefined): boolean {
   if (!stage) return false;
   if (roles.includes("super_admin")) return true;
-  if (stage.approver_role === "student") return false;
+  if (!stage.approver_role || stage.approver_role === "student") return false;
   return roles.includes(stage.approver_role);
 }
 
@@ -419,15 +424,30 @@ export async function escalateOverdue(ctx: Ctx) {
 
 export async function loadWorkflowContext(ctx: Ctx) {
   const roles = await rolesOf(ctx);
+  const isStaff = ["registrar", "super_admin", "staff", "dean", "department_head", "teacher"].some(
+    (r) => roles.includes(r),
+  );
+  // Stage definitions are staff-only at the table level. Students still need
+  // stage labels for their own request timeline, so those are read through the
+  // service role and stripped of internal config (approver role, SLA).
+  const defsPromise = isStaff
+    ? ctx.supabase
+        .from("request_stage_definitions")
+        .select("*")
+        .order("request_type")
+        .order("position")
+    : (async () => {
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { data } = await supabaseAdmin
+          .from("request_stage_definitions")
+          .select("id,request_type,stage_key,position,label_ar,label_en,requires_upload,is_terminal")
+          .order("request_type")
+          .order("position");
+        return { data };
+      })();
   const [defs, staff] = await Promise.all([
-    ctx.supabase
-      .from("request_stage_definitions")
-      .select("*")
-      .order("request_type")
-      .order("position"),
-    ["registrar", "super_admin", "staff", "dean", "department_head", "teacher"].some((r) =>
-      roles.includes(r),
-    )
+    defsPromise,
+    isStaff
       ? ctx.supabase
           .from("user_roles")
           .select("user_id,role,profiles:user_id(full_name_ar,full_name_en,email)")

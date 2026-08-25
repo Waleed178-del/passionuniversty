@@ -59,10 +59,12 @@ export function StageTimeline({
                 }
               >
                 {pick({ name_ar: stage.label_ar, name_en: stage.label_en })}
-                <span className="ms-2 text-xs text-muted-foreground">
-                  {t(`roles.${stage.approver_role}`)} ·{" "}
-                  {t("requests.slaDays", { count: stage.sla_days })}
-                </span>
+                {stage.approver_role != null && stage.sla_days != null && (
+                  <span className="ms-2 text-xs text-muted-foreground">
+                    {t(`roles.${stage.approver_role}`)} ·{" "}
+                    {t("requests.slaDays", { count: stage.sla_days })}
+                  </span>
+                )}
               </span>
             </li>
           );
