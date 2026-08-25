@@ -19,7 +19,8 @@ import { LanguageToggle } from "@/components/layout/LanguageToggle";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import piusadLogo from "@/assets/piusad-logo.jpg.asset.json";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
-import { signUpSchema, type SignUpValues } from "@/schemas/auth";
+import { signUpWithRoleSchema, type SignUpWithRoleValues } from "@/schemas/auth";
+import { STAFF_DEPARTMENTS } from "@/lib/roles";
 
 export const Route = createFileRoute("/apply")({
   head: () => ({
@@ -49,7 +50,7 @@ function ApplyPage() {
   const { user, mfaChallengeRequired } = useAuth();
   const navigate = useNavigate();
   const [awaitingEmail, setAwaitingEmail] = useState(false);
-  const [role, setRole] = useState<"student" | "instructor">("student");
+  const [role, setRole] = useState<"student" | "instructor" | "staff">("student");
 
   // QA v1.2 item 1: if the signed-in user already has an active (non-rejected,
   // not yet enrolled) application, show the confirmation/status view instead of
@@ -69,9 +70,17 @@ function ApplyPage() {
     },
   });
 
-  const form = useForm<SignUpValues>({
-    resolver: zodResolver(signUpSchema),
-    defaultValues: { fullName: "", email: "", password: "" },
+  const form = useForm<SignUpWithRoleValues>({
+    resolver: zodResolver(signUpWithRoleSchema),
+    defaultValues: {
+      fullName: "",
+      email: "",
+      password: "",
+      requestedRole: "student",
+      department: "general",
+      employeeId: "",
+      jobTitle: "",
+    },
   });
   const {
     register,
@@ -84,13 +93,25 @@ function ApplyPage() {
 
   const submit = handleSubmit(async (values) => {
     try {
+      if (role === "staff" && !values.department) {
+        toast.error(t("apply.departmentRequired", { defaultValue: "Choose a department." }));
+        return;
+      }
       await guardAuthAction({ data: { action: "sign_up", email: values.email.trim() } });
       const { data, error } = await supabase.auth.signUp({
         email: values.email.trim(),
         password: values.password,
         options: {
           emailRedirectTo: `${window.location.origin}/apply`,
-          data: { full_name: values.fullName },
+          // The database trigger stores this as the *requested* role: the
+          // account stays a guest until an admin approves it.
+          data: {
+            full_name: values.fullName,
+            requested_role: role,
+            department: role === "staff" ? values.department : null,
+            employee_id: role === "staff" ? values.employeeId || null : null,
+            job_title: role === "staff" ? values.jobTitle || null : null,
+          },
         },
       });
       if (error) throw error;
@@ -104,7 +125,12 @@ function ApplyPage() {
   });
 
   const steps =
-    role === "instructor"
+    role === "staff"
+      ? [
+          t("apply.stepAccount", { defaultValue: "Account" }),
+          t("apply.stepReview", { defaultValue: "Admin review" }),
+        ]
+      : role === "instructor"
       ? [
           t("apply.stepAccount", { defaultValue: "Account" }),
           t("intake.steps.personal"),
@@ -153,7 +179,7 @@ function ApplyPage() {
         </p>
 
         <div className="mt-6 inline-flex rounded-lg border border-border p-1" role="tablist">
-          {(["student", "instructor"] as const).map((r) => (
+          {(["student", "instructor", "staff"] as const).map((r) => (
             <button
               key={r}
               type="button"
@@ -188,7 +214,26 @@ function ApplyPage() {
 
         <div className="mt-6">
           {signedIn ? (
-            role === "instructor" ? (
+            role === "staff" ? (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">
+                    {t("account.pendingTitle", { defaultValue: "Application under review" })}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3 text-sm text-muted-foreground">
+                  <p>
+                    {t("account.pendingBody", {
+                      defaultValue:
+                        "Your account has been created and is waiting for an administrator to approve it. You will get access as soon as it is reviewed.",
+                    })}
+                  </p>
+                  <Button variant="outline" onClick={() => navigate({ to: "/pending" })}>
+                    {t("account.viewStatus", { defaultValue: "View status" })}
+                  </Button>
+                </CardContent>
+              </Card>
+            ) : role === "instructor" ? (
               <InstructorIntakeForm userId={user.id} />
             ) : hasActiveApplication ? (
               <ApplicationConfirmation userId={user.id} />
@@ -255,6 +300,38 @@ function ApplyPage() {
                       <p className="text-xs text-destructive">{msg(errors.password.message)}</p>
                     ) : null}
                   </div>
+                  {role === "staff" ? (
+                    <>
+                      <div className="space-y-1">
+                        <Label htmlFor="department">
+                          {t("account.department", { defaultValue: "Department" })}
+                        </Label>
+                        <select
+                          id="department"
+                          className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                          {...register("department")}
+                        >
+                          {STAFF_DEPARTMENTS.map((d) => (
+                            <option key={d} value={d}>
+                              {t(`account.departments.${d}`, { defaultValue: d })}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="space-y-1">
+                        <Label htmlFor="employeeId">
+                          {t("account.employeeId", { defaultValue: "Employee ID" })}
+                        </Label>
+                        <Input id="employeeId" {...register("employeeId")} />
+                      </div>
+                      <div className="space-y-1">
+                        <Label htmlFor="jobTitle">
+                          {t("account.jobTitle", { defaultValue: "Job title" })}
+                        </Label>
+                        <Input id="jobTitle" {...register("jobTitle")} />
+                      </div>
+                    </>
+                  ) : null}
                   <Button type="submit" className="w-full" disabled={isSubmitting}>
                     {isSubmitting
                       ? t("common.loading")

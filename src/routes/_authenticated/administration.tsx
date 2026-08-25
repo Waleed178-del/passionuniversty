@@ -20,7 +20,8 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { PROFILE_REVIEWER_ROLES, isFounderEmail } from "@/lib/roles";
+import { ACCOUNT_ADMIN_ROLES, PROFILE_REVIEWER_ROLES, isFounderEmail } from "@/lib/roles";
+import { AccountApprovalQueue } from "@/components/admin/AccountApprovalQueue";
 import { ProfileChangeReview } from "@/components/admin/ProfileChangeReview";
 import { InstructorApplicationQueue } from "@/components/intake/InstructorApplicationQueue";
 import { ApprovalQueue } from "@/components/admin/ApprovalQueue";
@@ -52,8 +53,10 @@ function AdministrationPage() {
   const isFounder = isFounderEmail(user?.email);
   // Student affairs reviews identity changes without full administration access.
   const isReviewer = PROFILE_REVIEWER_ROLES.some((r) => hasRole(r));
+  // `admin` can decide account approvals but never manage roles.
+  const isAccountAdmin = ACCOUNT_ADMIN_ROLES.some((r) => hasRole(r));
 
-  if (!isAdmin && !isReviewer) {
+  if (!isAdmin && !isReviewer && !isAccountAdmin) {
     return (
       <>
         <PageHeader title={t("nav.administration")} />
@@ -65,9 +68,19 @@ function AdministrationPage() {
   return (
     <>
       <PageHeader title={t("nav.administration")} description={t("admin.subtitle")} />
-      <Tabs defaultValue={isFounder ? "users" : isAdmin ? "perms" : "changes"} className="mt-4">
+      <Tabs
+        defaultValue={
+          isFounder ? "users" : isAdmin ? "perms" : isAccountAdmin ? "accounts" : "changes"
+        }
+        className="mt-4"
+      >
         <TabsList>
           {isFounder && <TabsTrigger value="users">{t("admin.users")}</TabsTrigger>}
+          {isAccountAdmin && (
+            <TabsTrigger value="accounts">
+              {t("account.queue", { defaultValue: "Account approvals" })}
+            </TabsTrigger>
+          )}
           {isAdmin && <TabsTrigger value="perms">{t("admin.permissions")}</TabsTrigger>}
           {isAdmin && <TabsTrigger value="audit">{t("admin.audit")}</TabsTrigger>}
           {isAdmin && <TabsTrigger value="emails">{t("admin.emails")}</TabsTrigger>}
@@ -92,6 +105,11 @@ function AdministrationPage() {
               <EmailsTab />
             </TabsContent>
           </>
+        )}
+        {isAccountAdmin && (
+          <TabsContent value="accounts" className="mt-4">
+            <AccountApprovalQueue />
+          </TabsContent>
         )}
         <TabsContent value="approvals" className="mt-4">
           <ApprovalQueue />

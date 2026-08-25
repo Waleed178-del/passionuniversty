@@ -10,7 +10,23 @@
 import type { AppRole } from "@/contexts/AuthContext";
 
 /** Full-platform administrators. */
-export const ADMIN_ROLES: AppRole[] = ["super_admin"];
+export const ADMIN_ROLES: AppRole[] = ["super_admin", "admin"];
+
+/**
+ * Who may approve or reject pending accounts. `admin` can decide accounts but
+ * can never manage roles (that stays founder-only). Mirrors
+ * `private.is_account_admin()`.
+ */
+export const ACCOUNT_ADMIN_ROLES: AppRole[] = ["super_admin", "admin"];
+
+/** Staff departments and the sections each one owns in the UI. */
+export const STAFF_DEPARTMENTS = [
+  "student_affairs",
+  "examinations",
+  "registry",
+  "general",
+] as const;
+export type StaffDepartment = (typeof STAFF_DEPARTMENTS)[number];
 
 /** Registry / student-affairs desk: identity data, enrolment, documents. */
 export const STUDENT_AFFAIRS_ROLES: AppRole[] = [
@@ -47,6 +63,7 @@ export const ASSISTANT_ROLES: AppRole[] = [
   "student_affairs",
   "exam_board",
   "finance_staff",
+  "admin",
 ];
 
 /**
@@ -60,6 +77,27 @@ export const FOUNDER_EMAILS = new Set([
 ]);
 export const isFounderEmail = (email?: string | null) =>
   !!email && FOUNDER_EMAILS.has(email.toLowerCase());
+
+/**
+ * Profile columns a generic `staff` account may only reach when its department
+ * owns that area. Departmental scoping is a UI/server-side refinement on top
+ * of the role checks the database already enforces.
+ */
+export const DEPARTMENT_SCOPES: Record<StaffDepartment, string[]> = {
+  student_affairs: ["students", "admissions", "requests", "documents", "support"],
+  examinations: ["exams", "grades", "attendance", "integrity"],
+  registry: ["curriculum", "enrolment", "timetable", "transcripts"],
+  general: ["support"],
+};
+
+/** True when a staff member's department owns the given area. */
+export function departmentOwns(
+  department: StaffDepartment | null | undefined,
+  area: string,
+): boolean {
+  if (!department) return false;
+  return DEPARTMENT_SCOPES[department]?.includes(area) ?? false;
+}
 
 /** Profile columns the account holder may never edit directly. */
 export const LOCKED_PROFILE_FIELDS = [

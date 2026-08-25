@@ -38,7 +38,8 @@
     "selectAll": "Select all",
     "close": "Close",
     "actions": "Actions",
-    "error": "Something went wrong"
+    "error": "Something went wrong",
+    "backToHome": "Back to home"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -309,7 +310,8 @@
     "department_head": "Department head",
     "student_affairs": "Student affairs",
     "exam_board": "Exam board",
-    "finance_staff": "Finance staff"
+    "finance_staff": "Finance staff",
+    "admin": "Administrator"
   },
   "teachers": {
     "promote": "Grant teacher role",
@@ -1227,7 +1229,8 @@
     "emailTemplate": "Template",
     "emailSubject": "Subject",
     "emailStatus": "Status",
-    "emailSent": "Recorded"
+    "emailSent": "Recorded",
+    "maxTwoRoles": "A user can hold at most two roles."
   },
   "documents": {
     "subtitle": "Transcripts and personal documents",
@@ -2335,12 +2338,15 @@
     "subtitle": "Create your applicant account, then complete every section of the application.",
     "stepAccount": "Account",
     "createAndContinue": "Create account & continue",
-    "afterConfirm": "Confirm your email, then return here to finish the application."
+    "afterConfirm": "Confirm your email, then return here to finish the application.",
+    "stepReview": "Admin review",
+    "departmentRequired": "Choose a department."
   },
   "intake": {
     "role": {
       "student": "Student",
-      "instructor": "Instructor / Trainer"
+      "instructor": "Instructor / Trainer",
+      "staff": "Staff"
     },
     "submit": "Submit application",
     "submitted": "Application submitted",
@@ -2782,6 +2788,41 @@
           ]
         }
       ]
+    }
+  },
+  "account": {
+    "queue": "Account approvals",
+    "pendingTitle": "Application under review",
+    "pendingBody": "Your account has been created and is waiting for an administrator to approve it. You will get access as soon as it is reviewed.",
+    "rejectedTitle": "Application not approved",
+    "rejectedBody": "An administrator did not approve this account. You can send it back for another review.",
+    "reapply": "Request another review",
+    "reapplyNote": "Add anything the reviewer should know (optional)",
+    "reapplySent": "Sent for another review.",
+    "viewStatus": "View status",
+    "continueApplication": "Continue application",
+    "finishApplication": "You can keep filling in your application while the review is pending.",
+    "approve": "Approve",
+    "reject": "Reject",
+    "approved": "Account approved",
+    "rejected": "Account rejected",
+    "grantRole": "Grant role",
+    "reason": "Decision note",
+    "note": "Note",
+    "department": "Department",
+    "employeeId": "Employee ID",
+    "jobTitle": "Job title",
+    "noPending": "Nothing to review.",
+    "status": {
+      "guest": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "departments": {
+      "student_affairs": "Student affairs",
+      "examinations": "Examinations",
+      "registry": "Registry",
+      "general": "General"
     }
   }
 }

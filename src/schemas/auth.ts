@@ -24,6 +24,22 @@ export const signUpSchema = z.object({
   password: passwordField,
 });
 
+/** Sign-up plus the account-approval payload (requested role + staff details). */
+export const staffDepartmentField = z.enum([
+  "student_affairs",
+  "examinations",
+  "registry",
+  "general",
+]);
+
+export const signUpWithRoleSchema = signUpSchema.extend({
+  requestedRole: z.enum(["student", "instructor", "staff"]).default("student"),
+  department: staffDepartmentField.optional(),
+  employeeId: z.string().trim().max(40, "validation.tooLong").optional(),
+  jobTitle: z.string().trim().max(120, "validation.tooLong").optional(),
+});
+export type SignUpWithRoleValues = z.infer<typeof signUpWithRoleSchema>;
+
 export const emailOnlySchema = z.object({ email: emailField });
 
 export type SignInValues = z.infer<typeof signInSchema>;
