@@ -211,8 +211,14 @@ function AuthPage() {
         toast.success(t("auth.signedIn"));
       }
     } catch (err) {
+      const message = (err as Error).message ?? "";
       toast.error(
-        isRateLimited(err) ? t("auth.rateLimited") : (err as Error).message || t("auth.error"),
+        isRateLimited(err)
+          ? t("auth.rateLimited")
+          : // Never surface raw auth-server strings to a localized UI.
+            /invalid login credentials/i.test(message)
+            ? t("auth.invalidCredentials")
+            : message || t("auth.error"),
       );
     }
   });
@@ -314,7 +320,9 @@ function AuthPage() {
           </div>
         ) : (
           <>
-            <form onSubmit={submit} className="space-y-3" noValidate>
+            {/* method="post" prevents a pre-hydration native submit from leaking
+                credentials into the URL query string. */}
+            <form onSubmit={submit} method="post" className="space-y-3" noValidate>
               {mode === "signup" && (
                 <div className="space-y-1">
                   <Label htmlFor="fullName">{t("common.fullName")}</Label>
