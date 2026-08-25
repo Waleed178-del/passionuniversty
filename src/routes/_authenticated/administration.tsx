@@ -67,7 +67,7 @@ function AdministrationPage() {
       <PageHeader title={t("nav.administration")} description={t("admin.subtitle")} />
       <Tabs defaultValue={isAdmin ? "users" : "changes"} className="mt-4">
         <TabsList>
-          {isAdmin && <TabsTrigger value="users">{t("admin.users")}</TabsTrigger>}
+          {isFounder && <TabsTrigger value="users">{t("admin.users")}</TabsTrigger>}
           {isAdmin && <TabsTrigger value="perms">{t("admin.permissions")}</TabsTrigger>}
           {isAdmin && <TabsTrigger value="audit">{t("admin.audit")}</TabsTrigger>}
           {isAdmin && <TabsTrigger value="emails">{t("admin.emails")}</TabsTrigger>}
@@ -77,9 +77,11 @@ function AdministrationPage() {
         </TabsList>
         {isAdmin && (
           <>
-            <TabsContent value="users" className="mt-4">
-              <UsersTab />
-            </TabsContent>
+            {isFounder && (
+              <TabsContent value="users" className="mt-4">
+                <UsersTab />
+              </TabsContent>
+            )}
             <TabsContent value="perms" className="mt-4">
               <PermissionsTab />
             </TabsContent>
