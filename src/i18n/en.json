@@ -1366,7 +1366,8 @@
     "untitled": "Untitled",
     "streamDropped": "The reply was interrupted before it finished.",
     "regenerate": "Regenerate",
-    "mockMode": "Demo mode"
+    "mockMode": "Demo mode",
+    "launch": "Ask the PIU Assistant"
   },
   "kb": {
     "title": "Knowledge Base",
