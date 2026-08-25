@@ -17,7 +17,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import piusadLogo from "@/assets/piusad-logo.jpg.asset.json";
+import piusadLogo from "@/assets/piusad-logo.png";
 
 
 export function PublicShell({ children }: { children: ReactNode }) {
@@ -41,7 +41,7 @@ function PublicFooter() {
           <div className="col-span-2 min-w-0 sm:col-span-3 lg:col-span-1">
             <div className="flex min-w-0 items-center gap-3">
               <img
-                src={piusadLogo.url}
+                src={piusadLogo}
                 alt="PIUSAD"
                 className="h-10 w-10 shrink-0 rounded-full bg-white object-contain p-0.5"
               />
@@ -127,7 +127,7 @@ export function PublicTopBar() {
       <div className="hidden items-center justify-between gap-4 border-b border-white/10 bg-navy-deep px-6 py-4 xl:flex">
         <Link to="/" className="flex min-w-0 items-center gap-3">
           <img
-            src={piusadLogo.url}
+            src={piusadLogo}
             alt="PIUSAD"
             className="h-10 w-10 shrink-0 rounded-full bg-white object-contain p-0.5"
           />
@@ -172,7 +172,7 @@ export function PublicTopBar() {
       <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-navy-deep px-4 py-3 xl:hidden">
         <Link to="/" className="flex min-w-0 items-center gap-2">
           <img
-            src={piusadLogo.url}
+            src={piusadLogo}
             alt="PIUSAD"
             className="h-8 w-8 shrink-0 rounded-full bg-white object-contain p-0.5"
           />

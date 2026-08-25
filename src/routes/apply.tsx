@@ -17,7 +17,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LanguageToggle } from "@/components/layout/LanguageToggle";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
-import piusadLogo from "@/assets/piusad-logo.jpg.asset.json";
+import piusadLogo from "@/assets/piusad-logo.png";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 import { signUpWithRoleSchema, type SignUpWithRoleValues } from "@/schemas/auth";
 import { STAFF_DEPARTMENTS } from "@/lib/roles";
@@ -155,7 +155,7 @@ function ApplyPage() {
       <header className="flex items-center justify-between border-b border-border px-4 py-3">
         <Link to="/" className="flex items-center gap-2">
           <img
-            src={piusadLogo.url}
+            src={piusadLogo}
             alt="PIUSAD"
             className="h-9 w-9 rounded-md bg-white object-contain"
           />
