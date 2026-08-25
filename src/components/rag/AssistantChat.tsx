@@ -281,7 +281,88 @@ export function AssistantChat({
             )}
           </div>
         </CardContent>
+    </Card>
+  );
+
+  if (popup) {
+    return (
+      <div className="flex h-full min-h-0 flex-col">
+        <div className="flex items-center gap-2 border-b border-border px-3 py-2">
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-8 shrink-0"
+            onClick={newChat}
+            aria-label={t("assistant.newChat")}
+          >
+            <MessageSquarePlus className="me-1.5 h-4 w-4" />
+            {t("assistant.newChat")}
+          </Button>
+          <Select
+            value={conversationId ?? ""}
+            onValueChange={(id) => openConversation(id)}
+            disabled={!conversations.data?.length}
+          >
+            <SelectTrigger className="h-8 min-w-0 flex-1 text-xs" aria-label={t("assistant.history")}>
+              <SelectValue placeholder={t("assistant.history")} />
+            </SelectTrigger>
+            <SelectContent>
+              {(conversations.data ?? []).map((c) => (
+                <SelectItem key={c.id} value={c.id} className="text-xs">
+                  <span className="line-clamp-1 max-w-[220px]">
+                    {c.title || t("assistant.untitled")}
+                  </span>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="min-h-0 flex-1">{messagesPane}</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-[260px_1fr]">
+      <Card className="order-2 h-fit lg:order-1">
+        <CardContent className="p-3">
+          <Button className="w-full" variant="outline" size="sm" onClick={newChat}>
+            <MessageSquarePlus className="me-2 h-4 w-4" />
+            {t("assistant.newChat")}
+          </Button>
+          <div className="mt-3 space-y-1">
+            {conversations.isLoading ? (
+              <p className="px-2 py-1 text-xs text-muted-foreground">{t("common.loading")}</p>
+            ) : conversations.isError ? (
+              <p className="px-2 py-1 text-xs text-destructive">
+                {ragErrorMessage(conversations.error)}
+              </p>
+            ) : conversations.data?.length === 0 ? (
+              <p className="px-2 py-1 text-xs text-muted-foreground">
+                {t("assistant.noConversations")}
+              </p>
+            ) : (
+              conversations.data?.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => openConversation(c.id)}
+                  className={cn(
+                    "w-full rounded-md px-2 py-2 text-start text-xs transition-colors hover:bg-muted",
+                    c.id === conversationId && "bg-muted font-medium",
+                  )}
+                >
+                  <span className="line-clamp-1">{c.title || t("assistant.untitled")}</span>
+                  <span className="text-[10px] text-muted-foreground">
+                    {dateFmt.format(new Date(c.updated_at))}
+                  </span>
+                </button>
+              ))
+            )}
+          </div>
+        </CardContent>
       </Card>
+      {messagesPane}
     </div>
   );
 }
