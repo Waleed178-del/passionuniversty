@@ -74,7 +74,7 @@ function Landing() {
             src={piusadLogo}
             alt=""
             aria-hidden
-            className="pointer-events-none absolute -start-24 top-1/2 hidden h-[520px] w-[520px] -translate-y-1/2 rounded-full bg-white object-contain p-6 opacity-[0.06] md:block"
+            className="pointer-events-none absolute -start-24 top-1/2 hidden h-[520px] w-[520px] -translate-y-1/2 rounded-full bg-white object-contain opacity-[0.06] md:block"
           />
           <div className="relative w-full min-w-0 max-w-xl">
             <div className="mb-5 inline-flex items-center gap-3">
@@ -87,7 +87,7 @@ function Landing() {
               <img
                 src={piusadLogo}
                 alt="PIUSAD"
-                className="h-12 w-12 shrink-0 rounded-full bg-white object-contain p-1 sm:h-16 sm:w-16"
+                className="h-12 w-12 shrink-0 rounded-full bg-white object-contain sm:h-16 sm:w-16"
               />
               <div className="min-w-0 leading-tight">
                 <div className="truncate text-xl font-bold tracking-tight sm:text-2xl md:text-3xl">
