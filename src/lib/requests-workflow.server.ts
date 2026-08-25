@@ -17,9 +17,11 @@ export type StageDef = {
   position: number;
   label_ar: string;
   label_en: string;
-  approver_role: string;
+  /** Internal workflow config — only present for staff callers. */
+  approver_role?: string;
   requires_upload: boolean;
-  sla_days: number;
+  /** Internal workflow config — only present for staff callers. */
+  sla_days?: number;
   is_terminal: boolean;
 };
 
