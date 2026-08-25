@@ -50,6 +50,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { useAuth, type AppRole } from "@/contexts/AuthContext";
+import { departmentOwns } from "@/lib/roles";
 import piusadLogo from "@/assets/piusad-logo.jpg.asset.json";
 
 type NavItem = {
@@ -57,6 +58,12 @@ type NavItem = {
   labelKey: string;
   icon: typeof LayoutDashboard;
   roles?: AppRole[];
+  /**
+   * Functional area. A generic `staff` account only sees areas its department
+   * owns; specific sub-roles (registrar, exam_board, …) and admins are
+   * unaffected. The database still enforces the real access rules.
+   */
+  area?: string;
 };
 
 const NAV: { section: string; items: NavItem[] }[] = [
@@ -72,30 +79,35 @@ const NAV: { section: string; items: NavItem[] }[] = [
     items: [
       {
         to: "/admissions",
+        area: "admissions",
         labelKey: "nav.admissions",
         icon: FileCheck2,
         roles: ["staff", "super_admin", "student"],
       },
       {
         to: "/admissions-audit",
+        area: "admissions",
         labelKey: "nav.admissionsAudit",
         icon: ShieldAlert,
         roles: ["staff", "super_admin"],
       },
       {
         to: "/students",
+        area: "students",
         labelKey: "nav.students",
         icon: Users,
         roles: ["staff", "super_admin", "teacher"],
       },
       {
         to: "/teachers",
+        area: "students",
         labelKey: "nav.teachers",
         icon: UserCog,
         roles: ["staff", "super_admin"],
       },
       {
         to: "/programs",
+        area: "curriculum",
         labelKey: "nav.programs",
         icon: FolderTree,
         // QA v1.2 item 14: catalog administration is staff tooling — students
@@ -104,6 +116,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
       },
       {
         to: "/faculties",
+        area: "curriculum",
         labelKey: "nav.faculties",
         icon: Landmark,
         roles: ["staff", "super_admin", "teacher"],
@@ -113,6 +126,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
       { to: "/course-selection", labelKey: "nav.courseSelection", icon: ListOrdered },
       {
         to: "/curriculum",
+        area: "curriculum",
         labelKey: "nav.curriculum",
         icon: FolderTree,
         roles: ["staff", "super_admin", "teacher"],
@@ -127,12 +141,14 @@ const NAV: { section: string; items: NavItem[] }[] = [
       { to: "/exams", labelKey: "nav.exams", icon: GraduationCap },
       {
         to: "/grading",
+        area: "grades",
         labelKey: "nav.grading",
         icon: ClipboardList,
         roles: ["teacher", "staff", "super_admin"],
       },
       {
         to: "/gradebook",
+        area: "grades",
         labelKey: "nav.gradebook",
         icon: BookMarked,
         roles: ["teacher", "staff", "super_admin"],
@@ -141,6 +157,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
       { to: "/timetable", labelKey: "nav.timetable", icon: CalendarClock },
       {
         to: "/proctoring",
+        area: "integrity",
         labelKey: "nav.proctoring",
         icon: ShieldAlert,
         roles: ["teacher", "staff", "super_admin"],
@@ -155,6 +172,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
       { to: "/id-card", labelKey: "nav.idCard", icon: IdCard, roles: ["student"] },
       {
         to: "/id-cards",
+        area: "documents",
         labelKey: "nav.idCards",
         icon: IdCard,
         roles: ["staff", "student_affairs", "registrar", "super_admin"],
@@ -178,6 +196,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
       { to: "/reports", labelKey: "nav.reports", icon: BarChart3, roles: ["staff", "super_admin"] },
       {
         to: "/bulk",
+        area: "enrolment",
         labelKey: "nav.bulk",
         icon: FileUp,
         roles: ["staff", "registrar", "super_admin", "dean", "department_head", "teacher"],
@@ -192,7 +211,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
         to: "/administration",
         labelKey: "nav.administration",
         icon: Shield,
-        roles: ["super_admin"],
+        roles: ["super_admin", "admin"],
       },
       {
         to: "/security-audit",
@@ -213,14 +232,25 @@ const NAV: { section: string; items: NavItem[] }[] = [
 
 export function AppSidebar() {
   const { t } = useTranslation();
-  const { hasAnyRole } = useAuth();
+  const { hasAnyRole, hasRole, department } = useAuth();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { isMobile, setOpenMobile } = useSidebar();
   // On mobile the full nav is overwhelming: show Overview plus the section
   // containing the current page, with the rest behind a toggle.
   const [mobileExpanded, setMobileExpanded] = useState(false);
 
-  const canSee = (item: NavItem) => !item.roles || hasAnyRole(item.roles);
+  const canSee = (item: NavItem) => {
+    if (item.roles && !hasAnyRole(item.roles)) return false;
+    if (!item.area || !department) return true;
+    if (hasRole("super_admin") || hasRole("admin")) return true;
+    // A specific operational sub-role outranks the department filter.
+    const specific = (item.roles ?? []).some(
+      (r) => r !== "staff" && r !== "student" && r !== "teacher" && hasRole(r),
+    );
+    if (specific) return true;
+    if (!hasRole("staff")) return true;
+    return departmentOwns(department, item.area);
+  };
   const isActiveItem = (item: NavItem) =>
     pathname === item.to || pathname.startsWith(item.to + "/");
   const activeSection = NAV.find((g) => g.items.some(isActiveItem))?.section;
