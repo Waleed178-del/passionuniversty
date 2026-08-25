@@ -25,6 +25,9 @@ export type StageDef = {
   is_terminal: boolean;
 };
 
+/** A stage row as read from the table — internal config fields guaranteed. */
+export type FullStageDef = StageDef & { approver_role: string; sla_days: number };
+
 export type Decision = "approve" | "reject" | "return" | "comment";
 
 const STAFFISH = ["staff", "registrar", "super_admin", "dean", "department_head", "teacher"];
@@ -34,7 +37,7 @@ export async function rolesOf(ctx: Ctx): Promise<string[]> {
   return (data ?? []).map((r: any) => r.role as string);
 }
 
-export async function loadChain(admin: any, type: string): Promise<StageDef[]> {
+export async function loadChain(admin: any, type: string): Promise<FullStageDef[]> {
   const { data, error } = await admin
     .from("request_stage_definitions")
     .select("*")
@@ -42,7 +45,7 @@ export async function loadChain(admin: any, type: string): Promise<StageDef[]> {
     .order("position");
   if (error) fail(ErrorCode.INTERNAL, error);
   if (!data?.length) fail(ErrorCode.INVALID_INPUT, `no stage chain for ${type}`);
-  return data as StageDef[];
+  return data as FullStageDef[];
 }
 
 export function dueDate(slaDays: number): string {
@@ -53,7 +56,7 @@ export function dueDate(slaDays: number): string {
 export function canActOnStage(roles: string[], stage: StageDef | undefined): boolean {
   if (!stage) return false;
   if (roles.includes("super_admin")) return true;
-  if (stage.approver_role === "student") return false;
+  if (!stage.approver_role || stage.approver_role === "student") return false;
   return roles.includes(stage.approver_role);
 }
 
