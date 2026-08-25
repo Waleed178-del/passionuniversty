@@ -72,12 +72,42 @@ function assertManifest(files: InstructorApplicationValue["files"]): void {
 }
 
 /**
+ * A storage reference is only trustworthy if it points at an object the
+ * caller could have uploaded themselves: the private-docs bucket under their
+ * own user-id prefix. Anything else (another bucket, another user's folder,
+ * or a traversal attempt) is rejected so the review screen can never be
+ * tricked into signing a URL for a file the applicant does not own.
+ */
+const INTAKE_BUCKET = "private-docs";
+
+function assertOwnedStorageRef(storageRef: string, userId: string): void {
+  const sep = storageRef.indexOf("::");
+  const bucket = sep < 0 ? "" : storageRef.slice(0, sep);
+  const path = sep < 0 ? storageRef : storageRef.slice(sep + 2);
+  const owned =
+    bucket === INTAKE_BUCKET &&
+    path.startsWith(`${userId}/`) &&
+    !path.includes("..") &&
+    !path.includes("//");
+  if (!owned) throw new Error("file_storage_ref_not_owned");
+}
+
+function assertOwnedManifest(files: InstructorApplicationValue["files"], userId: string): void {
+  for (const category of INTAKE_FILE_CATEGORIES) {
+    for (const f of files[category] ?? []) {
+      assertOwnedStorageRef(f.storageRef, userId);
+    }
+  }
+}
+
+/**
  * Persists one instructor application plus its document manifest.
  * The National ID claim is taken first: if it is already spoken for, nothing
  * else is written.
  */
 export async function submitInstructorApplication(ctx: Ctx, input: InstructorApplicationValue) {
   assertManifest(input.files);
+  assertOwnedManifest(input.files, ctx.userId);
 
   const { data: existing } = await ctx.supabase
     .from("instructor_applications")
@@ -192,6 +222,23 @@ export async function getInstructorApplication(ctx: Ctx, input: GetIntakeValue) 
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const withLinks = await Promise.all(
     (files ?? []).map(async (f) => {
+      // Defence in depth: even a legacy row is never signed unless it still
+      // points at an object owned by the applicant who submitted it.
+      const ownerId = own.data?.user_id;
+      if (ownerId) {
+        try {
+          assertOwnedStorageRef(f.storage_ref, ownerId);
+        } catch {
+          return {
+            id: f.id,
+            category: f.category,
+            originalFilename: f.original_filename,
+            mimeType: f.mime_type,
+            sizeBytes: f.size_bytes,
+            url: null,
+          };
+        }
+      }
       // Stored values are `bucket::path` references, not bare object paths.
       const sep = f.storage_ref.indexOf("::");
       const bucket = sep < 0 ? "private-docs" : f.storage_ref.slice(0, sep);
