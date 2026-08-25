@@ -33,7 +33,7 @@ export const staffDepartmentField = z.enum([
 ]);
 
 export const signUpWithRoleSchema = signUpSchema.extend({
-  requestedRole: z.enum(["student", "instructor", "staff"]).default("student"),
+  requestedRole: z.enum(["student", "instructor", "staff"]).optional(),
   department: staffDepartmentField.optional(),
   employeeId: z.string().trim().max(40, "validation.tooLong").optional(),
   jobTitle: z.string().trim().max(120, "validation.tooLong").optional(),
