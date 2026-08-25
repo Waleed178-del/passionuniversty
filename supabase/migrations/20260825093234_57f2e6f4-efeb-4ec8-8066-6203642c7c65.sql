@@ -1,0 +1,1 @@
+GRANT EXECUTE ON FUNCTION public.is_intake_reviewer(uuid) TO authenticated;
