@@ -66,13 +66,21 @@ const SetRoleInput = z.object({
   grant: z.boolean(),
 });
 
-/** Grants or revokes a role. Super admin only. */
+/** Founder accounts: the only users who may manage roles. Must stay in sync
+ *  with `public.is_founder()` in the database. */
+const FOUNDER_EMAILS = new Set([
+  "waleed.halaoua.dbxv@gmail.com",
+  "abd1.attar@gmail.com",
+]);
+
+/** Grants or revokes a role. Founders only — a granted super_admin role does
+ *  not confer founder powers. */
 export const setUserRole = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => parse(SetRoleInput, input))
   .handler(async ({ data, context }) => {
-    const roles = await rolesOf(context as Ctx);
-    if (!roles.includes("super_admin")) throw new Error(ErrorCode.FORBIDDEN);
+    const email = (context.claims as { email?: string }).email?.toLowerCase();
+    if (!email || !FOUNDER_EMAILS.has(email)) throw new Error(ErrorCode.FORBIDDEN);
     if (data.userId === context.userId && data.role === "super_admin" && !data.grant) {
       throw new Error("cannot_revoke_own_super_admin");
     }
