@@ -23,7 +23,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh bg-navy text-white">
       <PublicTopBar />
-      {children}
+      <main>{children}</main>
       <PublicFooter />
     </div>
   );

@@ -314,7 +314,9 @@ function AuthPage() {
           </div>
         ) : (
           <>
-            <form onSubmit={submit} className="space-y-3" noValidate>
+            {/* method="post" prevents a pre-hydration native submit from leaking
+                credentials into the URL query string. */}
+            <form onSubmit={submit} method="post" className="space-y-3" noValidate>
               {mode === "signup" && (
                 <div className="space-y-1">
                   <Label htmlFor="fullName">{t("common.fullName")}</Label>
