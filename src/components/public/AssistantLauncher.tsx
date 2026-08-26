@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { MessageCircleMore, X } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { AssistantChat } from "@/components/rag/AssistantChat";
+import { ASSISTANT_ROLES } from "@/lib/roles";
 import { cn } from "@/lib/utils";
 
 /**
@@ -12,7 +13,7 @@ import { cn } from "@/lib/utils";
  * their current page; conversations are persisted per user and restored.
  */
 export function AssistantLauncher() {
-  const { user, loading } = useAuth();
+  const { user, loading, hasAnyRole } = useAuth();
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -27,7 +28,9 @@ export function AssistantLauncher() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  if (loading || !user) return null;
+  // Mirrors the server-side allow-list: accounts still awaiting approval have
+  // no assistant role, so they never see an entry point that would only error.
+  if (loading || !user || !hasAnyRole(ASSISTANT_ROLES)) return null;
 
   return (
     <>

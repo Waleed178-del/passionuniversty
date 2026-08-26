@@ -44,6 +44,7 @@ const ASSISTANT_ROLES = new Set([
   "student_affairs",
   "exam_board",
   "finance_staff",
+  "admin",
 ]);
 
 const ALLOWED: readonly { pattern: RegExp; methods: readonly string[] }[] = [
