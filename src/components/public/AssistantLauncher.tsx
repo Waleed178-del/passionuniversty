@@ -28,7 +28,9 @@ export function AssistantLauncher() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  if (loading || !user) return null;
+  // Mirrors the server-side allow-list: accounts still awaiting approval have
+  // no assistant role, so they never see an entry point that would only error.
+  if (loading || !user || !hasAnyRole(ASSISTANT_ROLES)) return null;
 
   return (
     <>
