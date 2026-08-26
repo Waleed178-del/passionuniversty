@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { MessageCircleMore, X } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { AssistantChat } from "@/components/rag/AssistantChat";
+import { ASSISTANT_ROLES } from "@/lib/roles";
 import { cn } from "@/lib/utils";
 
 /**
