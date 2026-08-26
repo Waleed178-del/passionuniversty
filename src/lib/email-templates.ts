@@ -12,6 +12,8 @@
 export type EmailLocale = "ar" | "en";
 
 export type EmailTemplateKey =
+  | "account_approved"
+  | "account_rejected"
   | "admission_decision"
   | "request_status"
   | "invoice_issued"
