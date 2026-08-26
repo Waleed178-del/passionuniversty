@@ -1,7 +1,15 @@
 import { useState, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { ChevronRight, ChevronLeft, Mail, MapPin, Menu, Phone } from "lucide-react";
+import {
+  ChevronRight,
+  ChevronLeft,
+  Mail,
+  MapPin,
+  Menu,
+  MessageCircle,
+  Phone,
+} from "lucide-react";
 import { LanguageToggle } from "@/components/layout/LanguageToggle";
 import { AccountMenu } from "@/components/layout/AccountMenu";
 import { SiteSearchButton } from "@/components/public/SiteSearchDialog";
