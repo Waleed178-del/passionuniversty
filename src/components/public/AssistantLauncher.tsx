@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
  * their current page; conversations are persisted per user and restored.
  */
 export function AssistantLauncher() {
-  const { user, loading } = useAuth();
+  const { user, loading, hasAnyRole } = useAuth();
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
