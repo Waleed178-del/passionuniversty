@@ -3,7 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useTranslation } from "react-i18next";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Mail, Phone, MapPin } from "lucide-react";
+import { Mail, Phone, MapPin, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { PublicShell, PublicHero } from "@/components/public/PublicShell";
 import { Button } from "@/components/ui/button";
