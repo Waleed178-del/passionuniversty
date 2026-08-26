@@ -3,7 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useTranslation } from "react-i18next";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Mail, Phone, MapPin } from "lucide-react";
+import { Mail, Phone, MapPin, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { PublicShell, PublicHero } from "@/components/public/PublicShell";
 import { Button } from "@/components/ui/button";
@@ -116,7 +116,29 @@ function ContactPage() {
             ))}
           </div>
 
-          <div className="mt-10 flex items-start gap-4 rounded-2xl bg-navy p-6 text-white">
+          <a
+            href={`https://wa.me/${t("contact.whatsapp").replace(/\D/g, "")}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-10 flex items-center justify-between gap-4 rounded-2xl bg-[#075E54] p-6 text-white transition hover:bg-[#054c44]"
+          >
+            <span className="flex items-center gap-4">
+              <MessageCircle className="h-6 w-6 shrink-0 text-white" />
+              <span>
+                <span className="block text-xs font-semibold uppercase tracking-wider text-white/70">
+                  {t("contact.whatsappLabel")}
+                </span>
+                <span dir="ltr" className="mt-1 block text-base font-medium">
+                  {t("contact.whatsapp")}
+                </span>
+              </span>
+            </span>
+            <span className="hidden text-sm font-semibold sm:inline">
+              {t("contact.whatsappCta")}
+            </span>
+          </a>
+
+          <div className="mt-6 flex items-start gap-4 rounded-2xl bg-navy p-6 text-white">
             <MapPin className="mt-1 h-5 w-5 text-gold" />
             <div>
               <div className="text-xs font-semibold uppercase tracking-wider text-white/60">

@@ -160,6 +160,32 @@ export async function applyDecision(actorId: string, input: DecisionInput) {
     if (updateError) throw updateError;
   }
 
+  // Decision notice: in-app notification (source of truth) + branded email.
+  // Never let a delivery problem fail the approval itself.
+  try {
+    const { notifyAndEmail } = await import("@/lib/email.server");
+    const grantedRole = (input.role ?? account.requestedRole ?? "student") as AppRole;
+    const grantedDepartment =
+      grantedRole === "staff" ? (input.department ?? account.department ?? "general") : null;
+    await notifyAndEmail(supabaseAdmin as never, {
+      userId: input.userId,
+      sourceSystem: "accounts",
+      title: input.approve ? "Account approved" : "Account request declined",
+      message: input.approve
+        ? `Your account is active as ${grantedRole}${grantedDepartment ? ` (${grantedDepartment})` : ""}.`
+        : (input.reason?.trim() || "Your account request was not approved."),
+      link: input.approve ? "/dashboard" : "/pending",
+      template: input.approve ? "account_approved" : "account_rejected",
+      vars: {
+        role: grantedRole,
+        departmentNote: grantedDepartment ? ` — ${grantedDepartment}` : "",
+        note: input.reason?.trim() ?? "",
+      },
+    });
+  } catch {
+    // best effort
+  }
+
   await supabaseAdmin.from("audit_log").insert({
     actor_id: actorId,
     action: input.approve ? "account.approve" : "account.reject",

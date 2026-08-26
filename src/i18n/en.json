@@ -296,7 +296,10 @@
     "subject": "Subject",
     "message": "Message",
     "send": "Send message",
-    "sent": "Thanks. We'll get back to you shortly."
+    "sent": "Thanks. We'll get back to you shortly.",
+    "whatsapp": "+963 952 800 014",
+    "whatsappLabel": "WhatsApp",
+    "whatsappCta": "Chat on WhatsApp"
   },
   "roles": {
     "student": "Student",
@@ -2442,7 +2445,8 @@
     "phone": "+963 952 800 018",
     "legal": "Legal",
     "privacy": "Privacy Policy",
-    "terms": "Terms of Service"
+    "terms": "Terms of Service",
+    "whatsapp": "+963 952 800 014"
   },
   "profile": {},
   "mufadala": {
