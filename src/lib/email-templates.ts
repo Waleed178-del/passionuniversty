@@ -40,6 +40,47 @@ type Copy = {
 };
 
 const COPY: Record<EmailTemplateKey, Copy> = {
+  account_approved: {
+    subject: {
+      ar: "تم تفعيل حسابك - {{role}}",
+      en: "Your account is approved - {{role}}",
+    },
+    heading: { ar: "تم اعتماد حسابك", en: "Your account is approved" },
+    body: {
+      ar: [
+        "عزيزنا {{name}}،",
+        "تمت الموافقة على حسابك وتم تفعيله بصفة: {{role}}{{departmentNote}}.",
+        "يمكنك الآن تسجيل الدخول والوصول إلى لوحة التحكم الخاصة بك.",
+        "{{note}}",
+      ],
+      en: [
+        "Dear {{name}},",
+        "Your account has been approved and activated as: {{role}}{{departmentNote}}.",
+        "You can now sign in and access your dashboard.",
+        "{{note}}",
+      ],
+    },
+    cta: { ar: "الدخول إلى لوحة التحكم", en: "Open my dashboard" },
+  },
+  account_rejected: {
+    subject: { ar: "تحديث على طلب حسابك", en: "Update on your account request" },
+    heading: { ar: "قرار بشأن حسابك", en: "Decision on your account" },
+    body: {
+      ar: [
+        "عزيزنا {{name}}،",
+        "لم تتم الموافقة على طلب حسابك في هذه المرحلة.",
+        "{{note}}",
+        "يمكنك مراجعة حالة الطلب وطلب إعادة النظر من صفحة الحساب.",
+      ],
+      en: [
+        "Dear {{name}},",
+        "Your account request was not approved at this stage.",
+        "{{note}}",
+        "You can review the status and ask for one more review from your account page.",
+      ],
+    },
+    cta: { ar: "عرض حالة الحساب", en: "View account status" },
+  },
   admission_decision: {
     subject: { ar: "قرار القبول - {{program}}", en: "Admission decision - {{program}}" },
     heading: { ar: "قرار القبول", en: "Admission decision" },
