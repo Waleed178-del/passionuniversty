@@ -1,0 +1,583 @@
+/**
+ * Admissions CRM triage dashboard.
+ *
+ * Applications are leads: they live in `admissions` only, with no student and
+ * no account behind them, until an officer runs "Approve & provision account".
+ * Every mutation goes through a server function so the role check and the audit
+ * entry happen once, server-side.
+ */
+import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { PageHeader } from "@/components/common/PageHeader";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { TableSkeleton } from "@/components/common/DataState";
+import { Pagination } from "@/components/common/Pagination";
+import { usePagination, paginationMeta } from "@/hooks/usePagination";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import { useLocaleName } from "@/lib/sis";
+import { TRIAGE_STATUSES, type TriageStatusValue } from "@/lib/admissions-crm.schemas";
+import {
+  createAdmissionApplication,
+  deleteAdmissionApplication,
+  getAdmissionApplicationCounts,
+  listAdmissionApplications,
+  provisionAdmissionAccount,
+  setAdmissionApplicationStatus,
+  updateAdmissionApplication,
+} from "@/lib/admissions-crm.functions";
+import {
+  ApplicationFields,
+  draftIsComplete,
+  draftPayload,
+  emptyDraft,
+  type ApplicationDraft,
+} from "@/components/admissions/ApplicationFields";
+
+type Named = { id: string; name_ar: string; name_en: string };
+
+type Row = {
+  id: string;
+  application_no: number;
+  applicant_full_name: string | null;
+  applicant_email: string | null;
+  applicant_phone: string | null;
+  applicant_national_id: string | null;
+  program_id: string | null;
+  term_id: string | null;
+  status: TriageStatusValue;
+  source: string | null;
+  gender: string | null;
+  nationality: string | null;
+  physical_address: string | null;
+  emergency_contact_name: string | null;
+  emergency_contact_phone: string | null;
+  emergency_contact_relation: string | null;
+  previous_institution: string | null;
+  high_school_gpa: number | null;
+  notes: string | null;
+  provisioned_user_id: string | null;
+  provisioned_student_id: string | null;
+  provisioned_at: string | null;
+  created_at: string;
+  programs?: Named | null;
+};
+
+function statusVariant(s: string): "default" | "secondary" | "destructive" | "outline" {
+  if (s === "final_accept") return "default";
+  if (s === "rejected") return "destructive";
+  if (s === "conditional_accept" || s === "deferred") return "secondary";
+  return "outline";
+}
+
+function rowToDraft(row: Row): ApplicationDraft {
+  return {
+    applicantFullName: row.applicant_full_name ?? "",
+    applicantEmail: row.applicant_email ?? "",
+    applicantPhone: row.applicant_phone ?? "",
+    applicantNationalId: row.applicant_national_id ?? "",
+    programId: row.program_id ?? "",
+    termId: row.term_id ?? "",
+    gender: (row.gender as ApplicationDraft["gender"]) ?? "undisclosed",
+    nationality: row.nationality ?? "",
+    physicalAddress: row.physical_address ?? "",
+    emergencyContactName: row.emergency_contact_name ?? "",
+    emergencyContactPhone: row.emergency_contact_phone ?? "",
+    emergencyContactRelation: row.emergency_contact_relation ?? "",
+    previousInstitution: row.previous_institution ?? "",
+    highSchoolGpa: row.high_school_gpa == null ? "" : String(row.high_school_gpa),
+    notes: row.notes ?? "",
+  };
+}
+
+export function AdmissionsCrm() {
+  const { t } = useTranslation();
+  const pick = useLocaleName();
+  const qc = useQueryClient();
+  const [status, setStatus] = useState<TriageStatusValue | "all">("all");
+  const [search, setSearch] = useState("");
+  const debouncedSearch = useDebouncedValue(search, 300);
+  const [sort, setSort] = useState<"application_no" | "created_at">("application_no");
+  const [direction, setDirection] = useState<"asc" | "desc">("desc");
+  const { page, limit, setPage, setLimit, reset } = usePagination();
+
+  const [editRow, setEditRow] = useState<Row | null>(null);
+  const [draft, setDraft] = useState<ApplicationDraft>(emptyDraft);
+  const [creating, setCreating] = useState(false);
+  const [deleteRow, setDeleteRow] = useState<Row | null>(null);
+  const [statusRow, setStatusRow] = useState<Row | null>(null);
+  const [nextStatus, setNextStatus] = useState<TriageStatusValue>("under_review");
+  const [statusNote, setStatusNote] = useState("");
+  const [provisionRow, setProvisionRow] = useState<Row | null>(null);
+
+  const list = useServerFn(listAdmissionApplications);
+  const counts = useServerFn(getAdmissionApplicationCounts);
+  const createFn = useServerFn(createAdmissionApplication);
+  const updateFn = useServerFn(updateAdmissionApplication);
+  const statusFn = useServerFn(setAdmissionApplicationStatus);
+  const deleteFn = useServerFn(deleteAdmissionApplication);
+  const provisionFn = useServerFn(provisionAdmissionAccount);
+
+  const { data: programs = [] } = useQuery({
+    queryKey: ["programs-lite"],
+    queryFn: async () =>
+      ((await supabase.from("programs").select("id,name_ar,name_en").order("name_en")).data ??
+        []) as Named[],
+  });
+  const { data: terms = [] } = useQuery({
+    queryKey: ["terms-lite"],
+    queryFn: async () =>
+      ((await supabase.from("academic_terms").select("id,name_ar,name_en").order("start_date", {
+        ascending: false,
+      })).data ?? []) as Named[],
+  });
+
+  const listKey = ["admissions-crm", status, debouncedSearch, sort, direction, page, limit];
+  const { data, isLoading, isFetching } = useQuery({
+    queryKey: listKey,
+    queryFn: () =>
+      list({
+        data: { status, search: debouncedSearch, sort, direction, page, pageSize: limit },
+      }) as Promise<{ rows: Row[]; total: number }>,
+  });
+  const { data: summary } = useQuery({
+    queryKey: ["admissions-crm-counts"],
+    queryFn: () => counts() as Promise<{ counts: Record<string, number>; total: number }>,
+  });
+
+  const rows = data?.rows ?? [];
+  const meta = paginationMeta(page, limit, data?.total ?? 0);
+
+  const invalidate = () => {
+    qc.invalidateQueries({ queryKey: ["admissions-crm"] });
+    qc.invalidateQueries({ queryKey: ["admissions-crm-counts"] });
+  };
+
+  const save = useMutation({
+    mutationFn: async () => {
+      const payload = draftPayload(draft);
+      if (creating) return createFn({ data: payload });
+      return updateFn({ data: { applicationId: editRow!.id, ...payload } });
+    },
+    onSuccess: () => {
+      invalidate();
+      setEditRow(null);
+      setCreating(false);
+      toast.success(t("crm.saved"));
+    },
+    onError: (e: Error) => toast.error(t(`errors.${e.message}`, { defaultValue: e.message })),
+  });
+
+  const changeStatus = useMutation({
+    mutationFn: () =>
+      statusFn({
+        data: {
+          applicationId: statusRow!.id,
+          status: nextStatus,
+          note: statusNote.trim() || null,
+        },
+      }),
+    onSuccess: () => {
+      invalidate();
+      setStatusRow(null);
+      setStatusNote("");
+      toast.success(t("crm.statusUpdated"));
+    },
+    onError: (e: Error) => toast.error(t(`errors.${e.message}`, { defaultValue: e.message })),
+  });
+
+  const remove = useMutation({
+    mutationFn: () => deleteFn({ data: { applicationId: deleteRow!.id } }),
+    onSuccess: () => {
+      invalidate();
+      setDeleteRow(null);
+      toast.success(t("crm.deleted"));
+    },
+    onError: (e: Error) => toast.error(t(`errors.${e.message}`, { defaultValue: e.message })),
+  });
+
+  const provision = useMutation({
+    mutationFn: () => provisionFn({ data: { applicationId: provisionRow!.id } }),
+    onSuccess: (result: { studentNumber?: string }) => {
+      invalidate();
+      setProvisionRow(null);
+      toast.success(t("crm.provisioned", { number: result?.studentNumber ?? "" }));
+    },
+    onError: (e: Error) => toast.error(t(`errors.${e.message}`, { defaultValue: e.message })),
+  });
+
+  const summaryChips = useMemo(
+    () =>
+      TRIAGE_STATUSES.map((s) => ({ status: s, count: summary?.counts?.[s] ?? 0 })).filter(
+        (c) => c.count > 0,
+      ),
+    [summary],
+  );
+
+  return (
+    <>
+      <PageHeader
+        title={t("crm.title")}
+        description={t("crm.subtitle")}
+        actions={
+          <Button
+            onClick={() => {
+              setCreating(true);
+              setEditRow(null);
+              setDraft(emptyDraft);
+            }}
+          >
+            {t("crm.newApplication")}
+          </Button>
+        }
+      />
+
+      {summaryChips.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {summaryChips.map((c) => (
+            <Badge key={c.status} variant={statusVariant(c.status)}>
+              {t(`admissionStatus.${c.status}`)}: {c.count}
+            </Badge>
+          ))}
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-end gap-2">
+        <div className="min-w-56 flex-1">
+          <Label>{t("crm.search")}</Label>
+          <Input
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              reset();
+            }}
+            placeholder={t("crm.searchPlaceholder")}
+          />
+        </div>
+        <div>
+          <Label>{t("sis.status")}</Label>
+          <Select
+            value={status}
+            onValueChange={(v) => {
+              setStatus(v as TriageStatusValue | "all");
+              reset();
+            }}
+          >
+            <SelectTrigger className="w-48">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{t("crm.allStatuses")}</SelectItem>
+              {TRIAGE_STATUSES.map((s) => (
+                <SelectItem key={s} value={s}>
+                  {t(`admissionStatus.${s}`)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div>
+          <Label>{t("crm.sortBy")}</Label>
+          <Select
+            value={sort}
+            onValueChange={(v) => {
+              setSort(v as typeof sort);
+              reset();
+            }}
+          >
+            <SelectTrigger className="w-48">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="application_no">{t("crm.applicationNo")}</SelectItem>
+              <SelectItem value="created_at">{t("crm.submittedAt")}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <Button
+          variant="outline"
+          onClick={() => setDirection(direction === "desc" ? "asc" : "desc")}
+        >
+          {direction === "desc" ? t("crm.newestFirst") : t("crm.oldestFirst")}
+        </Button>
+      </div>
+
+      <div className="rounded-lg border border-border">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>#</TableHead>
+              <TableHead>{t("crm.applicant")}</TableHead>
+              <TableHead>{t("crm.contact")}</TableHead>
+              <TableHead>{t("crm.program")}</TableHead>
+              <TableHead>{t("sis.status")}</TableHead>
+              <TableHead>{t("crm.submittedAt")}</TableHead>
+              <TableHead>{t("sis.actions")}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {isLoading ? (
+              <TableSkeleton columns={7} />
+            ) : rows.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={7} className="text-center text-muted-foreground">
+                  {t("sis.noResults")}
+                </TableCell>
+              </TableRow>
+            ) : (
+              rows.map((row) => (
+                <TableRow key={row.id}>
+                  <TableCell className="font-mono text-sm">{row.application_no}</TableCell>
+                  <TableCell>
+                    <div className="text-sm font-medium">{row.applicant_full_name ?? "—"}</div>
+                    <div className="text-xs text-muted-foreground">
+                      {t(`crm.source_${row.source ?? "public"}`, {
+                        defaultValue: row.source ?? "",
+                      })}
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-xs">
+                    <div>{row.applicant_email ?? "—"}</div>
+                    <div className="text-muted-foreground">{row.applicant_phone ?? ""}</div>
+                  </TableCell>
+                  <TableCell className="text-sm">
+                    {row.programs
+                      ? pick({ name_en: row.programs.name_en, name_ar: row.programs.name_ar })
+                      : "—"}
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={statusVariant(row.status)}>
+                      {t(`admissionStatus.${row.status}`)}
+                    </Badge>
+                    {row.provisioned_at && (
+                      <div className="mt-1 text-xs text-muted-foreground">
+                        {t("crm.provisionedTag")}
+                      </div>
+                    )}
+                  </TableCell>
+                  <TableCell className="text-xs text-muted-foreground">
+                    {new Date(row.created_at).toLocaleDateString()}
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex flex-wrap gap-1">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          setCreating(false);
+                          setEditRow(row);
+                          setDraft(rowToDraft(row));
+                        }}
+                      >
+                        {t("common.edit")}
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          setStatusRow(row);
+                          setNextStatus(row.status);
+                          setStatusNote("");
+                        }}
+                      >
+                        {t("crm.changeStatus")}
+                      </Button>
+                      {!row.provisioned_at && (
+                        <Button size="sm" onClick={() => setProvisionRow(row)}>
+                          {t("crm.provision")}
+                        </Button>
+                      )}
+                      {!row.provisioned_at && (
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          onClick={() => setDeleteRow(row)}
+                        >
+                          {t("crm.delete")}
+                        </Button>
+                      )}
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+        <Pagination
+          meta={meta}
+          onPageChange={setPage}
+          onLimitChange={setLimit}
+          isFetching={isFetching}
+        />
+      </div>
+
+      <Dialog
+        open={creating || !!editRow}
+        onOpenChange={(open) => {
+          if (!open) {
+            setCreating(false);
+            setEditRow(null);
+          }
+        }}
+      >
+        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>
+              {creating
+                ? t("crm.newApplication")
+                : `${t("crm.editApplication")} #${editRow?.application_no ?? ""}`}
+            </DialogTitle>
+            <DialogDescription>{t("crm.editHint")}</DialogDescription>
+          </DialogHeader>
+          <ApplicationFields
+            value={draft}
+            onChange={setDraft}
+            programs={programs}
+            terms={terms}
+          />
+          <DialogFooter>
+            <Button
+              disabled={save.isPending || !draftIsComplete(draft)}
+              onClick={() => save.mutate()}
+            >
+              {t("common.save")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!statusRow} onOpenChange={(open) => !open && setStatusRow(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {t("crm.changeStatus")} #{statusRow?.application_no}
+            </DialogTitle>
+            <DialogDescription>{t("crm.statusHint")}</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div>
+              <Label>{t("sis.status")}</Label>
+              <Select
+                value={nextStatus}
+                onValueChange={(v) => setNextStatus(v as TriageStatusValue)}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {TRIAGE_STATUSES.map((s) => (
+                    <SelectItem key={s} value={s}>
+                      {t(`admissionStatus.${s}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>{t("crm.internalNote")}</Label>
+              <Textarea
+                rows={3}
+                value={statusNote}
+                onChange={(e) => setStatusNote(e.target.value)}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button disabled={changeStatus.isPending} onClick={() => changeStatus.mutate()}>
+              {t("common.save")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <AlertDialog open={!!provisionRow} onOpenChange={(open) => !open && setProvisionRow(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("crm.provisionTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("crm.provisionConfirm", {
+                name: provisionRow?.applicant_full_name ?? "",
+                email: provisionRow?.applicant_email ?? "",
+              })}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={provision.isPending}
+              onClick={(e) => {
+                e.preventDefault();
+                provision.mutate();
+              }}
+            >
+              {t("crm.provision")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={!!deleteRow} onOpenChange={(open) => !open && setDeleteRow(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("crm.deleteTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("crm.deleteConfirm", { no: deleteRow?.application_no ?? "" })}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={remove.isPending}
+              onClick={(e) => {
+                e.preventDefault();
+                remove.mutate();
+              }}
+            >
+              {t("crm.delete")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
+  );
+}

@@ -11,6 +11,7 @@ import { guardAuthAction } from "@/lib/rate-limit.functions";
 import { AdmissionWizard } from "@/components/admissions/AdmissionWizard";
 import { ApplicationConfirmation } from "@/components/admissions/ApplicationConfirmation";
 import { InstructorIntakeForm } from "@/components/intake/InstructorIntakeForm";
+import { PublicApplicationForm } from "@/components/admissions/PublicApplicationForm";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -51,6 +52,10 @@ function ApplyPage() {
   const navigate = useNavigate();
   const [awaitingEmail, setAwaitingEmail] = useState(false);
   const [role, setRole] = useState<"student" | "instructor" | "staff">("student");
+  // Prospective students may apply with no account at all: the submission lands
+  // in the admissions CRM as a lead and only becomes a student account if the
+  // admissions desk provisions it.
+  const [quickApply, setQuickApply] = useState(true);
 
   // QA v1.2 item 1: if the signed-in user already has an active (non-rejected,
   // not yet enrolled) application, show the confirmation/status view instead of
@@ -254,6 +259,17 @@ function ApplyPage() {
                 </p>
               </CardContent>
             </Card>
+          ) : role === "student" && quickApply ? (
+            <div className="space-y-4">
+              <PublicApplicationForm />
+              <button
+                type="button"
+                className="w-full text-center text-xs text-muted-foreground hover:text-foreground"
+                onClick={() => setQuickApply(false)}
+              >
+                {t("crm.preferAccount")}
+              </button>
+            </div>
           ) : (
             <Card>
               <CardHeader>

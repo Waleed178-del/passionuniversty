@@ -45,6 +45,8 @@ export const RATE_RULES = {
   onsiteDeclare: { bucket: "fees.onsite_declare", limit: 6, windowSeconds: 3600 },
   /** Chat participant email lookups: bounds address-book enumeration. */
   chatLookup: { bucket: "messaging.lookup", limit: 20, windowSeconds: 600 },
+  /** Public application form: a few submissions per sender per hour. */
+  publicApply: { bucket: "admissions.public_apply", limit: 5, windowSeconds: 3600 },
   /** Public contact form: a few messages per sender per hour is generous. */
   contactSubmit: { bucket: "contact.submit", limit: 5, windowSeconds: 3600 },
 } satisfies Record<string, RateRule>;

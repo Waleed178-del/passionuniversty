@@ -19,7 +19,9 @@ export type EmailTemplateKey =
   | "invoice_issued"
   | "invoice_document"
   | "receipt_document"
-  | "grades_released";
+  | "grades_released"
+  | "student_welcome"
+  | "application_received";
 
 export type EmailVars = Record<string, string>;
 
@@ -177,6 +179,49 @@ const COPY: Record<EmailTemplateKey, Copy> = {
       ],
     },
     cta: { ar: "عرض الدرجات", en: "View grades" },
+  },
+  student_welcome: {
+    subject: {
+      ar: "مرحباً بك في جامعة الشغف - {{studentNumber}}",
+      en: "Welcome to Passion University - {{studentNumber}}",
+    },
+    heading: { ar: "تم إنشاء حسابك الطلابي", en: "Your student account is ready" },
+    body: {
+      ar: [
+        "عزيزنا {{name}}،",
+        "تمت الموافقة على طلب تقديمك وتم إنشاء حسابك الطلابي.",
+        "رقمك الجامعي: {{studentNumber}}",
+        "اسم المستخدم: {{email}}",
+        "لأسباب أمنية تم تعيين كلمة مرور مؤقتة عشوائية. الرجاء تعيين كلمة مرورك عبر الرابط أدناه (صالح لفترة محدودة).",
+      ],
+      en: [
+        "Dear {{name}},",
+        "Your application has been accepted and your student account has been created.",
+        "Student number: {{studentNumber}}",
+        "Username: {{email}}",
+        "For security a random temporary password was set. Please set your own password using the link below (valid for a limited time).",
+      ],
+    },
+    cta: { ar: "تعيين كلمة المرور", en: "Set my password" },
+  },
+  application_received: {
+    subject: {
+      ar: "تم استلام طلب تقديمك رقم {{applicationNo}}",
+      en: "We received your application #{{applicationNo}}",
+    },
+    heading: { ar: "تم استلام طلبك", en: "Application received" },
+    body: {
+      ar: [
+        "عزيزنا {{name}}،",
+        "تم استلام طلب التقديم الخاص بك ورقمه المرجعي هو {{applicationNo}}.",
+        "سيقوم مكتب القبول بمراجعة طلبك والتواصل معك.",
+      ],
+      en: [
+        "Dear {{name}},",
+        "Your application has been received. Your reference number is {{applicationNo}}.",
+        "The admissions office will review it and get back to you.",
+      ],
+    },
   },
 };
 

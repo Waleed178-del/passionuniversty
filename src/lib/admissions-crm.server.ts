@@ -25,6 +25,20 @@ type Ctx = { supabase: SupabaseClient<Database>; userId: string };
 
 const OFFICER_ROLES = ["super_admin", "admin", "registrar", "student_affairs"];
 
+/** The lead columns this module reads; the select list is composed, not literal. */
+type LeadRow = {
+  id: string;
+  application_no: number | null;
+  applicant_full_name: string | null;
+  applicant_email: string | null;
+  applicant_phone: string | null;
+  applicant_national_id: string | null;
+  program_id: string | null;
+  nationality: string | null;
+  gender: string | null;
+  provisioned_user_id: string | null;
+};
+
 export const CRM_ROW =
   "id,application_no,applicant_full_name,applicant_email,applicant_phone,applicant_national_id," +
   "program_id,term_id,status,source,gender,nationality,physical_address,emergency_contact_name," +
@@ -223,11 +237,13 @@ export async function provisionAccount(ctx: Ctx, applicationId: string) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { dispatchEmail } = await import("@/lib/email.server");
 
-  const { data: app, error } = await supabaseAdmin
+  const { data: appRow, error } = await supabaseAdmin
     .from("admissions")
     .select(CRM_ROW)
     .eq("id", applicationId)
     .maybeSingle();
+  // CRM_ROW is a composed string, so PostgREST cannot infer the row type here.
+  const app = appRow as unknown as LeadRow | null;
   if (error) fail(ErrorCode.INTERNAL, error);
   if (!app) fail(ErrorCode.NOT_FOUND, applicationId);
   if (app.provisioned_user_id) fail(ErrorCode.FORBIDDEN, "already_provisioned");
@@ -285,7 +301,7 @@ export async function provisionAccount(ctx: Ctx, applicationId: string) {
         program_id: app.program_id,
         admission_status: "final_accept" as const,
         nationality: app.nationality,
-        gender: app.gender,
+        national_id: app.applicant_national_id,
       } as never,
       { onConflict: "user_id" },
     )

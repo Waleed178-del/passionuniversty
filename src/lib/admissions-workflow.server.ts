@@ -419,19 +419,26 @@ export async function decide(
     .eq("id", input.admissionId);
   if (error) fail(ErrorCode.INTERNAL, error);
 
-  const { data: student } = await admin
-    .from("students")
-    .select("id,user_id,programs(name_ar,name_en)")
-    .eq("id", admission.student_id)
-    .maybeSingle();
+  // Since applications became standalone leads, `student_id` may be null until
+  // the applicant is provisioned; the student-side updates then have no target.
+  const studentId = admission.student_id;
+  const { data: student } = studentId
+    ? await admin
+        .from("students")
+        .select("id,user_id,programs(name_ar,name_en)")
+        .eq("id", studentId)
+        .maybeSingle()
+    : { data: null };
 
-  await admin
-    .from("students")
-    .update({
-      admission_status: status,
-      enrolled_at: input.decision === "admit" ? new Date().toISOString().slice(0, 10) : null,
-    })
-    .eq("id", admission.student_id);
+  if (studentId) {
+    await admin
+      .from("students")
+      .update({
+        admission_status: status,
+        enrolled_at: input.decision === "admit" ? new Date().toISOString().slice(0, 10) : null,
+      })
+      .eq("id", studentId);
+  }
 
   const message =
     input.decision === "conditional"

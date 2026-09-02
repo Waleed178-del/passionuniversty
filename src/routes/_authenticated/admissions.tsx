@@ -35,6 +35,7 @@ import { decideAdmission } from "@/lib/admissions-workflow.functions";
 import { ApplicantInterviews } from "@/components/admissions/ApplicantInterviews";
 import { AdmissionWizard } from "@/components/admissions/AdmissionWizard";
 import { InterviewAdmin } from "@/components/admissions/InterviewAdmin";
+import { AdmissionsCrm } from "@/components/admissions/AdmissionsCrm";
 import {
   Dialog,
   DialogContent,
@@ -89,8 +90,19 @@ function statusVariant(s: AdmissionStatus): "default" | "secondary" | "destructi
 
 function AdmissionsPage() {
   const { user, hasAnyRole } = useAuth();
+  // The admissions desk sees the CRM triage board; other staff keep the
+  // interview scheduling surface only.
+  const isOfficer = hasAnyRole(["super_admin", "admin", "registrar", "student_affairs"]);
   const isStaff = hasAnyRole(["super_admin", "staff"]);
 
+  if (isOfficer) {
+    return (
+      <>
+        <AdmissionsCrm />
+        <InterviewAdmin />
+      </>
+    );
+  }
   if (isStaff) return <StaffReview />;
   return <StudentApply userId={user!.id} />;
 }
