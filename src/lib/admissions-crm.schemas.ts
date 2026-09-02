@@ -1,0 +1,71 @@
+/**
+ * Input contracts for the admissions CRM (triage dashboard + provisioning).
+ *
+ * An application is a lead: it carries the applicant's own identity fields, so
+ * it is meaningful with no `auth.users` row and no `students` row behind it.
+ * Nothing here creates a student — that only happens at provisioning time.
+ */
+import { z } from "zod";
+
+/** Triage statuses an officer may set from the dashboard. */
+export const TRIAGE_STATUSES = [
+  "submitted",
+  "under_review",
+  "deferred",
+  "conditional_accept",
+  "final_accept",
+  "rejected",
+] as const;
+
+export const TriageStatus = z.enum(TRIAGE_STATUSES);
+export type TriageStatusValue = z.infer<typeof TriageStatus>;
+
+const trimmed = (max: number) => z.string().trim().max(max);
+const optionalText = (max: number) =>
+  trimmed(max)
+    .optional()
+    .nullable()
+    .transform((v) => (v && v.length > 0 ? v : null));
+
+/** Fields the applicant (or staff) supplies. Identity lives on the application. */
+export const ApplicationDraftSchema = z.object({
+  applicantFullName: trimmed(150).min(3),
+  applicantEmail: z.string().trim().email().max(200),
+  applicantPhone: trimmed(40).min(7).regex(/^[+()\-\s\d]+$/),
+  applicantNationalId: optionalText(60),
+  programId: z.string().uuid().optional().nullable().transform((v) => v ?? null),
+  termId: z.string().uuid().optional().nullable().transform((v) => v ?? null),
+  gender: z.enum(["male", "female", "other", "undisclosed"]).default("undisclosed"),
+  nationality: optionalText(100),
+  physicalAddress: optionalText(500),
+  emergencyContactName: optionalText(150),
+  emergencyContactPhone: optionalText(40),
+  emergencyContactRelation: optionalText(60),
+  previousInstitution: optionalText(200),
+  highSchoolGpa: z.coerce.number().min(0).max(100).optional().nullable().transform((v) => v ?? null),
+  notes: optionalText(2000),
+});
+export type ApplicationDraftValue = z.infer<typeof ApplicationDraftSchema>;
+
+export const ListApplicationsSchema = z.object({
+  status: z.union([TriageStatus, z.literal("all")]).default("all"),
+  search: trimmed(120).optional().default(""),
+  sort: z.enum(["created_at", "application_no"]).default("created_at"),
+  direction: z.enum(["asc", "desc"]).default("desc"),
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(5).max(100).default(20),
+});
+export type ListApplicationsValue = z.infer<typeof ListApplicationsSchema>;
+
+export const ApplicationIdSchema = z.object({ applicationId: z.string().uuid() });
+
+export const UpdateApplicationSchema = ApplicationIdSchema.merge(
+  ApplicationDraftSchema.partial(),
+);
+export type UpdateApplicationValue = z.infer<typeof UpdateApplicationSchema>;
+
+export const SetStatusSchema = ApplicationIdSchema.extend({
+  status: TriageStatus,
+  note: optionalText(2000),
+});
+export type SetStatusValue = z.infer<typeof SetStatusSchema>;
