@@ -561,7 +561,7 @@ export function AdmissionsCrm() {
           <AlertDialogHeader>
             <AlertDialogTitle>{t("crm.deleteTitle")}</AlertDialogTitle>
             <AlertDialogDescription>
-              {t("crm.deleteConfirm", { no: provisionRow?.application_no ?? "" })}
+              {t("crm.deleteConfirm", { no: deleteRow?.application_no ?? "" })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
