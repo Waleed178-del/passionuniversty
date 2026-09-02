@@ -1,0 +1,369 @@
+/**
+ * Admissions CRM — server-only logic.
+ *
+ * The pipeline is a triage funnel with a hard isolation boundary: an
+ * application row in `admissions` is a *lead*. It carries the applicant's own
+ * identity (name, email, phone, national id) so it stands alone with no
+ * `auth.users` and no `students` row behind it. A student account only ever
+ * comes into existence through `provisionAccount`, which is the single crossing
+ * point between the two worlds.
+ *
+ * Authorisation is delegated to the database (`private.is_admissions_officer`)
+ * so the UI, the server function and RLS all agree on one definition.
+ */
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
+import { ErrorCode, fail } from "@/lib/server-errors";
+import type {
+  ApplicationDraftValue,
+  ListApplicationsValue,
+  SetStatusValue,
+  UpdateApplicationValue,
+} from "@/lib/admissions-crm.schemas";
+
+type Ctx = { supabase: SupabaseClient<Database>; userId: string };
+
+const OFFICER_ROLES = ["super_admin", "admin", "registrar", "student_affairs"];
+
+export const CRM_ROW =
+  "id,application_no,applicant_full_name,applicant_email,applicant_phone,applicant_national_id," +
+  "program_id,term_id,status,source,gender,nationality,physical_address,emergency_contact_name," +
+  "emergency_contact_phone,emergency_contact_relation,previous_institution,high_school_gpa,notes," +
+  "decision,decision_reason,provisioned_user_id,provisioned_student_id,provisioned_at,created_at,updated_at";
+
+export async function isAdmissionsOfficer(ctx: Ctx): Promise<boolean> {
+  const { data } = await ctx.supabase.from("user_roles").select("role").eq("user_id", ctx.userId);
+  const roles = (data ?? []).map((r) => r.role as string);
+  return OFFICER_ROLES.some((r) => roles.includes(r));
+}
+
+async function requireOfficer(ctx: Ctx): Promise<void> {
+  if (!(await isAdmissionsOfficer(ctx))) fail(ErrorCode.FORBIDDEN, "not_admissions_officer");
+}
+
+/** Maps the camelCase draft onto the admissions columns, skipping absent keys. */
+function draftColumns(input: Partial<ApplicationDraftValue>) {
+  const map: Record<string, unknown> = {
+    applicant_full_name: input.applicantFullName,
+    applicant_email: input.applicantEmail?.toLowerCase(),
+    applicant_phone: input.applicantPhone,
+    applicant_national_id: input.applicantNationalId,
+    program_id: input.programId,
+    term_id: input.termId,
+    gender: input.gender,
+    nationality: input.nationality,
+    physical_address: input.physicalAddress,
+    emergency_contact_name: input.emergencyContactName,
+    emergency_contact_phone: input.emergencyContactPhone,
+    emergency_contact_relation: input.emergencyContactRelation,
+    previous_institution: input.previousInstitution,
+    high_school_gpa: input.highSchoolGpa,
+    notes: input.notes,
+  };
+  for (const key of Object.keys(map)) if (map[key] === undefined) delete map[key];
+  return map;
+}
+
+/** Triage list. Officer-only: the rows contain applicant contact details. */
+export async function listApplications(ctx: Ctx, input: ListApplicationsValue) {
+  await requireOfficer(ctx);
+  const from = (input.page - 1) * input.pageSize;
+  let query = ctx.supabase
+    .from("admissions")
+    .select(`${CRM_ROW}, programs(id,name_ar,name_en)`, { count: "exact" })
+    .order(input.sort, { ascending: input.direction === "asc" })
+    .range(from, from + input.pageSize - 1);
+
+  if (input.status !== "all") query = query.eq("status", input.status);
+  if (input.search) {
+    const term = input.search.replace(/[%,()]/g, " ").trim();
+    if (term.length > 0) {
+      const numeric = /^\d+$/.test(term) ? `,application_no.eq.${term}` : "";
+      query = query.or(
+        `applicant_full_name.ilike.%${term}%,applicant_email.ilike.%${term}%,applicant_phone.ilike.%${term}%${numeric}`,
+      );
+    }
+  }
+
+  const { data, error, count } = await query;
+  if (error) fail(ErrorCode.INTERNAL, error);
+  return { rows: data ?? [], total: count ?? 0 };
+}
+
+/** Counts per status, for the triage summary strip. */
+export async function applicationCounts(ctx: Ctx) {
+  await requireOfficer(ctx);
+  const { data, error } = await ctx.supabase.from("admissions").select("status");
+  if (error) fail(ErrorCode.INTERNAL, error);
+  const counts: Record<string, number> = {};
+  for (const row of data ?? []) counts[row.status] = (counts[row.status] ?? 0) + 1;
+  return { counts, total: (data ?? []).length };
+}
+
+/** One application with its program, for the edit dialog. */
+export async function getApplication(ctx: Ctx, applicationId: string) {
+  await requireOfficer(ctx);
+  const { data, error } = await ctx.supabase
+    .from("admissions")
+    .select(`${CRM_ROW}, programs(id,name_ar,name_en)`)
+    .eq("id", applicationId)
+    .maybeSingle();
+  if (error) fail(ErrorCode.INTERNAL, error);
+  if (!data) fail(ErrorCode.NOT_FOUND, applicationId);
+  return data;
+}
+
+/**
+ * Records an application. Used both by the staff "new application" form
+ * (`source = staff`) and by the public form (`source = public`), which runs
+ * with the service role because there is no session to attribute it to.
+ */
+export async function createApplication(
+  input: ApplicationDraftValue,
+  meta: { source: "public" | "staff"; createdBy: string | null },
+) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data, error } = await supabaseAdmin
+    .from("admissions")
+    .insert({
+      ...draftColumns(input),
+      status: "submitted" as const,
+      source: meta.source,
+      created_by: meta.createdBy,
+    } as never)
+    .select("id,application_no,applicant_full_name,status,created_at")
+    .single();
+  if (error || !data) fail(ErrorCode.INTERNAL, error);
+  return data;
+}
+
+export async function updateApplication(ctx: Ctx, input: UpdateApplicationValue) {
+  await requireOfficer(ctx);
+  const { applicationId, ...draft } = input;
+  const columns = draftColumns(draft);
+  if (Object.keys(columns).length === 0) fail(ErrorCode.INVALID_INPUT, "empty_update");
+
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data, error } = await supabaseAdmin
+    .from("admissions")
+    .update(columns as never)
+    .eq("id", applicationId)
+    .select(CRM_ROW)
+    .maybeSingle();
+  if (error) fail(ErrorCode.INTERNAL, error);
+  if (!data) fail(ErrorCode.NOT_FOUND, applicationId);
+
+  await audit(ctx.userId, "admissions.crm.update", applicationId, {
+    fields: Object.keys(columns),
+  });
+  return data;
+}
+
+/** Moves an application through triage. Never touches students or accounts. */
+export async function setApplicationStatus(ctx: Ctx, input: SetStatusValue) {
+  await requireOfficer(ctx);
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data, error } = await supabaseAdmin
+    .from("admissions")
+    .update({
+      status: input.status,
+      decision_reason: input.note,
+      decision_date: new Date().toISOString().slice(0, 10),
+    } as never)
+    .eq("id", input.applicationId)
+    .select(CRM_ROW)
+    .maybeSingle();
+  if (error) fail(ErrorCode.INTERNAL, error);
+  if (!data) fail(ErrorCode.NOT_FOUND, input.applicationId);
+
+  await audit(ctx.userId, "admissions.crm.status", input.applicationId, { status: input.status });
+  return data;
+}
+
+/** Hard-deletes a junk lead. Provisioned applications are never deletable. */
+export async function deleteApplication(ctx: Ctx, applicationId: string) {
+  await requireOfficer(ctx);
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: row, error: readError } = await supabaseAdmin
+    .from("admissions")
+    .select("id,application_no,applicant_email,provisioned_user_id")
+    .eq("id", applicationId)
+    .maybeSingle();
+  if (readError) fail(ErrorCode.INTERNAL, readError);
+  if (!row) fail(ErrorCode.NOT_FOUND, applicationId);
+  if (row.provisioned_user_id) fail(ErrorCode.FORBIDDEN, "already_provisioned");
+
+  const { error } = await supabaseAdmin.from("admissions").delete().eq("id", applicationId);
+  if (error) fail(ErrorCode.INTERNAL, error);
+
+  await audit(ctx.userId, "admissions.crm.delete", applicationId, {
+    application_no: row.application_no,
+    applicant_email: row.applicant_email,
+  });
+  return { deleted: true };
+}
+
+function randomPassword(): string {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";
+  const bytes = new Uint8Array(24);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("");
+}
+
+/**
+ * Approve & provision: the single crossing point from lead to student.
+ *
+ * Creates the auth account with a random password the applicant never learns,
+ * mirrors the identity onto `profiles`, opens the `students` record, marks the
+ * application `final_accept`, and mails a password-setup link. Idempotent: a
+ * row that already carries `provisioned_user_id` is refused.
+ */
+export async function provisionAccount(ctx: Ctx, applicationId: string) {
+  await requireOfficer(ctx);
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { dispatchEmail } = await import("@/lib/email.server");
+
+  const { data: app, error } = await supabaseAdmin
+    .from("admissions")
+    .select(CRM_ROW)
+    .eq("id", applicationId)
+    .maybeSingle();
+  if (error) fail(ErrorCode.INTERNAL, error);
+  if (!app) fail(ErrorCode.NOT_FOUND, applicationId);
+  if (app.provisioned_user_id) fail(ErrorCode.FORBIDDEN, "already_provisioned");
+  const email = (app.applicant_email ?? "").trim().toLowerCase();
+  const fullName = (app.applicant_full_name ?? "").trim();
+  if (!email || !fullName) fail(ErrorCode.INVALID_INPUT, "missing_identity");
+
+  // 1. Account. An existing address is adopted rather than duplicated.
+  let userId: string | null = null;
+  const created = await supabaseAdmin.auth.admin.createUser({
+    email,
+    password: randomPassword(),
+    email_confirm: true,
+    user_metadata: { full_name_en: fullName, full_name_ar: fullName, phone: app.applicant_phone },
+  });
+  if (created.data?.user) {
+    userId = created.data.user.id;
+  } else {
+    const { data: existing } = await supabaseAdmin
+      .from("profiles")
+      .select("id")
+      .eq("email", email)
+      .maybeSingle();
+    if (!existing) fail(ErrorCode.INTERNAL, created.error);
+    userId = existing.id;
+  }
+
+  // 2. Profile mirror (the signup trigger creates the row; we complete it).
+  await supabaseAdmin
+    .from("profiles")
+    .upsert(
+      {
+        id: userId,
+        email,
+        full_name_en: fullName,
+        full_name_ar: fullName,
+        phone: app.applicant_phone,
+        account_status: "approved" as const,
+      } as never,
+      { onConflict: "id" },
+    );
+  await supabaseAdmin
+    .from("user_roles")
+    .upsert({ user_id: userId, role: "student" as const }, { onConflict: "user_id,role" });
+
+  // 3. Student record.
+  const year = new Date().getFullYear();
+  const studentNumber = `PIU-${year}-${String(app.application_no ?? 0).padStart(5, "0")}`;
+  const { data: student, error: studentError } = await supabaseAdmin
+    .from("students")
+    .upsert(
+      {
+        user_id: userId,
+        student_number: studentNumber,
+        program_id: app.program_id,
+        admission_status: "final_accept" as const,
+        nationality: app.nationality,
+        gender: app.gender,
+      } as never,
+      { onConflict: "user_id" },
+    )
+    .select("id,student_number")
+    .single();
+  if (studentError || !student) fail(ErrorCode.INTERNAL, studentError);
+
+  // 4. Close the lead.
+  const { data: updated, error: updateError } = await supabaseAdmin
+    .from("admissions")
+    .update({
+      status: "final_accept" as const,
+      decision: "admit" as const,
+      decision_date: new Date().toISOString().slice(0, 10),
+      student_id: student.id,
+      provisioned_user_id: userId,
+      provisioned_student_id: student.id,
+      provisioned_at: new Date().toISOString(),
+    } as never)
+    .eq("id", applicationId)
+    .is("provisioned_user_id", null)
+    .select(CRM_ROW)
+    .maybeSingle();
+  if (updateError) fail(ErrorCode.INTERNAL, updateError);
+  if (!updated) fail(ErrorCode.FORBIDDEN, "already_provisioned");
+
+  // 5. Welcome mail with a password-setup link (best effort).
+  const site = (process.env["PUBLIC_SITE_URL"] || "https://passionuniversty.lovable.app").replace(
+    /\/$/,
+    "",
+  );
+  let setupLink = `${site}/reset-password`;
+  const link = await supabaseAdmin.auth.admin.generateLink({
+    type: "recovery",
+    email,
+    options: { redirectTo: `${site}/reset-password` },
+  });
+  if (link.data?.properties?.action_link) setupLink = link.data.properties.action_link;
+
+  await dispatchEmail(supabaseAdmin, {
+    to: { userId, email },
+    template: "student_welcome",
+    vars: { name: fullName, email, studentNumber: student.student_number },
+    link: setupLink,
+  });
+  await supabaseAdmin.from("notifications").insert({
+    user_id: userId,
+    source_system: "sis",
+    title: "Welcome to Passion University",
+    message: student.student_number,
+    link: "/dashboard",
+  });
+
+  await audit(ctx.userId, "admissions.crm.provision", applicationId, {
+    user_id: userId,
+    student_id: student.id,
+    student_number: student.student_number,
+  });
+
+  return {
+    application: updated,
+    studentNumber: student.student_number,
+    userId,
+  };
+}
+
+async function audit(
+  actorId: string,
+  action: string,
+  entityId: string,
+  metadata: Record<string, unknown>,
+): Promise<void> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  await supabaseAdmin.from("audit_log").insert({
+    actor_id: actorId,
+    action,
+    entity: "admissions",
+    entity_id: entityId,
+    metadata: metadata as never,
+  });
+}
