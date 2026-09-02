@@ -32,9 +32,10 @@ type LeadRow = {
   applicant_full_name: string | null;
   applicant_email: string | null;
   applicant_phone: string | null;
+  applicant_national_id: string | null;
   program_id: string | null;
   nationality: string | null;
-  gender: Database["public"]["Tables"]["students"]["Row"]["gender"];
+  gender: string | null;
   provisioned_user_id: string | null;
 };
 
@@ -300,7 +301,7 @@ export async function provisionAccount(ctx: Ctx, applicationId: string) {
         program_id: app.program_id,
         admission_status: "final_accept" as const,
         nationality: app.nationality,
-        gender: app.gender,
+        national_id: app.applicant_national_id,
       } as never,
       { onConflict: "user_id" },
     )
