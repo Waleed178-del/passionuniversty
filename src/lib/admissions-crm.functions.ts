@@ -1,0 +1,116 @@
+/**
+ * Admissions CRM server functions. Thin RPC wrappers — all logic and all
+ * authorisation live in `admissions-crm.server.ts`.
+ *
+ * `submitPublicApplication` is deliberately unauthenticated (a prospect has no
+ * account yet) and is therefore rate-limited by client address.
+ */
+import { createServerFn } from "@tanstack/react-start";
+import { getRequestHeader } from "@tanstack/react-start/server";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { ErrorCode, fail } from "@/lib/server-errors";
+import {
+  ApplicationDraftSchema,
+  ApplicationIdSchema,
+  ListApplicationsSchema,
+  SetStatusSchema,
+  UpdateApplicationSchema,
+} from "@/lib/admissions-crm.schemas";
+
+function parse<T extends z.ZodTypeAny>(schema: T, input: unknown): z.infer<T> {
+  const parsed = schema.safeParse(input ?? {});
+  if (!parsed.success) fail(ErrorCode.INVALID_INPUT, parsed.error.flatten());
+  return parsed.data as z.infer<T>;
+}
+
+export const listAdmissionApplications = createServerFn({ method: "GET" })
+  .inputValidator((input: unknown) => parse(ListApplicationsSchema, input))
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ data, context }) => {
+    const { listApplications } = await import("@/lib/admissions-crm.server");
+    return listApplications({ supabase: context.supabase, userId: context.userId }, data);
+  });
+
+export const getAdmissionApplicationCounts = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { applicationCounts } = await import("@/lib/admissions-crm.server");
+    return applicationCounts({ supabase: context.supabase, userId: context.userId });
+  });
+
+export const createAdmissionApplication = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => parse(ApplicationDraftSchema, input))
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ data, context }) => {
+    const { createApplication, isAdmissionsOfficer } = await import(
+      "@/lib/admissions-crm.server"
+    );
+    const ctx = { supabase: context.supabase, userId: context.userId };
+    if (!(await isAdmissionsOfficer(ctx))) fail(ErrorCode.FORBIDDEN, "not_admissions_officer");
+    return createApplication(data, { source: "staff", createdBy: context.userId });
+  });
+
+export const updateAdmissionApplication = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => parse(UpdateApplicationSchema, input))
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ data, context }) => {
+    const { updateApplication } = await import("@/lib/admissions-crm.server");
+    return updateApplication({ supabase: context.supabase, userId: context.userId }, data);
+  });
+
+export const setAdmissionApplicationStatus = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => parse(SetStatusSchema, input))
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ data, context }) => {
+    const { setApplicationStatus } = await import("@/lib/admissions-crm.server");
+    return setApplicationStatus({ supabase: context.supabase, userId: context.userId }, data);
+  });
+
+export const deleteAdmissionApplication = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => parse(ApplicationIdSchema, input))
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ data, context }) => {
+    const { deleteApplication } = await import("@/lib/admissions-crm.server");
+    return deleteApplication(
+      { supabase: context.supabase, userId: context.userId },
+      data.applicationId,
+    );
+  });
+
+export const provisionAdmissionAccount = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => parse(ApplicationIdSchema, input))
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ data, context }) => {
+    const { provisionAccount } = await import("@/lib/admissions-crm.server");
+    return provisionAccount(
+      { supabase: context.supabase, userId: context.userId },
+      data.applicationId,
+    );
+  });
+
+/** Public intake: no account, no session. Throttled per client address. */
+export const submitPublicApplication = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => parse(ApplicationDraftSchema, input))
+  .handler(async ({ data }) => {
+    const { enforceRateLimit, RATE_RULES } = await import("@/lib/rate-limit.server");
+    const forwarded = getRequestHeader("x-forwarded-for") ?? "";
+    const subject = (forwarded.split(",")[0] || "anonymous").trim().slice(0, 80);
+    await enforceRateLimit(RATE_RULES.publicApply, `ip:${subject}`);
+
+    const { createApplication } = await import("@/lib/admissions-crm.server");
+    const created = await createApplication(data, { source: "public", createdBy: null });
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { dispatchEmail } = await import("@/lib/email.server");
+    await dispatchEmail(supabaseAdmin, {
+      to: { email: data.applicantEmail },
+      template: "application_received",
+      vars: {
+        name: data.applicantFullName,
+        applicationNo: String(created.application_no ?? ""),
+      },
+    });
+
+    return { applicationNo: created.application_no, id: created.id };
+  });
