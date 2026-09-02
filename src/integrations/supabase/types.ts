@@ -46,8 +46,14 @@ export type Database = {
       }
       admissions: {
         Row: {
+          applicant_email: string | null
+          applicant_full_name: string | null
+          applicant_national_id: string | null
+          applicant_phone: string | null
+          application_no: number
           conditions: string | null
           created_at: string
+          created_by: string | null
           decision: Database["public"]["Enums"]["admission_decision"] | null
           decision_date: string | null
           decision_reason: string | null
@@ -63,13 +69,25 @@ export type Database = {
           offer_response: Database["public"]["Enums"]["offer_response"] | null
           physical_address: string | null
           previous_institution: string | null
+          program_id: string | null
+          provisioned_at: string | null
+          provisioned_student_id: string | null
+          provisioned_user_id: string | null
+          source: string
           status: Database["public"]["Enums"]["admission_status"]
-          student_id: string
+          student_id: string | null
+          term_id: string | null
           updated_at: string
         }
         Insert: {
+          applicant_email?: string | null
+          applicant_full_name?: string | null
+          applicant_national_id?: string | null
+          applicant_phone?: string | null
+          application_no?: number
           conditions?: string | null
           created_at?: string
+          created_by?: string | null
           decision?: Database["public"]["Enums"]["admission_decision"] | null
           decision_date?: string | null
           decision_reason?: string | null
@@ -85,13 +103,25 @@ export type Database = {
           offer_response?: Database["public"]["Enums"]["offer_response"] | null
           physical_address?: string | null
           previous_institution?: string | null
+          program_id?: string | null
+          provisioned_at?: string | null
+          provisioned_student_id?: string | null
+          provisioned_user_id?: string | null
+          source?: string
           status?: Database["public"]["Enums"]["admission_status"]
-          student_id: string
+          student_id?: string | null
+          term_id?: string | null
           updated_at?: string
         }
         Update: {
+          applicant_email?: string | null
+          applicant_full_name?: string | null
+          applicant_national_id?: string | null
+          applicant_phone?: string | null
+          application_no?: number
           conditions?: string | null
           created_at?: string
+          created_by?: string | null
           decision?: Database["public"]["Enums"]["admission_decision"] | null
           decision_date?: string | null
           decision_reason?: string | null
@@ -107,11 +137,38 @@ export type Database = {
           offer_response?: Database["public"]["Enums"]["offer_response"] | null
           physical_address?: string | null
           previous_institution?: string | null
+          program_id?: string | null
+          provisioned_at?: string | null
+          provisioned_student_id?: string | null
+          provisioned_user_id?: string | null
+          source?: string
           status?: Database["public"]["Enums"]["admission_status"]
-          student_id?: string
+          student_id?: string | null
+          term_id?: string | null
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "admissions_program_id_fkey"
+            columns: ["program_id"]
+            isOneToOne: false
+            referencedRelation: "programs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admissions_provisioned_student_id_fkey"
+            columns: ["provisioned_student_id"]
+            isOneToOne: false
+            referencedRelation: "content_visibility"
+            referencedColumns: ["student_id"]
+          },
+          {
+            foreignKeyName: "admissions_provisioned_student_id_fkey"
+            columns: ["provisioned_student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "admissions_student_id_fkey"
             columns: ["student_id"]
@@ -124,6 +181,13 @@ export type Database = {
             columns: ["student_id"]
             isOneToOne: false
             referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admissions_term_id_fkey"
+            columns: ["term_id"]
+            isOneToOne: false
+            referencedRelation: "academic_terms"
             referencedColumns: ["id"]
           },
         ]
@@ -4615,6 +4679,7 @@ export type Database = {
         | "final_accept"
         | "rejected"
         | "draft"
+        | "deferred"
       app_role:
         | "student"
         | "teacher"
@@ -4901,6 +4966,7 @@ export const Constants = {
         "final_accept",
         "rejected",
         "draft",
+        "deferred",
       ],
       app_role: [
         "student",
