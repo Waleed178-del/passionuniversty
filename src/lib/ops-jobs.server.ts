@@ -257,7 +257,7 @@ async function pruneRetention(): Promise<number> {
       .from(table as never)
       .delete()
       .lt(column, daysAgo(days))
-      .select("*", { count: "exact", head: false })
+      .select("*")
       .limit(PRUNE_LIMIT);
     if (error) {
       logError({ event: "ops.prune_failed", detail: { table, message: error.message } });
