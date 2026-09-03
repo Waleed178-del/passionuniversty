@@ -158,6 +158,18 @@ export async function submitInstructorApplication(ctx: Ctx, input: InstructorApp
     fail(ErrorCode.INTERNAL, error);
   }
 
+  // Seal the identifier onto the row; the ciphertext is bound to this row id.
+  const sealed = await sealNationalId(input.nationalId, application.id);
+  await supabaseAdmin
+    .from("instructor_applications")
+    .update({
+      national_id_enc: sealed.enc,
+      national_id_hash: sealed.hash,
+      national_id_last4: sealed.last4,
+      national_id_keyver: sealed.keyver,
+    } as never)
+    .eq("id", application.id);
+
   const rows = INTAKE_FILE_CATEGORIES.flatMap((category) =>
     (input.files[category] ?? []).map((f) => ({
       application_id: application.id,
@@ -337,4 +349,28 @@ export async function decideInstructorApplication(ctx: Ctx, input: DecideIntakeV
   });
 
   return updated;
+}
+
+/**
+ * Reviewer-only reveal of one applicant identifier, recorded in the
+ * national-ID access log. The queue itself renders the masked form.
+ */
+export async function revealIntakeNationalId(ctx: Ctx, applicationId: string, purpose: string) {
+  await requireReviewer(ctx);
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data } = await supabaseAdmin
+    .from("instructor_applications")
+    .select("national_id_enc,national_id_last4")
+    .eq("id", applicationId)
+    .maybeSingle();
+  const row = data as { national_id_enc: string | null; national_id_last4: string | null } | null;
+  if (!row) fail(ErrorCode.NOT_FOUND, applicationId);
+  const plain = await revealNationalId({
+    actorId: ctx.userId,
+    subjectKind: "instructor_application",
+    subjectId: applicationId,
+    purpose: purpose.slice(0, 120) || "intake_review",
+    sealed: row.national_id_enc,
+  });
+  return { nationalId: plain, masked: maskNationalId(row.national_id_last4) };
 }

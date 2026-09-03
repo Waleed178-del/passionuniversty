@@ -3,6 +3,7 @@
  * Approval grants the `teacher` role and drops the default `student` role in a
  * single audited server decision — this UI only carries the intent.
  */
+import { maskNationalId } from "@/lib/national-id";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -102,7 +103,7 @@ export function InstructorApplicationQueue() {
                       ))}
                     </div>
                     <p className="text-muted-foreground">
-                      {t("intake.fields.nationalId")}: {row.national_id} · {row.phone}
+                      {t("intake.fields.nationalId")}: {maskNationalId(row.national_id_last4)} · {row.phone}
                     </p>
                     <ul className="space-y-1">
                       {(detailQuery.data?.files ?? []).map((f) => (
