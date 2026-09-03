@@ -259,23 +259,30 @@ async function checkReadPaths(): Promise<number> {
   return broken;
 }
 
-/** Deletes telemetry past its retention window, capped per run. */
+/**
+ * Deletes telemetry past its retention window, capped per run.
+ *
+ * The delete runs inside `ops_prune_table`, which batches on `ctid`. Doing this
+ * through PostgREST instead would either return every deleted row to the Worker
+ * or, without a bound, take a table-wide lock for the length of the delete.
+ */
 async function pruneRetention(): Promise<number> {
   const db = await admin();
   let removed = 0;
   for (const [table, days] of Object.entries(RETENTION_DAYS)) {
+    if (table === "app_metrics") continue; // pruned by `minute` in metrics_prune
     const column = table === "job_runs" ? "started_at" : "created_at";
-    const { data, error } = await db
-      .from(table as never)
-      .delete()
-      .lt(column, daysAgo(days))
-      .select("*")
-      .limit(PRUNE_LIMIT);
+    const { data, error } = await db.rpc("ops_prune_table", {
+      _table: table,
+      _column: column,
+      _cutoff: daysAgo(days),
+      _limit: PRUNE_LIMIT,
+    });
     if (error) {
       logError({ event: "ops.prune_failed", detail: { table, message: error.message } });
       continue;
     }
-    removed += (data as unknown[] | null)?.length ?? 0;
+    removed += data ?? 0;
   }
   return removed;
 }
@@ -283,14 +290,16 @@ async function pruneRetention(): Promise<number> {
 /** `app_metrics` is keyed by minute, so it prunes on `minute`, not `created_at`. */
 async function pruneMetrics(): Promise<number> {
   const db = await admin();
-  const { data, error } = await db
-    .from("app_metrics")
-    .delete()
-    .lt("minute", daysAgo(RETENTION_DAYS.app_metrics))
-    .select("metric");
+  const { data, error } = await db.rpc("ops_prune_table", {
+    _table: "app_metrics",
+    _column: "minute",
+    _cutoff: daysAgo(RETENTION_DAYS.app_metrics),
+    _limit: PRUNE_LIMIT,
+  });
   if (error) throw error;
-  return data?.length ?? 0;
+  return data ?? 0;
 }
+
 
 /**
  * Publishes announcements whose scheduled `publish_at` has arrived. Kept in the
