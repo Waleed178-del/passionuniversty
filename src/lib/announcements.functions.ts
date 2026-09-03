@@ -6,6 +6,7 @@ import { ErrorCode, fail } from "@/lib/server-errors";
 import {
   AnnouncementIdInput,
   ListAnnouncementsInput,
+  ReplyAnnouncementInput,
   SaveAnnouncementInput,
 } from "@/lib/announcements.schemas";
 
@@ -83,6 +84,41 @@ export const deleteAnnouncement = createServerFn({ method: "POST" })
           userId: context.userId,
           correlationId: correlationIdOf(context),
         },
+        data.id,
+      );
+    } catch (error) {
+      mapError(error);
+    }
+  });
+
+export const replyToAnnouncement = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(validator(ReplyAnnouncementInput))
+  .handler(async ({ data, context }): Promise<Awaited<ReturnType<Mod["replyToAnnouncement"]>>> => {
+    const mod = await import("@/lib/announcements.server");
+    try {
+      return await mod.replyToAnnouncement(
+        {
+          supabase: context.supabase,
+          userId: context.userId,
+          correlationId: correlationIdOf(context),
+        },
+        data.id,
+        data.body,
+      );
+    } catch (error) {
+      mapError(error);
+    }
+  });
+
+export const announcementThreads = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(validator(AnnouncementIdInput))
+  .handler(async ({ data, context }): Promise<Awaited<ReturnType<Mod["announcementThreads"]>>> => {
+    const mod = await import("@/lib/announcements.server");
+    try {
+      return await mod.announcementThreads(
+        { supabase: context.supabase, userId: context.userId },
         data.id,
       );
     } catch (error) {

@@ -2963,6 +2963,13 @@
     "replyAllowed": "السماح بالردود",
     "replyHint": "يمكن للطلاب الرد على هذا الإعلان.",
     "scheduled": "مجدول",
-    "pendingFanout": "الإشعارات قيد الإرسال"
+    "pendingFanout": "الإشعارات قيد الإرسال",
+    "reply": "إرسال الرد",
+    "replyPlaceholder": "ردّ خاص على كاتب الإعلان…",
+    "replySent": "تم إرسال الرد.",
+    "replyFailed": "تعذّر إرسال الرد.",
+    "noReplies": "لا توجد ردود بعد.",
+    "replyCount": "{{count}} محادثة رد",
+    "aStudent": "طالب"
   }
 }

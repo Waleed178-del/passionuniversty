@@ -2963,6 +2963,13 @@
     "replyAllowed": "Allow replies",
     "replyHint": "Students may reply to this announcement.",
     "scheduled": "Scheduled",
-    "pendingFanout": "Notifications pending"
+    "pendingFanout": "Notifications pending",
+    "reply": "Send reply",
+    "replyPlaceholder": "Reply privately to the author…",
+    "replySent": "Reply sent.",
+    "replyFailed": "The reply could not be sent.",
+    "noReplies": "No replies yet.",
+    "replyCount": "{{count}} reply thread(s)",
+    "aStudent": "A student"
   }
 }

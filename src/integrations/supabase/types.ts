@@ -311,6 +311,48 @@ export type Database = {
         }
         Relationships: []
       }
+      announcement_threads: {
+        Row: {
+          announcement_id: string
+          conversation_id: string
+          created_at: string
+          id: string
+          student_user_id: string
+          updated_at: string
+        }
+        Insert: {
+          announcement_id: string
+          conversation_id: string
+          created_at?: string
+          id?: string
+          student_user_id: string
+          updated_at?: string
+        }
+        Update: {
+          announcement_id?: string
+          conversation_id?: string
+          created_at?: string
+          id?: string
+          student_user_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "announcement_threads_announcement_id_fkey"
+            columns: ["announcement_id"]
+            isOneToOne: false
+            referencedRelation: "announcements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "announcement_threads_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       announcements: {
         Row: {
           audience: string

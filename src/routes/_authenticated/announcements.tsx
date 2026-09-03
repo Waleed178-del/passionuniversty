@@ -6,13 +6,13 @@
  * everybody else gets the read-time inbox, which the database resolves by
  * enrolment rather than by a fan-out copy.
  */
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { MessageSquare, Pencil, Plus, Send, Trash2 } from "lucide-react";
 
 import { PageHeader } from "@/components/common/PageHeader";
 import { EmptyState } from "@/components/common/EmptyState";
@@ -43,8 +43,10 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   announcementCourses,
+  announcementThreads,
   deleteAnnouncement,
   listAnnouncements,
+  replyToAnnouncement,
   saveAnnouncement,
 } from "@/lib/announcements.functions";
 
@@ -260,9 +262,16 @@ function AnnouncementsPage() {
                     )}
                   </div>
                 </CardHeader>
-                <CardContent className="whitespace-pre-wrap text-sm text-muted-foreground">
-                  {arabic ? row.body_ar : row.body_en}
+                <CardContent className="space-y-4 text-sm text-muted-foreground">
+                  <p className="whitespace-pre-wrap">{arabic ? row.body_ar : row.body_en}</p>
+                  {row.reply_allowed &&
+                    (scope === "mine" ? (
+                      <ThreadList announcementId={row.id} />
+                    ) : (
+                      <ReplyBox announcementId={row.id} />
+                    ))}
                 </CardContent>
+
               </Card>
             );
           })}
@@ -420,5 +429,88 @@ function AnnouncementsPage() {
         </DialogContent>
       </Dialog>
     </>
+  );
+}
+
+/**
+ * Student reply. The thread behind it is created on first send, not at publish
+ * time, so a broadcast to a full roster costs nothing until somebody answers.
+ */
+function ReplyBox({ announcementId }: { announcementId: string }) {
+  const { t } = useTranslation();
+  const [body, setBody] = useState("");
+  const reply = useServerFn(replyToAnnouncement);
+  const mutation = useMutation({
+    mutationFn: (value: string) => reply({ data: { id: announcementId, body: value } }),
+    onSuccess: () => {
+      setBody("");
+      toast.success(t("announce.replySent"));
+    },
+    onError: (error: Error) => toast.error(t(`errors.${error.message}`, t("announce.replyFailed"))),
+  });
+
+  return (
+    <div className="flex items-end gap-2 border-t border-border pt-3">
+      <Textarea
+        aria-label={t("announce.replyPlaceholder")}
+        placeholder={t("announce.replyPlaceholder")}
+        className="min-h-16"
+        value={body}
+        onChange={(event) => setBody(event.target.value)}
+      />
+      <Button
+        size="icon"
+        aria-label={t("announce.reply")}
+        disabled={!body.trim() || mutation.isPending}
+        onClick={() => mutation.mutate(body.trim())}
+      >
+        <Send className="h-4 w-4" />
+      </Button>
+    </div>
+  );
+}
+
+/** Author view: the replies grouped under their announcement. */
+function ThreadList({ announcementId }: { announcementId: string }) {
+  const { t, i18n } = useTranslation();
+  const arabic = i18n.language.startsWith("ar");
+  const fetchThreads = useServerFn(announcementThreads);
+  const { data } = useQuery({
+    queryKey: ["announcement-threads", announcementId],
+    queryFn: () => fetchThreads({ data: { id: announcementId } }),
+  });
+
+  const threads = data?.threads ?? [];
+  if (!threads.length) {
+    return <p className="border-t border-border pt-3 text-xs">{t("announce.noReplies")}</p>;
+  }
+  const names = new Map((data?.participants ?? []).map((p) => [p.id, p]));
+
+  return (
+    <div className="space-y-2 border-t border-border pt-3">
+      <p className="text-xs font-medium text-foreground">
+        {t("announce.replyCount", { count: threads.length })}
+      </p>
+      {threads.map((thread) => {
+        const person = names.get(thread.student_user_id);
+        return (
+          <Link
+            key={thread.id}
+            to="/messaging"
+            className="flex items-center gap-2 rounded-md border border-border p-2 text-xs hover:bg-muted"
+          >
+            <MessageSquare className="h-3.5 w-3.5" />
+            <span className="truncate">
+              {(arabic ? person?.full_name_ar : person?.full_name_en) ??
+                person?.full_name_en ??
+                t("announce.aStudent")}
+            </span>
+            <span className="ms-auto text-muted-foreground">
+              {new Date(thread.updated_at).toLocaleDateString(i18n.language)}
+            </span>
+          </Link>
+        );
+      })}
+    </div>
   );
 }
