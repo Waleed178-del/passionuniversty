@@ -72,6 +72,7 @@ import { Route as AuthenticatedStudentsStudentIdRouteImport } from './routes/_au
 import { Route as AuthenticatedCoursesCourseIdRouteImport } from './routes/_authenticated/courses.$courseId'
 import { Route as AuthenticatedAssistantConversationIdRouteImport } from './routes/_authenticated/assistant/$conversationId'
 import { Route as ApiPublicPaymentsShamcashRouteImport } from './routes/api/public/payments/shamcash'
+import { Route as ApiPublicOpsCronRouteImport } from './routes/api/public/ops/cron'
 
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
@@ -403,6 +404,11 @@ const ApiPublicPaymentsShamcashRoute =
     path: '/api/public/payments/shamcash',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicOpsCronRoute = ApiPublicOpsCronRouteImport.update({
+  id: '/api/public/ops/cron',
+  path: '/api/public/ops/cron',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -466,6 +472,7 @@ export interface FileRoutesByFullPath {
   '/assistant/': typeof AuthenticatedAssistantIndexRoute
   '/courses/': typeof AuthenticatedCoursesIndexRoute
   '/students/': typeof AuthenticatedStudentsIndexRoute
+  '/api/public/ops/cron': typeof ApiPublicOpsCronRoute
   '/api/public/payments/shamcash': typeof ApiPublicPaymentsShamcashRoute
 }
 export interface FileRoutesByTo {
@@ -527,6 +534,7 @@ export interface FileRoutesByTo {
   '/assistant': typeof AuthenticatedAssistantIndexRoute
   '/courses': typeof AuthenticatedCoursesIndexRoute
   '/students': typeof AuthenticatedStudentsIndexRoute
+  '/api/public/ops/cron': typeof ApiPublicOpsCronRoute
   '/api/public/payments/shamcash': typeof ApiPublicPaymentsShamcashRoute
 }
 export interface FileRoutesById {
@@ -593,6 +601,7 @@ export interface FileRoutesById {
   '/_authenticated/assistant/': typeof AuthenticatedAssistantIndexRoute
   '/_authenticated/courses/': typeof AuthenticatedCoursesIndexRoute
   '/_authenticated/students/': typeof AuthenticatedStudentsIndexRoute
+  '/api/public/ops/cron': typeof ApiPublicOpsCronRoute
   '/api/public/payments/shamcash': typeof ApiPublicPaymentsShamcashRoute
 }
 export interface FileRouteTypes {
@@ -659,6 +668,7 @@ export interface FileRouteTypes {
     | '/assistant/'
     | '/courses/'
     | '/students/'
+    | '/api/public/ops/cron'
     | '/api/public/payments/shamcash'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -720,6 +730,7 @@ export interface FileRouteTypes {
     | '/assistant'
     | '/courses'
     | '/students'
+    | '/api/public/ops/cron'
     | '/api/public/payments/shamcash'
   id:
     | '__root__'
@@ -785,6 +796,7 @@ export interface FileRouteTypes {
     | '/_authenticated/assistant/'
     | '/_authenticated/courses/'
     | '/_authenticated/students/'
+    | '/api/public/ops/cron'
     | '/api/public/payments/shamcash'
   fileRoutesById: FileRoutesById
 }
@@ -806,6 +818,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
   ApiRagSplatRoute: typeof ApiRagSplatRoute
+  ApiPublicOpsCronRoute: typeof ApiPublicOpsCronRoute
   ApiPublicPaymentsShamcashRoute: typeof ApiPublicPaymentsShamcashRoute
 }
 
@@ -1252,6 +1265,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPaymentsShamcashRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/ops/cron': {
+      id: '/api/public/ops/cron'
+      path: '/api/public/ops/cron'
+      fullPath: '/api/public/ops/cron'
+      preLoaderRoute: typeof ApiPublicOpsCronRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1403,6 +1423,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
   ApiRagSplatRoute: ApiRagSplatRoute,
+  ApiPublicOpsCronRoute: ApiPublicOpsCronRoute,
   ApiPublicPaymentsShamcashRoute: ApiPublicPaymentsShamcashRoute,
 }
 export const routeTree = rootRouteImport
