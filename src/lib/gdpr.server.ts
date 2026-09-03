@@ -178,7 +178,11 @@ export async function executeErasure(ctx: Ctx, requestId: string) {
     await step("student_national_id", () =>
       admin
         .from("students")
-        .update({ national_id: null, national_id_normalized: null })
+        .update({
+          national_id_enc: null,
+          national_id_hash: null,
+          national_id_last4: null,
+        })
         .eq("id", student.id),
     );
     await step("national_id_registry", () =>

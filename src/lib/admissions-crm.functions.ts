@@ -114,3 +114,23 @@ export const submitPublicApplication = createServerFn({ method: "POST" })
 
     return { applicationNo: created.application_no, id: created.id };
   });
+
+/**
+ * Officer-only reveal of one applicant identifier. Every call is recorded in the
+ * national-ID access log with the stated purpose and the request trace id.
+ */
+export const revealApplicantNationalIdFn = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) =>
+    parse(ApplicationIdSchema.extend({ purpose: z.string().trim().min(3).max(120) }), input),
+  )
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ data, context }) => {
+    const { revealApplicantNationalId } = await import("@/lib/admissions-crm.server");
+    const { metric, METRICS } = await import("@/lib/log.server");
+    metric(METRICS.nationalIdDecrypts);
+    return revealApplicantNationalId(
+      { supabase: context.supabase, userId: context.userId },
+      data.applicationId,
+      data.purpose,
+    );
+  });

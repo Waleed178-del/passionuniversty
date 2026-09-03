@@ -12,7 +12,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { ErrorCode, fail } from "@/lib/server-errors";
 import { checkIntakeManifest, INTAKE_FILE_CATEGORIES } from "@/lib/intake-files";
-import { normalizeNationalId } from "@/lib/intake.schemas";
+import { hashNationalId, sealNationalId, revealNationalId } from "@/lib/national-id.server";
+import { maskNationalId } from "@/lib/national-id";
 import type {
   DecideIntakeValue,
   GetIntakeValue,
@@ -23,7 +24,7 @@ import type {
 type Ctx = { supabase: SupabaseClient<Database>; userId: string };
 
 const APPLICATION_ROW =
-  "id,user_id,full_name,phone,email,national_id,competencies,status,reference_code,directory_handle,review_note,decided_at,created_at,updated_at";
+  "id,user_id,full_name,phone,email,national_id_last4,competencies,status,reference_code,directory_handle,review_note,decided_at,created_at,updated_at";
 
 // Kept in sync with private.is_intake_reviewer(): applicant PII (national id,
 // phone, email) is limited to the minimum staff set that must review intake.
@@ -118,10 +119,12 @@ export async function submitInstructorApplication(ctx: Ctx, input: InstructorApp
   if (existing) throw new Error("already_submitted");
 
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const normalized = normalizeNationalId(input.nationalId);
+  // The registry stores only a keyed fingerprint: uniqueness without holding the
+  // identifier itself.
+  const fingerprint = await hashNationalId(input.nationalId);
 
   const { error: claimError } = await supabaseAdmin.from("national_id_registry").insert({
-    national_id_normalized: normalized,
+    national_id_hash: fingerprint,
     owner_kind: "instructor_application",
     owner_id: ctx.userId,
   });
@@ -139,7 +142,6 @@ export async function submitInstructorApplication(ctx: Ctx, input: InstructorApp
       full_name: input.fullName,
       phone: input.phone,
       email: input.email,
-      national_id: input.nationalId,
       competencies: input.competencies,
       reference_code: code,
     })
@@ -150,11 +152,23 @@ export async function submitInstructorApplication(ctx: Ctx, input: InstructorApp
     await supabaseAdmin
       .from("national_id_registry")
       .delete()
-      .eq("national_id_normalized", normalized)
+      .eq("national_id_hash", fingerprint)
       .eq("owner_id", ctx.userId);
     if (error?.message?.includes("national_id")) throw new Error("duplicate_national_id");
     fail(ErrorCode.INTERNAL, error);
   }
+
+  // Seal the identifier onto the row; the ciphertext is bound to this row id.
+  const sealed = await sealNationalId(input.nationalId, application.id);
+  await supabaseAdmin
+    .from("instructor_applications")
+    .update({
+      national_id_enc: sealed.enc,
+      national_id_hash: sealed.hash,
+      national_id_last4: sealed.last4,
+      national_id_keyver: sealed.keyver,
+    } as never)
+    .eq("id", application.id);
 
   const rows = INTAKE_FILE_CATEGORIES.flatMap((category) =>
     (input.files[category] ?? []).map((f) => ({
@@ -335,4 +349,28 @@ export async function decideInstructorApplication(ctx: Ctx, input: DecideIntakeV
   });
 
   return updated;
+}
+
+/**
+ * Reviewer-only reveal of one applicant identifier, recorded in the
+ * national-ID access log. The queue itself renders the masked form.
+ */
+export async function revealIntakeNationalId(ctx: Ctx, applicationId: string, purpose: string) {
+  await requireReviewer(ctx);
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data } = await supabaseAdmin
+    .from("instructor_applications")
+    .select("national_id_enc,national_id_last4")
+    .eq("id", applicationId)
+    .maybeSingle();
+  const row = data as { national_id_enc: string | null; national_id_last4: string | null } | null;
+  if (!row) fail(ErrorCode.NOT_FOUND, applicationId);
+  const plain = await revealNationalId({
+    actorId: ctx.userId,
+    subjectKind: "instructor_application",
+    subjectId: applicationId,
+    purpose: purpose.slice(0, 120) || "intake_review",
+    sealed: row.national_id_enc,
+  });
+  return { nationalId: plain, masked: maskNationalId(row.national_id_last4) };
 }

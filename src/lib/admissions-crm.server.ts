@@ -14,6 +14,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { ErrorCode, fail } from "@/lib/server-errors";
+import { sealNationalId, revealNationalId } from "@/lib/national-id.server";
+import { maskNationalId } from "@/lib/national-id";
 import type {
   ApplicationDraftValue,
   ListApplicationsValue,
@@ -35,7 +37,8 @@ type LeadRow = {
   applicant_full_name: string | null;
   applicant_email: string | null;
   applicant_phone: string | null;
-  applicant_national_id: string | null;
+  applicant_national_id_enc: string | null;
+  applicant_national_id_last4: string | null;
   program_id: string | null;
   nationality: string | null;
   gender: string | null;
@@ -43,7 +46,8 @@ type LeadRow = {
 };
 
 export const CRM_ROW =
-  "id,application_no,applicant_full_name,applicant_email,applicant_phone,applicant_national_id," +
+  "id,application_no,applicant_full_name,applicant_email,applicant_phone," +
+  "applicant_national_id_last4," +
   "program_id,term_id,status,source,gender,nationality,physical_address,emergency_contact_name," +
   "emergency_contact_phone,emergency_contact_relation,previous_institution,high_school_gpa,notes," +
   "decision,decision_reason,provisioned_user_id,provisioned_student_id,provisioned_at,created_at,updated_at";
@@ -64,7 +68,6 @@ function draftColumns(input: Partial<ApplicationDraftValue>) {
     applicant_full_name: input.applicantFullName,
     applicant_email: input.applicantEmail?.toLowerCase(),
     applicant_phone: input.applicantPhone,
-    applicant_national_id: input.applicantNationalId,
     program_id: input.programId,
     term_id: input.termId,
     gender: input.gender,
@@ -151,14 +154,43 @@ export async function createApplication(
     .select("id,application_no,applicant_full_name,status,created_at")
     .single();
   if (error || !data) fail(ErrorCode.INTERNAL, error);
+
+  // The identifier is sealed in a second step because the ciphertext is bound to
+  // the row it belongs to, and that id only exists after the insert.
+  await storeNationalId(data.id, input.applicantNationalId);
   return data;
+}
+
+/**
+ * Encrypts one applicant identifier onto its row. No plaintext column is
+ * written; the fingerprint supports exact-match lookup and duplicate detection,
+ * and `last4` lets list views mask without decrypting.
+ */
+async function storeNationalId(applicationId: string, rawValue: string | undefined | null) {
+  if (!rawValue || rawValue.trim().length === 0) return;
+  const sealed = await sealNationalId(rawValue, applicationId);
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { error } = await supabaseAdmin
+    .from("admissions")
+    .update({
+      applicant_national_id_enc: sealed.enc,
+      applicant_national_id_hash: sealed.hash,
+      applicant_national_id_last4: sealed.last4,
+      applicant_national_id_keyver: sealed.keyver,
+    } as never)
+    .eq("id", applicationId);
+  if (error) fail(ErrorCode.INTERNAL, error);
 }
 
 export async function updateApplication(ctx: Ctx, input: UpdateApplicationValue) {
   await requireOfficer(ctx);
   const { applicationId, ...draft } = input;
   const columns = draftColumns(draft);
-  if (Object.keys(columns).length === 0) fail(ErrorCode.INVALID_INPUT, "empty_update");
+  if (draft.applicantNationalId !== undefined) await storeNationalId(applicationId, draft.applicantNationalId);
+  if (Object.keys(columns).length === 0) {
+    if (draft.applicantNationalId !== undefined) return getApplication(ctx, applicationId);
+    fail(ErrorCode.INVALID_INPUT, "empty_update");
+  }
 
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data, error } = await supabaseAdmin
@@ -218,6 +250,67 @@ export async function deleteApplication(ctx: Ctx, applicationId: string) {
     applicant_email: row.applicant_email,
   });
   return { deleted: true };
+}
+
+/**
+ * Re-seals the applicant identifier for the student row. This is a sanctioned
+ * decrypt, so it is written to the access log like any other reveal.
+ */
+async function carryNationalIdToStudent(applicationId: string, studentId: string, actorId: string) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data } = await supabaseAdmin
+    .from("admissions")
+    .select("applicant_national_id_enc")
+    .eq("id", applicationId)
+    .maybeSingle();
+  const sealedValue = (data as { applicant_national_id_enc: string | null } | null)
+    ?.applicant_national_id_enc;
+  if (!sealedValue) return;
+  const plain = await revealNationalId({
+    actorId,
+    subjectKind: "admission",
+    subjectId: applicationId,
+    purpose: "provision_student_record",
+    sealed: sealedValue,
+  });
+  if (!plain) return;
+  const sealed = await sealNationalId(plain, studentId);
+  await supabaseAdmin
+    .from("students")
+    .update({
+      national_id_enc: sealed.enc,
+      national_id_hash: sealed.hash,
+      national_id_last4: sealed.last4,
+      national_id_keyver: sealed.keyver,
+    } as never)
+    .eq("id", studentId);
+}
+
+/**
+ * Officer-only reveal of one applicant identifier. Everything else in the CRM
+ * renders `maskNationalId(row.applicant_national_id_last4)` instead.
+ */
+export async function revealApplicantNationalId(ctx: Ctx, applicationId: string, purpose: string) {
+  await requireOfficer(ctx);
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data } = await supabaseAdmin
+    .from("admissions")
+    .select("applicant_national_id_enc,applicant_national_id_last4")
+    .eq("id", applicationId)
+    .maybeSingle();
+  const row = data as {
+    applicant_national_id_enc: string | null;
+    applicant_national_id_last4: string | null;
+  } | null;
+  if (!row) fail(ErrorCode.NOT_FOUND, applicationId);
+  const plain = await revealNationalId({
+    actorId: ctx.userId,
+    subjectKind: "admission",
+    subjectId: applicationId,
+    purpose: purpose.slice(0, 120) || "crm_review",
+    sealed: row.applicant_national_id_enc,
+  });
+  return { nationalId: plain, masked: maskNationalId(row.applicant_national_id_last4) };
 }
 
 function randomPassword(): string {
@@ -304,13 +397,16 @@ export async function provisionAccount(ctx: Ctx, applicationId: string) {
         program_id: app.program_id,
         admission_status: "final_accept" as const,
         nationality: app.nationality,
-        national_id: app.applicant_national_id,
       } as never,
       { onConflict: "user_id" },
     )
     .select("id,student_number")
     .single();
   if (studentError || !student) fail(ErrorCode.INTERNAL, studentError);
+
+  // Carry the identifier across re-encrypted, because the ciphertext is bound to
+  // its row: the applicant's ciphertext cannot be copied onto the student row.
+  await carryNationalIdToStudent(applicationId, student.id, ctx.userId);
 
   // 4. Close the lead.
   const { data: updated, error: updateError } = await supabaseAdmin

@@ -30,8 +30,10 @@ export const PROTECTED_STUDENT_FIELDS = [
   "user_id",
   "student_number",
   "admission_status",
-  "national_id",
-  "national_id_normalized",
+  "national_id_enc",
+  "national_id_hash",
+  "national_id_last4",
+  "national_id_keyver",
   "phone",
   "enrolled_at",
 ] as const;
