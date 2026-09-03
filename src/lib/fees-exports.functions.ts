@@ -19,7 +19,9 @@ const LogInput = z.object({
   scope: z.enum(["invoice", "receipt", "mixed", "fees"]),
   // Filters are free-form on purpose: the screen evolves, the audit trail keeps
   // whatever narrowed the export at the time.
-  filters: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()])).default({}),
+  filters: z
+    .record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()]))
+    .default({}),
   documentIds: z.array(z.string().uuid()).max(500).default([]),
   documentNumbers: z.array(z.string().max(60)).max(500).default([]),
   documentCount: z.number().int().min(0).max(5000),
@@ -111,8 +113,16 @@ const PresetInput = z.object({
   name: z.string().trim().min(1).max(60),
   status: z.string().max(30).default("all"),
   documentType: z.enum(["all", "invoice", "receipt"]).default("all"),
-  issuedFrom: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().default(null),
-  issuedTo: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().default(null),
+  issuedFrom: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .nullable()
+    .default(null),
+  issuedTo: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .nullable()
+    .default(null),
 });
 
 /** Saves a preset, overwriting the caller's preset of the same name. */

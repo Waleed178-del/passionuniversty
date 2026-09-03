@@ -101,13 +101,14 @@ export const runOpsJobsNow = createServerFn({ method: "POST" })
       .from("user_roles")
       .select("role")
       .eq("user_id", context.userId);
-    const isOperator = (roles ?? []).some(
-      (r) => r.role === "super_admin" || r.role === "admin",
-    );
+    const isOperator = (roles ?? []).some((r) => r.role === "super_admin" || r.role === "admin");
     if (!isOperator) fail(ErrorCode.FORBIDDEN, "not_operator");
 
     const { runJobs, FREQUENT_JOBS, DAILY_JOBS } = await import("@/lib/ops-jobs.server");
     const correlationId = correlationIdOf(context) ?? `manual-${Date.now().toString(36)}`;
-    const results = await runJobs(data.tick === "daily" ? DAILY_JOBS : FREQUENT_JOBS, correlationId);
+    const results = await runJobs(
+      data.tick === "daily" ? DAILY_JOBS : FREQUENT_JOBS,
+      correlationId,
+    );
     return { correlationId, results };
   });

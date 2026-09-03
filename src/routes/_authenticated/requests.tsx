@@ -143,6 +143,7 @@ function RequestsPage() {
     "dean",
     "department_head",
     "teacher",
+    "trainer",
   ]);
   return isStaff ? <StaffQueue /> : <StudentRequests />;
 }

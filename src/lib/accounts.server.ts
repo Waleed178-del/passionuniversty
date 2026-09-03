@@ -119,7 +119,8 @@ export async function applyDecision(actorId: string, input: DecisionInput) {
 
   if (input.approve) {
     const role = (input.role ?? account.requestedRole ?? "student") as AppRole;
-    const department = role === "staff" ? (input.department ?? account.department ?? "general") : null;
+    const department =
+      role === "staff" ? (input.department ?? account.department ?? "general") : null;
 
     // A user may hold at most two roles (enforced by trigger too).
     const { data: existing } = await supabaseAdmin
@@ -173,7 +174,7 @@ export async function applyDecision(actorId: string, input: DecisionInput) {
       title: input.approve ? "Account approved" : "Account request declined",
       message: input.approve
         ? `Your account is active as ${grantedRole}${grantedDepartment ? ` (${grantedDepartment})` : ""}.`
-        : (input.reason?.trim() || "Your account request was not approved."),
+        : input.reason?.trim() || "Your account request was not approved.",
       link: input.approve ? "/dashboard" : "/pending",
       template: input.approve ? "account_approved" : "account_rejected",
       vars: {

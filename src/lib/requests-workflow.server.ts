@@ -440,9 +440,7 @@ export async function loadWorkflowContext(ctx: Ctx) {
     "department_head",
     "teacher",
     "trainer",
-  ].some(
-    (r) => roles.includes(r),
-  );
+  ].some((r) => roles.includes(r));
   // Stage definitions are staff-only at the table level. Students still need
   // stage labels for their own request timeline, so those are read through the
   // service role and stripped of internal config (approver role, SLA).
@@ -456,7 +454,9 @@ export async function loadWorkflowContext(ctx: Ctx) {
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const { data } = await supabaseAdmin
           .from("request_stage_definitions")
-          .select("id,request_type,stage_key,position,label_ar,label_en,requires_upload,is_terminal")
+          .select(
+            "id,request_type,stage_key,position,label_ar,label_en,requires_upload,is_terminal",
+          )
           .order("request_type")
           .order("position");
         return { data };

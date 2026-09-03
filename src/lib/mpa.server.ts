@@ -23,12 +23,10 @@ const ACTIONS: Record<MpaActionKey, ActionDefinition> = {
     roles: ["super_admin"],
     execute: async (admin, payload) => {
       const { userIds, role } = MpaPayloads["role.bulk_grant"].parse(payload);
-      const { error } = await admin
-        .from("user_roles")
-        .upsert(
-          userIds.map((user_id) => ({ user_id, role: role as never })),
-          { onConflict: "user_id,role" },
-        );
+      const { error } = await admin.from("user_roles").upsert(
+        userIds.map((user_id) => ({ user_id, role: role as never })),
+        { onConflict: "user_id,role" },
+      );
       if (error) fail(ErrorCode.INTERNAL, error);
       return { granted: userIds.length, role };
     },

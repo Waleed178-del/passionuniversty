@@ -32,7 +32,11 @@ export async function embedTexts(inputs: string[]): Promise<number[][]> {
   });
   if (!res.ok) {
     const detail = await res.text();
-    logError({ event: "ai_gateway.embeddings_failed", errorCode: String(res.status), detail: detail.slice(0, 500) });
+    logError({
+      event: "ai_gateway.embeddings_failed",
+      errorCode: String(res.status),
+      detail: detail.slice(0, 500),
+    });
     throw new Error("embedding_failed");
   }
   const body = (await res.json()) as {
@@ -79,7 +83,11 @@ export async function* streamChatCompletion(
   if (res.status === 402) throw new Error("credits_exhausted");
   if (!res.ok || !res.body) {
     const detail = await res.text().catch(() => "");
-    logError({ event: "ai_gateway.chat_failed", errorCode: String(res.status), detail: detail.slice(0, 500) });
+    logError({
+      event: "ai_gateway.chat_failed",
+      errorCode: String(res.status),
+      detail: detail.slice(0, 500),
+    });
     throw new Error("upstream_failed");
   }
 

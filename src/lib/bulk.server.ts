@@ -83,8 +83,7 @@ async function logBulkEvent(
     document_count: input.documentCount,
     succeeded_count: input.succeededCount,
     failed_count: input.failedCount,
-    status:
-      input.failedCount === 0 ? "success" : input.succeededCount === 0 ? "failed" : "partial",
+    status: input.failedCount === 0 ? "success" : input.succeededCount === 0 ? "failed" : "partial",
     detail: input.detail ?? null,
   });
 }
@@ -98,10 +97,7 @@ function errorMessage(error: unknown): string {
  * Students
  * ------------------------------------------------------------------ */
 
-export async function commitStudents(
-  ctx: Ctx,
-  rawRows: unknown[],
-): Promise<BulkCommitSummary> {
+export async function commitStudents(ctx: Ctx, rawRows: unknown[]): Promise<BulkCommitSummary> {
   await requireStaff(ctx);
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
@@ -263,13 +259,13 @@ export async function commitCourses(ctx: Ctx, rawRows: unknown[]): Promise<BulkC
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export async function commitEnrollments(
-  ctx: Ctx,
-  rawRows: unknown[],
-): Promise<BulkCommitSummary> {
+export async function commitEnrollments(ctx: Ctx, rawRows: unknown[]): Promise<BulkCommitSummary> {
   await requireStaff(ctx);
 
-  const rows = rawRows.map((raw, i) => ({ line: i + 1, check: checkRow(EnrollmentImportRow, raw) }));
+  const rows = rawRows.map((raw, i) => ({
+    line: i + 1,
+    check: checkRow(EnrollmentImportRow, raw),
+  }));
   const valid = rows.filter(
     (r): r is { line: number; check: { ok: true; value: EnrollmentImportValue } } => r.check.ok,
   );
@@ -295,9 +291,7 @@ export async function commitEnrollments(
     ),
   );
   const courseByCode = new Map<string, string>(
-    (coursesRes.data ?? []).map(
-      (c: any) => [c.code as string, c.id as string] as [string, string],
-    ),
+    (coursesRes.data ?? []).map((c: any) => [c.code as string, c.id as string] as [string, string]),
   );
   const termIdOf = (value: string): string | null => {
     if (UUID_RE.test(value)) return value;
@@ -411,7 +405,10 @@ async function rosterBase(ctx: Ctx, courseId: string, termId: string): Promise<R
       (p: any) =>
         [
           p.id as string,
-          { en: (p.full_name_en as string | null) ?? null, ar: (p.full_name_ar as string | null) ?? null },
+          {
+            en: (p.full_name_en as string | null) ?? null,
+            ar: (p.full_name_ar as string | null) ?? null,
+          },
         ] as [string, { en: string | null; ar: string | null }],
     ),
   );

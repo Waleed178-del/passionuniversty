@@ -100,7 +100,10 @@ export const savePreferenceList = createServerFn({ method: "POST" })
   .handler(async ({ data, context }): Promise<Awaited<ReturnType<Mod["savePreferences"]>>> => {
     const mod = await import("@/lib/mufadala.server");
     try {
-      return await mod.savePreferences({ supabase: context.supabase, userId: context.userId }, data);
+      return await mod.savePreferences(
+        { supabase: context.supabase, userId: context.userId },
+        data,
+      );
     } catch (error) {
       mapError(error);
     }
@@ -142,7 +145,10 @@ export const listPreferenceSubmissions = createServerFn({ method: "GET" })
   .handler(async ({ data, context }): Promise<Awaited<ReturnType<Mod["listSubmissions"]>>> => {
     const mod = await import("@/lib/mufadala.server");
     try {
-      return await mod.listSubmissions({ supabase: context.supabase, userId: context.userId }, data);
+      return await mod.listSubmissions(
+        { supabase: context.supabase, userId: context.userId },
+        data,
+      );
     } catch (error) {
       mapError(error);
     }

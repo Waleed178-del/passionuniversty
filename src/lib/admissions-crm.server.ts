@@ -186,7 +186,8 @@ export async function updateApplication(ctx: Ctx, input: UpdateApplicationValue)
   await requireOfficer(ctx);
   const { applicationId, ...draft } = input;
   const columns = draftColumns(draft);
-  if (draft.applicantNationalId !== undefined) await storeNationalId(applicationId, draft.applicantNationalId);
+  if (draft.applicantNationalId !== undefined)
+    await storeNationalId(applicationId, draft.applicantNationalId);
   if (Object.keys(columns).length === 0) {
     if (draft.applicantNationalId !== undefined) return getApplication(ctx, applicationId);
     fail(ErrorCode.INVALID_INPUT, "empty_update");
@@ -368,19 +369,17 @@ export async function provisionAccount(ctx: Ctx, applicationId: string) {
   }
 
   // 2. Profile mirror (the signup trigger creates the row; we complete it).
-  await supabaseAdmin
-    .from("profiles")
-    .upsert(
-      {
-        id: userId,
-        email,
-        full_name_en: fullName,
-        full_name_ar: fullName,
-        phone: app.applicant_phone,
-        account_status: "approved" as const,
-      } as never,
-      { onConflict: "id" },
-    );
+  await supabaseAdmin.from("profiles").upsert(
+    {
+      id: userId,
+      email,
+      full_name_en: fullName,
+      full_name_ar: fullName,
+      phone: app.applicant_phone,
+      account_status: "approved" as const,
+    } as never,
+    { onConflict: "id" },
+  );
   await supabaseAdmin
     .from("user_roles")
     .upsert({ user_id: userId, role: "student" as const }, { onConflict: "user_id,role" });

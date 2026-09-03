@@ -98,7 +98,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
         area: "students",
         labelKey: "nav.students",
         icon: Users,
-        roles: ["staff", "super_admin", "teacher"],
+        roles: ["staff", "super_admin", "teacher", "trainer"],
       },
       {
         to: "/teachers",
@@ -114,14 +114,14 @@ const NAV: { section: string; items: NavItem[] }[] = [
         icon: FolderTree,
         // QA v1.2 item 14: catalog administration is staff tooling — students
         // browse the public catalog instead.
-        roles: ["staff", "super_admin", "teacher"],
+        roles: ["staff", "super_admin", "teacher", "trainer"],
       },
       {
         to: "/faculties",
         area: "curriculum",
         labelKey: "nav.faculties",
         icon: Landmark,
-        roles: ["staff", "super_admin", "teacher"],
+        roles: ["staff", "super_admin", "teacher", "trainer"],
       },
       { to: "/courses", labelKey: "nav.courses", icon: BookOpen },
       { to: "/enrollments", labelKey: "nav.enrollments", icon: ClipboardList },
@@ -131,7 +131,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
         area: "curriculum",
         labelKey: "nav.curriculum",
         icon: FolderTree,
-        roles: ["staff", "super_admin", "teacher"],
+        roles: ["staff", "super_admin", "teacher", "trainer"],
       },
     ],
   },
@@ -146,14 +146,14 @@ const NAV: { section: string; items: NavItem[] }[] = [
         area: "grades",
         labelKey: "nav.grading",
         icon: ClipboardList,
-        roles: ["teacher", "staff", "super_admin"],
+        roles: ["teacher", "trainer", "staff", "super_admin"],
       },
       {
         to: "/gradebook",
         area: "grades",
         labelKey: "nav.gradebook",
         icon: BookMarked,
-        roles: ["teacher", "staff", "super_admin"],
+        roles: ["teacher", "trainer", "staff", "super_admin"],
       },
       { to: "/attendance", labelKey: "nav.attendance", icon: UserCheck },
       { to: "/timetable", labelKey: "nav.timetable", icon: CalendarClock },
@@ -162,7 +162,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
         area: "integrity",
         labelKey: "nav.proctoring",
         icon: ShieldAlert,
-        roles: ["teacher", "staff", "super_admin"],
+        roles: ["teacher", "trainer", "staff", "super_admin"],
       },
       {
         to: "/teaching",
@@ -170,7 +170,6 @@ const NAV: { section: string; items: NavItem[] }[] = [
         icon: GraduationCap,
         roles: ["teacher", "trainer", "department_head", "dean", "super_admin"],
       },
-
     ],
   },
   {
@@ -210,7 +209,15 @@ const NAV: { section: string; items: NavItem[] }[] = [
         area: "enrolment",
         labelKey: "nav.bulk",
         icon: FileUp,
-        roles: ["staff", "registrar", "super_admin", "dean", "department_head", "teacher"],
+        roles: [
+          "staff",
+          "registrar",
+          "super_admin",
+          "dean",
+          "department_head",
+          "teacher",
+          "trainer",
+        ],
       },
       {
         to: "/analytics",
@@ -240,7 +247,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
         to: "/knowledge-base",
         labelKey: "nav.knowledgeBase",
         icon: Library,
-        roles: ["staff", "super_admin", "teacher"],
+        roles: ["staff", "super_admin", "teacher", "trainer"],
       },
       { to: "/settings", labelKey: "nav.settings", icon: Settings },
     ],
@@ -278,7 +285,6 @@ export function AppSidebar() {
   const closeOnMobile = () => {
     if (isMobile) setOpenMobile(false);
   };
-
 
   return (
     <Sidebar collapsible="icon">

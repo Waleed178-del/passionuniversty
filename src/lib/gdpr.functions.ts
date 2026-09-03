@@ -31,7 +31,11 @@ export const requestAccountErasure = createServerFn({ method: "POST" })
   .handler(async ({ data, context }): Promise<any> => {
     const { requestErasure } = await import("@/lib/gdpr.server");
     return requestErasure(
-      { supabase: context.supabase, userId: context.userId, correlationId: correlationIdOf(context) },
+      {
+        supabase: context.supabase,
+        userId: context.userId,
+        correlationId: correlationIdOf(context),
+      },
       data.note,
     );
   });
@@ -47,7 +51,11 @@ export const executeErasureRequest = createServerFn({ method: "POST" })
   .handler(async ({ data, context }): Promise<any> => {
     const { executeErasure } = await import("@/lib/gdpr.server");
     return executeErasure(
-      { supabase: context.supabase, userId: context.userId, correlationId: correlationIdOf(context) },
+      {
+        supabase: context.supabase,
+        userId: context.userId,
+        correlationId: correlationIdOf(context),
+      },
       data.requestId,
     );
   });

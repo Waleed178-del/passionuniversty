@@ -159,7 +159,10 @@ export async function executeErasure(ctx: Ctx, requestId: string) {
       done.push(name);
     } catch (e) {
       failedSteps.push(name);
-      logError({ event: "gdpr.erasure_step_failed", detail: { step: name, error: e instanceof Error ? e.message : String(e) } });
+      logError({
+        event: "gdpr.erasure_step_failed",
+        detail: { step: name, error: e instanceof Error ? e.message : String(e) },
+      });
     }
   };
 
@@ -202,9 +205,7 @@ export async function executeErasure(ctx: Ctx, requestId: string) {
   await step("mfa_recovery_codes", () =>
     admin.from("mfa_recovery_codes").delete().eq("user_id", target),
   );
-  await step("notifications", () =>
-    admin.from("notifications").delete().eq("user_id", target),
-  );
+  await step("notifications", () => admin.from("notifications").delete().eq("user_id", target));
 
   const { data: conversations } = await admin
     .from("ai_conversations")

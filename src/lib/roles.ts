@@ -51,7 +51,6 @@ export const isTeachingRole = (roles: readonly string[]): boolean =>
 /** Exam board: exam approval, integrity review, grade release. */
 export const EXAM_BOARD_ROLES: AppRole[] = ["super_admin", "staff", "exam_board"];
 
-
 /** Finance desk: invoices, payments, fee schedules. */
 export const FINANCE_ROLES: AppRole[] = ["super_admin", "staff", "finance_staff"];
 
@@ -84,10 +83,7 @@ export const ASSISTANT_ROLES: AppRole[] = [
  * `super_admin` role does NOT confer founder powers. Must stay in sync with
  * `public.is_founder()` in the database (the real enforcement).
  */
-export const FOUNDER_EMAILS = new Set([
-  "waleed.halaoua.dbxv@gmail.com",
-  "abd1.attar@gmail.com",
-]);
+export const FOUNDER_EMAILS = new Set(["waleed.halaoua.dbxv@gmail.com", "abd1.attar@gmail.com"]);
 export const isFounderEmail = (email?: string | null) =>
   !!email && FOUNDER_EMAILS.has(email.toLowerCase());
 
@@ -113,10 +109,5 @@ export function departmentOwns(
 }
 
 /** Profile columns the account holder may never edit directly. */
-export const LOCKED_PROFILE_FIELDS = [
-  "full_name_ar",
-  "full_name_en",
-  "email",
-  "phone",
-] as const;
+export const LOCKED_PROFILE_FIELDS = ["full_name_ar", "full_name_en", "email", "phone"] as const;
 export type LockedProfileField = (typeof LOCKED_PROFILE_FIELDS)[number];
