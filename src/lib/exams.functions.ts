@@ -462,6 +462,11 @@ export const submitExamAttempt = createServerFn({ method: "POST" })
       .eq("id", attempt.id);
     if (uErr) fail(ErrorCode.INTERNAL, uErr);
 
+    // Imported here, not at module scope: this file is client-reachable and the
+    // logging sink is server-only.
+    const { metric, METRICS } = await import("@/lib/log.server");
+    metric(METRICS.examSubmissions);
+
     if (gradeRows.length > 0) {
       const { error: gErr } = await supabaseAdmin
         .from("exam_answer_grades")

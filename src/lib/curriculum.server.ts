@@ -21,6 +21,7 @@ import type {
   UpsertPrereqGroupValue,
   UpsertRequirementValue,
 } from "@/lib/curriculum.schemas";
+import { metric, METRICS } from "@/lib/log.server";
 
 type Ctx = { supabase: any; userId: string };
 
@@ -385,6 +386,8 @@ export async function enrollStudent(ctx: Ctx, input: EnrollValue) {
     _missing: verdict.missingCodes,
   });
   if (error) throw error;
+
+  metric(METRICS.enrollments);
 
   return { ok: true, overridden: !verdict.satisfied };
 }

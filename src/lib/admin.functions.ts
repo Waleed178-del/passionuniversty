@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { correlationIdOf } from "@/lib/correlation";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ErrorCode, fail } from "@/lib/server-errors";
 import { letterForGrade, pointsForLetter } from "@/lib/grading";
@@ -55,6 +56,9 @@ export const recordAudit = createServerFn({ method: "POST" })
       entity: data.entity,
       entity_id: data.entityId ?? null,
       metadata: (data.metadata ?? null) as never,
+      // Ties the change to the request that caused it, so a user-reported
+      // failure can be traced from the error screen to the row that moved.
+      correlation_id: correlationIdOf(context),
     });
     if (error) fail(ErrorCode.INTERNAL, error);
     return { ok: true };

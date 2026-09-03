@@ -1,0 +1,343 @@
+/**
+ * Scheduled operations jobs (Phase 2 alerting + Phase 3 retention).
+ *
+ * Every job here is:
+ *  - idempotent, because a scheduler retries;
+ *  - bounded, because a Worker request has a wall-clock budget — each job caps
+ *    the rows it touches per run and simply catches up on the next tick;
+ *  - recorded in `job_runs`, so "the cleanup is deployed" is a checkable claim
+ *    rather than a documented intention.
+ *
+ * Alerts are deduplicated through `alert_state`: a sustained problem mails the
+ * operators once per cooldown window instead of once per tick.
+ */
+import { log, logError } from "@/lib/log.server";
+
+async function admin() {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  return supabaseAdmin;
+}
+
+/** How long each telemetry class is kept. Retention, not "delete everything". */
+export const RETENTION_DAYS = {
+  app_events: 90,
+  app_metric_increments: 7,
+  app_metrics: 400,
+  job_runs: 90,
+  rate_limit_events: 30,
+  session_fingerprints: 90,
+  payment_webhook_events: 365,
+  national_id_access_log: 730,
+} as const;
+
+/** Alert cooldown: a standing problem mails operators at most this often. */
+const ALERT_COOLDOWN_MS = 60 * 60_000;
+/** Per-run row caps so a single tick always finishes inside the Worker budget. */
+const ROLLUP_LIMIT = 5_000;
+const PRUNE_LIMIT = 5_000;
+
+function daysAgo(days: number): string {
+  return new Date(Date.now() - days * 86_400_000).toISOString();
+}
+
+async function opsSetting<T>(key: string, fallback: T): Promise<T> {
+  const db = await admin();
+  const { data } = await db.from("ops_settings").select("value").eq("key", key).maybeSingle();
+  return (data?.value as T | undefined) ?? fallback;
+}
+
+/* ------------------------------------------------------------------ alerts */
+
+/**
+ * Raises an operator alert unless the same key already fired inside the
+ * cooldown window. Returns whether an alert was actually sent.
+ */
+export async function raiseAlert(
+  alertKey: string,
+  detail: string,
+  value?: number,
+): Promise<boolean> {
+  const db = await admin();
+  const now = new Date();
+  const { data: state } = await db
+    .from("alert_state")
+    .select("alert_key,last_fired_at,hits")
+    .eq("alert_key", alertKey)
+    .maybeSingle();
+
+  const lastFired = state?.last_fired_at ? Date.parse(state.last_fired_at) : 0;
+  const suppressed = now.getTime() - lastFired < ALERT_COOLDOWN_MS;
+
+  await db.from("alert_state").upsert({
+    alert_key: alertKey,
+    hits: (state?.hits ?? 0) + 1,
+    last_value: value ?? null,
+    last_fired_at: suppressed ? (state?.last_fired_at ?? null) : now.toISOString(),
+    updated_at: now.toISOString(),
+    window_started_at: state ? undefined : now.toISOString(),
+  } as never);
+
+  log({
+    event: "ops.alert",
+    level: suppressed ? "warn" : "error",
+    detail: { alertKey, detail, value, suppressed },
+  });
+  if (suppressed) return false;
+
+  const recipients = await opsSetting<string[]>("alert_recipients", []);
+  if (recipients.length === 0) return false;
+  const { dispatchEmail } = await import("@/lib/email.server");
+  for (const email of recipients) {
+    await dispatchEmail(db, {
+      to: { email },
+      template: "ops_alert",
+      vars: { alert: alertKey, detail, observedAt: now.toISOString() },
+      link: "/ops",
+    });
+  }
+  return true;
+}
+
+/* ---------------------------------------------------------------- job body */
+
+/** Folds raw metric increments into per-minute rollups, then drops them. */
+async function rollupMetrics(): Promise<number> {
+  const db = await admin();
+  // Only closed minutes: the current minute is still receiving writes.
+  const cutoff = new Date();
+  cutoff.setUTCSeconds(0, 0);
+  const { data, error } = await db
+    .from("app_metric_increments")
+    .select("id,metric,minute,value,bucket")
+    .lt("minute", cutoff.toISOString())
+    .order("id", { ascending: true })
+    .limit(ROLLUP_LIMIT);
+  if (error) throw error;
+  const rows = data ?? [];
+  if (rows.length === 0) return 0;
+
+  type Agg = { count: number; sum: number; buckets: Record<string, number> };
+  const agg = new Map<string, Agg>();
+  for (const row of rows) {
+    const key = `${row.metric}\u0000${row.minute}`;
+    const entry = agg.get(key) ?? { count: 0, sum: 0, buckets: {} };
+    entry.count += 1;
+    entry.sum += Number(row.value ?? 0);
+    if (row.bucket) entry.buckets[row.bucket] = (entry.buckets[row.bucket] ?? 0) + 1;
+    agg.set(key, entry);
+  }
+
+  for (const [key, entry] of agg) {
+    const [metric, minute] = key.split("\u0000") as [string, string];
+    const { data: existing } = await db
+      .from("app_metrics")
+      .select("count,sum,buckets")
+      .eq("metric", metric)
+      .eq("minute", minute)
+      .maybeSingle();
+    const buckets = { ...((existing?.buckets as Record<string, number> | null) ?? {}) };
+    for (const [bucket, hits] of Object.entries(entry.buckets)) {
+      buckets[bucket] = (buckets[bucket] ?? 0) + hits;
+    }
+    await db.from("app_metrics").upsert({
+      metric,
+      minute,
+      count: Number(existing?.count ?? 0) + entry.count,
+      sum: Number(existing?.sum ?? 0) + entry.sum,
+      buckets: buckets as never,
+      updated_at: new Date().toISOString(),
+    });
+  }
+
+  const ids = rows.map((r) => r.id);
+  const { error: deleteError } = await db.from("app_metric_increments").delete().in("id", ids);
+  if (deleteError) throw deleteError;
+  return rows.length;
+}
+
+/** Error-rate watch over the last 15 closed minutes of rolled-up metrics. */
+async function checkErrorRate(): Promise<number> {
+  const db = await admin();
+  const since = new Date(Date.now() - 15 * 60_000).toISOString();
+  const { data, error } = await db
+    .from("app_metrics")
+    .select("metric,count")
+    .gte("minute", since)
+    .in("metric", ["server_fn.calls", "server_fn.errors"]);
+  if (error) throw error;
+  let calls = 0;
+  let errors = 0;
+  for (const row of data ?? []) {
+    if (row.metric === "server_fn.calls") calls += Number(row.count);
+    else errors += Number(row.count);
+  }
+  // Needs enough traffic to be a signal rather than a single unlucky request.
+  if (calls < 20) return 0;
+  const rate = errors / calls;
+  if (rate > 0.05) {
+    await raiseAlert(
+      "server_fn.error_rate",
+      `${(rate * 100).toFixed(1)}% of the last ${calls} server calls failed (${errors} errors).`,
+      rate,
+    );
+  }
+  return errors;
+}
+
+/**
+ * Audit completeness: every enrollment created after `audit_coverage_start`
+ * must have a matching `audit_log` row. A gap means a write path bypassed the
+ * audited-mutation layer, which is exactly the class of drift nobody notices.
+ */
+async function checkAuditCoverage(): Promise<number> {
+  const db = await admin();
+  const start = await opsSetting<string>("audit_coverage_start", daysAgo(1));
+  const since = new Date(Math.max(Date.parse(start), Date.now() - 7 * 86_400_000)).toISOString();
+
+  const { data: enrollments, error } = await db
+    .from("enrollments")
+    .select("id")
+    .gte("created_at", since)
+    .limit(2_000);
+  if (error) throw error;
+  const ids = (enrollments ?? []).map((r) => r.id);
+  if (ids.length === 0) return 0;
+
+  const { data: audited, error: auditError } = await db
+    .from("audit_log")
+    .select("entity_id")
+    .eq("entity", "enrollments")
+    .in("entity_id", ids);
+  if (auditError) throw auditError;
+  const covered = new Set((audited ?? []).map((r) => r.entity_id));
+  const missing = ids.filter((id) => !covered.has(id));
+  if (missing.length > 0) {
+    await raiseAlert(
+      "audit.enrollments_uncovered",
+      `${missing.length} of ${ids.length} enrollments since ${since} have no audit row. First: ${missing.slice(0, 5).join(", ")}`,
+      missing.length,
+    );
+  }
+  return missing.length;
+}
+
+/**
+ * RLS/data smoke check: catches the failure that already happened once — a
+ * grant or policy change that silently empties a page. Reads a handful of
+ * tables that must never be empty through the anon-facing path.
+ */
+async function checkReadPaths(): Promise<number> {
+  const db = await admin();
+  const mustHaveRows = ["programs", "faculties", "academic_terms", "request_stage_definitions"];
+  let broken = 0;
+  for (const table of mustHaveRows) {
+    const { count, error } = await db
+      .from(table as never)
+      .select("*", { count: "exact", head: true });
+    if (error || (count ?? 0) === 0) {
+      broken += 1;
+      await raiseAlert(
+        `read_path.${table}`,
+        error
+          ? `Reading ${table} failed: ${error.message}`
+          : `${table} returned zero rows, which should be impossible.`,
+      );
+    }
+  }
+  return broken;
+}
+
+/** Deletes telemetry past its retention window, capped per run. */
+async function pruneRetention(): Promise<number> {
+  const db = await admin();
+  let removed = 0;
+  for (const [table, days] of Object.entries(RETENTION_DAYS)) {
+    const column = table === "job_runs" ? "started_at" : "created_at";
+    const { data, error } = await db
+      .from(table as never)
+      .delete()
+      .lt(column, daysAgo(days))
+      .select("*")
+      .limit(PRUNE_LIMIT);
+    if (error) {
+      logError({ event: "ops.prune_failed", detail: { table, message: error.message } });
+      continue;
+    }
+    removed += (data as unknown[] | null)?.length ?? 0;
+  }
+  return removed;
+}
+
+/** `app_metrics` is keyed by minute, so it prunes on `minute`, not `created_at`. */
+async function pruneMetrics(): Promise<number> {
+  const db = await admin();
+  const { data, error } = await db
+    .from("app_metrics")
+    .delete()
+    .lt("minute", daysAgo(RETENTION_DAYS.app_metrics))
+    .select("metric");
+  if (error) throw error;
+  return data?.length ?? 0;
+}
+
+export const OPS_JOBS = {
+  rollup_metrics: rollupMetrics,
+  error_rate_watch: checkErrorRate,
+  audit_coverage: checkAuditCoverage,
+  read_path_watch: checkReadPaths,
+  retention_prune: pruneRetention,
+  metrics_prune: pruneMetrics,
+} as const;
+
+export type OpsJobName = keyof typeof OPS_JOBS;
+
+/** Jobs that run on the frequent tick; the rest run on the daily tick. */
+export const FREQUENT_JOBS: OpsJobName[] = [
+  "rollup_metrics",
+  "error_rate_watch",
+  "read_path_watch",
+];
+export const DAILY_JOBS: OpsJobName[] = ["audit_coverage", "retention_prune", "metrics_prune"];
+
+/** Runs one job with a `job_runs` record around it. Never throws. */
+export async function runJob(
+  name: OpsJobName,
+  correlationId: string,
+): Promise<{ job: string; status: "ok" | "failed"; rows: number; error?: string }> {
+  const db = await admin();
+  const { data: run } = await db
+    .from("job_runs")
+    .insert({ job_name: name, correlation_id: correlationId })
+    .select("id")
+    .single();
+  const started = Date.now();
+  try {
+    const rows = await OPS_JOBS[name]();
+    await db
+      .from("job_runs")
+      .update({ finished_at: new Date().toISOString(), rows_affected: rows, status: "ok" })
+      .eq("id", run?.id ?? "");
+    log({
+      event: "ops.job_ok",
+      correlationId,
+      detail: { job: name, rows },
+      durationMs: Date.now() - started,
+    });
+    return { job: name, status: "ok", rows };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    await db
+      .from("job_runs")
+      .update({ finished_at: new Date().toISOString(), status: "failed", error: message })
+      .eq("id", run?.id ?? "");
+    logError({ event: "ops.job_failed", correlationId, detail: { job: name, message } });
+    await raiseAlert(`job.${name}`, `Job ${name} failed: ${message}`);
+    return { job: name, status: "failed", rows: 0, error: message };
+  }
+}
+
+export async function runJobs(names: OpsJobName[], correlationId: string) {
+  const results = [];
+  for (const name of names) results.push(await runJob(name, correlationId));
+  return results;
+}

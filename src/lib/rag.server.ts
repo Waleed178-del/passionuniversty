@@ -5,6 +5,7 @@
  */
 import { ChatMessageInput, detectInjection, type ChatMessageInputValue } from "@/lib/rag.schemas";
 import { ErrorCode, fail } from "@/lib/server-errors";
+import { logError } from "@/lib/log.server";
 
 /** Records a blocked attempt against the actor, with a truncated excerpt only. */
 export async function recordInjectionAttempt(
@@ -23,7 +24,7 @@ export async function recordInjectionAttempt(
     });
   } catch (error) {
     // An audit failure must never let the attempt through, nor mask the block.
-    console.error("[ai.injection_blocked] audit write failed", error);
+    logError({ event: "ai.injection_blocked_audit_failed", detail: error });
   }
 }
 

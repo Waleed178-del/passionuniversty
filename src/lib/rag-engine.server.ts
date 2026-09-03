@@ -17,6 +17,7 @@ import { ErrorCode } from "@/lib/server-errors";
 import { chunkText, isSupportedTextType, normalizeDocumentText } from "@/lib/rag-chunk";
 import { RATE_RULES, enforceRateLimit } from "@/lib/rate-limit.server";
 import type { RagDocument, RagSource } from "@/services/ragApi.types";
+import { logError } from "@/lib/log.server";
 
 const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 const MAX_TEXT_CHARS = 400_000;
@@ -204,7 +205,7 @@ async function indexDocument(documentId: string): Promise<void> {
       })
       .eq("id", documentId);
   } catch (e) {
-    console.error("[rag] indexing failed", documentId, e);
+    logError({ event: "rag.indexing_failed", detail: { documentId, error: e instanceof Error ? e.message : String(e) } });
     await supabaseAdmin
       .from("kb_documents")
       .update({
@@ -226,7 +227,7 @@ async function retrieve(question: string): Promise<{ sources: RagSource[]; conte
     _min_similarity: MIN_SIMILARITY,
   });
   if (error) {
-    console.error("[rag] retrieval failed", error);
+    logError({ event: "rag.retrieval_failed", detail: error });
     throw new Error("retrieval_failed");
   }
 
@@ -335,7 +336,7 @@ async function handleChat(request: Request, userId: string): Promise<Response> {
       .select("id")
       .single();
     if (error || !created) {
-      console.error("[rag] conversation insert failed", error);
+      logError({ event: "rag.conversation_insert_failed", detail: error });
       return jsonError(ErrorCode.INTERNAL, "Could not start a conversation", 500);
     }
     conversationId = created.id;
@@ -401,7 +402,7 @@ async function handleChat(request: Request, userId: string): Promise<Response> {
         controller.enqueue(encoder.encode("data: [DONE]\n\n"));
       } catch (e) {
         const code = e instanceof Error ? e.message : "upstream_failed";
-        console.error("[rag] chat stream failed", e);
+        logError({ event: "rag.chat_stream_failed", detail: e instanceof Error ? e.message : String(e) });
         send({
           error: {
             code: ["rate_limited", "credits_exhausted"].includes(code) ? code : "upstream_failed",
@@ -510,7 +511,7 @@ async function handleUpload(request: Request, userId: string): Promise<Response>
     .select("id, title, filename, status, tags, error, created_at")
     .single();
   if (error || !doc) {
-    console.error("[rag] document insert failed", error);
+    logError({ event: "rag.document_insert_failed", detail: error });
     return jsonError(ErrorCode.INTERNAL, "Could not save the document", 500);
   }
 
@@ -650,7 +651,7 @@ export async function handleRagRequest(request: Request, splat: string): Promise
 
     return jsonError(ErrorCode.NOT_FOUND, "Unknown endpoint", 404);
   } catch (e) {
-    console.error("[rag] request failed", path, e);
+    logError({ event: "rag.request_failed", route: path, detail: e instanceof Error ? (e.stack ?? e.message) : String(e) });
     return jsonError(ErrorCode.INTERNAL, "The assistant request failed", 500);
   }
 }

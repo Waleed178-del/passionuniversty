@@ -44,14 +44,32 @@ export const correlationMiddleware = createMiddleware({ type: "function" })
     return next({ headers: { "x-correlation-id": id } });
   })
   .server(async ({ next }) => {
-    const id = getRequest().headers.get("x-correlation-id") ?? newCorrelationId();
+    const request = getRequest();
+    const id = request.headers.get("x-correlation-id") ?? newCorrelationId();
+    const route = new URL(request.url).pathname;
+    const started = Date.now();
+    // Imported lazily: this module is registered from src/start.ts, which is
+    // client-reachable, and the logging sink is server-only.
+    const { log, logError, metric, observeLatency, METRICS } = await import("@/lib/log.server");
     try {
-      return await next({ context: { correlationId: id } });
+      const result = await next({ context: { correlationId: id } });
+      const durationMs = Date.now() - started;
+      metric(METRICS.serverFnCalls);
+      observeLatency(METRICS.serverFnLatency, durationMs);
+      log({ event: "server_fn.ok", correlationId: id, route, durationMs });
+      return result;
     } catch (error) {
-      console.error(
-        `[correlation ${id}]`,
-        error instanceof Error ? (error.stack ?? error.message) : error,
-      );
+      const durationMs = Date.now() - started;
+      metric(METRICS.serverFnCalls);
+      metric(METRICS.serverFnErrors);
+      observeLatency(METRICS.serverFnLatency, durationMs);
+      logError({
+        event: "server_fn.error",
+        correlationId: id,
+        route,
+        durationMs,
+        detail: error instanceof Error ? (error.stack ?? error.message) : error,
+      });
       throw error;
     }
   });

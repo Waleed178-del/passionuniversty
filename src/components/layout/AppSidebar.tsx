@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
+  Activity,
   Bot,
   CalendarDays,
   ChevronDown,
@@ -218,6 +219,12 @@ const NAV: { section: string; items: NavItem[] }[] = [
         labelKey: "nav.securityAudit",
         icon: ShieldAlert,
         roles: ["staff", "super_admin"],
+      },
+      {
+        to: "/ops",
+        labelKey: "nav.ops",
+        icon: Activity,
+        roles: ["super_admin", "admin"],
       },
       {
         to: "/knowledge-base",

@@ -37,6 +37,7 @@ import { Route as AuthenticatedRequestsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedReportsRouteImport } from './routes/_authenticated/reports'
 import { Route as AuthenticatedProgramsRouteImport } from './routes/_authenticated/programs'
 import { Route as AuthenticatedProctoringRouteImport } from './routes/_authenticated/proctoring'
+import { Route as AuthenticatedOpsRouteImport } from './routes/_authenticated/ops'
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as AuthenticatedMessagingRouteImport } from './routes/_authenticated/messaging'
 import { Route as AuthenticatedLearningRouteImport } from './routes/_authenticated/learning'
@@ -72,6 +73,7 @@ import { Route as AuthenticatedStudentsStudentIdRouteImport } from './routes/_au
 import { Route as AuthenticatedCoursesCourseIdRouteImport } from './routes/_authenticated/courses.$courseId'
 import { Route as AuthenticatedAssistantConversationIdRouteImport } from './routes/_authenticated/assistant/$conversationId'
 import { Route as ApiPublicPaymentsShamcashRouteImport } from './routes/api/public/payments/shamcash'
+import { Route as ApiPublicOpsCronRouteImport } from './routes/api/public/ops/cron'
 
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
@@ -211,6 +213,11 @@ const AuthenticatedProgramsRoute = AuthenticatedProgramsRouteImport.update({
 const AuthenticatedProctoringRoute = AuthenticatedProctoringRouteImport.update({
   id: '/proctoring',
   path: '/proctoring',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedOpsRoute = AuthenticatedOpsRouteImport.update({
+  id: '/ops',
+  path: '/ops',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedNotificationsRoute =
@@ -403,6 +410,11 @@ const ApiPublicPaymentsShamcashRoute =
     path: '/api/public/payments/shamcash',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicOpsCronRoute = ApiPublicOpsCronRouteImport.update({
+  id: '/api/public/ops/cron',
+  path: '/api/public/ops/cron',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -447,6 +459,7 @@ export interface FileRoutesByFullPath {
   '/learning': typeof AuthenticatedLearningRoute
   '/messaging': typeof AuthenticatedMessagingRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
+  '/ops': typeof AuthenticatedOpsRoute
   '/proctoring': typeof AuthenticatedProctoringRoute
   '/programs': typeof AuthenticatedProgramsRoute
   '/reports': typeof AuthenticatedReportsRoute
@@ -466,6 +479,7 @@ export interface FileRoutesByFullPath {
   '/assistant/': typeof AuthenticatedAssistantIndexRoute
   '/courses/': typeof AuthenticatedCoursesIndexRoute
   '/students/': typeof AuthenticatedStudentsIndexRoute
+  '/api/public/ops/cron': typeof ApiPublicOpsCronRoute
   '/api/public/payments/shamcash': typeof ApiPublicPaymentsShamcashRoute
 }
 export interface FileRoutesByTo {
@@ -509,6 +523,7 @@ export interface FileRoutesByTo {
   '/learning': typeof AuthenticatedLearningRoute
   '/messaging': typeof AuthenticatedMessagingRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
+  '/ops': typeof AuthenticatedOpsRoute
   '/proctoring': typeof AuthenticatedProctoringRoute
   '/programs': typeof AuthenticatedProgramsRoute
   '/reports': typeof AuthenticatedReportsRoute
@@ -527,6 +542,7 @@ export interface FileRoutesByTo {
   '/assistant': typeof AuthenticatedAssistantIndexRoute
   '/courses': typeof AuthenticatedCoursesIndexRoute
   '/students': typeof AuthenticatedStudentsIndexRoute
+  '/api/public/ops/cron': typeof ApiPublicOpsCronRoute
   '/api/public/payments/shamcash': typeof ApiPublicPaymentsShamcashRoute
 }
 export interface FileRoutesById {
@@ -574,6 +590,7 @@ export interface FileRoutesById {
   '/_authenticated/learning': typeof AuthenticatedLearningRoute
   '/_authenticated/messaging': typeof AuthenticatedMessagingRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
+  '/_authenticated/ops': typeof AuthenticatedOpsRoute
   '/_authenticated/proctoring': typeof AuthenticatedProctoringRoute
   '/_authenticated/programs': typeof AuthenticatedProgramsRoute
   '/_authenticated/reports': typeof AuthenticatedReportsRoute
@@ -593,6 +610,7 @@ export interface FileRoutesById {
   '/_authenticated/assistant/': typeof AuthenticatedAssistantIndexRoute
   '/_authenticated/courses/': typeof AuthenticatedCoursesIndexRoute
   '/_authenticated/students/': typeof AuthenticatedStudentsIndexRoute
+  '/api/public/ops/cron': typeof ApiPublicOpsCronRoute
   '/api/public/payments/shamcash': typeof ApiPublicPaymentsShamcashRoute
 }
 export interface FileRouteTypes {
@@ -640,6 +658,7 @@ export interface FileRouteTypes {
     | '/learning'
     | '/messaging'
     | '/notifications'
+    | '/ops'
     | '/proctoring'
     | '/programs'
     | '/reports'
@@ -659,6 +678,7 @@ export interface FileRouteTypes {
     | '/assistant/'
     | '/courses/'
     | '/students/'
+    | '/api/public/ops/cron'
     | '/api/public/payments/shamcash'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -702,6 +722,7 @@ export interface FileRouteTypes {
     | '/learning'
     | '/messaging'
     | '/notifications'
+    | '/ops'
     | '/proctoring'
     | '/programs'
     | '/reports'
@@ -720,6 +741,7 @@ export interface FileRouteTypes {
     | '/assistant'
     | '/courses'
     | '/students'
+    | '/api/public/ops/cron'
     | '/api/public/payments/shamcash'
   id:
     | '__root__'
@@ -766,6 +788,7 @@ export interface FileRouteTypes {
     | '/_authenticated/learning'
     | '/_authenticated/messaging'
     | '/_authenticated/notifications'
+    | '/_authenticated/ops'
     | '/_authenticated/proctoring'
     | '/_authenticated/programs'
     | '/_authenticated/reports'
@@ -785,6 +808,7 @@ export interface FileRouteTypes {
     | '/_authenticated/assistant/'
     | '/_authenticated/courses/'
     | '/_authenticated/students/'
+    | '/api/public/ops/cron'
     | '/api/public/payments/shamcash'
   fileRoutesById: FileRoutesById
 }
@@ -806,6 +830,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
   ApiRagSplatRoute: typeof ApiRagSplatRoute
+  ApiPublicOpsCronRoute: typeof ApiPublicOpsCronRoute
   ApiPublicPaymentsShamcashRoute: typeof ApiPublicPaymentsShamcashRoute
 }
 
@@ -1005,6 +1030,13 @@ declare module '@tanstack/react-router' {
       path: '/proctoring'
       fullPath: '/proctoring'
       preLoaderRoute: typeof AuthenticatedProctoringRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/ops': {
+      id: '/_authenticated/ops'
+      path: '/ops'
+      fullPath: '/ops'
+      preLoaderRoute: typeof AuthenticatedOpsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/notifications': {
@@ -1252,6 +1284,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPaymentsShamcashRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/ops/cron': {
+      id: '/api/public/ops/cron'
+      path: '/api/public/ops/cron'
+      fullPath: '/api/public/ops/cron'
+      preLoaderRoute: typeof ApiPublicOpsCronRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1311,6 +1350,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedLearningRoute: typeof AuthenticatedLearningRoute
   AuthenticatedMessagingRoute: typeof AuthenticatedMessagingRoute
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
+  AuthenticatedOpsRoute: typeof AuthenticatedOpsRoute
   AuthenticatedProctoringRoute: typeof AuthenticatedProctoringRoute
   AuthenticatedProgramsRoute: typeof AuthenticatedProgramsRoute
   AuthenticatedReportsRoute: typeof AuthenticatedReportsRoute
@@ -1353,6 +1393,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedLearningRoute: AuthenticatedLearningRoute,
   AuthenticatedMessagingRoute: AuthenticatedMessagingRoute,
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
+  AuthenticatedOpsRoute: AuthenticatedOpsRoute,
   AuthenticatedProctoringRoute: AuthenticatedProctoringRoute,
   AuthenticatedProgramsRoute: AuthenticatedProgramsRoute,
   AuthenticatedReportsRoute: AuthenticatedReportsRoute,
@@ -1403,6 +1444,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
   ApiRagSplatRoute: ApiRagSplatRoute,
+  ApiPublicOpsCronRoute: ApiPublicOpsCronRoute,
   ApiPublicPaymentsShamcashRoute: ApiPublicPaymentsShamcashRoute,
 }
 export const routeTree = rootRouteImport
