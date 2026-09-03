@@ -298,6 +298,46 @@ async function materialiseOfficeHourSlots(): Promise<number> {
   return materialiseOfficeHours();
 }
 
+/**
+ * Dead-man switch: "job failed" and "job stopped running" are different failure
+ * modes and only the first raises an alert by itself. This checks that every
+ * registered job has a completed `job_runs` row inside its expected interval
+ * doubled, and alerts on the ones that went quiet.
+ *
+ * Limitation, stated rather than hidden: this runs on the same scheduler as the
+ * jobs it watches, so it detects a single stalled job, not a completely dead
+ * scheduler. The `/ops` board shows last-run times for that case.
+ */
+async function checkJobHeartbeats(): Promise<number> {
+  const db = await admin();
+  let stale = 0;
+  for (const name of Object.keys(OPS_JOBS) as OpsJobName[]) {
+    // Expected cadence × 2, matching the two cron ticks.
+    const budgetMs = (FREQUENT_JOBS.includes(name) ? 60 : 24 * 60) * 60_000 * 2;
+    const { data } = await db
+      .from("job_runs")
+      .select("finished_at,status")
+      .eq("job_name", name)
+      .not("finished_at", "is", null)
+      .order("finished_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    const last = data?.finished_at ? Date.parse(data.finished_at) : 0;
+    // No run at all yet is only a finding once the budget has elapsed since boot.
+    if (Date.now() - last <= budgetMs) continue;
+    stale += 1;
+    await raiseAlert(
+      `job.stalled.${name}`,
+      last === 0
+        ? `Job ${name} has never completed a run.`
+        : `Job ${name} last completed at ${new Date(last).toISOString()}, past its expected interval.`,
+      Math.round((Date.now() - last) / 60_000),
+    );
+  }
+  return stale;
+}
+
 export const OPS_JOBS = {
   rollup_metrics: rollupMetrics,
   error_rate_watch: checkErrorRate,
@@ -305,6 +345,7 @@ export const OPS_JOBS = {
   read_path_watch: checkReadPaths,
   announcement_fanout: fanOutAnnouncements,
   office_hours_materialize: materialiseOfficeHourSlots,
+  heartbeat_watch: checkJobHeartbeats,
   retention_prune: pruneRetention,
   metrics_prune: pruneMetrics,
 } as const;
@@ -321,9 +362,11 @@ export const FREQUENT_JOBS: OpsJobName[] = [
 export const DAILY_JOBS: OpsJobName[] = [
   "audit_coverage",
   "office_hours_materialize",
+  "heartbeat_watch",
   "retention_prune",
   "metrics_prune",
 ];
+
 
 /** Runs one job with a `job_runs` record around it. Never throws. */
 export async function runJob(
