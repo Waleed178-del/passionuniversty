@@ -396,7 +396,10 @@ export async function replyToAnnouncement(ctx: Ctx, id: string, body: string) {
     .from("conversations")
     .update({ updated_at: new Date().toISOString() })
     .eq("id", thread.conversation_id);
-  await db.from("announcement_threads").update({}).eq("id", thread.id);
+  await db
+    .from("announcement_threads")
+    .update({ updated_at: new Date().toISOString() })
+    .eq("id", thread.id);
 
   await db.from("notifications").insert({
     user_id: row.author_id,

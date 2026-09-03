@@ -37,3 +37,8 @@ export const ListAnnouncementsInput = z.object({
 export type ListAnnouncementsValue = z.infer<typeof ListAnnouncementsInput>;
 
 export const AnnouncementIdInput = z.object({ id: z.string().uuid() });
+
+export const ReplyAnnouncementInput = z.object({
+  id: z.string().uuid(),
+  body: z.string().trim().min(1).max(4_000),
+});
