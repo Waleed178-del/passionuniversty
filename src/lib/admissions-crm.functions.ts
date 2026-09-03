@@ -9,6 +9,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { correlationIdOf } from "@/lib/correlation";
 import { ErrorCode, fail } from "@/lib/server-errors";
 import {
   ApplicationDraftSchema,
@@ -29,14 +30,14 @@ export const listAdmissionApplications = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }) => {
     const { listApplications } = await import("@/lib/admissions-crm.server");
-    return listApplications({ supabase: context.supabase, userId: context.userId }, data);
+    return listApplications({ supabase: context.supabase, userId: context.userId, correlationId: correlationIdOf(context) }, data);
   });
 
 export const getAdmissionApplicationCounts = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { applicationCounts } = await import("@/lib/admissions-crm.server");
-    return applicationCounts({ supabase: context.supabase, userId: context.userId });
+    return applicationCounts({ supabase: context.supabase, userId: context.userId, correlationId: correlationIdOf(context) });
   });
 
 export const createAdmissionApplication = createServerFn({ method: "POST" })
@@ -44,7 +45,7 @@ export const createAdmissionApplication = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }) => {
     const { createApplication, isAdmissionsOfficer } = await import("@/lib/admissions-crm.server");
-    const ctx = { supabase: context.supabase, userId: context.userId };
+    const ctx = { supabase: context.supabase, userId: context.userId, correlationId: correlationIdOf(context) };
     if (!(await isAdmissionsOfficer(ctx))) fail(ErrorCode.FORBIDDEN, "not_admissions_officer");
     return createApplication(data, { source: "staff", createdBy: context.userId });
   });
@@ -54,7 +55,7 @@ export const updateAdmissionApplication = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }) => {
     const { updateApplication } = await import("@/lib/admissions-crm.server");
-    return updateApplication({ supabase: context.supabase, userId: context.userId }, data);
+    return updateApplication({ supabase: context.supabase, userId: context.userId, correlationId: correlationIdOf(context) }, data);
   });
 
 export const setAdmissionApplicationStatus = createServerFn({ method: "POST" })
@@ -62,7 +63,7 @@ export const setAdmissionApplicationStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }) => {
     const { setApplicationStatus } = await import("@/lib/admissions-crm.server");
-    return setApplicationStatus({ supabase: context.supabase, userId: context.userId }, data);
+    return setApplicationStatus({ supabase: context.supabase, userId: context.userId, correlationId: correlationIdOf(context) }, data);
   });
 
 export const deleteAdmissionApplication = createServerFn({ method: "POST" })
@@ -71,7 +72,7 @@ export const deleteAdmissionApplication = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { deleteApplication } = await import("@/lib/admissions-crm.server");
     return deleteApplication(
-      { supabase: context.supabase, userId: context.userId },
+      { supabase: context.supabase, userId: context.userId, correlationId: correlationIdOf(context) },
       data.applicationId,
     );
   });
@@ -82,7 +83,7 @@ export const provisionAdmissionAccount = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { provisionAccount } = await import("@/lib/admissions-crm.server");
     return provisionAccount(
-      { supabase: context.supabase, userId: context.userId },
+      { supabase: context.supabase, userId: context.userId, correlationId: correlationIdOf(context) },
       data.applicationId,
     );
   });
@@ -127,7 +128,7 @@ export const revealApplicantNationalIdFn = createServerFn({ method: "POST" })
     const { metric, METRICS } = await import("@/lib/log.server");
     metric(METRICS.nationalIdDecrypts);
     return revealApplicantNationalId(
-      { supabase: context.supabase, userId: context.userId },
+      { supabase: context.supabase, userId: context.userId, correlationId: correlationIdOf(context) },
       data.applicationId,
       data.purpose,
     );
