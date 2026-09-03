@@ -266,7 +266,12 @@ export async function revealNationalId(req: RevealRequest): Promise<string | nul
   return openNationalId(req.sealed, req.subjectId);
 }
 
-/** Records a bulk reveal (export, print run) as one row with its subject count. */
+/**
+ * Records a bulk reveal (export, print run) as one row with its subject count.
+ * Above `BULK_REVEAL_THRESHOLD` it also raises an operator alert: a hundred
+ * identifiers leaving in one export is the event nobody should have to go
+ * looking for in a log.
+ */
 export async function recordBulkReveal(input: {
   actorId: string;
   subjectKind: NationalIdSubjectKind;
@@ -283,4 +288,13 @@ export async function recordBulkReveal(input: {
     subject_count: input.subjectCount,
     correlation_id: input.correlationId ?? null,
   });
+  if (input.subjectCount > BULK_REVEAL_THRESHOLD) {
+    const { raiseAlert } = await import("@/lib/ops-jobs.server");
+    await raiseAlert(
+      "national_id.bulk_reveal",
+      `${input.actorId} revealed ${input.subjectCount} ${input.subjectKind} identifiers for "${input.purpose}".`,
+      input.subjectCount,
+    );
+  }
 }
+
