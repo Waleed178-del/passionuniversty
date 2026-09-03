@@ -279,3 +279,163 @@ export async function fanOutDueAnnouncements(limit = 50): Promise<number> {
   }
   return total;
 }
+
+/* ------------------------------------------------- replies (Phase 4.2) */
+
+/**
+ * Teacher→class broadcast replies.
+ *
+ * The plan's correction to the naive design: do NOT create a conversation per
+ * recipient at publish time (a 400-student roster would produce 400
+ * conversations and 800 participant rows per send, and the teacher's inbox
+ * becomes unusable). The announcement itself is the broadcast parent, and a
+ * private thread is materialised LAZILY the first time one student replies.
+ *
+ * The reply path runs with the service role because a student may not insert a
+ * conversation participant for the teacher; entitlement is therefore checked
+ * first through the caller's own client, where RLS decides whether the
+ * announcement is visible to them at all.
+ */
+export type AnnouncementThread = {
+  id: string;
+  announcement_id: string;
+  student_user_id: string;
+  conversation_id: string;
+  created_at: string;
+  updated_at: string;
+};
+
+/** Ensures the caller may reply, returning the announcement as they see it. */
+async function readableAnnouncement(ctx: Ctx, id: string): Promise<AnnouncementRow> {
+  const { data, error } = await ctx.supabase
+    .from("announcements")
+    .select(ROW)
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  // Invisible under the read policy is indistinguishable from absent, on purpose.
+  if (!data) throw new Error("not_found");
+  return data as AnnouncementRow;
+}
+
+/**
+ * Returns the caller's private thread for one announcement, creating it (and
+ * its conversation) on first use. Safe against a double click: the unique
+ * (announcement_id, student_user_id) index decides the winner and the loser
+ * re-reads the existing row.
+ */
+async function ensureThread(ctx: Ctx, row: AnnouncementRow): Promise<AnnouncementThread> {
+  const db = await admin();
+
+  const existing = await db
+    .from("announcement_threads")
+    .select("*")
+    .eq("announcement_id", row.id)
+    .eq("student_user_id", ctx.userId)
+    .maybeSingle();
+  if (existing.data) return existing.data as AnnouncementThread;
+
+  const title = (row.title_ar || row.title_en).slice(0, 120);
+  const { data: conversation, error: conversationError } = await db
+    .from("conversations")
+    .insert({ title, is_group: false, created_by: row.author_id })
+    .select("id")
+    .single();
+  if (conversationError) throw new Error(conversationError.message);
+
+  await db.from("conversation_participants").insert([
+    { conversation_id: conversation.id, user_id: row.author_id },
+    { conversation_id: conversation.id, user_id: ctx.userId },
+  ]);
+
+  const { data: thread, error: threadError } = await db
+    .from("announcement_threads")
+    .insert({
+      announcement_id: row.id,
+      student_user_id: ctx.userId,
+      conversation_id: conversation.id,
+    })
+    .select("*")
+    .maybeSingle();
+
+  if (threadError || !thread) {
+    // Lost the race: drop the conversation we just made and use the winner's.
+    await db.from("conversations").delete().eq("id", conversation.id);
+    const winner = await db
+      .from("announcement_threads")
+      .select("*")
+      .eq("announcement_id", row.id)
+      .eq("student_user_id", ctx.userId)
+      .maybeSingle();
+    if (!winner.data) throw new Error(threadError?.message ?? "internal");
+    return winner.data as AnnouncementThread;
+  }
+
+  log({
+    event: "announcements.thread_opened",
+    detail: { announcement: row.id, conversation: conversation.id },
+  });
+  return thread as AnnouncementThread;
+}
+
+/** Posts a reply into the caller's lazily-created thread and pings the author. */
+export async function replyToAnnouncement(ctx: Ctx, id: string, body: string) {
+  const row = await readableAnnouncement(ctx, id);
+  if (!row.reply_allowed) throw new Error("forbidden");
+  if (row.author_id === ctx.userId) throw new Error("forbidden");
+
+  const thread = await ensureThread(ctx, row);
+  const db = await admin();
+
+  const { error } = await db
+    .from("messages")
+    .insert({ conversation_id: thread.conversation_id, sender_id: ctx.userId, body });
+  if (error) throw new Error(error.message);
+
+  await db
+    .from("conversations")
+    .update({ updated_at: new Date().toISOString() })
+    .eq("id", thread.conversation_id);
+  await db.from("announcement_threads").update({}).eq("id", thread.id);
+
+  await db.from("notifications").insert({
+    user_id: row.author_id,
+    source_system: "lms" as never,
+    title: row.title_ar || row.title_en,
+    message: body.slice(0, 280),
+    link: "/messaging",
+  });
+
+  await writeAudit(ctx, "announcements.reply", row.id, { conversation_id: thread.conversation_id });
+  return { conversationId: thread.conversation_id };
+}
+
+/**
+ * Reply threads on one announcement, for its author. Reads through the caller's
+ * client so the author-or-admin read policy is the authorisation.
+ */
+export async function announcementThreads(ctx: Ctx, id: string) {
+  const { data, error } = await ctx.supabase
+    .from("announcement_threads")
+    .select("id,announcement_id,student_user_id,conversation_id,created_at,updated_at")
+    .eq("announcement_id", id)
+    .order("updated_at", { ascending: false })
+    .limit(200);
+  if (error) throw new Error(error.message);
+  const threads = (data ?? []) as AnnouncementThread[];
+  if (!threads.length) return { threads: [], participants: [] as ChatName[] };
+
+  // Names come from the service role: profiles RLS hides other users' rows, and
+  // only the display name is returned — never contact details.
+  const db = await admin();
+  const { data: profiles } = await db
+    .from("profiles")
+    .select("id,full_name_ar,full_name_en")
+    .in(
+      "id",
+      threads.map((thread) => thread.student_user_id),
+    );
+  return { threads, participants: (profiles ?? []) as ChatName[] };
+}
+
+export type ChatName = { id: string; full_name_ar: string | null; full_name_en: string | null };
