@@ -181,6 +181,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
       { to: "/fees", labelKey: "nav.fees", icon: Wallet },
       { to: "/documents", labelKey: "nav.documents", icon: FileText },
       { to: "/notifications", labelKey: "nav.notifications", icon: Bell },
+      { to: "/announcements", labelKey: "nav.announcements", icon: Megaphone },
       { to: "/messaging", labelKey: "nav.messaging", icon: MessageSquare },
       { to: "/assistant", labelKey: "nav.assistant", icon: Bot },
     ],
