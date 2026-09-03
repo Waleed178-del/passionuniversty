@@ -181,7 +181,7 @@ export async function executeErasure(ctx: Ctx, requestId: string) {
 
   const { data: student } = await admin
     .from("students")
-    .select("id,admission_status,graduation_date,created_at,updated_at")
+    .select("id,admission_status,academic_stage,created_at,updated_at")
     .eq("user_id", target)
     .maybeSingle();
 
@@ -201,7 +201,9 @@ export async function executeErasure(ctx: Ctx, requestId: string) {
     const state = classifySubject({
       hasStudentRecord: true,
       admissionStatus: student.admission_status as string | null,
-      graduated: Boolean((student as Record<string, unknown>)["graduation_date"]),
+      graduated:
+        String((student as Record<string, unknown>)["academic_stage"] ?? "").toLowerCase() ===
+        "graduated",
       hasEnrollments: (enrollmentCount ?? 0) > 0,
     });
     identifierDecision = decideIdentifierErasure({

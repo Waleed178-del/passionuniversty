@@ -300,7 +300,6 @@ async function pruneMetrics(): Promise<number> {
   return data ?? 0;
 }
 
-
 /**
  * Publishes announcements whose scheduled `publish_at` has arrived. Kept in the
  * frequent tick so a scheduled announcement goes out within the hour.
@@ -317,6 +316,15 @@ async function fanOutAnnouncements(): Promise<number> {
 async function materialiseOfficeHourSlots(): Promise<number> {
   const { materialiseOfficeHours } = await import("@/lib/office-hours.server");
   return materialiseOfficeHours();
+}
+
+/**
+ * Advances national-ID key rotation. A no-op until a new key version is
+ * configured, so it is safe to run on every daily tick.
+ */
+async function rotateNationalIdKeysJob(): Promise<number> {
+  const { rotateNationalIdKeys } = await import("@/lib/national-id-rotation.server");
+  return rotateNationalIdKeys();
 }
 
 /**
@@ -507,6 +515,7 @@ export const OPS_JOBS = {
   security_denial_watch: checkSecurityDenials,
   announcement_fanout: fanOutAnnouncements,
   office_hours_materialize: materialiseOfficeHourSlots,
+  national_id_key_rotation: rotateNationalIdKeysJob,
   heartbeat_watch: checkJobHeartbeats,
   retention_prune: pruneRetention,
   metrics_prune: pruneMetrics,
@@ -525,6 +534,7 @@ export const FREQUENT_JOBS: OpsJobName[] = [
 export const DAILY_JOBS: OpsJobName[] = [
   "audit_coverage",
   "office_hours_materialize",
+  "national_id_key_rotation",
   "heartbeat_watch",
   "retention_prune",
   "metrics_prune",
@@ -555,7 +565,11 @@ export async function runJob(
     _correlation_id: correlationId,
   });
   if (leaseError) {
-    logError({ event: "ops.lease_failed", correlationId, detail: { job: name, message: leaseError.message } });
+    logError({
+      event: "ops.lease_failed",
+      correlationId,
+      detail: { job: name, message: leaseError.message },
+    });
     return { job: name, status: "failed", rows: 0, error: leaseError.message };
   }
   if (!claimed) {
@@ -595,7 +609,6 @@ export async function runJob(
     await db.rpc("ops_release_job_lease", { _job: name });
   }
 }
-
 
 export async function runJobs(names: OpsJobName[], correlationId: string) {
   const results = [];

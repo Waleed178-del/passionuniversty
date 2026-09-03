@@ -80,7 +80,10 @@ export async function rotateNationalIdKeys(): Promise<number> {
       .lt(t.keyverColumn, target)
       .limit(ROTATION_BATCH);
     if (error) {
-      logError({ event: "national_id.rotation_read_failed", detail: { table: t.table, message: error.message } });
+      logError({
+        event: "national_id.rotation_read_failed",
+        detail: { table: t.table, message: error.message },
+      });
       continue;
     }
     for (const row of (data ?? []) as unknown as Record<string, string>[]) {
