@@ -314,7 +314,7 @@ export async function recordBulkReveal(input: {
 export type NationalIdLookupMode = "exact" | "last4" | "none";
 
 export interface NationalIdLookup {
-  mode: NationalIdLookupMode;
+  mode: Exclude<NationalIdLookupMode, "none">;
   /** HMAC of the normalised identifier — only set for `exact`. */
   hash?: string;
   /** Trailing four characters — only set for `last4`. */
