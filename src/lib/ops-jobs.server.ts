@@ -591,8 +591,11 @@ export async function runJob(
     logError({ event: "ops.job_failed", correlationId, detail: { job: name, message } });
     await raiseAlert(`job.${name}`, `Job ${name} failed: ${message}`);
     return { job: name, status: "failed", rows: 0, error: message };
+  } finally {
+    await db.rpc("ops_release_job_lease", { _job: name });
   }
 }
+
 
 export async function runJobs(names: OpsJobName[], correlationId: string) {
   const results = [];
