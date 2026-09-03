@@ -3091,6 +3091,183 @@ export type Database = {
         }
         Relationships: []
       }
+      office_hour_bookings: {
+        Row: {
+          cancel_reason: string | null
+          cancelled_at: string | null
+          created_at: string
+          id: string
+          slot_id: string
+          status: string
+          student_id: string | null
+          student_user_id: string
+          topic: string | null
+          updated_at: string
+        }
+        Insert: {
+          cancel_reason?: string | null
+          cancelled_at?: string | null
+          created_at?: string
+          id?: string
+          slot_id: string
+          status?: string
+          student_id?: string | null
+          student_user_id: string
+          topic?: string | null
+          updated_at?: string
+        }
+        Update: {
+          cancel_reason?: string | null
+          cancelled_at?: string | null
+          created_at?: string
+          id?: string
+          slot_id?: string
+          status?: string
+          student_id?: string | null
+          student_user_id?: string
+          topic?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "office_hour_bookings_slot_id_fkey"
+            columns: ["slot_id"]
+            isOneToOne: false
+            referencedRelation: "office_hour_slots"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "office_hour_bookings_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "content_visibility"
+            referencedColumns: ["student_id"]
+          },
+          {
+            foreignKeyName: "office_hour_bookings_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      office_hour_slots: {
+        Row: {
+          course_id: string | null
+          created_at: string
+          ends_at: string
+          id: string
+          is_open: boolean
+          location_or_url: string | null
+          mode: Database["public"]["Enums"]["interview_mode"]
+          note: string | null
+          starts_at: string
+          teacher_id: string
+          template_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          course_id?: string | null
+          created_at?: string
+          ends_at: string
+          id?: string
+          is_open?: boolean
+          location_or_url?: string | null
+          mode?: Database["public"]["Enums"]["interview_mode"]
+          note?: string | null
+          starts_at: string
+          teacher_id: string
+          template_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          course_id?: string | null
+          created_at?: string
+          ends_at?: string
+          id?: string
+          is_open?: boolean
+          location_or_url?: string | null
+          mode?: Database["public"]["Enums"]["interview_mode"]
+          note?: string | null
+          starts_at?: string
+          teacher_id?: string
+          template_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "office_hour_slots_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "office_hour_slots_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "office_hour_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      office_hour_templates: {
+        Row: {
+          course_id: string | null
+          created_at: string
+          end_time: string
+          horizon_days: number
+          id: string
+          is_active: boolean
+          location_or_url: string | null
+          mode: Database["public"]["Enums"]["interview_mode"]
+          slot_minutes: number
+          start_time: string
+          teacher_id: string
+          updated_at: string
+          weekday: number
+        }
+        Insert: {
+          course_id?: string | null
+          created_at?: string
+          end_time: string
+          horizon_days?: number
+          id?: string
+          is_active?: boolean
+          location_or_url?: string | null
+          mode?: Database["public"]["Enums"]["interview_mode"]
+          slot_minutes?: number
+          start_time: string
+          teacher_id: string
+          updated_at?: string
+          weekday: number
+        }
+        Update: {
+          course_id?: string | null
+          created_at?: string
+          end_time?: string
+          horizon_days?: number
+          id?: string
+          is_active?: boolean
+          location_or_url?: string | null
+          mode?: Database["public"]["Enums"]["interview_mode"]
+          slot_minutes?: number
+          start_time?: string
+          teacher_id?: string
+          updated_at?: string
+          weekday?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "office_hour_templates_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ops_settings: {
         Row: {
           key: string
