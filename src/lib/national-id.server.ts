@@ -198,7 +198,14 @@ export interface RevealRequest {
    * do not need a human to hold `national_id.read_full`.
    */
   system?: boolean;
+  /**
+   * The auth user the record belongs to. A subject reading their own identifier
+   * is a separate rule from officer access (plan §1.5) — still logged, but not
+   * gated on the officer permission.
+   */
+  ownerUserId?: string | null;
 }
+
 
 /** More than this many subjects in one call raises an alert instead of silently succeeding. */
 export const BULK_REVEAL_THRESHOLD = 5;
