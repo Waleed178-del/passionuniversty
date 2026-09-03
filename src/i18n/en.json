@@ -81,7 +81,8 @@
     "securityAudit": "Security events",
     "bulk": "Bulk tools",
     "ops": "Operations",
-    "announcements": "Announcements"
+    "announcements": "Announcements",
+    "officeHours": "Office hours"
   },
   "auth": {
     "title": "Sign in to your account",
@@ -2971,5 +2972,65 @@
     "noReplies": "No replies yet.",
     "replyCount": "{{count}} reply thread(s)",
     "aStudent": "A student"
+  },
+  "office": {
+    "title": "Office hours",
+    "subtitle": "Weekly availability and one-off meeting slots. A slot can hold one booking; the database refuses a second.",
+    "tabs": {
+      "mine": "My availability",
+      "available": "Book a meeting"
+    },
+    "newTemplate": "Weekly availability",
+    "newSlot": "New slot",
+    "weekly": "Weekly availability",
+    "everyMinutes": "every {{count}} min",
+    "paused": "paused",
+    "myBookings": "My bookings",
+    "book": "Book",
+    "confirm": "Confirm booking",
+    "booked": "Booked. The host has been notified.",
+    "bookedBadge": "Booked",
+    "free": "Free",
+    "cancel": "Cancel",
+    "cancelled": "Booking cancelled.",
+    "cancelHint": "You can cancel up to 2 hours before the meeting.",
+    "topic": "What is it about?",
+    "topicPlaceholder": "A short note for the host…",
+    "day": "Day",
+    "from": "From",
+    "to": "To",
+    "slotMinutes": "Slot length (minutes)",
+    "modeLabel": "Meeting mode",
+    "mode": {
+      "online": "Online",
+      "in_person": "On campus"
+    },
+    "place": "Place or link",
+    "note": "Note",
+    "active": "Active",
+    "horizonHint": "Active availability is filled with bookable slots for the next few weeks automatically.",
+    "templateSaved": "Availability saved. {{count}} slot(s) opened.",
+    "slotSaved": "Slot saved.",
+    "deleted": "Deleted.",
+    "saveFailed": "That could not be saved.",
+    "empty": "No slots",
+    "emptyBody": "Open upcoming slots appear here.",
+    "weekday": {
+      "0": "Sunday",
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday"
+    },
+    "errors": {
+      "slot_taken": "That slot was just taken. Please pick another.",
+      "slot_unavailable": "That slot is no longer available.",
+      "cancel_window_closed": "Too late to cancel — the meeting starts in less than 2 hours.",
+      "not_found": "That booking no longer exists.",
+      "forbidden": "You are not allowed to do that.",
+      "invalid_input": "Please check the times you entered."
+    }
   }
 }
