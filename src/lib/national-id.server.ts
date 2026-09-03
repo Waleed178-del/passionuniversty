@@ -22,22 +22,44 @@ import {
 } from "@/lib/national-id";
 import { ErrorCode, fail } from "@/lib/server-errors";
 
+/**
+ * Rotation (plan §1.9). The encryption key is versioned: v1 lives in
+ * `NATIONAL_ID_ENC_KEY`, every later version in `NATIONAL_ID_ENC_KEY_V<n>`.
+ * `NATIONAL_ID_KEY_VERSION` selects the version NEW writes use, while decryption
+ * still accepts any version whose key is present — so rotation is
+ * add-key → flip-version → re-encrypt in the background → retire the old key,
+ * with no window in which existing rows cannot be read.
+ *
+ * The HMAC key is deliberately NOT versioned here: rotating it invalidates
+ * `*_national_id_hash` and its unique index, which is a planned outage with an
+ * index rebuild, not a background job.
+ */
+export function currentKeyVersion(): number {
+  const raw = Number(process.env["NATIONAL_ID_KEY_VERSION"] ?? 1);
+  return Number.isInteger(raw) && raw >= 1 ? raw : 1;
+}
+
+/** Kept for callers that only ever seal with the active version. */
 export const NATIONAL_ID_KEY_VERSION = 1;
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
-function keyMaterial(name: "NATIONAL_ID_ENC_KEY" | "NATIONAL_ID_HMAC_KEY"): string {
+function keyMaterial(name: string): string {
   const raw = process.env[name];
   if (!raw || raw.length < 16) fail(ErrorCode.INTERNAL, `${name} is not configured`);
   return raw;
 }
 
+function encKeyName(version: number): string {
+  return version <= 1 ? "NATIONAL_ID_ENC_KEY" : `NATIONAL_ID_ENC_KEY_V${version}`;
+}
+
 /** Separate keys, never derived from one another by truncation. */
-async function aesKey(): Promise<CryptoKey> {
+async function aesKey(version: number = currentKeyVersion()): Promise<CryptoKey> {
   const digest = await crypto.subtle.digest(
     "SHA-256",
-    encoder.encode(keyMaterial("NATIONAL_ID_ENC_KEY")),
+    encoder.encode(keyMaterial(encKeyName(version))),
   );
   return crypto.subtle.importKey("raw", digest, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
 }
