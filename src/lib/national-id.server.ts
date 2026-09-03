@@ -240,7 +240,9 @@ export async function canReadFullNationalId(actorId: string): Promise<boolean> {
  */
 export async function revealNationalId(req: RevealRequest): Promise<string | null> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  if (!req.system && !(await canReadFullNationalId(req.actorId))) {
+  const isOwner = !!req.ownerUserId && req.ownerUserId === req.actorId;
+  if (!req.system && !isOwner && !(await canReadFullNationalId(req.actorId))) {
+
     const { recordNationalIdDenial } = await import("@/lib/security-events.server");
     await recordNationalIdDenial({
       actorId: req.actorId,
