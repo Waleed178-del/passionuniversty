@@ -273,7 +273,11 @@ async function carryNationalIdToStudent(applicationId: string, studentId: string
     subjectId: applicationId,
     purpose: "provision_student_record",
     sealed: sealedValue,
+    // Carrying the identifier between two rows, not showing it to anyone: this
+    // must not fail because the provisioning officer lacks the reveal permission.
+    system: true,
   });
+
   if (!plain) return;
   const sealed = await sealNationalId(plain, studentId);
   await supabaseAdmin
