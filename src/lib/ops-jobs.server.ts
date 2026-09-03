@@ -11,7 +11,19 @@
  * Alerts are deduplicated through `alert_state`: a sustained problem mails the
  * operators once per cooldown window instead of once per tick.
  */
-import { log, logError } from "@/lib/log.server";
+import { METRICS, log, logError } from "@/lib/log.server";
+import {
+  alertConfigFromEnv,
+  anomalyRuleFromEnv,
+  evaluateAnomaly,
+  evaluateThreshold,
+  type SecurityAlert,
+  type SecurityAnomaly,
+  type SecurityDenialKind,
+} from "@/lib/security-alerts";
+import { SECURITY_ALERT_ACTION, SECURITY_ANOMALY_ACTION } from "@/lib/security-events.server";
+
+type Db = Awaited<ReturnType<typeof admin>>;
 
 async function admin() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -339,11 +351,151 @@ async function checkJobHeartbeats(): Promise<number> {
   return stale;
 }
 
+/**
+ * Security-denial watch (Phase 3.4).
+ *
+ * Reads the durable `security.denied` series — bucketed `kind:reason` — and
+ * applies both rules: the absolute threshold over the alert window, and the
+ * rolling-baseline z-score over fixed intervals. Both alert through
+ * `alert_state`, so the cooldown is shared with every other operator alert
+ * instead of living in a worker's memory, and both leave an `audit_log` row so
+ * the security board shows the same story as the mailbox.
+ */
+async function checkSecurityDenials(): Promise<number> {
+  const db = await admin();
+  const env = process.env as Record<string, string | undefined>;
+  const config = alertConfigFromEnv(env);
+  const anomalyRule = anomalyRuleFromEnv(env);
+
+  const lookbackMs = Math.max(
+    ...Object.values(config).map((r) => r.windowMs),
+    anomalyRule.intervalMs * (anomalyRule.baselineIntervals + 1),
+  );
+  const since = new Date(Date.now() - lookbackMs).toISOString();
+  const { data, error } = await db
+    .from("app_metrics")
+    .select("minute,buckets")
+    .eq("metric", METRICS.securityDenied)
+    .gte("minute", since);
+  if (error) throw error;
+  const rows = data ?? [];
+  if (rows.length === 0) return 0;
+
+  // bucket -> interval slot -> count, plus the flat per-minute series.
+  const perBucket = new Map<string, { at: number; count: number }[]>();
+  for (const row of rows) {
+    const at = Date.parse(row.minute);
+    const buckets = (row.buckets as Record<string, number> | null) ?? {};
+    for (const [bucket, count] of Object.entries(buckets)) {
+      const series = perBucket.get(bucket) ?? [];
+      series.push({ at, count: Number(count) });
+      perBucket.set(bucket, series);
+    }
+  }
+
+  const now = Date.now();
+  const liveSlot = Math.floor(now / anomalyRule.intervalMs) - 1; // newest CLOSED interval
+  let fired = 0;
+
+  for (const [bucket, series] of perBucket) {
+    const [kindRaw, ...reasonParts] = bucket.split(":");
+    const kind = kindRaw as SecurityDenialKind;
+    const reason = reasonParts.join(":") || "unknown";
+    const rule = config[kind];
+    if (!rule) continue;
+
+    const windowCounts = series.filter((p) => p.at >= now - rule.windowMs).map((p) => p.count);
+    const breach = evaluateThreshold(kind, reason, windowCounts, rule);
+    if (breach) {
+      await raiseSecurityAlert(db, breach);
+      fired += 1;
+    }
+
+    // Explicit zeros for quiet intervals: a burst after silence must not look
+    // normal just because the silent intervals produced no metric rows.
+    const slotCounts = new Map<number, number>();
+    for (const p of series) {
+      const slot = Math.floor(p.at / anomalyRule.intervalMs);
+      slotCounts.set(slot, (slotCounts.get(slot) ?? 0) + p.count);
+    }
+    const baseline: number[] = [];
+    let observed = 0;
+    for (let s = liveSlot - anomalyRule.baselineIntervals; s < liveSlot; s += 1) {
+      const value = slotCounts.get(s);
+      if (value !== undefined) observed += 1;
+      baseline.push(value ?? 0);
+    }
+    const spike = evaluateAnomaly(
+      kind,
+      reason,
+      slotCounts.get(liveSlot) ?? 0,
+      baseline,
+      anomalyRule,
+      observed,
+    );
+    if (spike) {
+      await raiseSecurityAnomaly(db, spike);
+      fired += 1;
+    }
+  }
+  return fired;
+}
+
+async function raiseSecurityAlert(db: Db, alert: SecurityAlert): Promise<void> {
+  const detail = `${alert.count} ${alert.kind} denials (${alert.reason}) in ${alert.windowMinutes} min, threshold ${alert.threshold}.`;
+  const sent = await raiseAlert(
+    `security.threshold.${alert.kind}:${alert.reason}`,
+    detail,
+    alert.count,
+  );
+  if (!sent) return;
+  await db.from("audit_log").insert({
+    actor_id: null,
+    action: SECURITY_ALERT_ACTION,
+    entity: "security",
+    entity_id: null,
+    metadata: { outcome: "alert", ...alert } as never,
+  });
+  await notifySuperAdmins(db, "Security threshold exceeded", detail);
+}
+
+async function raiseSecurityAnomaly(db: Db, anomaly: SecurityAnomaly): Promise<void> {
+  const detail = `${anomaly.count} ${anomaly.kind} denials (${anomaly.reason}) in ${anomaly.intervalMinutes} min — z=${anomaly.zScore} vs baseline mean ${anomaly.baselineMean}.`;
+  const sent = await raiseAlert(
+    `security.anomaly.${anomaly.kind}:${anomaly.reason}`,
+    detail,
+    anomaly.zScore,
+  );
+  if (!sent) return;
+  await db.from("audit_log").insert({
+    actor_id: null,
+    action: SECURITY_ANOMALY_ACTION,
+    entity: "security",
+    entity_id: null,
+    metadata: { outcome: "alert", detector: "rolling_baseline_zscore", ...anomaly } as never,
+  });
+  await notifySuperAdmins(db, "Security anomaly detected", detail);
+}
+
+/** In-app companion to the alert email, linking to the evidence. */
+async function notifySuperAdmins(db: Db, title: string, message: string): Promise<void> {
+  const { data: admins } = await db.from("user_roles").select("user_id").eq("role", "super_admin");
+  const rows = (admins ?? []).map((r) => ({
+    user_id: r.user_id,
+    source_system: "system" as const,
+    title,
+    message,
+    link: "/security-audit",
+  }));
+  if (rows.length > 0) await db.from("notifications").insert(rows);
+}
+
 export const OPS_JOBS = {
   rollup_metrics: rollupMetrics,
   error_rate_watch: checkErrorRate,
   audit_coverage: checkAuditCoverage,
   read_path_watch: checkReadPaths,
+  security_denial_watch: checkSecurityDenials,
   announcement_fanout: fanOutAnnouncements,
   office_hours_materialize: materialiseOfficeHourSlots,
   heartbeat_watch: checkJobHeartbeats,
@@ -358,6 +510,7 @@ export const FREQUENT_JOBS: OpsJobName[] = [
   "rollup_metrics",
   "error_rate_watch",
   "read_path_watch",
+  "security_denial_watch",
   "announcement_fanout",
 ];
 export const DAILY_JOBS: OpsJobName[] = [
