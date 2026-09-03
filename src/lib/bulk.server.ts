@@ -29,6 +29,7 @@ import {
   type StudentImportValue,
 } from "@/lib/bulk";
 import { enrollStudent } from "@/lib/curriculum.server";
+import { isTeachingRole } from "@/lib/roles";
 
 type Ctx = { supabase: any; userId: string };
 
@@ -359,7 +360,7 @@ export async function commitEnrollments(
 async function canExportCourse(ctx: Ctx, courseId: string, termId: string): Promise<void> {
   const roles = await rolesOf(ctx);
   if (STAFF_ROLES.some((r) => roles.includes(r))) return;
-  if (roles.includes("teacher")) {
+  if (isTeachingRole(roles)) {
     const { data } = await ctx.supabase
       .from("course_instructors")
       .select("id")
@@ -466,7 +467,7 @@ export async function courseGradebook(ctx: Ctx, courseId: string, termId: string
 export async function exportTargets(ctx: Ctx) {
   const roles = await rolesOf(ctx);
   const isStaff = STAFF_ROLES.some((r) => roles.includes(r));
-  const isTeacher = roles.includes("teacher");
+  const isTeacher = isTeachingRole(roles);
   if (!isStaff && !isTeacher) throw new Error("forbidden");
 
   const { data: terms } = await ctx.supabase

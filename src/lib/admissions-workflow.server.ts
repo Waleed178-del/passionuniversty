@@ -18,6 +18,7 @@ import {
   SlotIdSchema,
   parseWorkflowInput,
 } from "@/lib/admissions-workflow.schemas";
+import { isTeachingRole } from "@/lib/roles";
 
 type Ctx = { supabase: any; userId: string };
 
@@ -168,7 +169,7 @@ export async function createSlots(
     // Non-staff may only publish slots for themselves and only if they teach.
     const { data } = await admin.from("user_roles").select("role").eq("user_id", ctx.userId);
     const roles = (data ?? []).map((r: any) => r.role as string);
-    if (!roles.includes("teacher")) fail(ErrorCode.FORBIDDEN, "not an interviewer");
+    if (!isTeachingRole(roles)) fail(ErrorCode.FORBIDDEN, "not an interviewer");
   }
 
   const now = Date.now();

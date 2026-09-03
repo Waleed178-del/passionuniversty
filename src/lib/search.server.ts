@@ -1,3 +1,4 @@
+import { isTeachingRole } from "@/lib/roles";
 /**
  * Global search aggregation.
  *
@@ -45,7 +46,7 @@ export async function runSearch(ctx: Ctx, rawQuery: string): Promise<SearchPaylo
   const isStaff = userRoles.some((r) =>
     ["super_admin", "staff", "registrar", "dean", "department_head"].includes(r),
   );
-  const isTeacher = userRoles.includes("teacher");
+  const isTeacher = isTeachingRole(userRoles);
   const results: SearchResult[] = [];
 
   /* ------------------------------ students ------------------------------ */

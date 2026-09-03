@@ -8,7 +8,7 @@ export type CourseLite = { id: string; code: string; title_ar: string; title_en:
 export function useAccessibleCourses() {
   const { user, hasAnyRole, hasRole } = useAuth();
   const isPrivileged = hasAnyRole(["staff", "super_admin"]);
-  const isTeacher = hasRole("teacher");
+  const isTeacher = hasRole("teacher") || hasRole("trainer");
   const isStudent = hasRole("student");
 
   return useQuery({

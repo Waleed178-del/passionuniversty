@@ -7,6 +7,7 @@
  * student's row, so it is assembled here behind one role check.
  */
 import { gpa } from "@/lib/grading";
+import { isTeachingRole } from "@/lib/roles";
 
 type Ctx = { supabase: any; userId: string };
 
@@ -44,7 +45,7 @@ export async function resolveAccess(ctx: Ctx, studentId: string) {
   const isStaff = ["staff", "registrar", "super_admin", "dean", "department_head"].some((r) =>
     roles.includes(r),
   );
-  const isTeacher = roles.includes("teacher");
+  const isTeacher = isTeachingRole(roles);
 
   const { data: student } = await ctx.supabase
     .from("students")

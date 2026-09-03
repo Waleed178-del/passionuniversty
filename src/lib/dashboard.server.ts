@@ -10,6 +10,7 @@
  * not whether the data is allowed out.
  */
 import { gpa } from "@/lib/grading";
+import { isTeachingRole } from "@/lib/roles";
 
 export type DashboardRole =
   | "student"
@@ -63,7 +64,7 @@ export function dashboardRolesFor(roles: string[]): DashboardRole[] {
   if (roles.includes("dean")) set.add("dean");
   if (roles.includes("department_head")) set.add("department_head");
   if (roles.includes("staff") && !set.has("registrar")) set.add("staff");
-  if (roles.includes("teacher")) set.add("teacher");
+  if (isTeachingRole(roles)) set.add("teacher");
   if (roles.includes("student")) set.add("student");
   if (set.size === 0) set.add("student");
   return PRIORITY.filter((r) => set.has(r));

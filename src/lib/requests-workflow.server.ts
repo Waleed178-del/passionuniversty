@@ -30,7 +30,15 @@ export type FullStageDef = StageDef & { approver_role: string; sla_days: number 
 
 export type Decision = "approve" | "reject" | "return" | "comment";
 
-const STAFFISH = ["staff", "registrar", "super_admin", "dean", "department_head", "teacher"];
+const STAFFISH = [
+  "staff",
+  "registrar",
+  "super_admin",
+  "dean",
+  "department_head",
+  "teacher",
+  "trainer",
+];
 
 export async function rolesOf(ctx: Ctx): Promise<string[]> {
   const { data } = await ctx.supabase.from("user_roles").select("role").eq("user_id", ctx.userId);
@@ -424,7 +432,15 @@ export async function escalateOverdue(ctx: Ctx) {
 
 export async function loadWorkflowContext(ctx: Ctx) {
   const roles = await rolesOf(ctx);
-  const isStaff = ["registrar", "super_admin", "staff", "dean", "department_head", "teacher"].some(
+  const isStaff = [
+    "registrar",
+    "super_admin",
+    "staff",
+    "dean",
+    "department_head",
+    "teacher",
+    "trainer",
+  ].some(
     (r) => roles.includes(r),
   );
   // Stage definitions are staff-only at the table level. Students still need
