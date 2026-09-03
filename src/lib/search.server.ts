@@ -24,7 +24,6 @@ type Ctx = { supabase: any; userId: string; correlationId?: string | null };
 
 const PER_GROUP = 5;
 
-
 /** Escapes the PostgREST `or()` filter separators so a query can't break out. */
 function safe(term: string) {
   return term.replace(/[,()*\\]/g, " ").trim();
@@ -47,9 +46,8 @@ async function roles(ctx: Ctx): Promise<string[]> {
  * oracle without a trail is worse than one with it.
  */
 async function studentsByNationalId(ctx: Ctx, rawQuery: string): Promise<any[]> {
-  const { resolveNationalIdLookup, recordNationalIdLookup } = await import(
-    "@/lib/national-id.server"
-  );
+  const { resolveNationalIdLookup, recordNationalIdLookup } =
+    await import("@/lib/national-id.server");
   const lookup = await resolveNationalIdLookup({
     actorId: ctx.userId,
     rawQuery,
@@ -74,7 +72,6 @@ async function studentsByNationalId(ctx: Ctx, rawQuery: string): Promise<any[]> 
   });
   return rows;
 }
-
 
 export async function runSearch(ctx: Ctx, rawQuery: string): Promise<SearchPayload> {
   const q = safe(rawQuery);
@@ -148,7 +145,6 @@ export async function runSearch(ctx: Ctx, rawQuery: string): Promise<SearchPaylo
         url: `/students/${s.id}`,
       });
     }
-
   }
 
   /* ------------------------------ courses ------------------------------- */

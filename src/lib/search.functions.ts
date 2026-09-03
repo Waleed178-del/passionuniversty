@@ -24,5 +24,4 @@ export const globalSearch = createServerFn({ method: "GET" })
       },
       data.q,
     );
-
   });
