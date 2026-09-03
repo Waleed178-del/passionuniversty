@@ -23,7 +23,10 @@ import type {
 
 type Ctx = { supabase: SupabaseClient<Database>; userId: string };
 
-const OFFICER_ROLES = ["super_admin", "admin", "registrar", "student_affairs"];
+// `staff` is the general operational umbrella role and already has full RLS
+// access to `admissions` ("Staff manage admissions"), so it must also reach the
+// triage board — otherwise account-free leads are invisible to staff reviewers.
+const OFFICER_ROLES = ["super_admin", "admin", "registrar", "student_affairs", "staff"];
 
 /** The lead columns this module reads; the select list is composed, not literal. */
 type LeadRow = {
