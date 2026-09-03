@@ -98,16 +98,31 @@ async function namesOf(userIds: string[]): Promise<Map<string, string>> {
   const db = await admin();
   const { data } = await db
     .from("profiles")
-    .select("user_id,full_name_ar,full_name_en")
-    .in("user_id", unique);
+    .select("id,full_name_ar,full_name_en")
+    .in("id", unique);
   return new Map(
-    (data ?? []).map((p) => [p.user_id, (p.full_name_ar || p.full_name_en || "") as string]),
+    (data ?? []).map((p) => [p.id, (p.full_name_ar || p.full_name_en || "") as string]),
   );
 }
 
 /* ---------------------------------------------------------------- templates */
 
-export async function listTemplates(ctx: Ctx) {
+export type OfficeHourTemplate = {
+  id: string;
+  teacher_id: string;
+  course_id: string | null;
+  weekday: number;
+  start_time: string;
+  end_time: string;
+  slot_minutes: number;
+  mode: string;
+  location_or_url: string | null;
+  horizon_days: number;
+  is_active: boolean;
+  course?: OfficeHourSlot["course"];
+};
+
+export async function listTemplates(ctx: Ctx): Promise<OfficeHourTemplate[]> {
   const { data, error } = await ctx.supabase
     .from("office_hour_templates")
     .select(
@@ -119,7 +134,10 @@ export async function listTemplates(ctx: Ctx) {
   if (error) throw new Error(error.message);
   return (data ?? []).map((row) => {
     const { courses, ...rest } = row as Record<string, unknown> & { courses?: unknown };
-    return { ...rest, course: (courses ?? null) as OfficeHourSlot["course"] };
+    return {
+      ...rest,
+      course: (courses ?? null) as OfficeHourSlot["course"],
+    } as OfficeHourTemplate;
   });
 }
 
@@ -472,7 +490,20 @@ export async function cancelBooking(ctx: Ctx, input: CancelBookingValue) {
 }
 
 /** The caller's own bookings, upcoming first. */
-export async function myBookings(ctx: Ctx, limit = 50) {
+export type OfficeHourBooking = {
+  id: string;
+  slot_id: string;
+  student_user_id: string;
+  student_id: string | null;
+  topic: string | null;
+  status: string;
+  cancel_reason: string | null;
+  cancelled_at: string | null;
+  created_at: string;
+  slot: OfficeHourSlot | null;
+};
+
+export async function myBookings(ctx: Ctx, limit = 50): Promise<OfficeHourBooking[]> {
   const { data, error } = await ctx.supabase
     .from("office_hour_bookings")
     .select(`${BOOKING_ROW},office_hour_slots(${SLOT_ROW})`)
@@ -485,7 +516,7 @@ export async function myBookings(ctx: Ctx, limit = 50) {
     const { office_hour_slots, ...rest } = row as Record<string, unknown> & {
       office_hour_slots?: unknown;
     };
-    return { ...rest, slot: (office_hour_slots ?? null) as OfficeHourSlot | null };
+    return { ...rest, slot: (office_hour_slots ?? null) as OfficeHourSlot | null } as OfficeHourBooking;
   });
 
   const names = await namesOf(rows.map((r) => r.slot?.teacher_id ?? "").filter(Boolean));
