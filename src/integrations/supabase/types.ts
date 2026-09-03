@@ -2684,6 +2684,27 @@ export type Database = {
           },
         ]
       }
+      job_leases: {
+        Row: {
+          correlation_id: string | null
+          expires_at: string
+          job_name: string
+          locked_at: string
+        }
+        Insert: {
+          correlation_id?: string | null
+          expires_at: string
+          job_name: string
+          locked_at?: string
+        }
+        Update: {
+          correlation_id?: string | null
+          expires_at?: string
+          job_name?: string
+          locked_at?: string
+        }
+        Relationships: []
+      }
       job_runs: {
         Row: {
           correlation_id: string | null
@@ -5172,6 +5193,20 @@ export type Database = {
       }
       next_invoice_number: { Args: never; Returns: string }
       next_receipt_number: { Args: never; Returns: string }
+      ops_claim_job_lease: {
+        Args: { _correlation_id?: string; _job: string; _ttl_seconds: number }
+        Returns: boolean
+      }
+      ops_prune_table: {
+        Args: {
+          _column: string
+          _cutoff: string
+          _limit: number
+          _table: string
+        }
+        Returns: number
+      }
+      ops_release_job_lease: { Args: { _job: string }; Returns: undefined }
       settle_payment_attempt: {
         Args: {
           _failure_reason?: string
