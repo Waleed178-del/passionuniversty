@@ -260,9 +260,16 @@ function AnnouncementsPage() {
                     )}
                   </div>
                 </CardHeader>
-                <CardContent className="whitespace-pre-wrap text-sm text-muted-foreground">
-                  {arabic ? row.body_ar : row.body_en}
+                <CardContent className="space-y-4 text-sm text-muted-foreground">
+                  <p className="whitespace-pre-wrap">{arabic ? row.body_ar : row.body_en}</p>
+                  {row.reply_allowed &&
+                    (scope === "mine" ? (
+                      <ThreadList announcementId={row.id} />
+                    ) : (
+                      <ReplyBox announcementId={row.id} />
+                    ))}
                 </CardContent>
+
               </Card>
             );
           })}
