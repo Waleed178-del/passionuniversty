@@ -289,12 +289,22 @@ async function fanOutAnnouncements(): Promise<number> {
   return fanOutDueAnnouncements();
 }
 
+/**
+ * Keeps every active office-hours template's rolling horizon filled with
+ * concrete bookable slots. Daily is enough: the horizon is weeks wide.
+ */
+async function materialiseOfficeHourSlots(): Promise<number> {
+  const { materialiseOfficeHours } = await import("@/lib/office-hours.server");
+  return materialiseOfficeHours();
+}
+
 export const OPS_JOBS = {
   rollup_metrics: rollupMetrics,
   error_rate_watch: checkErrorRate,
   audit_coverage: checkAuditCoverage,
   read_path_watch: checkReadPaths,
   announcement_fanout: fanOutAnnouncements,
+  office_hours_materialize: materialiseOfficeHourSlots,
   retention_prune: pruneRetention,
   metrics_prune: pruneMetrics,
 } as const;
@@ -308,7 +318,12 @@ export const FREQUENT_JOBS: OpsJobName[] = [
   "read_path_watch",
   "announcement_fanout",
 ];
-export const DAILY_JOBS: OpsJobName[] = ["audit_coverage", "retention_prune", "metrics_prune"];
+export const DAILY_JOBS: OpsJobName[] = [
+  "audit_coverage",
+  "office_hours_materialize",
+  "retention_prune",
+  "metrics_prune",
+];
 
 
 /** Runs one job with a `job_runs` record around it. Never throws. */
