@@ -4,7 +4,6 @@ import { TableCell, TableRow } from "@/components/ui/table";
 import { EmptyState } from "@/components/common/EmptyState";
 import { RequestErrorState } from "@/components/common/RequestErrorState";
 
-
 /**
  * In-table loading placeholder: renders real TableRow/TableCell pairs so it can
  * sit inside <TableBody> while a query is in flight.
@@ -83,4 +82,3 @@ export function DataState({
   if (isEmpty) return <EmptyState title={emptyTitle} description={emptyDescription} />;
   return <>{children}</>;
 }
-

@@ -52,6 +52,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { TableSkeleton } from "@/components/common/DataState";
+import { RequestErrorState } from "@/components/common/RequestErrorState";
 import { Pagination } from "@/components/common/Pagination";
 import { usePagination, paginationMeta } from "@/hooks/usePagination";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
@@ -169,13 +170,20 @@ export function AdmissionsCrm() {
   const { data: terms = [] } = useQuery({
     queryKey: ["terms-lite"],
     queryFn: async () =>
-      ((await supabase.from("academic_terms").select("id,name_ar,name_en").order("start_date", {
-        ascending: false,
-      })).data ?? []) as Named[],
+      ((
+        await supabase.from("academic_terms").select("id,name_ar,name_en").order("start_date", {
+          ascending: false,
+        })
+      ).data ?? []) as Named[],
   });
 
   const listKey = ["admissions-crm", status, debouncedSearch, sort, direction, page, limit];
-  const { data, isLoading, isFetching } = useQuery({
+  const {
+    data,
+    isLoading,
+    isFetching,
+    error: listError,
+  } = useQuery({
     queryKey: listKey,
     queryFn: () =>
       list({
@@ -360,6 +368,12 @@ export function AdmissionsCrm() {
           <TableBody>
             {isLoading ? (
               <TableSkeleton columns={7} />
+            ) : listError ? (
+              <TableRow>
+                <TableCell colSpan={7}>
+                  <RequestErrorState error={listError} />
+                </TableCell>
+              </TableRow>
             ) : rows.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={7} className="text-center text-muted-foreground">
@@ -430,11 +444,7 @@ export function AdmissionsCrm() {
                         </Button>
                       )}
                       {!row.provisioned_at && (
-                        <Button
-                          size="sm"
-                          variant="destructive"
-                          onClick={() => setDeleteRow(row)}
-                        >
+                        <Button size="sm" variant="destructive" onClick={() => setDeleteRow(row)}>
                           {t("crm.delete")}
                         </Button>
                       )}
@@ -471,12 +481,7 @@ export function AdmissionsCrm() {
             </DialogTitle>
             <DialogDescription>{t("crm.editHint")}</DialogDescription>
           </DialogHeader>
-          <ApplicationFields
-            value={draft}
-            onChange={setDraft}
-            programs={programs}
-            terms={terms}
-          />
+          <ApplicationFields value={draft} onChange={setDraft} programs={programs} terms={terms} />
           <DialogFooter>
             <Button
               disabled={save.isPending || !draftIsComplete(draft)}

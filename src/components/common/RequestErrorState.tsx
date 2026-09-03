@@ -25,10 +25,14 @@ export function RequestErrorState({ error }: { error: unknown }) {
     >
       <Icon className={denied ? "size-8 text-destructive" : "size-8 text-muted-foreground"} />
       <p className="font-semibold text-foreground">
-        {String(t(`errors.state.${code}.title`, { defaultValue: t("errors.state.internal_error.title") }))}
+        {String(
+          t(`errors.state.${code}.title`, { defaultValue: t("errors.state.internal_error.title") }),
+        )}
       </p>
       <p className="max-w-prose text-sm text-muted-foreground">
-        {String(t(`errors.state.${code}.body`, { defaultValue: t("errors.state.internal_error.body") }))}
+        {String(
+          t(`errors.state.${code}.body`, { defaultValue: t("errors.state.internal_error.body") }),
+        )}
       </p>
       {correlationId ? (
         <div className="flex items-center gap-2">
