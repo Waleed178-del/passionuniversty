@@ -77,7 +77,15 @@ export function alertConfigFromEnv(
       ),
       windowMs,
     },
+    national_id_read_denied: {
+      threshold: positiveInt(
+        env["SECURITY_ALERT_NATIONAL_ID_THRESHOLD"],
+        DEFAULT_ALERT_CONFIG.national_id_read_denied.threshold,
+      ),
+      windowMs,
+    },
   };
+
 }
 
 /** Back-compat alias for the old name. */
