@@ -580,7 +580,8 @@
     "grade_objection": "اعتراض على درجة",
     "grievance": "تظلّم",
     "scholarship": "منحة دراسية",
-    "other": "أخرى"
+    "other": "أخرى",
+    "leave": "إجازة"
   },
   "requestStatus": {
     "open": "مفتوح",

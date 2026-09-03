@@ -580,7 +580,8 @@
     "grade_objection": "Grade objection",
     "grievance": "Grievance",
     "scholarship": "Scholarship",
-    "other": "Other"
+    "other": "Other",
+    "leave": "Leave"
   },
   "requestStatus": {
     "open": "Open",
