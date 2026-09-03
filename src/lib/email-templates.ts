@@ -21,7 +21,8 @@ export type EmailTemplateKey =
   | "receipt_document"
   | "grades_released"
   | "student_welcome"
-  | "application_received";
+  | "application_received"
+  | "ops_alert";
 
 export type EmailVars = Record<string, string>;
 
@@ -203,6 +204,26 @@ const COPY: Record<EmailTemplateKey, Copy> = {
       ],
     },
     cta: { ar: "تعيين كلمة المرور", en: "Set my password" },
+  },
+  ops_alert: {
+    subject: {
+      ar: "تنبيه تشغيلي: {{alert}}",
+      en: "Operations alert: {{alert}}",
+    },
+    heading: { ar: "تنبيه تشغيلي", en: "Operations alert" },
+    body: {
+      ar: [
+        "تم رصد حالة تستحق المراجعة: {{alert}}.",
+        "التفاصيل: {{detail}}",
+        "وقت الرصد: {{observedAt}}",
+      ],
+      en: [
+        "A condition worth reviewing was detected: {{alert}}.",
+        "Detail: {{detail}}",
+        "Observed at: {{observedAt}}",
+      ],
+    },
+    cta: { ar: "فتح لوحة التشغيل", en: "Open the operations board" },
   },
   application_received: {
     subject: {
