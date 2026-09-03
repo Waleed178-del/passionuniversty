@@ -5175,6 +5175,10 @@ export type Database = {
         Returns: string
       }
       grade_points_for_letter: { Args: { _letter: string }; Returns: number }
+      has_permission: {
+        Args: { _action: string; _resource: string; _user_id: string }
+        Returns: boolean
+      }
       is_founder: { Args: { _uid: string }; Returns: boolean }
       is_intake_reviewer: { Args: { _uid: string }; Returns: boolean }
       is_registry_officer: { Args: { _uid: string }; Returns: boolean }
