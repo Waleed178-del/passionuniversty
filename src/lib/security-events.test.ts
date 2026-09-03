@@ -1,13 +1,20 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { securityEventSchema } from "@/lib/security-events.schemas";
 
-const inserted: Record<string, unknown>[] = [];
+const writes: { table: string; row: Record<string, unknown> }[] = [];
+/** Audit rows only; denials also append a metric increment on the same client. */
+const inserted = {
+  get length() {
+    return audit().length;
+  },
+} as never;
+const audit = () => writes.filter((w) => w.table === "audit_log").map((w) => w.row);
 
 vi.mock("@/integrations/supabase/client.server", () => ({
   supabaseAdmin: {
-    from: () => ({
+    from: (table: string) => ({
       insert: (row: Record<string, unknown>) => {
-        inserted.push(row);
+        writes.push({ table, row });
         return Promise.resolve({ error: null });
       },
     }),
@@ -53,7 +60,7 @@ describe("security event contract", () => {
 
 describe("denial audit + metrics", () => {
   beforeEach(async () => {
-    inserted.length = 0;
+    writes.length = 0;
     const { resetSecurityMetrics } = await load();
     resetSecurityMetrics();
   });
@@ -70,13 +77,13 @@ describe("denial audit + metrics", () => {
       },
       "user-1",
     );
-    expect(inserted).toHaveLength(1);
-    expect(inserted[0]).toMatchObject({
+    expect(audit()).toHaveLength(1);
+    expect(audit()[0]!).toMatchObject({
       actor_id: "user-1",
       action: "security.media.denied",
       entity: "storage.objects",
     });
-    expect(inserted[0]["metadata"]).toMatchObject({ reason: "not_owner", outcome: "denied" });
+    expect(audit()[0]!["metadata"]).toMatchObject({ reason: "not_owner", outcome: "denied" });
   });
 
   it("counts repeated denials per reason", async () => {
