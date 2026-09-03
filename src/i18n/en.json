@@ -82,7 +82,8 @@
     "bulk": "Bulk tools",
     "ops": "Operations",
     "announcements": "Announcements",
-    "officeHours": "Office hours"
+    "officeHours": "Office hours",
+    "teaching": "Teaching & leave"
   },
   "auth": {
     "title": "Sign in to your account",
@@ -3031,6 +3032,45 @@
       "not_found": "That booking no longer exists.",
       "forbidden": "You are not allowed to do that.",
       "invalid_input": "Please check the times you entered."
+    }
+  },
+  "teach": {
+    "title": "Teaching load & leave",
+    "subtitle": "Your assigned sections, weekly contact hours and enrolled counts, plus leave filed through the request workflow.",
+    "newLeave": "Request leave",
+    "fileLeave": "File request",
+    "totalCourses": "Courses",
+    "totalStudents": "Students",
+    "totalCredits": "Credit hours",
+    "weeklyHours": "Weekly contact",
+    "hoursSuffix": "h",
+    "creditsSuffix": "cr",
+    "myLoad": "Assigned sections",
+    "section": "Section",
+    "enrolled": "enrolled",
+    "sessionsPerWeek": "sessions/week",
+    "noLoad": "No teaching assignments",
+    "noLoadBody": "Once the registrar assigns you to a section, its contact hours and enrolled count appear here.",
+    "myLeave": "My leave requests",
+    "leaveNotice": "Leave is recorded only: an approved request does not cancel or reassign scheduled sessions. Arrange cover with the registrar separately.",
+    "noLeave": "No leave requests",
+    "noLeaveBody": "Requests you file go to your department head, then to the dean for a final decision.",
+    "leaveKind": "Type of leave",
+    "from": "From",
+    "to": "To",
+    "reason": "Reason",
+    "leaveFiled": "Leave request filed",
+    "leaveFailed": "Could not file the request",
+    "kind": {
+      "annual": "Annual leave",
+      "sick": "Sick leave",
+      "unpaid": "Unpaid leave",
+      "conference": "Conference / academic travel",
+      "other": "Other"
+    },
+    "stage": {
+      "head_review": "Department head review",
+      "decision": "Final decision"
     }
   }
 }
