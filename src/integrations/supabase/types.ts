@@ -311,6 +311,75 @@ export type Database = {
         }
         Relationships: []
       }
+      announcements: {
+        Row: {
+          audience: string
+          author_id: string
+          body_ar: string
+          body_en: string
+          course_id: string | null
+          created_at: string
+          expires_at: string | null
+          id: string
+          notified_at: string | null
+          publish_at: string
+          reply_allowed: boolean
+          term_id: string | null
+          title_ar: string
+          title_en: string
+          updated_at: string
+        }
+        Insert: {
+          audience: string
+          author_id: string
+          body_ar: string
+          body_en: string
+          course_id?: string | null
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          notified_at?: string | null
+          publish_at?: string
+          reply_allowed?: boolean
+          term_id?: string | null
+          title_ar: string
+          title_en: string
+          updated_at?: string
+        }
+        Update: {
+          audience?: string
+          author_id?: string
+          body_ar?: string
+          body_en?: string
+          course_id?: string | null
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          notified_at?: string | null
+          publish_at?: string
+          reply_allowed?: boolean
+          term_id?: string | null
+          title_ar?: string
+          title_en?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "announcements_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "announcements_term_id_fkey"
+            columns: ["term_id"]
+            isOneToOne: false
+            referencedRelation: "academic_terms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       app_events: {
         Row: {
           correlation_id: string | null

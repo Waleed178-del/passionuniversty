@@ -80,7 +80,8 @@
     "admissionsAudit": "Admissions audit",
     "securityAudit": "Security events",
     "bulk": "Bulk tools",
-    "ops": "Operations"
+    "ops": "Operations",
+    "announcements": "Announcements"
   },
   "auth": {
     "title": "Sign in to your account",
@@ -2932,5 +2933,36 @@
       "empty": "Nothing logged.",
       "correlationId": "Correlation ID"
     }
+  },
+  "announce": {
+    "title": "Announcements",
+    "subtitle": "Course and campus notices. Visibility follows enrolment, so students who join later still see them.",
+    "new": "New announcement",
+    "edit": "Edit announcement",
+    "saved": "Announcement saved. {{count}} recipient(s) notified.",
+    "saveFailed": "The announcement could not be saved.",
+    "deleted": "Announcement deleted.",
+    "empty": "No announcements",
+    "emptyBody": "Announcements published to your courses appear here.",
+    "tabs": {
+      "mine": "Authored by me",
+      "inbox": "My announcements"
+    },
+    "audience": "Audience",
+    "audienceCourse": "A course I teach",
+    "allStudents": "All students",
+    "course": "Course",
+    "selectCourse": "Select a course",
+    "titleAr": "Title (Arabic)",
+    "titleEn": "Title (English)",
+    "bodyAr": "Body (Arabic)",
+    "bodyEn": "Body (English)",
+    "publishAt": "Publish at",
+    "publishHint": "Leave empty to publish immediately. Scheduled announcements are sent on the next hourly tick.",
+    "expiresAt": "Hide after",
+    "replyAllowed": "Allow replies",
+    "replyHint": "Students may reply to this announcement.",
+    "scheduled": "Scheduled",
+    "pendingFanout": "Notifications pending"
   }
 }

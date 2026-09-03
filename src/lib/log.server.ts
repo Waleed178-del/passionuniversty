@@ -146,5 +146,7 @@ export const METRICS = {
   loginFailures: "auth.login_failed",
   enrollments: "academics.enrollments",
   examSubmissions: "exams.submissions",
+  announcementsPublished: "announcements.published",
   nationalIdDecrypts: "privacy.national_id_decrypts",
+
 } as const;
