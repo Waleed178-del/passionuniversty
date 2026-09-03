@@ -204,7 +204,10 @@ export interface RevealRequest {
 export const BULK_REVEAL_THRESHOLD = 5;
 
 /** The permission that gates every full-identifier read (plan §1.5). */
-export const NATIONAL_ID_READ_PERMISSION = { resource: "national_id", action: "read_full" } as const;
+export const NATIONAL_ID_READ_PERMISSION = {
+  resource: "national_id",
+  action: "read_full",
+} as const;
 
 /**
  * Answers "may this actor read a full identifier?" from `roles_permissions`
@@ -272,4 +275,3 @@ export async function recordBulkReveal(input: {
     correlation_id: input.correlationId ?? null,
   });
 }
-

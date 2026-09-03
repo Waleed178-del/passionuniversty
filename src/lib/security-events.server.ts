@@ -60,7 +60,6 @@ export async function recordNationalIdDenial(input: {
   }
 }
 
-
 /** Audit action written when a denial bucket crosses its configured threshold. */
 export const SECURITY_ALERT_ACTION = "security.alert.threshold_exceeded";
 

@@ -38,7 +38,6 @@ export const DEFAULT_ALERT_CONFIG: SecurityAlertConfig = {
   national_id_read_denied: { threshold: 3, windowMs: 10 * 60_000 },
 };
 
-
 function positiveInt(raw: string | undefined, fallback: number): number {
   const n = Number(raw);
   return Number.isFinite(n) && n > 0 ? Math.floor(n) : fallback;
@@ -85,7 +84,6 @@ export function alertConfigFromEnv(
       windowMs,
     },
   };
-
 }
 
 /** Back-compat alias for the old name. */
