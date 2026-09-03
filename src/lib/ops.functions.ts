@@ -95,15 +95,16 @@ export const runOpsJobsNow = createServerFn({ method: "POST" })
   )
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }) => {
-    const { data: isAdmin } = await context.supabase.rpc("has_role", {
-      _user_id: context.userId,
-      _role: "super_admin",
-    });
-    const { data: isPlatformAdmin } = await context.supabase.rpc("has_role", {
-      _user_id: context.userId,
-      _role: "admin",
-    });
-    if (!isAdmin && !isPlatformAdmin) fail(ErrorCode.FORBIDDEN, "not_operator");
+    // Read through the user's own client: RLS on `user_roles` already scopes
+    // this to the caller's rows.
+    const { data: roles } = await context.supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", context.userId);
+    const isOperator = (roles ?? []).some(
+      (r) => r.role === "super_admin" || r.role === "admin",
+    );
+    if (!isOperator) fail(ErrorCode.FORBIDDEN, "not_operator");
 
     const { runJobs, FREQUENT_JOBS, DAILY_JOBS } = await import("@/lib/ops-jobs.server");
     const correlationId = correlationIdOf(context) ?? `manual-${Date.now().toString(36)}`;
