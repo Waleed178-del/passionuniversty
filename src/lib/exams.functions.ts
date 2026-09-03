@@ -10,6 +10,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ErrorCode, fail } from "@/lib/server-errors";
+import { metric, METRICS } from "@/lib/log.server";
 import { autoGrade, VIOLATION_KINDS, severityFor, type ViolationKind } from "@/lib/exam-integrity";
 
 type BankRow = {
@@ -461,6 +462,8 @@ export const submitExamAttempt = createServerFn({ method: "POST" })
       })
       .eq("id", attempt.id);
     if (uErr) fail(ErrorCode.INTERNAL, uErr);
+
+    metric(METRICS.examSubmissions);
 
     if (gradeRows.length > 0) {
       const { error: gErr } = await supabaseAdmin
