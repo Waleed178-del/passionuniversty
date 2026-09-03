@@ -16,6 +16,12 @@ import {
   isPendingErasure,
   type ErasureRequestLike,
 } from "@/lib/gdpr";
+import {
+  RETENTION_MATRIX,
+  classifySubject,
+  decideIdentifierErasure,
+  type ErasureDecision,
+} from "@/lib/gdpr-retention";
 import { createRequest, rolesOf } from "@/lib/requests-workflow.server";
 import { logError } from "@/lib/log.server";
 
@@ -152,6 +158,8 @@ export async function executeErasure(ctx: Ctx, requestId: string) {
   const target = request!.requester_id as string;
   const done: string[] = [];
   const failedSteps: string[] = [];
+  /** Steps deliberately not performed because retention outranks erasure. */
+  const refused: string[] = [];
   const step = async (name: string, fn: () => PromiseLike<any>) => {
     try {
       const result = await fn();
@@ -173,29 +181,58 @@ export async function executeErasure(ctx: Ctx, requestId: string) {
 
   const { data: student } = await admin
     .from("students")
-    .select("id")
+    .select("id,admission_status,academic_stage,created_at,updated_at")
     .eq("user_id", target)
     .maybeSingle();
 
+  // Identifier erasure is conditional (retention matrix). A conflict produces a
+  // documented refusal carried on the request, never a silent skip.
+  let identifierDecision: ErasureDecision = {
+    state: "no_record",
+    identifier: "erase",
+    basis: RETENTION_MATRIX.no_record.basis,
+  };
+
   if (student?.id) {
-    // The academic record itself is retained; the government ID is not.
-    await step("student_national_id", () =>
-      admin
-        .from("students")
-        .update({
-          national_id_enc: null,
-          national_id_hash: null,
-          national_id_last4: null,
-        })
-        .eq("id", student.id),
-    );
-    await step("national_id_registry", () =>
-      admin
-        .from("national_id_registry")
-        .delete()
-        .eq("owner_kind", "student")
-        .eq("owner_id", student.id),
-    );
+    const { count: enrollmentCount } = await admin
+      .from("enrollments")
+      .select("id", { count: "exact", head: true })
+      .eq("student_id", student.id);
+    const state = classifySubject({
+      hasStudentRecord: true,
+      admissionStatus: student.admission_status as string | null,
+      graduated:
+        String((student as Record<string, unknown>)["academic_stage"] ?? "").toLowerCase() ===
+        "graduated",
+      hasEnrollments: (enrollmentCount ?? 0) > 0,
+    });
+    identifierDecision = decideIdentifierErasure({
+      state,
+      referenceDate: (student.updated_at as string) ?? (student.created_at as string),
+    });
+
+    if (identifierDecision.identifier === "erase") {
+      // The academic record itself is retained; the government ID is not.
+      await step("student_national_id", () =>
+        admin
+          .from("students")
+          .update({
+            national_id_enc: null,
+            national_id_hash: null,
+            national_id_last4: null,
+          })
+          .eq("id", student.id),
+      );
+      await step("national_id_registry", () =>
+        admin
+          .from("national_id_registry")
+          .delete()
+          .eq("owner_kind", "student")
+          .eq("owner_id", student.id),
+      );
+    } else {
+      refused.push("student_national_id");
+    }
   }
 
   // Behavioural and credential data: no retention justification.
@@ -244,6 +281,8 @@ export async function executeErasure(ctx: Ctx, requestId: string) {
           ...((request!.metadata ?? {}) as Record<string, unknown>),
           executed_at: new Date().toISOString(),
           executed_by: ctx.userId,
+          retention: identifierDecision,
+          refused,
         } as never,
       })
       .eq("id", requestId),
@@ -255,17 +294,27 @@ export async function executeErasure(ctx: Ctx, requestId: string) {
     "gdpr.erasure.executed",
     "requests",
     requestId,
-    { target_user_id: target, done, failed: failedSteps },
+    { target_user_id: target, done, failed: failedSteps, refused, retention: identifierDecision },
     ctx.correlationId,
   );
 
+  const retentionNote =
+    identifierDecision.identifier === "retain"
+      ? ` Your national ID is retained until ${identifierDecision.retainedUntil} (${identifierDecision.basis}).`
+      : "";
   await admin.from("notifications").insert({
     user_id: target,
     source_system: "system",
     title: "Account erased",
-    message: "Your personal data was erased following the approved request.",
+    message: `Your personal data was erased following the approved request.${retentionNote}`,
     link: "/settings",
   });
 
-  return { ok: failedSteps.length === 0, done, failed: failedSteps };
+  return {
+    ok: failedSteps.length === 0,
+    done,
+    failed: failedSteps,
+    refused,
+    retention: identifierDecision,
+  };
 }
