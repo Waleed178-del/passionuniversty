@@ -280,11 +280,21 @@ async function pruneMetrics(): Promise<number> {
   return data?.length ?? 0;
 }
 
+/**
+ * Publishes announcements whose scheduled `publish_at` has arrived. Kept in the
+ * frequent tick so a scheduled announcement goes out within the hour.
+ */
+async function fanOutAnnouncements(): Promise<number> {
+  const { fanOutDueAnnouncements } = await import("@/lib/announcements.server");
+  return fanOutDueAnnouncements();
+}
+
 export const OPS_JOBS = {
   rollup_metrics: rollupMetrics,
   error_rate_watch: checkErrorRate,
   audit_coverage: checkAuditCoverage,
   read_path_watch: checkReadPaths,
+  announcement_fanout: fanOutAnnouncements,
   retention_prune: pruneRetention,
   metrics_prune: pruneMetrics,
 } as const;
@@ -296,8 +306,10 @@ export const FREQUENT_JOBS: OpsJobName[] = [
   "rollup_metrics",
   "error_rate_watch",
   "read_path_watch",
+  "announcement_fanout",
 ];
 export const DAILY_JOBS: OpsJobName[] = ["audit_coverage", "retention_prune", "metrics_prune"];
+
 
 /** Runs one job with a `job_runs` record around it. Never throws. */
 export async function runJob(
