@@ -36,8 +36,21 @@ export const STUDENT_AFFAIRS_ROLES: AppRole[] = [
   "registrar",
 ];
 
+/**
+ * `trainer` is a permission alias to `teacher` until the training-centre phase
+ * exists. Every teacher check MUST go through this group (or
+ * `private.is_teaching_staff()` in SQL): an alias that fails closed in a few
+ * screens is worse than no alias at all.
+ */
+export const TEACHING_ROLES: AppRole[] = ["teacher", "trainer"];
+
+/** True when the given roles include the teaching alias group. */
+export const isTeachingRole = (roles: readonly string[]): boolean =>
+  roles.includes("teacher") || roles.includes("trainer");
+
 /** Exam board: exam approval, integrity review, grade release. */
 export const EXAM_BOARD_ROLES: AppRole[] = ["super_admin", "staff", "exam_board"];
+
 
 /** Finance desk: invoices, payments, fee schedules. */
 export const FINANCE_ROLES: AppRole[] = ["super_admin", "staff", "finance_staff"];
