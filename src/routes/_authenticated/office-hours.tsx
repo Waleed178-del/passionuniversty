@@ -74,7 +74,7 @@ export const Route = createFileRoute("/_authenticated/office-hours")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: OfficeHoursPage;
+  component: OfficeHoursPage,
 });
 
 type TemplateDraft = {
