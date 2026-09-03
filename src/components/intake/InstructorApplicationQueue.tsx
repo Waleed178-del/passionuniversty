@@ -71,7 +71,11 @@ export function InstructorApplicationQueue() {
           </TabsList>
         </Tabs>
 
-        <DataState isLoading={query.isLoading} isEmpty={(query.data?.rows.length ?? 0) === 0}>
+        <DataState
+          isLoading={query.isLoading}
+          error={query.error}
+          isEmpty={(query.data?.rows.length ?? 0) === 0}
+        >
           <ul className="divide-y divide-border">
             {(query.data?.rows ?? []).map((row) => (
               <li key={row.id} className="space-y-2 py-3">
@@ -103,7 +107,8 @@ export function InstructorApplicationQueue() {
                       ))}
                     </div>
                     <p className="text-muted-foreground">
-                      {t("intake.fields.nationalId")}: {maskNationalId(row.national_id_last4)} · {row.phone}
+                      {t("intake.fields.nationalId")}: {maskNationalId(row.national_id_last4)} ·{" "}
+                      {row.phone}
                     </p>
                     <ul className="space-y-1">
                       {(detailQuery.data?.files ?? []).map((f) => (
