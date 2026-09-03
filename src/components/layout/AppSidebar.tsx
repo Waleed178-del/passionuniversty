@@ -164,6 +164,13 @@ const NAV: { section: string; items: NavItem[] }[] = [
         icon: ShieldAlert,
         roles: ["teacher", "staff", "super_admin"],
       },
+      {
+        to: "/teaching",
+        labelKey: "nav.teaching",
+        icon: GraduationCap,
+        roles: ["teacher", "trainer", "department_head", "dean", "super_admin"],
+      },
+
     ],
   },
   {
