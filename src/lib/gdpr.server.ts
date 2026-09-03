@@ -182,7 +182,6 @@ export async function executeErasure(ctx: Ctx, requestId: string) {
           national_id_enc: null,
           national_id_hash: null,
           national_id_last4: null,
-          national_id_keyver: null,
         })
         .eq("id", student.id),
     );
