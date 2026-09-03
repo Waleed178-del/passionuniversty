@@ -111,6 +111,31 @@ audit row and counts into the `security.denied` metric, where
 Erasure de-identifies (names, email, phone, national ID, behavioural data,
 user-owned storage); it never deletes retained academic/financial rows.
 
+## 4b. Searching for a national ID
+
+Encryption removed `LIKE '%1234%'` on the identifier. What registry staff have
+instead, gated on the `national_id / read_full` permission:
+
+- **Exact match** — the query is normalised (`normalizeNationalIdV1`), HMAC'd and
+  matched against the unique hash index. One index probe, no decryption.
+- **Last-4 match** — a four-digit query filters `national_id_last4` and returns a
+  shortlist to narrow by name. It is a shortlist, not an answer.
+- **Substring match** — not supported, and not a bug to be fixed later. An n-gram
+  blind index would leak more than the plaintext this phase removed; adding it is
+  a scope change with its own threat review.
+
+Both supported paths are treated as an oracle: a refused exact probe is audited
+as a security denial, and every successful probe writes a
+`national_id_access_log` row with the match count. Four-digit queries fail quiet
+when unentitled, because they are indistinguishable from a student-number
+fragment and would otherwise flood the security board.
+
+The plaintext columns (`students.national_id`, `admissions.applicant_national_id`,
+`instructor_applications`, `national_id_registry.national_id_normalized`) are
+dropped. `audit_log.metadata` was checked for plaintext identifier payloads and
+contains none. Plaintext remains recoverable only from backups/PITR until that
+retention window rolls over.
+
 ## 5. Engineering rules to follow now (non-negotiable)
 
 - Never log PII, tokens, national IDs, or full prompt text. `fail(code, detail)`

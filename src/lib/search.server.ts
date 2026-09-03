@@ -20,7 +20,7 @@ export type SearchResult = {
 
 export type SearchPayload = { query: string; results: SearchResult[] };
 
-type Ctx = { supabase: any; userId: string };
+type Ctx = { supabase: any; userId: string; correlationId?: string | null };
 
 const PER_GROUP = 5;
 
@@ -36,6 +36,41 @@ function ilikeAny(columns: string[], term: string) {
 async function roles(ctx: Ctx): Promise<string[]> {
   const { data } = await ctx.supabase.from("user_roles").select("role").eq("user_id", ctx.userId);
   return (data ?? []).map((r: { role: string }) => r.role);
+}
+
+/**
+ * Identifier lookup (plan §1.6). The filter is resolved by the crypto layer,
+ * which owns both the permission gate and the refusal audit; the query itself
+ * still runs through the caller's client, so row-level rules apply. Every
+ * successful probe is logged — an exact-match endpoint is an oracle, and an
+ * oracle without a trail is worse than one with it.
+ */
+async function studentsByNationalId(ctx: Ctx, rawQuery: string): Promise<any[]> {
+  const { resolveNationalIdLookup, recordNationalIdLookup } =
+    await import("@/lib/national-id.server");
+  const lookup = await resolveNationalIdLookup({
+    actorId: ctx.userId,
+    rawQuery,
+    correlationId: ctx.correlationId ?? null,
+  });
+  if (!lookup) return [];
+
+  const query = ctx.supabase
+    .from("students")
+    .select("id,user_id,student_number,programs(name_ar,name_en)")
+    .limit(PER_GROUP);
+  const { data } =
+    lookup.mode === "exact"
+      ? await query.eq("national_id_hash", lookup.hash)
+      : await query.eq("national_id_last4", lookup.last4);
+  const rows = data ?? [];
+  await recordNationalIdLookup({
+    actorId: ctx.userId,
+    mode: lookup.mode,
+    matches: rows.length,
+    correlationId: ctx.correlationId ?? null,
+  });
+  return rows;
 }
 
 export async function runSearch(ctx: Ctx, rawQuery: string): Promise<SearchPayload> {
@@ -71,12 +106,32 @@ export async function runSearch(ctx: Ctx, rawQuery: string): Promise<SearchPaylo
           .limit(PER_GROUP)
       : null;
 
-    const [a, b] = await Promise.all([byNumber, byProfile ?? Promise.resolve({ data: [] })]);
-    const profileById = new Map(
+    const [a, b, c] = await Promise.all([
+      byNumber,
+      byProfile ?? Promise.resolve({ data: [] }),
+      // Identifier lookup (plan §1.6): exact HMAC probe or last-4 shortlist.
+      // Substring search over identifiers is intentionally not offered.
+      studentsByNationalId(ctx, rawQuery),
+    ]);
+
+    const idMatches = (c as any[]) ?? [];
+    const profileById = new Map<string, string>(
       (profs ?? []).map((p: any) => [p.id, p.full_name_en || p.full_name_ar || p.email]),
     );
+    // Identifier hits rarely overlap the name query, so their display names are
+    // fetched separately rather than left as bare student numbers.
+    const missing = idMatches.map((s) => s.user_id).filter((id) => id && !profileById.has(id));
+    if (missing.length) {
+      const { data: extra } = await ctx.supabase
+        .from("profiles")
+        .select("id,full_name_ar,full_name_en,email")
+        .in("id", missing);
+      for (const p of extra ?? [])
+        profileById.set(p.id, p.full_name_en || p.full_name_ar || p.email);
+    }
     const seen = new Set<string>();
-    for (const s of [...(a.data ?? []), ...((b as any).data ?? [])]) {
+    // Exact/last-4 identifier hits lead: they are the most specific match.
+    for (const s of [...idMatches, ...(a.data ?? []), ...((b as any).data ?? [])]) {
       if (seen.has(s.id) || results.filter((r) => r.type === "student").length >= PER_GROUP)
         continue;
       seen.add(s.id);

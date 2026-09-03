@@ -15,5 +15,13 @@ export const globalSearch = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }) => {
     const { runSearch } = await import("@/lib/search.server");
-    return runSearch({ supabase: context.supabase, userId: context.userId }, data.q);
+    const { correlationIdOf } = await import("@/lib/correlation");
+    return runSearch(
+      {
+        supabase: context.supabase,
+        userId: context.userId,
+        correlationId: correlationIdOf(context),
+      },
+      data.q,
+    );
   });

@@ -295,3 +295,102 @@ export async function recordBulkReveal(input: {
     );
   }
 }
+
+/* ------------------------------------------------------- lookup (plan §1.6) */
+
+/**
+ * What kind of identifier lookup a staff query can support once the column is
+ * encrypted (plan §1.6):
+ *
+ *  - `exact`  — the query normalises to a full identifier: HMAC it and hit the
+ *               unique hash index. One index probe, no decryption.
+ *  - `last4`  — four digits: filter on the stored `last4` column, then the
+ *               operator narrows by name. Deliberately a *shortlist*, not an
+ *               answer.
+ *  - `none`   — anything else. Substring search over identifiers is NOT
+ *               supported and is not a bug: an n-gram blind index would leak
+ *               more than the plaintext this phase removed.
+ */
+export type NationalIdLookupMode = "exact" | "last4" | "none";
+
+export interface NationalIdLookup {
+  mode: Exclude<NationalIdLookupMode, "none">;
+  /** HMAC of the normalised identifier — only set for `exact`. */
+  hash?: string;
+  /** Trailing four characters — only set for `last4`. */
+  last4?: string;
+}
+
+/**
+ * Classifies a search term without touching the database. Pure, so the search
+ * layer can decide whether an identifier probe is even worth attempting before
+ * it spends a permission check on it.
+ */
+export function classifyNationalIdQuery(rawQuery: string): NationalIdLookupMode {
+  const normalized = normalizeNationalIdV1(rawQuery);
+  if (isPlausibleNationalId(normalized)) return "exact";
+  if (/^[0-9]{4}$/.test(normalized)) return "last4";
+  return "none";
+}
+
+/**
+ * Turns a search term into the filter the caller may use, or null when the
+ * caller is not entitled to identifier lookup.
+ *
+ * Lookup is gated on the same permission as a full read, because "does this
+ * identifier exist in your student body" is itself an identifier disclosure —
+ * an attacker with a candidate list and an ungated exact-match endpoint has an
+ * oracle. Refusals on an `exact` probe are audited; a four-digit query is
+ * indistinguishable from a student-number fragment, so that one fails quiet
+ * rather than filling the security board with noise.
+ */
+export async function resolveNationalIdLookup(input: {
+  actorId: string;
+  rawQuery: string;
+  correlationId?: string | null;
+}): Promise<NationalIdLookup | null> {
+  const mode = classifyNationalIdQuery(input.rawQuery);
+  if (mode === "none") return null;
+
+  if (!(await canReadFullNationalId(input.actorId))) {
+    if (mode === "exact") {
+      const { recordNationalIdDenial } = await import("@/lib/security-events.server");
+      await recordNationalIdDenial({
+        actorId: input.actorId,
+        subjectKind: "student",
+        subjectId: null,
+        purpose: "search.exact",
+        reason: "missing_permission",
+        correlationId: input.correlationId ?? null,
+      });
+    }
+    return null;
+  }
+
+  const normalized = normalizeNationalIdV1(input.rawQuery);
+  if (mode === "exact") return { mode, hash: await hashNationalId(normalized) };
+  return { mode, last4: lastFour(normalized) };
+}
+
+/**
+ * Records an identifier lookup. No plaintext leaves the database on this path,
+ * so this is not a reveal — but "who searched for which identifier" is exactly
+ * the trail that makes an ungated oracle detectable after the fact, so it is
+ * logged with the same durability as a reveal.
+ */
+export async function recordNationalIdLookup(input: {
+  actorId: string;
+  mode: Exclude<NationalIdLookupMode, "none">;
+  matches: number;
+  correlationId?: string | null;
+}): Promise<void> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  await supabaseAdmin.from("national_id_access_log").insert({
+    actor_id: input.actorId,
+    subject_kind: "student",
+    subject_id: null,
+    purpose: `search.${input.mode}`,
+    subject_count: input.matches,
+    correlation_id: input.correlationId ?? null,
+  });
+}
