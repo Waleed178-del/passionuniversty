@@ -72,10 +72,7 @@ const SetRoleInput = z.object({
 
 /** Founder accounts: the only users who may manage roles. Must stay in sync
  *  with `public.is_founder()` in the database. */
-const FOUNDER_EMAILS = new Set([
-  "waleed.halaoua.dbxv@gmail.com",
-  "abd1.attar@gmail.com",
-]);
+const FOUNDER_EMAILS = new Set(["waleed.halaoua.dbxv@gmail.com", "abd1.attar@gmail.com"]);
 
 /** Grants or revokes a role. Founders only — a granted super_admin role does
  *  not confer founder powers. */
@@ -103,7 +100,6 @@ export const setUserRole = createServerFn({ method: "POST" })
         .from("user_roles")
         .upsert({ user_id: data.userId, role: data.role as never }, { onConflict: "user_id,role" });
       if (error) fail(ErrorCode.INTERNAL, error);
-
     } else {
       const { error } = await supabaseAdmin
         .from("user_roles")

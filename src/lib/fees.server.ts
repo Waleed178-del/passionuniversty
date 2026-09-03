@@ -216,7 +216,6 @@ export async function studentFees(ctx: Ctx, studentId: string) {
     .eq("student_id", studentId)
     .order("payment_date", { ascending: false });
 
-
   const active = (invoices ?? []).filter(
     (i: any) => i.status !== "cancelled" && i.status !== "draft",
   );

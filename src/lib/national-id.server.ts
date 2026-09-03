@@ -35,11 +35,11 @@ function keyMaterial(name: "NATIONAL_ID_ENC_KEY" | "NATIONAL_ID_HMAC_KEY"): stri
 
 /** Separate keys, never derived from one another by truncation. */
 async function aesKey(): Promise<CryptoKey> {
-  const digest = await crypto.subtle.digest("SHA-256", encoder.encode(keyMaterial("NATIONAL_ID_ENC_KEY")));
-  return crypto.subtle.importKey("raw", digest, { name: "AES-GCM" }, false, [
-    "encrypt",
-    "decrypt",
-  ]);
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    encoder.encode(keyMaterial("NATIONAL_ID_ENC_KEY")),
+  );
+  return crypto.subtle.importKey("raw", digest, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
 }
 
 async function hmacKey(): Promise<CryptoKey> {

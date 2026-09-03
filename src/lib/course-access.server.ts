@@ -7,6 +7,7 @@
  * institution-wide access.
  */
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { isTeachingRole } from "@/lib/roles";
 
 const REGISTRAR_ROLES = ["staff", "super_admin", "registrar", "dean", "department_head"];
 
@@ -23,7 +24,7 @@ export async function graderScope(userId: string): Promise<GraderScope> {
   return {
     roles,
     isRegistrar: roles.some((r) => REGISTRAR_ROLES.includes(r)),
-    isTeacher: roles.includes("teacher"),
+    isTeacher: isTeachingRole(roles),
   };
 }
 

@@ -61,7 +61,7 @@ function StudentsPage() {
   const { t } = useTranslation();
   const { hasAnyRole } = useAuth();
   const pick = useLocaleName();
-  const canView = hasAnyRole(["super_admin", "staff", "teacher"]);
+  const canView = hasAnyRole(["super_admin", "staff", "teacher", "trainer"]);
   const [search, setSearch] = useState("");
   const debounced = useDebouncedValue(search, 300);
   const { page, limit, setPage, setLimit, reset, from, to } = usePagination();

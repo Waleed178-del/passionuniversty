@@ -11,6 +11,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ErrorCode, fail } from "@/lib/server-errors";
 import { autoGrade, VIOLATION_KINDS, severityFor, type ViolationKind } from "@/lib/exam-integrity";
+import { isTeachingRole } from "@/lib/roles";
 
 type BankRow = {
   id: string;
@@ -49,7 +50,7 @@ async function assertGrader(context: { supabase: any; userId: string }) {
     .select("role")
     .eq("user_id", context.userId);
   const roles = (data ?? []).map((r: { role: string }) => r.role);
-  if (!["teacher", "staff", "super_admin"].some((r) => roles.includes(r))) {
+  if (!isTeachingRole(roles) && !["staff", "super_admin"].some((r) => roles.includes(r))) {
     throw new Error(ErrorCode.FORBIDDEN);
   }
 }

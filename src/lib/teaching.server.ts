@@ -155,7 +155,10 @@ export async function submitLeaveRequest(
 ) {
   const roles = await rolesOf(ctx);
   const privileged = ["super_admin", "department_head", "dean", "staff"];
-  if (!TEACHING_ROLES.some((r) => roles.includes(r)) && !privileged.some((r) => roles.includes(r))) {
+  if (
+    !TEACHING_ROLES.some((r) => roles.includes(r)) &&
+    !privileged.some((r) => roles.includes(r))
+  ) {
     fail(ErrorCode.FORBIDDEN, "not teaching staff");
   }
   if (input.endDate < input.startDate) fail(ErrorCode.INVALID_INPUT, "invalid_range");

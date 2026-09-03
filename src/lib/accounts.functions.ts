@@ -11,9 +11,7 @@ const DecisionInput = z.object({
   userId: z.string().uuid(),
   approve: z.boolean(),
   role: z.enum(["student", "teacher", "trainer", "staff"]).nullish(),
-  department: z
-    .enum(["student_affairs", "examinations", "registry", "general"])
-    .nullish(),
+  department: z.enum(["student_affairs", "examinations", "registry", "general"]).nullish(),
   reason: z.string().max(500).nullish(),
 });
 
@@ -60,7 +58,10 @@ export const decideAccount = createServerFn({ method: "POST" })
         reason: data.reason ?? null,
       });
     } catch (error) {
-      if (error instanceof Error && (error.message === "max_two_roles" || error.message === "not_found")) {
+      if (
+        error instanceof Error &&
+        (error.message === "max_two_roles" || error.message === "not_found")
+      ) {
         throw error;
       }
       return fail(ErrorCode.INTERNAL, error);

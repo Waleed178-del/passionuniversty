@@ -290,7 +290,9 @@ export async function listSlots(ctx: Ctx, input: ListSlotsValue): Promise<Office
     .limit(input.limit);
 
   if (input.scope === "mine") {
-    query = query.eq("teacher_id", ctx.userId).gte("ends_at", new Date(Date.now() - 30 * 86_400_000).toISOString());
+    query = query
+      .eq("teacher_id", ctx.userId)
+      .gte("ends_at", new Date(Date.now() - 30 * 86_400_000).toISOString());
   } else {
     query = query.gt("ends_at", new Date().toISOString()).eq("is_open", true);
     if (input.teacherId) query = query.eq("teacher_id", input.teacherId);
@@ -516,7 +518,10 @@ export async function myBookings(ctx: Ctx, limit = 50): Promise<OfficeHourBookin
     const { office_hour_slots, ...rest } = row as Record<string, unknown> & {
       office_hour_slots?: unknown;
     };
-    return { ...rest, slot: (office_hour_slots ?? null) as OfficeHourSlot | null } as OfficeHourBooking;
+    return {
+      ...rest,
+      slot: (office_hour_slots ?? null) as OfficeHourSlot | null,
+    } as OfficeHourBooking;
   });
 
   const names = await namesOf(rows.map((r) => r.slot?.teacher_id ?? "").filter(Boolean));

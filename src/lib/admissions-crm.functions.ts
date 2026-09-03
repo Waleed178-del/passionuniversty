@@ -43,9 +43,7 @@ export const createAdmissionApplication = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => parse(ApplicationDraftSchema, input))
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }) => {
-    const { createApplication, isAdmissionsOfficer } = await import(
-      "@/lib/admissions-crm.server"
-    );
+    const { createApplication, isAdmissionsOfficer } = await import("@/lib/admissions-crm.server");
     const ctx = { supabase: context.supabase, userId: context.userId };
     if (!(await isAdmissionsOfficer(ctx))) fail(ErrorCode.FORBIDDEN, "not_admissions_officer");
     return createApplication(data, { source: "staff", createdBy: context.userId });

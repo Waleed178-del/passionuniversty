@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ErrorCode, fail } from "@/lib/server-errors";
+import { isTeachingRole } from "@/lib/roles";
 
 /**
  * MFA lives in Supabase Auth (native TOTP factors, AAL2 assurance level), so
@@ -266,7 +267,8 @@ export const unlockExamAttempt = createServerFn({ method: "POST" })
       .select("role")
       .eq("user_id", context.userId);
     const roles = (roleRows ?? []).map((r: { role: string }) => r.role);
-    const allowed = ["teacher", "staff", "super_admin"].some((r) => roles.includes(r));
+    const allowed =
+      isTeachingRole(roles) || ["staff", "super_admin"].some((r) => roles.includes(r));
     if (!allowed) throw new Error(ErrorCode.FORBIDDEN);
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

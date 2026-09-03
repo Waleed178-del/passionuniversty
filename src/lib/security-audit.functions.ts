@@ -113,7 +113,9 @@ export const listSecurityAudit = createServerFn({ method: "POST" })
     const { data: rows, error, count } = await q;
     if (error) fail(ErrorCode.INTERNAL, error);
 
-    const ids: string[] = Array.from(new Set((rows ?? []).map((r: any) => r.actor_id).filter(Boolean)));
+    const ids: string[] = Array.from(
+      new Set((rows ?? []).map((r: any) => r.actor_id).filter(Boolean)),
+    );
     const names = new Map<string, string>();
     if (ids.length > 0) {
       const { data: profiles } = await admin
@@ -128,7 +130,10 @@ export const listSecurityAudit = createServerFn({ method: "POST" })
     const alertIds = (rows ?? [])
       .filter((r: any) => ACKNOWLEDGEABLE_ACTIONS.includes(r.action))
       .map((r: any) => r.id as string);
-    const acks = new Map<string, { actor_id: string | null; created_at: string; note: string | null }>();
+    const acks = new Map<
+      string,
+      { actor_id: string | null; created_at: string; note: string | null }
+    >();
     if (alertIds.length > 0) {
       const { data: ackRows } = await admin
         .from("audit_log")
@@ -213,7 +218,10 @@ export const securityAuditSummary = createServerFn({ method: "POST" })
       .limit(5000);
     if (error) fail(ErrorCode.INTERNAL, error);
 
-    const byDay = new Map<string, { day: string; media: number; realtime: number; alert: number }>();
+    const byDay = new Map<
+      string,
+      { day: string; media: number; realtime: number; alert: number }
+    >();
     for (let i = 0; i < data.days; i += 1) {
       const day = new Date(since.getTime() + i * 86_400_000).toISOString().slice(0, 10);
       byDay.set(day, { day, media: 0, realtime: 0, alert: 0 });

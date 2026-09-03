@@ -18,6 +18,7 @@ import {
   SlotIdSchema,
   parseWorkflowInput,
 } from "@/lib/admissions-workflow.schemas";
+import { isTeachingRole } from "@/lib/roles";
 
 type Ctx = { supabase: any; userId: string };
 
@@ -122,10 +123,7 @@ export async function listSlots(ctx: Ctx) {
     .select("*")
     // Applicants only see strictly-future slots; staff keep a 24h look-back
     // so recently finished interviews remain visible for follow-up.
-    .gte(
-      "starts_at",
-      new Date(staff ? Date.now() - 86_400_000 : Date.now()).toISOString(),
-    )
+    .gte("starts_at", new Date(staff ? Date.now() - 86_400_000 : Date.now()).toISOString())
     .order("starts_at");
   if (!staff) q = q.eq("is_available", true).is("booked_by_student_id", null);
   const { data, error } = await q;
@@ -168,7 +166,7 @@ export async function createSlots(
     // Non-staff may only publish slots for themselves and only if they teach.
     const { data } = await admin.from("user_roles").select("role").eq("user_id", ctx.userId);
     const roles = (data ?? []).map((r: any) => r.role as string);
-    if (!roles.includes("teacher")) fail(ErrorCode.FORBIDDEN, "not an interviewer");
+    if (!isTeachingRole(roles)) fail(ErrorCode.FORBIDDEN, "not an interviewer");
   }
 
   const now = Date.now();
@@ -306,7 +304,11 @@ export async function bookSlot(ctx: Ctx, rawSlotId: string) {
 
 export async function completeInterview(
   ctx: Ctx,
-  rawInput: { interviewId: string; notes?: string | null; result: "pass" | "fail" | "inconclusive" },
+  rawInput: {
+    interviewId: string;
+    notes?: string | null;
+    result: "pass" | "fail" | "inconclusive";
+  },
 ) {
   const input = parseWorkflowInput("completeInterview", CompleteInterviewSchema, rawInput);
   const { supabaseAdmin: admin } = await import("@/integrations/supabase/client.server");

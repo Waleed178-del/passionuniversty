@@ -77,9 +77,7 @@ function isAllowed(path: string, method: string): boolean {
 }
 
 /** Verifies the caller's Supabase access token; returns the user id and roles. */
-async function authenticate(
-  request: Request,
-): Promise<{ userId: string; roles: string[] } | null> {
+async function authenticate(request: Request): Promise<{ userId: string; roles: string[] } | null> {
   const header = request.headers.get("Authorization") ?? "";
   const token = header.toLowerCase().startsWith("bearer ") ? header.slice(7).trim() : "";
   if (!token) return null;
@@ -205,7 +203,10 @@ async function indexDocument(documentId: string): Promise<void> {
       })
       .eq("id", documentId);
   } catch (e) {
-    logError({ event: "rag.indexing_failed", detail: { documentId, error: e instanceof Error ? e.message : String(e) } });
+    logError({
+      event: "rag.indexing_failed",
+      detail: { documentId, error: e instanceof Error ? e.message : String(e) },
+    });
     await supabaseAdmin
       .from("kb_documents")
       .update({
@@ -257,10 +258,7 @@ async function retrieve(question: string): Promise<{ sources: RagSource[]; conte
 }
 
 function systemPrompt(locale: string, context: string): string {
-  const language =
-    locale === "ar"
-      ? "Answer in Modern Standard Arabic."
-      : "Answer in English.";
+  const language = locale === "ar" ? "Answer in Modern Standard Arabic." : "Answer in English.";
   if (!context) {
     return [
       "You are the Passion University assistant.",
@@ -402,7 +400,10 @@ async function handleChat(request: Request, userId: string): Promise<Response> {
         controller.enqueue(encoder.encode("data: [DONE]\n\n"));
       } catch (e) {
         const code = e instanceof Error ? e.message : "upstream_failed";
-        logError({ event: "rag.chat_stream_failed", detail: e instanceof Error ? e.message : String(e) });
+        logError({
+          event: "rag.chat_stream_failed",
+          detail: e instanceof Error ? e.message : String(e),
+        });
         send({
           error: {
             code: ["rate_limited", "credits_exhausted"].includes(code) ? code : "upstream_failed",
@@ -651,7 +652,11 @@ export async function handleRagRequest(request: Request, splat: string): Promise
 
     return jsonError(ErrorCode.NOT_FOUND, "Unknown endpoint", 404);
   } catch (e) {
-    logError({ event: "rag.request_failed", route: path, detail: e instanceof Error ? (e.stack ?? e.message) : String(e) });
+    logError({
+      event: "rag.request_failed",
+      route: path,
+      detail: e instanceof Error ? (e.stack ?? e.message) : String(e),
+    });
     return jsonError(ErrorCode.INTERNAL, "The assistant request failed", 500);
   }
 }

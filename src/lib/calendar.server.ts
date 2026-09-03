@@ -1,3 +1,4 @@
+import { isTeachingRole } from "@/lib/roles";
 /**
  * Unified calendar event aggregation.
  *
@@ -40,7 +41,7 @@ export async function buildCalendar(
   const isStaff = ["staff", "registrar", "super_admin", "dean", "department_head"].some((r) =>
     roles.includes(r),
   );
-  const isTeacher = roles.includes("teacher");
+  const isTeacher = isTeachingRole(roles);
 
   // Which courses matter for this user: enrolled (student) or taught (teacher).
   let courseIds: string[] = [];
