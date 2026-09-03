@@ -16,6 +16,12 @@ import {
   isPendingErasure,
   type ErasureRequestLike,
 } from "@/lib/gdpr";
+import {
+  RETENTION_MATRIX,
+  classifySubject,
+  decideIdentifierErasure,
+  type ErasureDecision,
+} from "@/lib/gdpr-retention";
 import { createRequest, rolesOf } from "@/lib/requests-workflow.server";
 import { logError } from "@/lib/log.server";
 
@@ -152,6 +158,8 @@ export async function executeErasure(ctx: Ctx, requestId: string) {
   const target = request!.requester_id as string;
   const done: string[] = [];
   const failedSteps: string[] = [];
+  /** Steps deliberately not performed because retention outranks erasure. */
+  const refused: string[] = [];
   const step = async (name: string, fn: () => PromiseLike<any>) => {
     try {
       const result = await fn();
@@ -271,6 +279,8 @@ export async function executeErasure(ctx: Ctx, requestId: string) {
           ...((request!.metadata ?? {}) as Record<string, unknown>),
           executed_at: new Date().toISOString(),
           executed_by: ctx.userId,
+          retention: identifierDecision,
+          refused,
         } as never,
       })
       .eq("id", requestId),
@@ -282,17 +292,27 @@ export async function executeErasure(ctx: Ctx, requestId: string) {
     "gdpr.erasure.executed",
     "requests",
     requestId,
-    { target_user_id: target, done, failed: failedSteps },
+    { target_user_id: target, done, failed: failedSteps, refused, retention: identifierDecision },
     ctx.correlationId,
   );
 
+  const retentionNote =
+    identifierDecision.identifier === "retain"
+      ? ` Your national ID is retained until ${identifierDecision.retainedUntil} (${identifierDecision.basis}).`
+      : "";
   await admin.from("notifications").insert({
     user_id: target,
     source_system: "system",
     title: "Account erased",
-    message: "Your personal data was erased following the approved request.",
+    message: `Your personal data was erased following the approved request.${retentionNote}`,
     link: "/settings",
   });
 
-  return { ok: failedSteps.length === 0, done, failed: failedSteps };
+  return {
+    ok: failedSteps.length === 0,
+    done,
+    failed: failedSteps,
+    refused,
+    retention: identifierDecision,
+  };
 }
