@@ -1,0 +1,178 @@
+/**
+ * National ID protection — server-only crypto (Phase 1).
+ *
+ * Key custody decision: application-layer AEAD (option B in the plan).
+ * `NATIONAL_ID_ENC_KEY` and `NATIONAL_ID_HMAC_KEY` are project secrets read
+ * inside functions — never a database GUC, which any connecting role could read
+ * with `current_setting` and which travels inside a dump.
+ *
+ * Ciphertext is AES-256-GCM and is BOUND TO ITS ROW through the additional
+ * authenticated data (the owning row's id), so a ciphertext copied from one row
+ * to another fails to decrypt instead of silently impersonating an identity.
+ *
+ * What this does NOT defend against, stated plainly: anyone holding the service
+ * role key, a compromised application server, or a Postgres superuser. Those are
+ * mitigated only by the decrypt audit trail below.
+ */
+import {
+  NATIONAL_ID_NORMALIZER_VERSION,
+  isPlausibleNationalId,
+  lastFour,
+  normalizeNationalIdV1,
+} from "@/lib/national-id";
+import { ErrorCode, fail } from "@/lib/server-errors";
+
+export const NATIONAL_ID_KEY_VERSION = 1;
+
+const encoder = new TextEncoder();
+const decoder = new TextDecoder();
+
+function keyMaterial(name: "NATIONAL_ID_ENC_KEY" | "NATIONAL_ID_HMAC_KEY"): string {
+  const raw = process.env[name];
+  if (!raw || raw.length < 16) fail(ErrorCode.INTERNAL, `${name} is not configured`);
+  return raw;
+}
+
+/** Separate keys, never derived from one another by truncation. */
+async function aesKey(): Promise<CryptoKey> {
+  const digest = await crypto.subtle.digest("SHA-256", encoder.encode(keyMaterial("NATIONAL_ID_ENC_KEY")));
+  return crypto.subtle.importKey("raw", digest, { name: "AES-GCM" }, false, [
+    "encrypt",
+    "decrypt",
+  ]);
+}
+
+async function hmacKey(): Promise<CryptoKey> {
+  return crypto.subtle.importKey(
+    "raw",
+    encoder.encode(keyMaterial("NATIONAL_ID_HMAC_KEY")),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+}
+
+function toBase64(bytes: Uint8Array): string {
+  let s = "";
+  for (const b of bytes) s += String.fromCharCode(b);
+  return btoa(s);
+}
+
+function fromBase64(value: string): Uint8Array {
+  const s = atob(value);
+  const out = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i += 1) out[i] = s.charCodeAt(i);
+  return out;
+}
+
+/** Keyed fingerprint over the canonical form. Used ONLY for duplicate detection. */
+export async function hashNationalId(rawValue: string): Promise<string> {
+  const normalized = normalizeNationalIdV1(rawValue);
+  if (!isPlausibleNationalId(normalized)) fail(ErrorCode.INVALID_INPUT, "national id shape");
+  const signature = await crypto.subtle.sign(
+    "HMAC",
+    await hmacKey(),
+    encoder.encode(`v${NATIONAL_ID_NORMALIZER_VERSION}:${normalized}`),
+  );
+  return toBase64(new Uint8Array(signature));
+}
+
+export interface SealedNationalId {
+  enc: string;
+  hash: string;
+  last4: string;
+  keyver: number;
+  normalized: string;
+}
+
+/**
+ * Encrypts one identifier for storage. `aad` binds the ciphertext to the row it
+ * belongs to (student id, application id, …).
+ */
+export async function sealNationalId(rawValue: string, aad: string): Promise<SealedNationalId> {
+  const normalized = normalizeNationalIdV1(rawValue);
+  if (!isPlausibleNationalId(normalized)) fail(ErrorCode.INVALID_INPUT, "national id shape");
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const cipher = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv, additionalData: encoder.encode(aad) },
+    await aesKey(),
+    encoder.encode(normalized),
+  );
+  return {
+    enc: `v${NATIONAL_ID_KEY_VERSION}.${toBase64(iv)}.${toBase64(new Uint8Array(cipher))}`,
+    hash: await hashNationalId(normalized),
+    last4: lastFour(normalized),
+    keyver: NATIONAL_ID_KEY_VERSION,
+    normalized,
+  };
+}
+
+/** Reverses `sealNationalId`. Callers must go through `revealNationalId`. */
+export async function openNationalId(sealed: string, aad: string): Promise<string> {
+  const [version, ivPart, cipherPart] = sealed.split(".");
+  if (version !== `v${NATIONAL_ID_KEY_VERSION}` || !ivPart || !cipherPart) {
+    fail(ErrorCode.INTERNAL, "unsupported national id key version");
+  }
+  try {
+    const plain = await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: fromBase64(ivPart), additionalData: encoder.encode(aad) },
+      await aesKey(),
+      fromBase64(cipherPart),
+    );
+    return decoder.decode(plain);
+  } catch (error) {
+    // A failure here means the ciphertext was moved between rows or the key changed.
+    fail(ErrorCode.INTERNAL, error);
+  }
+}
+
+export type NationalIdSubjectKind = "student" | "admission" | "instructor_application";
+
+export interface RevealRequest {
+  actorId: string;
+  subjectKind: NationalIdSubjectKind;
+  subjectId: string;
+  purpose: string;
+  correlationId?: string | null;
+  sealed: string | null;
+}
+
+/** More than this many subjects in one call raises an alert instead of silently succeeding. */
+export const BULK_REVEAL_THRESHOLD = 5;
+
+/**
+ * The only sanctioned way to obtain a full identifier. Every call writes an
+ * access-log row before returning, so "who read whose ID and why" is answerable.
+ */
+export async function revealNationalId(req: RevealRequest): Promise<string | null> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  await supabaseAdmin.from("national_id_access_log").insert({
+    actor_id: req.actorId,
+    subject_kind: req.subjectKind,
+    subject_id: req.subjectId,
+    purpose: req.purpose,
+    subject_count: 1,
+    correlation_id: req.correlationId ?? null,
+  });
+  if (!req.sealed) return null;
+  return openNationalId(req.sealed, req.subjectId);
+}
+
+/** Records a bulk reveal (export, print run) as one row with its subject count. */
+export async function recordBulkReveal(input: {
+  actorId: string;
+  subjectKind: NationalIdSubjectKind;
+  purpose: string;
+  subjectCount: number;
+  correlationId?: string | null;
+}): Promise<void> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  await supabaseAdmin.from("national_id_access_log").insert({
+    actor_id: input.actorId,
+    subject_kind: input.subjectKind,
+    subject_id: null,
+    purpose: input.purpose,
+    subject_count: input.subjectCount,
+    correlation_id: input.correlationId ?? null,
+  });
+}

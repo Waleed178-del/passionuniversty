@@ -49,6 +49,10 @@ export type Database = {
           applicant_email: string | null
           applicant_full_name: string | null
           applicant_national_id: string | null
+          applicant_national_id_enc: string | null
+          applicant_national_id_hash: string | null
+          applicant_national_id_keyver: number
+          applicant_national_id_last4: string | null
           applicant_phone: string | null
           application_no: number
           conditions: string | null
@@ -83,6 +87,10 @@ export type Database = {
           applicant_email?: string | null
           applicant_full_name?: string | null
           applicant_national_id?: string | null
+          applicant_national_id_enc?: string | null
+          applicant_national_id_hash?: string | null
+          applicant_national_id_keyver?: number
+          applicant_national_id_last4?: string | null
           applicant_phone?: string | null
           application_no?: number
           conditions?: string | null
@@ -117,6 +125,10 @@ export type Database = {
           applicant_email?: string | null
           applicant_full_name?: string | null
           applicant_national_id?: string | null
+          applicant_national_id_enc?: string | null
+          applicant_national_id_hash?: string | null
+          applicant_national_id_keyver?: number
+          applicant_national_id_last4?: string | null
           applicant_phone?: string | null
           application_no?: number
           conditions?: string | null
@@ -272,6 +284,129 @@ export type Database = {
           id?: string
           prompt_chars?: number
           user_id?: string
+        }
+        Relationships: []
+      }
+      alert_state: {
+        Row: {
+          alert_key: string
+          hits: number
+          last_fired_at: string | null
+          last_value: number | null
+          updated_at: string
+          window_started_at: string
+        }
+        Insert: {
+          alert_key: string
+          hits?: number
+          last_fired_at?: string | null
+          last_value?: number | null
+          updated_at?: string
+          window_started_at?: string
+        }
+        Update: {
+          alert_key?: string
+          hits?: number
+          last_fired_at?: string | null
+          last_value?: number | null
+          updated_at?: string
+          window_started_at?: string
+        }
+        Relationships: []
+      }
+      app_events: {
+        Row: {
+          correlation_id: string | null
+          created_at: string
+          detail: Json | null
+          duration_ms: number | null
+          error_code: string | null
+          event: string
+          id: string
+          level: string
+          route: string | null
+          user_id: string | null
+        }
+        Insert: {
+          correlation_id?: string | null
+          created_at?: string
+          detail?: Json | null
+          duration_ms?: number | null
+          error_code?: string | null
+          event: string
+          id?: string
+          level: string
+          route?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          correlation_id?: string | null
+          created_at?: string
+          detail?: Json | null
+          duration_ms?: number | null
+          error_code?: string | null
+          event?: string
+          id?: string
+          level?: string
+          route?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      app_metric_increments: {
+        Row: {
+          bucket: string | null
+          created_at: string
+          id: number
+          instance_id: string
+          metric: string
+          minute: string
+          value: number
+        }
+        Insert: {
+          bucket?: string | null
+          created_at?: string
+          id?: number
+          instance_id?: string
+          metric: string
+          minute: string
+          value?: number
+        }
+        Update: {
+          bucket?: string | null
+          created_at?: string
+          id?: number
+          instance_id?: string
+          metric?: string
+          minute?: string
+          value?: number
+        }
+        Relationships: []
+      }
+      app_metrics: {
+        Row: {
+          buckets: Json
+          count: number
+          metric: string
+          minute: string
+          sum: number
+          updated_at: string
+        }
+        Insert: {
+          buckets?: Json
+          count?: number
+          metric: string
+          minute: string
+          sum?: number
+          updated_at?: string
+        }
+        Update: {
+          buckets?: Json
+          count?: number
+          metric?: string
+          minute?: string
+          sum?: number
+          updated_at?: string
         }
         Relationships: []
       }
@@ -509,6 +644,7 @@ export type Database = {
         Row: {
           action: string
           actor_id: string | null
+          correlation_id: string | null
           created_at: string
           entity: string
           entity_id: string | null
@@ -518,6 +654,7 @@ export type Database = {
         Insert: {
           action: string
           actor_id?: string | null
+          correlation_id?: string | null
           created_at?: string
           entity: string
           entity_id?: string | null
@@ -527,6 +664,7 @@ export type Database = {
         Update: {
           action?: string
           actor_id?: string | null
+          correlation_id?: string | null
           created_at?: string
           entity?: string
           entity_id?: string | null
@@ -1999,6 +2137,10 @@ export type Database = {
           full_name: string
           id: string
           national_id: string
+          national_id_enc: string | null
+          national_id_hash: string | null
+          national_id_keyver: number
+          national_id_last4: string | null
           national_id_normalized: string | null
           phone: string
           reference_code: string
@@ -2017,6 +2159,10 @@ export type Database = {
           full_name: string
           id?: string
           national_id: string
+          national_id_enc?: string | null
+          national_id_hash?: string | null
+          national_id_keyver?: number
+          national_id_last4?: string | null
           national_id_normalized?: string | null
           phone: string
           reference_code: string
@@ -2035,6 +2181,10 @@ export type Database = {
           full_name?: string
           id?: string
           national_id?: string
+          national_id_enc?: string | null
+          national_id_hash?: string | null
+          national_id_keyver?: number
+          national_id_last4?: string | null
           national_id_normalized?: string | null
           phone?: string
           reference_code?: string
@@ -2432,6 +2582,39 @@ export type Database = {
           },
         ]
       }
+      job_runs: {
+        Row: {
+          correlation_id: string | null
+          error: string | null
+          finished_at: string | null
+          id: string
+          job_name: string
+          rows_affected: number
+          started_at: string
+          status: string
+        }
+        Insert: {
+          correlation_id?: string | null
+          error?: string | null
+          finished_at?: string | null
+          id?: string
+          job_name: string
+          rows_affected?: number
+          started_at?: string
+          status?: string
+        }
+        Update: {
+          correlation_id?: string | null
+          error?: string | null
+          finished_at?: string | null
+          id?: string
+          job_name?: string
+          rows_affected?: number
+          started_at?: string
+          status?: string
+        }
+        Relationships: []
+      }
       kb_chunks: {
         Row: {
           char_count: number
@@ -2719,21 +2902,57 @@ export type Database = {
         }
         Relationships: []
       }
+      national_id_access_log: {
+        Row: {
+          actor_id: string | null
+          correlation_id: string | null
+          created_at: string
+          id: string
+          purpose: string
+          subject_count: number
+          subject_id: string | null
+          subject_kind: string
+        }
+        Insert: {
+          actor_id?: string | null
+          correlation_id?: string | null
+          created_at?: string
+          id?: string
+          purpose: string
+          subject_count?: number
+          subject_id?: string | null
+          subject_kind: string
+        }
+        Update: {
+          actor_id?: string | null
+          correlation_id?: string | null
+          created_at?: string
+          id?: string
+          purpose?: string
+          subject_count?: number
+          subject_id?: string | null
+          subject_kind?: string
+        }
+        Relationships: []
+      }
       national_id_registry: {
         Row: {
           created_at: string
+          national_id_hash: string | null
           national_id_normalized: string
           owner_id: string
           owner_kind: string
         }
         Insert: {
           created_at?: string
+          national_id_hash?: string | null
           national_id_normalized: string
           owner_id: string
           owner_kind: string
         }
         Update: {
           created_at?: string
+          national_id_hash?: string | null
           national_id_normalized?: string
           owner_id?: string
           owner_kind?: string
@@ -2770,6 +2989,24 @@ export type Database = {
           source_system?: Database["public"]["Enums"]["notification_source"]
           title?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      ops_settings: {
+        Row: {
+          key: string
+          updated_at: string
+          value: Json
+        }
+        Insert: {
+          key: string
+          updated_at?: string
+          value: Json
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          value?: Json
         }
         Relationships: []
       }
@@ -4215,6 +4452,10 @@ export type Database = {
           enrolled_at: string | null
           id: string
           national_id: string | null
+          national_id_enc: string | null
+          national_id_hash: string | null
+          national_id_keyver: number
+          national_id_last4: string | null
           national_id_normalized: string | null
           nationality: string | null
           program_id: string | null
@@ -4229,6 +4470,10 @@ export type Database = {
           enrolled_at?: string | null
           id?: string
           national_id?: string | null
+          national_id_enc?: string | null
+          national_id_hash?: string | null
+          national_id_keyver?: number
+          national_id_last4?: string | null
           national_id_normalized?: string | null
           nationality?: string | null
           program_id?: string | null
@@ -4243,6 +4488,10 @@ export type Database = {
           enrolled_at?: string | null
           id?: string
           national_id?: string | null
+          national_id_enc?: string | null
+          national_id_hash?: string | null
+          national_id_keyver?: number
+          national_id_last4?: string | null
           national_id_normalized?: string | null
           nationality?: string | null
           program_id?: string | null
