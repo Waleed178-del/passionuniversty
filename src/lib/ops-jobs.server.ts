@@ -323,15 +323,16 @@ async function checkJobHeartbeats(): Promise<number> {
       .limit(1)
       .maybeSingle();
 
-    const last = data?.finished_at ? Date.parse(data.finished_at) : 0;
-    // No run at all yet is only a finding once the budget has elapsed since boot.
+    // A job that has never completed is a newly registered job, not a stalled
+    // one; alerting on it on first deploy is exactly the false-positive noise
+    // that trains operators to ignore the channel. The /ops board shows it.
+    if (!data?.finished_at) continue;
+    const last = Date.parse(data.finished_at);
     if (Date.now() - last <= budgetMs) continue;
     stale += 1;
     await raiseAlert(
       `job.stalled.${name}`,
-      last === 0
-        ? `Job ${name} has never completed a run.`
-        : `Job ${name} last completed at ${new Date(last).toISOString()}, past its expected interval.`,
+      `Job ${name} last completed at ${new Date(last).toISOString()}, past its expected interval.`,
       Math.round((Date.now() - last) / 60_000),
     );
   }
