@@ -35,6 +35,7 @@ import {
   LifeBuoy,
   ListOrdered,
   IdCard,
+  Megaphone,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
