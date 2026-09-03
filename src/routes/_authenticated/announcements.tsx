@@ -12,7 +12,7 @@ import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { Megaphone, Pencil, Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 
 import { PageHeader } from "@/components/common/PageHeader";
 import { EmptyState } from "@/components/common/EmptyState";
@@ -170,7 +170,7 @@ function AnnouncementsPage() {
     <>
       <PageHeader
         title={t("announce.title")}
-        subtitle={t("announce.subtitle")}
+        description={t("announce.subtitle")}
         actions={
           canAuthor ? (
             <Button size="sm" onClick={() => setDraft({ ...EMPTY })}>
@@ -198,7 +198,6 @@ function AnnouncementsPage() {
         <ListSkeleton rows={4} />
       ) : rows.length === 0 ? (
         <EmptyState
-          icon={Megaphone}
           title={t("announce.empty")}
           description={t("announce.emptyBody")}
         />
