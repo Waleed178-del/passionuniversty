@@ -148,4 +148,5 @@ export const METRICS = {
   examSubmissions: "exams.submissions",
   announcementsPublished: "announcements.published",
   nationalIdDecrypts: "privacy.national_id_decrypts",
+  securityDenied: "security.denied",
 } as const;
