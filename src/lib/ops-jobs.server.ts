@@ -367,7 +367,6 @@ export const DAILY_JOBS: OpsJobName[] = [
   "metrics_prune",
 ];
 
-
 /** Runs one job with a `job_runs` record around it. Never throws. */
 export async function runJob(
   name: OpsJobName,
