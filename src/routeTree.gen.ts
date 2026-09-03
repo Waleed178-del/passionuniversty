@@ -28,6 +28,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProgramsInfoIndexRouteImport } from './routes/programs-info.index'
 import { Route as ProgramsInfoProgramIdRouteImport } from './routes/programs-info.$programId'
 import { Route as AuthenticatedTimetableRouteImport } from './routes/_authenticated/timetable'
+import { Route as AuthenticatedTeachingRouteImport } from './routes/_authenticated/teaching'
 import { Route as AuthenticatedTeachersRouteImport } from './routes/_authenticated/teachers'
 import { Route as AuthenticatedSupportRouteImport } from './routes/_authenticated/support'
 import { Route as AuthenticatedStudentsRouteImport } from './routes/_authenticated/students'
@@ -169,6 +170,11 @@ const ProgramsInfoProgramIdRoute = ProgramsInfoProgramIdRouteImport.update({
 const AuthenticatedTimetableRoute = AuthenticatedTimetableRouteImport.update({
   id: '/timetable',
   path: '/timetable',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedTeachingRoute = AuthenticatedTeachingRouteImport.update({
+  id: '/teaching',
+  path: '/teaching',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedTeachersRoute = AuthenticatedTeachersRouteImport.update({
@@ -485,6 +491,7 @@ export interface FileRoutesByFullPath {
   '/students': typeof AuthenticatedStudentsRouteWithChildren
   '/support': typeof AuthenticatedSupportRoute
   '/teachers': typeof AuthenticatedTeachersRoute
+  '/teaching': typeof AuthenticatedTeachingRoute
   '/timetable': typeof AuthenticatedTimetableRoute
   '/programs-info/$programId': typeof ProgramsInfoProgramIdRoute
   '/programs-info/': typeof ProgramsInfoIndexRoute
@@ -550,6 +557,7 @@ export interface FileRoutesByTo {
   '/settings': typeof AuthenticatedSettingsRoute
   '/support': typeof AuthenticatedSupportRoute
   '/teachers': typeof AuthenticatedTeachersRoute
+  '/teaching': typeof AuthenticatedTeachingRoute
   '/timetable': typeof AuthenticatedTimetableRoute
   '/programs-info/$programId': typeof ProgramsInfoProgramIdRoute
   '/programs-info': typeof ProgramsInfoIndexRoute
@@ -620,6 +628,7 @@ export interface FileRoutesById {
   '/_authenticated/students': typeof AuthenticatedStudentsRouteWithChildren
   '/_authenticated/support': typeof AuthenticatedSupportRoute
   '/_authenticated/teachers': typeof AuthenticatedTeachersRoute
+  '/_authenticated/teaching': typeof AuthenticatedTeachingRoute
   '/_authenticated/timetable': typeof AuthenticatedTimetableRoute
   '/programs-info/$programId': typeof ProgramsInfoProgramIdRoute
   '/programs-info/': typeof ProgramsInfoIndexRoute
@@ -690,6 +699,7 @@ export interface FileRouteTypes {
     | '/students'
     | '/support'
     | '/teachers'
+    | '/teaching'
     | '/timetable'
     | '/programs-info/$programId'
     | '/programs-info/'
@@ -755,6 +765,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/support'
     | '/teachers'
+    | '/teaching'
     | '/timetable'
     | '/programs-info/$programId'
     | '/programs-info'
@@ -824,6 +835,7 @@ export interface FileRouteTypes {
     | '/_authenticated/students'
     | '/_authenticated/support'
     | '/_authenticated/teachers'
+    | '/_authenticated/teaching'
     | '/_authenticated/timetable'
     | '/programs-info/$programId'
     | '/programs-info/'
@@ -993,6 +1005,13 @@ declare module '@tanstack/react-router' {
       path: '/timetable'
       fullPath: '/timetable'
       preLoaderRoute: typeof AuthenticatedTimetableRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/teaching': {
+      id: '/_authenticated/teaching'
+      path: '/teaching'
+      fullPath: '/teaching'
+      preLoaderRoute: typeof AuthenticatedTeachingRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/teachers': {
@@ -1402,6 +1421,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedStudentsRoute: typeof AuthenticatedStudentsRouteWithChildren
   AuthenticatedSupportRoute: typeof AuthenticatedSupportRoute
   AuthenticatedTeachersRoute: typeof AuthenticatedTeachersRoute
+  AuthenticatedTeachingRoute: typeof AuthenticatedTeachingRoute
   AuthenticatedTimetableRoute: typeof AuthenticatedTimetableRoute
   AuthenticatedAssistantConversationIdRoute: typeof AuthenticatedAssistantConversationIdRoute
   AuthenticatedAssistantIndexRoute: typeof AuthenticatedAssistantIndexRoute
@@ -1447,6 +1467,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedStudentsRoute: AuthenticatedStudentsRouteWithChildren,
   AuthenticatedSupportRoute: AuthenticatedSupportRoute,
   AuthenticatedTeachersRoute: AuthenticatedTeachersRoute,
+  AuthenticatedTeachingRoute: AuthenticatedTeachingRoute,
   AuthenticatedTimetableRoute: AuthenticatedTimetableRoute,
   AuthenticatedAssistantConversationIdRoute:
     AuthenticatedAssistantConversationIdRoute,
