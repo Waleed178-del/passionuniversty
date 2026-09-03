@@ -173,29 +173,56 @@ export async function executeErasure(ctx: Ctx, requestId: string) {
 
   const { data: student } = await admin
     .from("students")
-    .select("id")
+    .select("id,admission_status,graduation_date,created_at,updated_at")
     .eq("user_id", target)
     .maybeSingle();
 
+  // Identifier erasure is conditional (retention matrix). A conflict produces a
+  // documented refusal carried on the request, never a silent skip.
+  let identifierDecision: ErasureDecision = {
+    state: "no_record",
+    identifier: "erase",
+    basis: RETENTION_MATRIX.no_record.basis,
+  };
+
   if (student?.id) {
-    // The academic record itself is retained; the government ID is not.
-    await step("student_national_id", () =>
-      admin
-        .from("students")
-        .update({
-          national_id_enc: null,
-          national_id_hash: null,
-          national_id_last4: null,
-        })
-        .eq("id", student.id),
-    );
-    await step("national_id_registry", () =>
-      admin
-        .from("national_id_registry")
-        .delete()
-        .eq("owner_kind", "student")
-        .eq("owner_id", student.id),
-    );
+    const { count: enrollmentCount } = await admin
+      .from("enrollments")
+      .select("id", { count: "exact", head: true })
+      .eq("student_id", student.id);
+    const state = classifySubject({
+      hasStudentRecord: true,
+      admissionStatus: student.admission_status as string | null,
+      graduated: Boolean((student as Record<string, unknown>)["graduation_date"]),
+      hasEnrollments: (enrollmentCount ?? 0) > 0,
+    });
+    identifierDecision = decideIdentifierErasure({
+      state,
+      referenceDate: (student.updated_at as string) ?? (student.created_at as string),
+    });
+
+    if (identifierDecision.identifier === "erase") {
+      // The academic record itself is retained; the government ID is not.
+      await step("student_national_id", () =>
+        admin
+          .from("students")
+          .update({
+            national_id_enc: null,
+            national_id_hash: null,
+            national_id_last4: null,
+          })
+          .eq("id", student.id),
+      );
+      await step("national_id_registry", () =>
+        admin
+          .from("national_id_registry")
+          .delete()
+          .eq("owner_kind", "student")
+          .eq("owner_id", student.id),
+      );
+    } else {
+      refused.push("student_national_id");
+    }
   }
 
   // Behavioural and credential data: no retention justification.
