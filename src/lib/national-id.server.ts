@@ -114,31 +114,42 @@ export interface SealedNationalId {
 export async function sealNationalId(rawValue: string, aad: string): Promise<SealedNationalId> {
   const normalized = normalizeNationalIdV1(rawValue);
   if (!isPlausibleNationalId(normalized)) fail(ErrorCode.INVALID_INPUT, "national id shape");
+  const keyver = currentKeyVersion();
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const cipher = await crypto.subtle.encrypt(
     { name: "AES-GCM", iv, additionalData: encoder.encode(aad) },
-    await aesKey(),
+    await aesKey(keyver),
     encoder.encode(normalized),
   );
   return {
-    enc: `v${NATIONAL_ID_KEY_VERSION}.${toBase64(iv)}.${toBase64(new Uint8Array(cipher))}`,
+    enc: `v${keyver}.${toBase64(iv)}.${toBase64(new Uint8Array(cipher))}`,
     hash: await hashNationalId(normalized),
     last4: lastFour(normalized),
-    keyver: NATIONAL_ID_KEY_VERSION,
+    keyver,
     normalized,
   };
+}
+
+/** Version tag carried by a stored ciphertext, so a rotation job can select rows. */
+export function sealedKeyVersion(sealed: string): number {
+  const tag = sealed.split(".")[0] ?? "";
+  const parsed = Number(tag.replace(/^v/, ""));
+  return Number.isInteger(parsed) && parsed >= 1 ? parsed : 0;
 }
 
 /** Reverses `sealNationalId`. Callers must go through `revealNationalId`. */
 export async function openNationalId(sealed: string, aad: string): Promise<string> {
   const [version, ivPart, cipherPart] = sealed.split(".");
-  if (version !== `v${NATIONAL_ID_KEY_VERSION}` || !ivPart || !cipherPart) {
+  const keyver = Number((version ?? "").replace(/^v/, ""));
+  if (!Number.isInteger(keyver) || keyver < 1 || !ivPart || !cipherPart) {
     fail(ErrorCode.INTERNAL, "unsupported national id key version");
   }
   try {
     const plain = await crypto.subtle.decrypt(
       { name: "AES-GCM", iv: fromBase64(ivPart), additionalData: encoder.encode(aad) },
-      await aesKey(),
+      // Decrypt with the version the ciphertext was written under, not the
+      // active one: mid-rotation both exist and neither may become unreadable.
+      await aesKey(keyver),
       fromBase64(cipherPart),
     );
     return decoder.decode(plain);
@@ -146,6 +157,30 @@ export async function openNationalId(sealed: string, aad: string): Promise<strin
     // A failure here means the ciphertext was moved between rows or the key changed.
     fail(ErrorCode.INTERNAL, error);
   }
+}
+
+/**
+ * Re-encrypts one ciphertext under the active key version, preserving the
+ * normalised value (so the HMAC and last4 are unchanged and the unique index
+ * stays valid). Returns null when the row is already current.
+ */
+export async function resealNationalId(
+  sealed: string,
+  aad: string,
+): Promise<{ enc: string; keyver: number } | null> {
+  const target = currentKeyVersion();
+  if (sealedKeyVersion(sealed) === target) return null;
+  const normalized = await openNationalId(sealed, aad);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const cipher = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv, additionalData: encoder.encode(aad) },
+    await aesKey(target),
+    encoder.encode(normalized),
+  );
+  return {
+    enc: `v${target}.${toBase64(iv)}.${toBase64(new Uint8Array(cipher))}`,
+    keyver: target,
+  };
 }
 
 export type NationalIdSubjectKind = "student" | "admission" | "instructor_application";
