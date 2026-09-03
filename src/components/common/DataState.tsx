@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { EmptyState } from "@/components/common/EmptyState";
+import { RequestErrorState } from "@/components/common/RequestErrorState";
+
 
 /**
  * In-table loading placeholder: renders real TableRow/TableCell pairs so it can
