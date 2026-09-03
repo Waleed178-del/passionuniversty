@@ -39,6 +39,43 @@ async function roles(ctx: Ctx): Promise<string[]> {
   return (data ?? []).map((r: { role: string }) => r.role);
 }
 
+/**
+ * Identifier lookup (plan §1.6). The filter is resolved by the crypto layer,
+ * which owns both the permission gate and the refusal audit; the query itself
+ * still runs through the caller's client, so row-level rules apply. Every
+ * successful probe is logged — an exact-match endpoint is an oracle, and an
+ * oracle without a trail is worse than one with it.
+ */
+async function studentsByNationalId(ctx: Ctx, rawQuery: string): Promise<any[]> {
+  const { resolveNationalIdLookup, recordNationalIdLookup } = await import(
+    "@/lib/national-id.server"
+  );
+  const lookup = await resolveNationalIdLookup({
+    actorId: ctx.userId,
+    rawQuery,
+    correlationId: ctx.correlationId ?? null,
+  });
+  if (!lookup) return [];
+
+  const query = ctx.supabase
+    .from("students")
+    .select("id,user_id,student_number,programs(name_ar,name_en)")
+    .limit(PER_GROUP);
+  const { data } =
+    lookup.mode === "exact"
+      ? await query.eq("national_id_hash", lookup.hash)
+      : await query.eq("national_id_last4", lookup.last4);
+  const rows = data ?? [];
+  await recordNationalIdLookup({
+    actorId: ctx.userId,
+    mode: lookup.mode,
+    matches: rows.length,
+    correlationId: ctx.correlationId ?? null,
+  });
+  return rows;
+}
+
+
 export async function runSearch(ctx: Ctx, rawQuery: string): Promise<SearchPayload> {
   const q = safe(rawQuery);
   if (q.length < 2) return { query: rawQuery, results: [] };
