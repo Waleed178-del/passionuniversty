@@ -82,7 +82,7 @@ type Row = {
   applicant_full_name: string | null;
   applicant_email: string | null;
   applicant_phone: string | null;
-  applicant_national_id: string | null;
+  applicant_national_id_last4: string | null;
   program_id: string | null;
   term_id: string | null;
   status: TriageStatusValue;
@@ -115,7 +115,9 @@ function rowToDraft(row: Row): ApplicationDraft {
     applicantFullName: row.applicant_full_name ?? "",
     applicantEmail: row.applicant_email ?? "",
     applicantPhone: row.applicant_phone ?? "",
-    applicantNationalId: row.applicant_national_id ?? "",
+    // Left blank on purpose: the stored identifier is encrypted and never sent
+    // to the browser. Empty means "leave unchanged"; typing replaces it.
+    applicantNationalId: "",
     programId: row.program_id ?? "",
     termId: row.term_id ?? "",
     gender: (row.gender as ApplicationDraft["gender"]) ?? "undisclosed",
