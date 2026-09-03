@@ -20,9 +20,10 @@ export type SearchResult = {
 
 export type SearchPayload = { query: string; results: SearchResult[] };
 
-type Ctx = { supabase: any; userId: string };
+type Ctx = { supabase: any; userId: string; correlationId?: string | null };
 
 const PER_GROUP = 5;
+
 
 /** Escapes the PostgREST `or()` filter separators so a query can't break out. */
 function safe(term: string) {
