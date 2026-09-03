@@ -13,12 +13,6 @@
  */
 import { log, logError } from "@/lib/log.server";
 
-type Admin = Awaited<
-  ReturnType<typeof import("@/integrations/supabase/client.server")["getAdmin"]>
-> extends never
-  ? never
-  : never;
-
 async function admin() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   return supabaseAdmin;
@@ -347,5 +341,3 @@ export async function runJobs(names: OpsJobName[], correlationId: string) {
   for (const name of names) results.push(await runJob(name, correlationId));
   return results;
 }
-
-export type { Admin };
