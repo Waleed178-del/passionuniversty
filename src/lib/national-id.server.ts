@@ -206,7 +206,6 @@ export interface RevealRequest {
   ownerUserId?: string | null;
 }
 
-
 /** More than this many subjects in one call raises an alert instead of silently succeeding. */
 export const BULK_REVEAL_THRESHOLD = 5;
 
@@ -242,7 +241,6 @@ export async function revealNationalId(req: RevealRequest): Promise<string | nul
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const isOwner = !!req.ownerUserId && req.ownerUserId === req.actorId;
   if (!req.system && !isOwner && !(await canReadFullNationalId(req.actorId))) {
-
     const { recordNationalIdDenial } = await import("@/lib/security-events.server");
     await recordNationalIdDenial({
       actorId: req.actorId,
@@ -297,4 +295,3 @@ export async function recordBulkReveal(input: {
     );
   }
 }
-

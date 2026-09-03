@@ -59,7 +59,8 @@ export async function isAdmissionsOfficer(ctx: Ctx): Promise<boolean> {
 }
 
 async function requireOfficer(ctx: Ctx): Promise<void> {
-  if (!(await isAdmissionsOfficer(ctx))) fail(ErrorCode.FORBIDDEN, "not_admissions_officer", ctx.correlationId);
+  if (!(await isAdmissionsOfficer(ctx)))
+    fail(ErrorCode.FORBIDDEN, "not_admissions_officer", ctx.correlationId);
 }
 
 /** Maps the camelCase draft onto the admissions columns, skipping absent keys. */
