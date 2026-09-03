@@ -23,7 +23,7 @@ import type {
   UpdateApplicationValue,
 } from "@/lib/admissions-crm.schemas";
 
-type Ctx = { supabase: SupabaseClient<Database>; userId: string };
+type Ctx = { supabase: SupabaseClient<Database>; userId: string; correlationId?: string | null };
 
 // `staff` is the general operational umbrella role and already has full RLS
 // access to `admissions` ("Staff manage admissions"), so it must also reach the
@@ -59,7 +59,7 @@ export async function isAdmissionsOfficer(ctx: Ctx): Promise<boolean> {
 }
 
 async function requireOfficer(ctx: Ctx): Promise<void> {
-  if (!(await isAdmissionsOfficer(ctx))) fail(ErrorCode.FORBIDDEN, "not_admissions_officer");
+  if (!(await isAdmissionsOfficer(ctx))) fail(ErrorCode.FORBIDDEN, "not_admissions_officer", ctx.correlationId);
 }
 
 /** Maps the camelCase draft onto the admissions columns, skipping absent keys. */

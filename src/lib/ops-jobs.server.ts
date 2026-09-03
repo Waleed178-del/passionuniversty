@@ -259,23 +259,30 @@ async function checkReadPaths(): Promise<number> {
   return broken;
 }
 
-/** Deletes telemetry past its retention window, capped per run. */
+/**
+ * Deletes telemetry past its retention window, capped per run.
+ *
+ * The delete runs inside `ops_prune_table`, which batches on `ctid`. Doing this
+ * through PostgREST instead would either return every deleted row to the Worker
+ * or, without a bound, take a table-wide lock for the length of the delete.
+ */
 async function pruneRetention(): Promise<number> {
   const db = await admin();
   let removed = 0;
   for (const [table, days] of Object.entries(RETENTION_DAYS)) {
+    if (table === "app_metrics") continue; // pruned by `minute` in metrics_prune
     const column = table === "job_runs" ? "started_at" : "created_at";
-    const { data, error } = await db
-      .from(table as never)
-      .delete()
-      .lt(column, daysAgo(days))
-      .select("*")
-      .limit(PRUNE_LIMIT);
+    const { data, error } = await db.rpc("ops_prune_table", {
+      _table: table,
+      _column: column,
+      _cutoff: daysAgo(days),
+      _limit: PRUNE_LIMIT,
+    });
     if (error) {
       logError({ event: "ops.prune_failed", detail: { table, message: error.message } });
       continue;
     }
-    removed += (data as unknown[] | null)?.length ?? 0;
+    removed += data ?? 0;
   }
   return removed;
 }
@@ -283,14 +290,16 @@ async function pruneRetention(): Promise<number> {
 /** `app_metrics` is keyed by minute, so it prunes on `minute`, not `created_at`. */
 async function pruneMetrics(): Promise<number> {
   const db = await admin();
-  const { data, error } = await db
-    .from("app_metrics")
-    .delete()
-    .lt("minute", daysAgo(RETENTION_DAYS.app_metrics))
-    .select("metric");
+  const { data, error } = await db.rpc("ops_prune_table", {
+    _table: "app_metrics",
+    _column: "minute",
+    _cutoff: daysAgo(RETENTION_DAYS.app_metrics),
+    _limit: PRUNE_LIMIT,
+  });
   if (error) throw error;
-  return data?.length ?? 0;
+  return data ?? 0;
 }
+
 
 /**
  * Publishes announcements whose scheduled `publish_at` has arrived. Kept in the
@@ -521,18 +530,45 @@ export const DAILY_JOBS: OpsJobName[] = [
   "metrics_prune",
 ];
 
-/** Runs one job with a `job_runs` record around it. Never throws. */
+/**
+ * How long a job may hold its lease. A worker that dies mid-job cannot release
+ * the lease, so the lease expires on its own and the next tick takes over.
+ */
+const JOB_LEASE_SECONDS = 15 * 60;
+
+/**
+ * Runs one job with a `job_runs` record around it. Never throws.
+ *
+ * Overlap protection is a database lease rather than an in-process flag: ticks
+ * can arrive on different workers (manual trigger during a cron run, a retry
+ * after a timeout), and two copies of `retention_prune` or `announcement_fanout`
+ * racing is the difference between one notification and two.
+ */
 export async function runJob(
   name: OpsJobName,
   correlationId: string,
-): Promise<{ job: string; status: "ok" | "failed"; rows: number; error?: string }> {
+): Promise<{ job: string; status: "ok" | "failed" | "skipped"; rows: number; error?: string }> {
   const db = await admin();
+  const { data: claimed, error: leaseError } = await db.rpc("ops_claim_job_lease", {
+    _job: name,
+    _ttl_seconds: JOB_LEASE_SECONDS,
+    _correlation_id: correlationId,
+  });
+  if (leaseError) {
+    logError({ event: "ops.lease_failed", correlationId, detail: { job: name, message: leaseError.message } });
+    return { job: name, status: "failed", rows: 0, error: leaseError.message };
+  }
+  if (!claimed) {
+    log({ event: "ops.job_skipped", correlationId, detail: { job: name, reason: "lease_held" } });
+    return { job: name, status: "skipped", rows: 0 };
+  }
   const { data: run } = await db
     .from("job_runs")
     .insert({ job_name: name, correlation_id: correlationId })
     .select("id")
     .single();
   const started = Date.now();
+
   try {
     const rows = await OPS_JOBS[name]();
     await db
@@ -555,8 +591,11 @@ export async function runJob(
     logError({ event: "ops.job_failed", correlationId, detail: { job: name, message } });
     await raiseAlert(`job.${name}`, `Job ${name} failed: ${message}`);
     return { job: name, status: "failed", rows: 0, error: message };
+  } finally {
+    await db.rpc("ops_release_job_lease", { _job: name });
   }
 }
+
 
 export async function runJobs(names: OpsJobName[], correlationId: string) {
   const results = [];

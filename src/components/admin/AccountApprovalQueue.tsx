@@ -90,13 +90,14 @@ export function AccountApprovalQueue() {
 
       <DataState
         isLoading={query.isPending}
+        error={query.error}
         isEmpty={rows.length === 0}
         emptyTitle={t("account.noPending", { defaultValue: "Nothing to review." })}
       >
         <div className="space-y-3">
           {rows.map((row) => {
             const draft = drafts[row.id] ?? {};
-            const role = draft.role ?? ((row.requestedRole as ApprovableRole) ?? "student");
+            const role = draft.role ?? (row.requestedRole as ApprovableRole) ?? "student";
             const department = draft.department ?? (row.department as Department) ?? "general";
             const set = (patch: Partial<(typeof drafts)[string]>) =>
               setDrafts((d) => ({ ...d, [row.id]: { ...d[row.id], ...patch } }));

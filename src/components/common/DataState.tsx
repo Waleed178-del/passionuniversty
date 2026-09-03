@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { EmptyState } from "@/components/common/EmptyState";
+import { RequestErrorState } from "@/components/common/RequestErrorState";
 
 /**
  * In-table loading placeholder: renders real TableRow/TableCell pairs so it can
@@ -55,6 +56,8 @@ export function CardSkeleton({ count = 3 }: { count?: number }) {
 interface DataStateProps {
   isLoading: boolean;
   isEmpty?: boolean;
+  /** A failed read. Takes precedence over empty so a denial never looks empty. */
+  error?: unknown;
   skeleton?: ReactNode;
   emptyTitle?: string;
   emptyDescription?: string;
@@ -62,18 +65,20 @@ interface DataStateProps {
 }
 
 /**
- * One consistent loading / empty / content switch so every module renders the
- * same states instead of each list inventing its own.
+ * One consistent loading / error / empty / content switch so every module renders
+ * the same states instead of each list inventing its own.
  */
 export function DataState({
   isLoading,
   isEmpty,
+  error,
   skeleton,
   emptyTitle,
   emptyDescription,
   children,
 }: DataStateProps) {
   if (isLoading) return <>{skeleton ?? <ListSkeleton />}</>;
+  if (error) return <RequestErrorState error={error} />;
   if (isEmpty) return <EmptyState title={emptyTitle} description={emptyDescription} />;
   return <>{children}</>;
 }

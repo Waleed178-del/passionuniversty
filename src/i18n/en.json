@@ -1441,7 +1441,44 @@
     "examLocked": "This attempt was locked for an integrity violation. Contact your instructor."
   },
   "errors": {
+    "state": {
+      "copyReference": "Copy reference",
+      "referenceCopied": "Reference copied",
+      "forbidden": {
+        "title": "Access denied",
+        "body": "This data exists, but your account is not permitted to see it. Share the reference below with the registry if you believe this is wrong."
+      },
+      "unauthorized": {
+        "title": "Session expired",
+        "body": "Please sign in again, then reopen this page."
+      },
+      "not_found": {
+        "title": "Not found",
+        "body": "This record no longer exists or was moved."
+      },
+      "invalid_input": {
+        "title": "Request rejected",
+        "body": "The filters or values sent with this request were not valid."
+      },
+      "rate_limited": {
+        "title": "Too many requests",
+        "body": "Please wait a moment and try again."
+      },
+      "credits_exhausted": {
+        "title": "Service quota reached",
+        "body": "The assistant quota for this workspace is exhausted. Try again later."
+      },
+      "upstream_failed": {
+        "title": "External service failed",
+        "body": "A service we depend on did not answer. Nothing was changed."
+      },
+      "internal_error": {
+        "title": "Could not load this data",
+        "body": "Something failed on our side. Nothing was changed; please try again."
+      }
+    },
     "routeTitle": "Something went wrong",
+
     "routeBody": "This section couldn't be loaded. The rest of the app is still available.",
     "reference": "Reference: {{id}}",
     "retry": "Try again",
