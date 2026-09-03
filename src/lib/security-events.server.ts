@@ -18,7 +18,48 @@ export const SECURITY_EVENT_ACTIONS = {
   media_denied: "security.media.denied",
   realtime_subscription_denied: "security.realtime.subscription_denied",
   realtime_payload_dropped: "security.realtime.payload_dropped",
+  national_id_read_denied: "security.national_id.read_denied",
 } as const;
+
+/**
+ * Records a refused attempt to read a full national identifier.
+ *
+ * Server-side only — unlike the media/realtime events there is no client-side
+ * reporting path, because the refusal is decided inside the crypto layer. It
+ * shares the `security.denied` metric and the same `kind:reason` bucketing, so
+ * the existing `security_denial_watch` job alerts on it with no extra wiring.
+ */
+export async function recordNationalIdDenial(input: {
+  actorId: string | null;
+  subjectKind: string;
+  subjectId: string | null;
+  purpose: string;
+  reason: string;
+  correlationId?: string | null;
+}): Promise<void> {
+  const action = SECURITY_EVENT_ACTIONS.national_id_read_denied;
+  bump(`${action}:${input.reason}`);
+  metric(METRICS.securityDenied, 1, `national_id_read_denied:${input.reason}`);
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await supabaseAdmin.from("audit_log").insert({
+      actor_id: input.actorId,
+      action,
+      entity: "national_id",
+      entity_id: input.subjectId,
+      correlation_id: input.correlationId ?? null,
+      metadata: {
+        outcome: "denied",
+        reason: input.reason,
+        subject_kind: input.subjectKind,
+        purpose: input.purpose,
+      } as never,
+    } as never);
+  } catch {
+    // Auditing must never turn a refusal into a crash; the counter still saw it.
+  }
+}
+
 
 /** Audit action written when a denial bucket crosses its configured threshold. */
 export const SECURITY_ALERT_ACTION = "security.alert.threshold_exceeded";
