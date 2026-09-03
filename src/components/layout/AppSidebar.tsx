@@ -220,6 +220,12 @@ const NAV: { section: string; items: NavItem[] }[] = [
         roles: ["staff", "super_admin"],
       },
       {
+        to: "/ops",
+        labelKey: "nav.ops",
+        icon: Activity,
+        roles: ["super_admin", "admin"],
+      },
+      {
         to: "/knowledge-base",
         labelKey: "nav.knowledgeBase",
         icon: Library,
