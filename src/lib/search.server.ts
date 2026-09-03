@@ -80,11 +80,24 @@ export async function runSearch(ctx: Ctx, rawQuery: string): Promise<SearchPaylo
       studentsByNationalId(ctx, rawQuery),
     ]);
 
-    const profileById = new Map(
+    const idMatches = (c as any[]) ?? [];
+    const profileById = new Map<string, string>(
       (profs ?? []).map((p: any) => [p.id, p.full_name_en || p.full_name_ar || p.email]),
     );
+    // Identifier hits rarely overlap the name query, so their display names are
+    // fetched separately rather than left as bare student numbers.
+    const missing = idMatches.map((s) => s.user_id).filter((id) => id && !profileById.has(id));
+    if (missing.length) {
+      const { data: extra } = await ctx.supabase
+        .from("profiles")
+        .select("id,full_name_ar,full_name_en,email")
+        .in("id", missing);
+      for (const p of extra ?? [])
+        profileById.set(p.id, p.full_name_en || p.full_name_ar || p.email);
+    }
     const seen = new Set<string>();
-    for (const s of [...(a.data ?? []), ...((b as any).data ?? [])]) {
+    // Exact/last-4 identifier hits lead: they are the most specific match.
+    for (const s of [...idMatches, ...(a.data ?? []), ...((b as any).data ?? [])]) {
       if (seen.has(s.id) || results.filter((r) => r.type === "student").length >= PER_GROUP)
         continue;
       seen.add(s.id);
@@ -98,6 +111,7 @@ export async function runSearch(ctx: Ctx, rawQuery: string): Promise<SearchPaylo
         url: `/students/${s.id}`,
       });
     }
+
   }
 
   /* ------------------------------ courses ------------------------------- */
