@@ -17,6 +17,7 @@ import {
   type ErasureRequestLike,
 } from "@/lib/gdpr";
 import { createRequest, rolesOf } from "@/lib/requests-workflow.server";
+import { logError } from "@/lib/log.server";
 
 type Ctx = { supabase: any; userId: string; correlationId?: string | null };
 
@@ -158,7 +159,7 @@ export async function executeErasure(ctx: Ctx, requestId: string) {
       done.push(name);
     } catch (e) {
       failedSteps.push(name);
-      console.error(`[gdpr.erasure] step "${name}" failed`, e);
+      logError({ event: "gdpr.erasure_step_failed", detail: { step: name, error: e instanceof Error ? e.message : String(e) } });
     }
   };
 
