@@ -2,12 +2,7 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 import { securityEventSchema } from "@/lib/security-events.schemas";
 
 const writes: { table: string; row: Record<string, unknown> }[] = [];
-/** Audit rows only; denials also append a metric increment on the same client. */
-const inserted = {
-  get length() {
-    return audit().length;
-  },
-} as never;
+/** Audit rows only: a denial also appends a metric increment on this client. */
 const audit = () => writes.filter((w) => w.table === "audit_log").map((w) => w.row);
 
 vi.mock("@/integrations/supabase/client.server", () => ({
