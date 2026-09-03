@@ -5316,6 +5316,7 @@ export type Database = {
         | "grievance"
         | "scholarship"
         | "other"
+        | "leave"
       requirement_category:
         | "core"
         | "major"
@@ -5617,6 +5618,7 @@ export const Constants = {
         "grievance",
         "scholarship",
         "other",
+        "leave",
       ],
       requirement_category: [
         "core",
