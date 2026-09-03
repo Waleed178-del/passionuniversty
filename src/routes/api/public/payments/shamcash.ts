@@ -18,6 +18,7 @@ import { z } from "zod";
 
 import { isFreshTimestamp, mapGatewayStatus, signaturePayload } from "@/lib/payments";
 import { onlinePaymentsEnabled } from "@/lib/feature-flags";
+import { logError } from "@/lib/log.server";
 
 const CallbackBody = z.object({
   event_id: z.string().trim().min(4).max(200),
@@ -56,7 +57,7 @@ export const Route = createFileRoute("/api/public/payments/shamcash")({
 
         const secret = process.env["SHAMCASH_WEBHOOK_SECRET"];
         if (!secret) {
-          console.error("[shamcash] SHAMCASH_WEBHOOK_SECRET is not configured");
+          logError({ event: "payments.shamcash_secret_missing", route: "/api/public/payments/shamcash" });
           return json({ ok: false, error: "not_configured" }, 503);
         }
 
@@ -105,7 +106,7 @@ export const Route = createFileRoute("/api/public/payments/shamcash")({
             parsed.data.failure_reason ?? null,
           );
         } catch (error) {
-          console.error("[shamcash] settlement failed", error);
+          logError({ event: "payments.shamcash_settlement_failed", route: "/api/public/payments/shamcash", detail: error });
           await supabaseAdmin
             .from("payment_webhook_events")
             .update({ result: "error", processed_at: new Date().toISOString() })
