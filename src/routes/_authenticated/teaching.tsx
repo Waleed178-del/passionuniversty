@@ -115,7 +115,7 @@ function TeachingPage() {
       <PageHeader
         title={t("teach.title")}
         description={t("teach.subtitle")}
-        action={
+        actions={
           <Button onClick={() => setOpen(true)}>
             <Plus className="me-2 h-4 w-4" />
             {t("teach.newLeave")}
@@ -202,9 +202,9 @@ function TeachingPage() {
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Badge variant="outline">{t(`teach.stage.${row.current_stage}`, row.current_stage)}</Badge>
+                  <Badge variant="outline">{String(t(`teach.stage.${row.current_stage}`, { defaultValue: row.current_stage }))}</Badge>
                   <Badge variant={row.status === "approved" ? "default" : "secondary"}>
-                    {t(`requests.status.${row.status}`, row.status)}
+                    {String(t(`requests.status.${row.status}`, { defaultValue: row.status }))}
                   </Badge>
                 </div>
               </div>
