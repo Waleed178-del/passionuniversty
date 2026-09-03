@@ -10,7 +10,6 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ErrorCode, fail } from "@/lib/server-errors";
-import { metric, METRICS } from "@/lib/log.server";
 import { autoGrade, VIOLATION_KINDS, severityFor, type ViolationKind } from "@/lib/exam-integrity";
 
 type BankRow = {
@@ -463,6 +462,9 @@ export const submitExamAttempt = createServerFn({ method: "POST" })
       .eq("id", attempt.id);
     if (uErr) fail(ErrorCode.INTERNAL, uErr);
 
+    // Imported here, not at module scope: this file is client-reachable and the
+    // logging sink is server-only.
+    const { metric, METRICS } = await import("@/lib/log.server");
     metric(METRICS.examSubmissions);
 
     if (gradeRows.length > 0) {
