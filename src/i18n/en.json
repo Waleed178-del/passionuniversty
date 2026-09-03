@@ -79,7 +79,8 @@
     "courseSelection": "Course Selection",
     "admissionsAudit": "Admissions audit",
     "securityAudit": "Security events",
-    "bulk": "Bulk tools"
+    "bulk": "Bulk tools",
+    "ops": "Operations"
   },
   "auth": {
     "title": "Sign in to your account",
@@ -2892,5 +2893,44 @@
     "publicThanksBody": "Your reference number is {{no}}. Keep it for any follow-up with the admissions office.",
     "publicAnother": "Submit another application",
     "preferAccount": "I would rather create an account and upload documents now"
+  },
+  "ops": {
+    "title": "Operations board",
+    "subtitle": "Platform health: error rate, latency, scheduled jobs, alerts and traceable errors.",
+    "forbidden": "The operations board is limited to system administrators.",
+    "refresh": "Refresh",
+    "runFrequent": "Run health checks",
+    "runDaily": "Run daily jobs",
+    "runOk": "Jobs finished.",
+    "runFailed": "{{count}} job(s) failed.",
+    "metrics": {
+      "calls": "Server calls (24h)",
+      "errorRate": "Error rate (24h)",
+      "latency": "Average latency",
+      "authzDenied": "Denied permission checks",
+      "enrollments": "Enrollments (24h)",
+      "examSubmissions": "Exam submissions (24h)",
+      "nationalIdReveals": "National ID reveals (24h)"
+    },
+    "alerts": {
+      "title": "Standing alerts",
+      "empty": "No alerts raised.",
+      "key": "Alert",
+      "hits": "Hits",
+      "lastFired": "Last notified"
+    },
+    "jobs": {
+      "title": "Scheduled job runs",
+      "empty": "No job has run yet.",
+      "job": "Job",
+      "status": "Status",
+      "rows": "Rows",
+      "started": "Started"
+    },
+    "events": {
+      "title": "Recent errors and warnings",
+      "empty": "Nothing logged.",
+      "correlationId": "Correlation ID"
+    }
   }
 }

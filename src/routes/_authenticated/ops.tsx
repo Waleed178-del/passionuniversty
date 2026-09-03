@@ -112,7 +112,7 @@ function OpsPage() {
     return (
       <div className="space-y-6">
         <PageHeader title={t("ops.title")} description={t("ops.subtitle")} />
-        <EmptyState icon={AlertTriangle} title={t("common.forbidden")} />
+        <EmptyState title={t("ops.forbidden")} />
       </div>
     );
   }
@@ -133,7 +133,7 @@ function OpsPage() {
               onClick={() => qc.invalidateQueries({ queryKey: ["ops-overview"] })}
             >
               <RefreshCw className="me-2 h-4 w-4" />
-              {t("common.refresh")}
+              {t("ops.refresh")}
             </Button>
             <Button
               size="sm"
