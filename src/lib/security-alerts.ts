@@ -17,7 +17,9 @@
 export type SecurityDenialKind =
   | "media_denied"
   | "realtime_subscription_denied"
-  | "realtime_payload_dropped";
+  | "realtime_payload_dropped"
+  /** Server-side only: a refused attempt to read a full national identifier. */
+  | "national_id_read_denied";
 
 export type SecurityAlertRule = {
   /** Denials of this kind within `windowMs` needed to fire. */
@@ -31,6 +33,9 @@ export const DEFAULT_ALERT_CONFIG: SecurityAlertConfig = {
   media_denied: { threshold: 10, windowMs: 10 * 60_000 },
   realtime_subscription_denied: { threshold: 5, windowMs: 10 * 60_000 },
   realtime_payload_dropped: { threshold: 20, windowMs: 10 * 60_000 },
+  // Deliberately low: nobody without the permission has a legitimate reason to
+  // try even once, so a handful of attempts is already worth an operator email.
+  national_id_read_denied: { threshold: 3, windowMs: 10 * 60_000 },
 };
 
 function positiveInt(raw: string | undefined, fallback: number): number {
@@ -68,6 +73,13 @@ export function alertConfigFromEnv(
       threshold: positiveInt(
         env["SECURITY_ALERT_REALTIME_PAYLOAD_THRESHOLD"],
         DEFAULT_ALERT_CONFIG.realtime_payload_dropped.threshold,
+      ),
+      windowMs,
+    },
+    national_id_read_denied: {
+      threshold: positiveInt(
+        env["SECURITY_ALERT_NATIONAL_ID_THRESHOLD"],
+        DEFAULT_ALERT_CONFIG.national_id_read_denied.threshold,
       ),
       windowMs,
     },

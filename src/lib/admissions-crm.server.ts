@@ -59,7 +59,8 @@ export async function isAdmissionsOfficer(ctx: Ctx): Promise<boolean> {
 }
 
 async function requireOfficer(ctx: Ctx): Promise<void> {
-  if (!(await isAdmissionsOfficer(ctx))) fail(ErrorCode.FORBIDDEN, "not_admissions_officer", ctx.correlationId);
+  if (!(await isAdmissionsOfficer(ctx)))
+    fail(ErrorCode.FORBIDDEN, "not_admissions_officer", ctx.correlationId);
 }
 
 /** Maps the camelCase draft onto the admissions columns, skipping absent keys. */
@@ -273,7 +274,11 @@ async function carryNationalIdToStudent(applicationId: string, studentId: string
     subjectId: applicationId,
     purpose: "provision_student_record",
     sealed: sealedValue,
+    // Carrying the identifier between two rows, not showing it to anyone: this
+    // must not fail because the provisioning officer lacks the reveal permission.
+    system: true,
   });
+
   if (!plain) return;
   const sealed = await sealNationalId(plain, studentId);
   await supabaseAdmin

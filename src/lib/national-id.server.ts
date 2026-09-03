@@ -192,17 +192,66 @@ export interface RevealRequest {
   purpose: string;
   correlationId?: string | null;
   sealed: string | null;
+  /**
+   * System paths that carry an identifier between rows on nobody's behalf
+   * (provisioning, key rotation). They still write an access-log row; they just
+   * do not need a human to hold `national_id.read_full`.
+   */
+  system?: boolean;
+  /**
+   * The auth user the record belongs to. A subject reading their own identifier
+   * is a separate rule from officer access (plan §1.5) — still logged, but not
+   * gated on the officer permission.
+   */
+  ownerUserId?: string | null;
 }
 
 /** More than this many subjects in one call raises an alert instead of silently succeeding. */
 export const BULK_REVEAL_THRESHOLD = 5;
 
+/** The permission that gates every full-identifier read (plan §1.5). */
+export const NATIONAL_ID_READ_PERMISSION = {
+  resource: "national_id",
+  action: "read_full",
+} as const;
+
 /**
- * The only sanctioned way to obtain a full identifier. Every call writes an
- * access-log row before returning, so "who read whose ID and why" is answerable.
+ * Answers "may this actor read a full identifier?" from `roles_permissions`
+ * rather than a role list hardcoded in a handful of modules. Granting or
+ * revoking the capability is then an administration action with an audit trail,
+ * and it cannot drift between the screens that use it.
+ */
+export async function canReadFullNationalId(actorId: string): Promise<boolean> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data, error } = await supabaseAdmin.rpc("has_permission", {
+    _user_id: actorId,
+    _resource: NATIONAL_ID_READ_PERMISSION.resource,
+    _action: NATIONAL_ID_READ_PERMISSION.action,
+  });
+  if (error) fail(ErrorCode.INTERNAL, error);
+  return data === true;
+}
+
+/**
+ * The only sanctioned way to obtain a full identifier. The permission is checked
+ * here rather than in each caller, and every call — allowed or refused — leaves a
+ * durable record, so "who read whose ID and why" is answerable.
  */
 export async function revealNationalId(req: RevealRequest): Promise<string | null> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const isOwner = !!req.ownerUserId && req.ownerUserId === req.actorId;
+  if (!req.system && !isOwner && !(await canReadFullNationalId(req.actorId))) {
+    const { recordNationalIdDenial } = await import("@/lib/security-events.server");
+    await recordNationalIdDenial({
+      actorId: req.actorId,
+      subjectKind: req.subjectKind,
+      subjectId: req.subjectId,
+      purpose: req.purpose,
+      reason: "missing_permission",
+      correlationId: req.correlationId ?? null,
+    });
+    fail(ErrorCode.FORBIDDEN, "national_id.read_full", req.correlationId ?? null);
+  }
   await supabaseAdmin.from("national_id_access_log").insert({
     actor_id: req.actorId,
     subject_kind: req.subjectKind,
@@ -215,7 +264,12 @@ export async function revealNationalId(req: RevealRequest): Promise<string | nul
   return openNationalId(req.sealed, req.subjectId);
 }
 
-/** Records a bulk reveal (export, print run) as one row with its subject count. */
+/**
+ * Records a bulk reveal (export, print run) as one row with its subject count.
+ * Above `BULK_REVEAL_THRESHOLD` it also raises an operator alert: a hundred
+ * identifiers leaving in one export is the event nobody should have to go
+ * looking for in a log.
+ */
 export async function recordBulkReveal(input: {
   actorId: string;
   subjectKind: NationalIdSubjectKind;
@@ -232,4 +286,12 @@ export async function recordBulkReveal(input: {
     subject_count: input.subjectCount,
     correlation_id: input.correlationId ?? null,
   });
+  if (input.subjectCount > BULK_REVEAL_THRESHOLD) {
+    const { raiseAlert } = await import("@/lib/ops-jobs.server");
+    await raiseAlert(
+      "national_id.bulk_reveal",
+      `${input.actorId} revealed ${input.subjectCount} ${input.subjectKind} identifiers for "${input.purpose}".`,
+      input.subjectCount,
+    );
+  }
 }

@@ -36,6 +36,28 @@ raise before a compliance review.
 - The RAG gateway sends only `X-Actor-Id` and the validated message upstream — no
   academic record is forwarded.
 
+## 2b. Who may read a full national ID
+
+Entitlement is a **permission**, not a role list: `roles_permissions` row
+`national_id / read_full` (held today by `admin`, `registrar`,
+`student_affairs`, `staff`; `super_admin` via its blanket `*/*` grant). It is
+checked inside `revealNationalId` in `src/lib/national-id.server.ts`, so no
+screen can drift from it, and it is granted or revoked in
+Administration → Permissions.
+
+Three exceptions, all still logged:
+
+- `system: true` — a path that carries a sealed identifier between rows on
+  nobody's behalf (provisioning, key rotation).
+- `ownerUserId === actorId` — a subject reading their own identifier.
+- Bulk reveals go through `recordBulkReveal`; above `BULK_REVEAL_THRESHOLD`
+  subjects they raise the `national_id.bulk_reveal` operator alert.
+
+Every reveal writes a `national_id_access_log` row (actor, subject, purpose,
+correlation id). Every refusal writes a `security.national_id.read_denied`
+audit row and counts into the `security.denied` metric, where
+`security_denial_watch` alerts after 3 attempts in 10 minutes.
+
 ## 3. Gaps to raise before a compliance review
 
 1. ~~**No erasure mechanism (Art. 17).**~~ **Implemented.** `requestAccountErasure`
