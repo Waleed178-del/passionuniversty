@@ -48,7 +48,6 @@ export type Database = {
         Row: {
           applicant_email: string | null
           applicant_full_name: string | null
-          applicant_national_id: string | null
           applicant_national_id_enc: string | null
           applicant_national_id_hash: string | null
           applicant_national_id_keyver: number
@@ -86,7 +85,6 @@ export type Database = {
         Insert: {
           applicant_email?: string | null
           applicant_full_name?: string | null
-          applicant_national_id?: string | null
           applicant_national_id_enc?: string | null
           applicant_national_id_hash?: string | null
           applicant_national_id_keyver?: number
@@ -124,7 +122,6 @@ export type Database = {
         Update: {
           applicant_email?: string | null
           applicant_full_name?: string | null
-          applicant_national_id?: string | null
           applicant_national_id_enc?: string | null
           applicant_national_id_hash?: string | null
           applicant_national_id_keyver?: number
@@ -2136,12 +2133,10 @@ export type Database = {
           email: string
           full_name: string
           id: string
-          national_id: string
           national_id_enc: string | null
           national_id_hash: string | null
           national_id_keyver: number
           national_id_last4: string | null
-          national_id_normalized: string | null
           phone: string
           reference_code: string
           review_note: string | null
@@ -2158,12 +2153,10 @@ export type Database = {
           email: string
           full_name: string
           id?: string
-          national_id: string
           national_id_enc?: string | null
           national_id_hash?: string | null
           national_id_keyver?: number
           national_id_last4?: string | null
-          national_id_normalized?: string | null
           phone: string
           reference_code: string
           review_note?: string | null
@@ -2180,12 +2173,10 @@ export type Database = {
           email?: string
           full_name?: string
           id?: string
-          national_id?: string
           national_id_enc?: string | null
           national_id_hash?: string | null
           national_id_keyver?: number
           national_id_last4?: string | null
-          national_id_normalized?: string | null
           phone?: string
           reference_code?: string
           review_note?: string | null
@@ -2938,22 +2929,19 @@ export type Database = {
       national_id_registry: {
         Row: {
           created_at: string
-          national_id_hash: string | null
-          national_id_normalized: string
+          national_id_hash: string
           owner_id: string
           owner_kind: string
         }
         Insert: {
           created_at?: string
-          national_id_hash?: string | null
-          national_id_normalized: string
+          national_id_hash: string
           owner_id: string
           owner_kind: string
         }
         Update: {
           created_at?: string
-          national_id_hash?: string | null
-          national_id_normalized?: string
+          national_id_hash?: string
           owner_id?: string
           owner_kind?: string
         }
@@ -4451,12 +4439,10 @@ export type Database = {
           created_at: string
           enrolled_at: string | null
           id: string
-          national_id: string | null
           national_id_enc: string | null
           national_id_hash: string | null
           national_id_keyver: number
           national_id_last4: string | null
-          national_id_normalized: string | null
           nationality: string | null
           program_id: string | null
           student_number: string
@@ -4469,12 +4455,10 @@ export type Database = {
           created_at?: string
           enrolled_at?: string | null
           id?: string
-          national_id?: string | null
           national_id_enc?: string | null
           national_id_hash?: string | null
           national_id_keyver?: number
           national_id_last4?: string | null
-          national_id_normalized?: string | null
           nationality?: string | null
           program_id?: string | null
           student_number: string
@@ -4487,12 +4471,10 @@ export type Database = {
           created_at?: string
           enrolled_at?: string | null
           id?: string
-          national_id?: string | null
           national_id_enc?: string | null
           national_id_hash?: string | null
           national_id_keyver?: number
           national_id_last4?: string | null
-          national_id_normalized?: string | null
           nationality?: string | null
           program_id?: string | null
           student_number?: string
