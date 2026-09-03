@@ -72,7 +72,14 @@ export async function runSearch(ctx: Ctx, rawQuery: string): Promise<SearchPaylo
           .limit(PER_GROUP)
       : null;
 
-    const [a, b] = await Promise.all([byNumber, byProfile ?? Promise.resolve({ data: [] })]);
+    const [a, b, c] = await Promise.all([
+      byNumber,
+      byProfile ?? Promise.resolve({ data: [] }),
+      // Identifier lookup (plan §1.6): exact HMAC probe or last-4 shortlist.
+      // Substring search over identifiers is intentionally not offered.
+      studentsByNationalId(ctx, rawQuery),
+    ]);
+
     const profileById = new Map(
       (profs ?? []).map((p: any) => [p.id, p.full_name_en || p.full_name_ar || p.email]),
     );
