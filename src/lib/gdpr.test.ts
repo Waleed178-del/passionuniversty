@@ -206,6 +206,7 @@ describe("executeErasure", () => {
   it("retains the identifier under a legal retention window and records the refusal", async () => {
     // An enrolled student: the retention matrix outranks erasure for the ID.
     db["students"][0]!.admission_status = "final_accept";
+    db["students"][0]!.updated_at = new Date().toISOString();
     db["enrollments"] = [{ id: "e1", student_id: STUDENT_ID, course_id: "c1" }];
 
     const id = await approvedErasure();
