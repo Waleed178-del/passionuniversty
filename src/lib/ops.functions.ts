@@ -43,7 +43,7 @@ export const opsOverview = createServerFn({ method: "GET" })
         .limit(30),
       db
         .from("alert_state")
-        .select("alert_key,hits,last_fired_at,last_value,updated_at")
+        .select("alert_key,hits,last_fired_at,last_value,updated_at,acknowledged_at,escalated_at")
         .order("updated_at", { ascending: false })
         .limit(30),
       db
@@ -111,4 +111,31 @@ export const runOpsJobsNow = createServerFn({ method: "POST" })
       correlationId,
     );
     return { correlationId, results };
+  });
+
+/**
+ * Acknowledges a standing alert. An unacknowledged alert escalates to the
+ * designated individual after four hours, so this is the operator's "seen it".
+ */
+export const acknowledgeAlert = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => z.object({ alertKey: z.string().min(1) }).parse(input))
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ data, context }) => {
+    const { data: roles } = await context.supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", context.userId);
+    const isOperator = (roles ?? []).some((r) => r.role === "super_admin" || r.role === "admin");
+    if (!isOperator) fail(ErrorCode.FORBIDDEN, "not_operator");
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin
+      .from("alert_state")
+      .update({
+        acknowledged_at: new Date().toISOString(),
+        acknowledged_by: context.userId,
+      } as never)
+      .eq("alert_key", data.alertKey);
+    if (error) fail(ErrorCode.INTERNAL, error);
+    return { ok: true, alertKey: data.alertKey };
   });
