@@ -6,9 +6,11 @@
  * writes an `email_outbox` row (the durable record), and sends it when a sender
  * domain is configured.
  *
- * Until a sender domain exists there is nothing to send from, so the row is
- * stored with status `skipped` and the send switches on — with no code change —
- * as soon as `RESEND_API_KEY` and `EMAIL_FROM` are present.
+ * Delivery runs through Lovable's managed email API from the verified sender
+ * subdomain `notify.piu-syr.education`; retries, rate limits, suppression and
+ * unsubscribe are handled there. When no send credential is present the row is
+ * stored with status `skipped` and sending switches on with no code change.
+
  *
  * Emails never replace the in-app notification: `notifyAndEmail` writes both,
  * and an email failure never fails the caller's business operation.
