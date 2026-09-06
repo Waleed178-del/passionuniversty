@@ -65,7 +65,7 @@ function seedBase() {
       id: STUDENT_ID,
       user_id: USER,
       admission_status: "submitted",
-      national_id_enc: "sealed-blob",
+      national_id_enc: null,
       national_id_hash: "hash-1",
       national_id_last4: "0001",
     },
@@ -76,6 +76,11 @@ function seedBase() {
 beforeEach(async () => {
   db = {};
   seedBase();
+  process.env["NATIONAL_ID_ENC_KEY"] = "test-enc-key-0123456789";
+  process.env["NATIONAL_ID_HMAC_KEY"] = "test-hmac-key-0123456789";
+  const { sealNationalId } = await import("@/lib/national-id.server");
+  // Seal with the real helper so the export exercises a genuine decrypt.
+  db["students"][0].national_id_enc = (await sealNationalId("01234560001", STUDENT_ID)).enc;
   ({ exportOwnData, requestErasure, executeErasure } = await import("@/lib/gdpr.server"));
 });
 
