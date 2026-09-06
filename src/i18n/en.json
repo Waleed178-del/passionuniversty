@@ -83,7 +83,8 @@
     "ops": "Operations",
     "announcements": "Announcements",
     "officeHours": "Office hours",
-    "teaching": "Teaching & leave"
+    "teaching": "Teaching & leave",
+    "portal": "Student portal"
   },
   "auth": {
     "title": "Sign in to your account",
@@ -3117,5 +3118,28 @@
       "head_review": "Department head review",
       "decision": "Final decision"
     }
+  },
+  "portal": {
+    "title": "Student portal",
+    "subtitle": "Your class broadcasts, your private replies to teachers, and office-hours booking.",
+    "tabs": {
+      "broadcasts": "Class broadcasts",
+      "meetings": "Office hours"
+    },
+    "noBroadcasts": "Nothing yet",
+    "noBroadcastsBody": "Notices from your classes will appear here.",
+    "campusWide": "Campus-wide",
+    "privateReply": "Reply privately",
+    "repliesClosed": "Replies are closed on this notice.",
+    "threadWith": "Private thread with {{name}}",
+    "yourTeacher": "Your teacher",
+    "privateHint": "Only you and the teacher can see this thread.",
+    "noMessages": "No messages yet.",
+    "replyPlaceholder": "Write your message…",
+    "send": "Send",
+    "replySent": "Sent.",
+    "replyFailed": "That could not be sent.",
+    "noBookings": "You have no upcoming meetings.",
+    "slotRemoved": "This slot was removed."
   }
 }
