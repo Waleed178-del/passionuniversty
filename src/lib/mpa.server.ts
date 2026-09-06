@@ -13,9 +13,20 @@ import { ErrorCode, fail } from "@/lib/server-errors";
 type Admin = Awaited<typeof import("@/integrations/supabase/client.server")>["supabaseAdmin"];
 
 interface ActionDefinition {
-  /** Roles allowed to propose AND to approve this action. */
+  /** Roles allowed to APPROVE this action (and, by default, to propose it). */
   roles: readonly string[];
-  execute: (admin: Admin, payload: unknown, actorId: string) => Promise<unknown>;
+  /**
+   * Roles allowed to propose but NOT to approve. Used where the person who
+   * needs the change is deliberately not one of the people who may sign it off
+   * — a teacher requesting a campus-wide broadcast, for example.
+   */
+  proposerRoles?: readonly string[];
+  execute: (
+    admin: Admin,
+    payload: unknown,
+    actorId: string,
+    initiatorId: string,
+  ) => Promise<unknown>;
 }
 
 const ACTIONS: Record<MpaActionKey, ActionDefinition> = {
@@ -59,7 +70,45 @@ const ACTIONS: Record<MpaActionKey, ActionDefinition> = {
       return { invoiceId, status: "cancelled" };
     },
   },
+  /**
+   * A teacher cannot write an `all_students` announcement — RLS forbids it —
+   * so the draft is held here and written on approval, attributed to the
+   * teacher who proposed it (`initiatorId`, never a payload field), then fanned
+   * out through the normal announcement path.
+   */
+  "announcement.broadcast_all": {
+    roles: ["super_admin", "admin", "registrar", "student_affairs"],
+    proposerRoles: ["teacher", "trainer", "dean", "department_head"],
+    execute: async (admin, payload, _actorId, initiatorId) => {
+      const draft = MpaPayloads["announcement.broadcast_all"].parse(payload);
+      const { data, error } = await admin
+        .from("announcements")
+        .insert({
+          author_id: initiatorId,
+          audience: "all_students",
+          course_id: null,
+          title_ar: draft.titleAr,
+          title_en: draft.titleEn,
+          body_ar: draft.bodyAr,
+          body_en: draft.bodyEn,
+          reply_allowed: draft.replyAllowed,
+          publish_at: draft.publishAt ?? new Date().toISOString(),
+          expires_at: draft.expiresAt ?? null,
+        })
+        .select("*")
+        .single();
+      if (error || !data) fail(ErrorCode.INTERNAL, error);
+
+      let notified = 0;
+      if (new Date(data.publish_at).getTime() <= Date.now()) {
+        const { fanOutAnnouncement } = await import("@/lib/announcements.server");
+        notified = await fanOutAnnouncement(data as never);
+      }
+      return { announcementId: data.id, notified, scheduledFor: data.publish_at };
+    },
+  },
 };
+
 
 export function actionDefinition(key: MpaActionKey): ActionDefinition {
   return ACTIONS[key];
@@ -76,11 +125,20 @@ async function rolesOf(userId: string): Promise<string[]> {
   return (data ?? []).map((r: { role: string }) => r.role);
 }
 
-export async function assertActionRole(userId: string, key: MpaActionKey): Promise<void> {
-  const allowed = ACTIONS[key].roles;
+export async function assertActionRole(
+  userId: string,
+  key: MpaActionKey,
+  mode: "propose" | "approve" = "approve",
+): Promise<void> {
+  const definition = ACTIONS[key];
+  const allowed =
+    mode === "propose"
+      ? [...definition.roles, ...(definition.proposerRoles ?? [])]
+      : definition.roles;
   const roles = await rolesOf(userId);
   if (!roles.some((role) => allowed.includes(role))) throw new Error(ErrorCode.FORBIDDEN);
 }
+
 
 async function audit(actorId: string, action: string, requestId: string, metadata: unknown) {
   const db = await admin();
@@ -99,7 +157,7 @@ export async function proposeAction(
   payload: unknown,
   reason: string,
 ): Promise<ApprovalRequestRow> {
-  await assertActionRole(userId, actionKey);
+  await assertActionRole(userId, actionKey, "propose");
   // Validate the payload at proposal time so an approver never signs off on
   // something that cannot execute.
   const parsed = MpaPayloads[actionKey].safeParse(payload);
@@ -167,7 +225,13 @@ export async function decideAction(
     .single();
   if (claimError || !claimed) fail(ErrorCode.INVALID_INPUT, claimError);
 
-  const result = await ACTIONS[key].execute(db, request.mutation_payload, approverId);
+  const result = await ACTIONS[key].execute(
+    db,
+    request.mutation_payload,
+    approverId,
+    request.initiator_id,
+  );
+
 
   const { data: executed } = await db
     .from("approval_requests")
@@ -194,18 +258,41 @@ export async function cancelAction(userId: string, requestId: string): Promise<v
   await audit(userId, "mpa.cancelled", requestId, {});
 }
 
+/**
+ * The approval queue. Approvers see every request for the actions they may sign
+ * off; a proposer who may NOT approve (a teacher requesting a broadcast) still
+ * sees their own requests, so they can follow or cancel them without gaining
+ * sight of anybody else's.
+ */
 export async function listActionable(userId: string): Promise<ApprovalRequestRow[]> {
   const db = await admin();
   const roles = await rolesOf(userId);
-  const keys = (Object.keys(ACTIONS) as MpaActionKey[]).filter((key) =>
-    ACTIONS[key].roles.some((role) => roles.includes(role)),
+  const all = Object.keys(ACTIONS) as MpaActionKey[];
+  const approvable = all.filter((key) => ACTIONS[key].roles.some((role) => roles.includes(role)));
+  const proposable = all.filter(
+    (key) =>
+      !approvable.includes(key) &&
+      (ACTIONS[key].proposerRoles ?? []).some((role) => roles.includes(role)),
   );
-  if (keys.length === 0) return [];
-  const { data } = await db
+  if (approvable.length === 0 && proposable.length === 0) return [];
+
+  const query = db
     .from("approval_requests")
     .select("*")
-    .in("action_key", keys)
     .order("created_at", { ascending: false })
     .limit(100);
+
+  const { data } = approvable.length
+    ? await query.or(
+        [
+          `action_key.in.(${approvable.join(",")})`,
+          ...(proposable.length
+            ? [`and(initiator_id.eq.${userId},action_key.in.(${proposable.join(",")}))`]
+            : []),
+        ].join(","),
+      )
+    : await query.eq("initiator_id", userId).in("action_key", proposable);
+
   return (data ?? []) as unknown as ApprovalRequestRow[];
 }
+

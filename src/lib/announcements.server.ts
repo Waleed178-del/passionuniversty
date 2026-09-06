@@ -147,12 +147,61 @@ function columnsOf(input: SaveAnnouncementValue, authorId: string) {
 }
 
 /**
+ * Turns a teacher's campus-wide draft into a two-person approval request. The
+ * teacher may propose but not approve their own request (the MPA state machine
+ * and its database trigger both enforce that), so the broadcast reaches students
+ * only once a registrar, student-affairs officer or administrator signs it off.
+ */
+async function requestBroadcastApproval(ctx: Ctx, input: SaveAnnouncementValue) {
+  const { proposeAction } = await import("@/lib/mpa.server");
+  const request = await proposeAction(
+    ctx.userId,
+    "announcement.broadcast_all",
+    {
+      titleAr: input.titleAr,
+      titleEn: input.titleEn,
+      bodyAr: input.bodyAr,
+      bodyEn: input.bodyEn,
+      replyAllowed: input.replyAllowed,
+      ...(input.publishAt ? { publishAt: input.publishAt } : {}),
+      expiresAt: input.expiresAt ?? null,
+    },
+    `Campus-wide broadcast requested by author: ${input.titleEn}`.slice(0, 1000),
+  );
+
+  await writeAudit(ctx, "announcements.broadcast_requested", request.id, {
+    audience: "all_students",
+    publish_at: input.publishAt ?? null,
+  });
+  log({
+    event: "announcements.broadcast_requested",
+    userId: ctx.userId,
+    correlationId: ctx.correlationId ?? null,
+    detail: { request: request.id },
+  });
+
+  return { announcement: null, notified: 0, pending: true as const, requestId: request.id };
+}
+
+/**
  * Creates or updates an announcement through the caller's own client, so an
  * unauthorised course is refused by RLS rather than by a role list here.
  * Editing an already-notified announcement does NOT re-notify.
+ *
+ * One exception to "RLS decides": a campus-wide broadcast is not writable by a
+ * teacher, so instead of surfacing RLS's opaque refusal the draft is turned into
+ * an approval request. The announcement row is created by the approval, not
+ * here, and is attributed to the teacher who asked for it.
  */
 export async function saveAnnouncement(ctx: Ctx, input: SaveAnnouncementValue) {
+  if (input.audience === "all_students" && !input.id) {
+    const { isAdmin } = await authorableCourses(ctx);
+    if (!isAdmin) return requestBroadcastApproval(ctx, input);
+  }
+
   const columns = columnsOf(input, ctx.userId);
+
+
 
   const { data, error } = input.id
     ? await ctx.supabase
@@ -180,7 +229,7 @@ export async function saveAnnouncement(ctx: Ctx, input: SaveAnnouncementValue) {
     notified = await fanOutAnnouncement(row);
   }
 
-  return { announcement: row, notified };
+  return { announcement: row, notified, pending: false as const, requestId: null };
 }
 
 export async function deleteAnnouncement(ctx: Ctx, id: string) {
