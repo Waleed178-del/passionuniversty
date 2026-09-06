@@ -85,7 +85,8 @@
     "officeHours": "الساعات المكتبية",
     "teaching": "التدريس والإجازات",
     "portal": "بوابة الطالب",
-    "library": "المكتبة"
+    "library": "المكتبة",
+    "alumni": "الخريجون"
   },
   "auth": {
     "title": "تسجيل الدخول إلى حسابك",
@@ -3299,5 +3300,52 @@
     "returnFailed": "هذه المادة ليست معارة",
     "onLoan": "معارة حالياً",
     "overdueCount": "{{count}} متأخرة"
+  },
+  "alumni": {
+    "title": "الخريجون",
+    "intro": "سجل الخريجين ونتائج العمل والدراسة وسجل التواصل.",
+    "register": "السجل",
+    "mine": "سجلي",
+    "search": "بحث",
+    "searchPlaceholder": "الاسم أو الرقم الجامعي أو البريد",
+    "outcomeRate": "نسبة النتائج المسجلة: {{rate}}%",
+    "noAlumni": "لا يوجد خريجون مطابقون",
+    "noRecord": "لا يوجد سجل خريج مرتبط بحسابك",
+    "newAlumnus": "إضافة خريج",
+    "student": "الطالب",
+    "studentPlaceholder": "ابحث بالرقم الجامعي",
+    "choose": "اختر",
+    "graduationYear": "سنة التخرج",
+    "consentLabel": "يوافق على التواصل معه",
+    "consentYes": "موافق على التواصل",
+    "consentNo": "غير موافق",
+    "studying": "يكمل الدراسة",
+    "manage": "إدارة",
+    "hide": "إخفاء",
+    "now": "حتى الآن",
+    "addJob": "إضافة وظيفة",
+    "employer": "جهة العمل",
+    "jobTitle": "المسمى الوظيفي",
+    "addStudy": "إضافة دراسة",
+    "institution": "المؤسسة",
+    "qualification": "المؤهل",
+    "addOutreach": "تسجيل تواصل",
+    "logOutreach": "تسجيل",
+    "outreachPlaceholder": "ملخص ما تم التواصل بشأنه",
+    "outreachLogged": "تم تسجيل التواصل",
+    "outreachRefused": "تم رفض التسجيل — تحقق من الموافقة",
+    "consentBlocked": "هذا الخريج لم يوافق على التواصل، ولا يمكن تسجيل أي تواصل معه.",
+    "contactEmail": "البريد الإلكتروني",
+    "contactPhone": "الهاتف",
+    "city": "المدينة",
+    "country": "الدولة",
+    "saved": "تم الحفظ",
+    "channels": {
+      "email": "بريد إلكتروني",
+      "phone": "هاتف",
+      "event": "مناسبة",
+      "survey": "استبيان",
+      "other": "أخرى"
+    }
   }
 }

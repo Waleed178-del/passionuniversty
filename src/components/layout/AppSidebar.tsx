@@ -187,6 +187,12 @@ const NAV: { section: string; items: NavItem[] }[] = [
       },
       { to: "/fees", labelKey: "nav.fees", icon: Wallet },
       { to: "/library", labelKey: "nav.library", icon: BookOpen },
+      {
+        to: "/alumni",
+        labelKey: "nav.alumni",
+        icon: GraduationCap,
+        roles: ["super_admin", "admin", "registrar", "student_affairs"],
+      },
       { to: "/documents", labelKey: "nav.documents", icon: FileText },
       { to: "/notifications", labelKey: "nav.notifications", icon: Bell },
       { to: "/portal", labelKey: "nav.portal", icon: GraduationCap, roles: ["student"] },

@@ -85,7 +85,8 @@
     "officeHours": "Office hours",
     "teaching": "Teaching & leave",
     "portal": "Student portal",
-    "library": "Library"
+    "library": "Library",
+    "alumni": "Alumni"
   },
   "auth": {
     "title": "Sign in to your account",
@@ -3300,5 +3301,52 @@
     "returnFailed": "That item is not on loan",
     "onLoan": "Currently on loan",
     "overdueCount": "{{count}} overdue"
+  },
+  "alumni": {
+    "title": "Alumni",
+    "intro": "Graduate records, employment and further-study outcomes, and the outreach log.",
+    "register": "Register",
+    "mine": "My record",
+    "search": "Search",
+    "searchPlaceholder": "Name, student number or email",
+    "outcomeRate": "Recorded outcomes: {{rate}}%",
+    "noAlumni": "No graduates match this search",
+    "noRecord": "No graduate record is linked to your account",
+    "newAlumnus": "Add a graduate",
+    "student": "Student",
+    "studentPlaceholder": "Search by student number",
+    "choose": "Choose",
+    "graduationYear": "Graduation year",
+    "consentLabel": "Consents to being contacted",
+    "consentYes": "Contact allowed",
+    "consentNo": "No contact",
+    "studying": "Further study",
+    "manage": "Manage",
+    "hide": "Hide",
+    "now": "now",
+    "addJob": "Add employment",
+    "employer": "Employer",
+    "jobTitle": "Job title",
+    "addStudy": "Add further study",
+    "institution": "Institution",
+    "qualification": "Qualification",
+    "addOutreach": "Log outreach",
+    "logOutreach": "Log",
+    "outreachPlaceholder": "Summary of what was discussed",
+    "outreachLogged": "Outreach logged",
+    "outreachRefused": "Refused — check the graduate's consent",
+    "consentBlocked": "This graduate has not consented to contact, so no outreach can be logged.",
+    "contactEmail": "Contact email",
+    "contactPhone": "Phone",
+    "city": "City",
+    "country": "Country",
+    "saved": "Saved",
+    "channels": {
+      "email": "Email",
+      "phone": "Phone",
+      "event": "Event",
+      "survey": "Survey",
+      "other": "Other"
+    }
   }
 }
