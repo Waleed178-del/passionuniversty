@@ -163,3 +163,66 @@ re-index.
 ## 4. Verify
 Run prompt set A1 and C8 from chapter 90 §4: A1 must answer with sources, C8 must
 refuse.
+
+---
+
+# Runbook: rotating the national-ID encryption key
+
+Planned maintenance, not an incident. Run it when a key is suspected exposed, a
+staff member with secret access leaves, or on the annual schedule.
+
+Two keys exist and they rotate very differently:
+
+| Key                     | Rotation                              | Cost                                              |
+| ----------------------- | ------------------------------------- | ------------------------------------------------- |
+| `NATIONAL_ID_ENC_KEY*`  | Online, versioned, background job     | None visible to users                             |
+| `NATIONAL_ID_HMAC_KEY`  | **Planned outage** + index rebuild    | Invalidates the uniqueness index and last4 lookup |
+
+Only the first is routine. Rotating the HMAC key rewrites every
+`national_id_hash`, so duplicate detection and identifier search are wrong until
+the rebuild finishes — schedule it deliberately, never as a reaction.
+
+## 1. Rehearse (already automated)
+`src/lib/national-id-rotation.test.ts` performs the whole rehearsal on every
+change: seal under v1, activate v2 with v1 still present, reseal, then prove the
+row still opens **after the v1 secret is deleted**, with the duplicate hash and
+last4 unchanged. If that suite is red, do not start a real rotation.
+
+## 2. Add the new key
+Add secret `NATIONAL_ID_ENC_KEY_V<n>` (≥ 32 random characters, never derived
+from the old one). **Keep the old secret in place.** At this point nothing has
+changed: the active version is still the old one.
+
+## 3. Switch new writes
+Set `NATIONAL_ID_KEY_VERSION=<n>`. New identifiers are sealed under `v<n>`;
+existing rows keep their own version tag and stay readable, because decryption
+picks the key each ciphertext names.
+
+## 4. Drain the backlog
+`national_id_key_rotation` runs on the daily ops tick and re-encrypts up to 500
+rows per table per run, tracked by the `*_keyver` columns. It is idempotent and
+row-bound (the ciphertext is bound to its row id), and one unreadable row is
+logged and skipped rather than stalling the rest.
+
+Progress: `rotationBacklog()` in `src/lib/national-id-rotation.server.ts`, or on
+the Operations tab via `job_runs`. Tables covered: `students`, `admissions`,
+`instructor_applications`.
+
+## 5. Retire the old key
+Only when the backlog is **zero for all three tables**. Delete the old secret,
+then re-run the rehearsal suite and open one student record end-to-end.
+
+## 6. Aftercare
+A rotation touches every encrypted row but writes **no**
+`national_id_access_log` rows, and that is deliberate: `resealNationalId` never
+returns plaintext to a caller, so no identifier is ever revealed to a human and
+there is nothing to hold anyone accountable for. Rotation progress is auditable
+through `job_runs` instead. Note the rotation date in the change log so the next
+auditor can see when the previous key stopped being able to read anything.
+
+## If a row will not reseal
+`national_id.rotation_row_failed` in the logs names the table and row. It means
+the ciphertext no longer matches its row id — almost always a row copied or
+restored between environments. Do **not** delete it: the identifier is
+unrecoverable by design, so the subject must re-supply it through the normal
+correction path, and the incident is recorded.
