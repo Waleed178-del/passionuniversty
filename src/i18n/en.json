@@ -86,7 +86,8 @@
     "teaching": "Teaching & leave",
     "portal": "Student portal",
     "library": "Library",
-    "alumni": "Alumni"
+    "alumni": "Alumni",
+    "surveys": "Questionnaires"
   },
   "auth": {
     "title": "Sign in to your account",
@@ -3348,5 +3349,69 @@
       "survey": "Survey",
       "other": "Other"
     }
+  },
+  "surveys": {
+    "title": "Questionnaires",
+    "intro": "Course feedback and graduate follow-up questionnaires.",
+    "anonymityNote": "Answers are fully anonymous: no one — including administrators — can see who said what. Only the fact that you answered is recorded.",
+    "mine": "For me",
+    "results": "Results",
+    "manage": "Manage",
+    "noInvitations": "No questionnaires are waiting for you",
+    "answer": "Answer",
+    "answered": "Answered",
+    "submit": "Submit",
+    "submitted": "Thank you — your answers were sent",
+    "submitFailed": "Could not send — check the required questions",
+    "choose": "Choose",
+    "form": "Questionnaire",
+    "course": "Course",
+    "allCourses": "All courses",
+    "withheld": "Results are hidden: only {{count}} answers so far, and {{min}} are needed to keep responses unidentifiable.",
+    "responseCount": "{{count}} responses",
+    "average": "Average: {{value}} out of 5",
+    "kind": "Type",
+    "kinds": {
+      "course_feedback": "Course feedback",
+      "graduate": "Graduate follow-up"
+    },
+    "titleEn": "Title (English)",
+    "titleAr": "Title (Arabic)",
+    "newForm": "Create",
+    "noForms": "No questionnaires yet",
+    "published": "Published",
+    "invite": "Send invitations",
+    "invited": "{{count}} invitations sent",
+    "inviteFailed": "Could not send invitations — check the term",
+    "questions": "Questions",
+    "questionCount": "{{count}} questions",
+    "questionKind": "Question type",
+    "questionKinds": {
+      "rating": "Rating 1–5",
+      "single_choice": "Single choice",
+      "multi_choice": "Multiple choice",
+      "text": "Free text"
+    },
+    "promptEn": "Question (English)",
+    "promptAr": "Question (Arabic)",
+    "optionsPlaceholder": "Options separated by commas",
+    "addQuestion": "Add question",
+    "questionInvalid": "Choice questions need at least two options",
+    "saved": "Saved"
+  },
+  "offline": {
+    "title": "Offline reading",
+    "intro": "Save this course's written lessons to read without internet.",
+    "save": "Save for offline",
+    "refresh": "Update saved copy",
+    "saved": "Saved {{count}} lessons",
+    "savedAt": "Saved {{date}}",
+    "saveFailed": "Could not save",
+    "nothingToSave": "This course has no written lessons",
+    "savedCourses": "Saved courses",
+    "lessonCount": "{{count}} lessons",
+    "forget": "Remove saved copy",
+    "offlineTitle": "You are offline",
+    "offlineBody": "Only saved lessons are shown below. Files, videos and grades need a connection."
   }
 }
