@@ -14,6 +14,7 @@ Under Development.
 | [30 — Enrollment pipeline](./30-enrollment-pipeline.md) | State flow, prerequisite engine (TS + SQL), the two insert paths, concurrency and the capacity gap |
 | [40 — Content & learning](./40-content-learning-pipeline.md) | Course assembly, storage/signed URLs, exam attempt lifecycle, caching, progress-tracking gap |
 | [50 — RAG chatbot](./50-rag-chatbot.md) | Ownership split, gateway security, injection filter, ingestion, hallucination fallbacks |
+| [55 — Student services](./55-student-services.md) | Scholarships, library, alumni, surveys (anonymity + thresholds), offline reading |
 | [60 — Payments](./60-payments-frozen.md) | Under Development — excluded from study |
 | [70 — Observability](./70-observability-and-failure-modes.md) | Real signals vs. missing ones, SPOFs, partial-failure catalogue |
 | [80 — Privacy](./80-privacy-gdpr.md) | Personal-data inventory, GDPR/CCPA gaps, engineering rules |
