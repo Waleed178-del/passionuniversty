@@ -161,6 +161,126 @@ export async function requestErasure(ctx: Ctx, note?: string) {
   return created;
 }
 
+/* ------------------------------ retention ------------------------------- */
+
+/**
+ * Reads the subject's retention position: which state they are in, the
+ * reference "last activity" date, open holds, and the resulting decision.
+ *
+ * One implementation, two callers: the Data Protection Office screen shows it
+ * to the data subject before they file anything, and `executeErasure` acts on
+ * it. Keeping it single-sourced is what stops the screen promising an erasure
+ * the executor then refuses (or the reverse).
+ */
+export async function retentionSnapshot(admin: any, target: string) {
+  const { data: student } = await admin
+    .from("students")
+    .select("id,admission_status,academic_stage,created_at,updated_at")
+    .eq("user_id", target)
+    .maybeSingle();
+
+  // Holds outrank the clock: an open legal hold, audit, complaint, litigation,
+  // regulatory investigation, or an accreditation / statutory reporting need
+  // refuses erasure on its own.
+  const { data: holdRows } = await admin
+    .from("legal_holds")
+    .select("kind,reason")
+    .eq("subject_user_id", target)
+    .is("released_at", null);
+  const holds = (holdRows ?? []) as ActiveHold[];
+
+  if (!student?.id) {
+    const decision: ErasureDecision =
+      holds.length > 0
+        ? decideIdentifierErasure({
+            state: "no_record",
+            referenceDate: new Date().toISOString(),
+            holds,
+          })
+        : {
+            state: "no_record",
+            identifier: "erase",
+            basis: RETENTION_MATRIX.no_record.basis,
+          };
+    return { student: null as null | { id: string }, holds, decision, referenceDate: null };
+  }
+
+  const { count: enrollmentCount } = await admin
+    .from("enrollments")
+    .select("id", { count: "exact", head: true })
+    .eq("student_id", student.id);
+  const stage = String((student as Record<string, unknown>)["academic_stage"] ?? "").toLowerCase();
+  const state = classifySubject({
+    hasStudentRecord: true,
+    admissionStatus: student.admission_status as string | null,
+    graduated: stage === "graduated",
+    dismissed: stage === "dismissed",
+    hasEnrollments: (enrollmentCount ?? 0) > 0,
+  });
+  // Reference date = "last activity", read from the columns named in
+  // LAST_ACTIVITY_COLUMNS: the newest enrolment activity, else the student row.
+  const { data: lastEnrollment } = await admin
+    .from("enrollments")
+    .select("computed_at,created_at")
+    .eq("student_id", student.id)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const referenceDate =
+    (lastEnrollment?.computed_at as string | null) ??
+    (lastEnrollment?.created_at as string | null) ??
+    (student.updated_at as string) ??
+    (student.created_at as string);
+
+  return {
+    student: student as { id: string },
+    holds,
+    referenceDate,
+    decision: decideIdentifierErasure({ state, referenceDate, holds }),
+  };
+}
+
+/**
+ * What the data subject is told on the Data Protection Office screen, before
+ * they file a deletion request: the outcome, the verbatim refusal wording when
+ * the record is retained, and whether a request is already open.
+ */
+export async function ownRetentionOutcome(ctx: Ctx) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const snapshot = await retentionSnapshot(supabaseAdmin, ctx.userId);
+  const decision = snapshot.decision;
+
+  const { data: openRequests } = await supabaseAdmin
+    .from("requests")
+    .select("id,status,created_at,metadata")
+    .eq("requester_id", ctx.userId)
+    .eq("metadata->>kind", ERASURE_KIND)
+    .order("created_at", { ascending: false })
+    .limit(5);
+  const requests = (openRequests ?? []) as ErasureRequestLike[] &
+    { id: string; status: string; created_at: string }[];
+
+  return {
+    state: decision.state,
+    identifier: decision.identifier,
+    basis: decision.basis,
+    retainedUntil: decision.retainedUntil ?? null,
+    hold: decision.hold ?? null,
+    // Verbatim wording from the retention policy. Never paraphrase in the UI.
+    message: decision.message ?? null,
+    transcriptNotice: decision.transcriptPermanent ? TRANSCRIPT_REFUSAL : null,
+    dpoEmail: DPO_EMAIL,
+    pending: requests.some((r) => isPendingErasure(r)),
+    history: requests.map((r) => ({
+      id: r.id,
+      status: r.status,
+      createdAt: r.created_at,
+    })),
+  };
+}
+
+
+
 /**
  * Executes an approved erasure: anonymises the identity, removes behavioural
  * and credential data, and deletes user-owned storage objects. Academic and
