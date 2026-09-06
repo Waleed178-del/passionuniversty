@@ -29,6 +29,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useAuth } from "@/contexts/AuthContext";
+import { AlertRoutingCard } from "@/components/ops/AlertRoutingCard";
 import { acknowledgeAlert, opsOverview, runOpsJobsNow } from "@/lib/ops.functions";
 
 export const Route = createFileRoute("/_authenticated/ops")({
@@ -201,6 +202,8 @@ function OpsPage() {
               value={String(summary?.nationalIdReveals ?? 0)}
             />
           </div>
+
+          <AlertRoutingCard />
 
           <Card>
             <CardHeader>
