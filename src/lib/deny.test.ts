@@ -12,8 +12,7 @@
  *      escalates it to the route error boundary instead of an empty state.
  */
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { globSync } from "node:fs";
+import { globSync, readFileSync } from "node:fs";
 import { deny } from "@/lib/deny";
 import { ErrorCode, isDenial, parseServerError } from "@/lib/server-errors";
 
