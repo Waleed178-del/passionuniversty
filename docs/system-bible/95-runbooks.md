@@ -256,3 +256,34 @@ arranged by the department outside the system, and both the form and the request
 detail view say so in Arabic and English. If schedule integration is ever wanted,
 it is a new decision — who substitutes, and whether students are notified — not a
 silent extension of this workflow.
+
+
+## Operations alerts: routing, acknowledgement and escalation
+
+Alerts go to **one static group address**, never to individuals and never to a
+list derived from job titles. Three `ops_settings` keys control it:
+
+| Key | Meaning |
+| --- | --- |
+| `alert_group_address` | the group mailbox, e.g. `ops-alerts@piu-syr.education` |
+| `alert_group_members` | the named individuals IT/HR keep on that group |
+| `alert_escalation_address` | the one designated individual for escalation |
+
+`resolveAlertRouting` (`src/lib/ops-alert-routing.ts`) refuses to deliver until
+the group address is valid **and at least two members are recorded**. A refusal
+is logged as `ops.alert_unrouted` — silence is never treated as health.
+
+Acknowledgement: an operator presses *Acknowledge* on the operations board,
+which stamps `alert_state.acknowledged_at`. If nobody acknowledges within four
+hours (`ALERT_ACK_DEADLINE_MS`), the `alert_escalation_watch` job emails the
+escalation address, stamps `escalated_at` and logs `ops.alert_escalated`.
+
+## Approved staff leave and the timetable
+
+Leave is not recorded-only. Approving a leave request opens one mandatory task
+per affected class in `leave_schedule_tasks`, and the scheduler must, for each
+one, either assign a substitute or cancel the class. Cancellation is the default
+when no qualified substitute exists, and it **always** notifies the enrolled
+students. The request is marked fully processed (`schedule_impact: resolved`)
+only when no task is pending. A substitute-eligibility model is deliberately
+future work; today a human makes every call.

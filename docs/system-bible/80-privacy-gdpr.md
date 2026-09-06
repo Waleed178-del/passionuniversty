@@ -133,7 +133,35 @@ audit row and counts into the `security.denied` metric, where
    region must be documented; data residency for student records is frequently a
    regulatory requirement in this sector.
 
-## 4. Retention schedule (policy; pruning jobs not yet deployed)
+## 4. Retention schedule (authoritative, September 2026 decision)
+
+Enforced in code by `src/lib/gdpr-retention.ts`. This table **overrides every
+earlier figure**, including the 1-year appeal window previously used for rejected
+applicants: admissions files and ID scans carry a statutory 5-year obligation.
+
+| Situation | Retention | Erasure refused during |
+| --- | --- | --- |
+| Rejected applicant | 5 years from the final admissions decision | 5 years |
+| Withdrawn applicant | 5 years from the withdrawal date | 5 years |
+| Enrolled | enrolment, plus 6 years after last activity | enrolment + 6 years |
+| Graduated | transcripts permanent; supporting records 6 years from graduation | permanently (transcripts), 6 years (supporting) |
+| Dismissed | 6 years from the dismissal decision | 6 years |
+
+"Last activity" is a concrete column chain, not a sentence — see
+`LAST_ACTIVITY_COLUMNS` in `src/lib/gdpr-retention.ts` (admissions decision date
+→ admissions row timestamps for applicants; latest enrollment computation →
+attendance session date → student row for enrolled subjects).
+
+Erasure is refused regardless of the clock while an open row exists in
+`legal_holds` (legal hold, audit, complaint, litigation, regulatory
+investigation, accreditation, statutory reporting). `audit_log` stays at 7 years
+deliberately and must not be shortened by any of this.
+
+Refusals quote the approved wording verbatim (`refusalMessage`, and
+`TRANSCRIPT_REFUSAL` for a graduate's transcripts), naming the date or event and
+the Data Protection Office address.
+
+### Technical-data windows
 
 | Data | Window | Rationale |
 | --- | --- | --- |
@@ -157,6 +185,11 @@ instead, gated on the `national_id / read_full` permission:
   matched against the unique hash index. One index probe, no decryption.
 - **Last-4 match** — a four-digit query filters `national_id_last4` and returns a
   shortlist to narrow by name. It is a shortlist, not an answer.
+Middle-digit (substring) search remains **out of scope by decision**. Before it
+could be reconsidered, the registry must supply real, repeated use-case
+examples, and because it is a privacy widening it would have to ship with rate
+limiting and per-query audit logging from day one.
+
 - **Substring match** — not supported, and not a bug to be fixed later. An n-gram
   blind index would leak more than the plaintext this phase removed; adding it is
   a scope change with its own threat review.
