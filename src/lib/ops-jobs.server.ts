@@ -25,10 +25,18 @@ import { SECURITY_ALERT_ACTION, SECURITY_ANOMALY_ACTION } from "@/lib/security-e
 
 type Db = Awaited<ReturnType<typeof admin>>;
 
+/**
+ * Correlation id of the job currently running, so every database write made by
+ * a job — including the audit rows its triggers write — carries the tick's id.
+ * Set by `runJob`; null outside a job, where the shared admin client is used.
+ */
+let currentJobCorrelationId: string | null = null;
+
 async function admin() {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  return supabaseAdmin;
+  const { adminForCorrelation } = await import("@/lib/db-correlation.server");
+  return adminForCorrelation(currentJobCorrelationId);
 }
+
 
 /** How long each telemetry class is kept. Retention, not "delete everything". */
 export const RETENTION_DAYS = {
