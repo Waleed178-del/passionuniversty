@@ -108,6 +108,9 @@ export function describeAction(key: string): string {
       return "Final grade release";
     case "invoice.cancel":
       return "Invoice cancellation";
+    case "announcement.broadcast_all":
+      return "Campus-wide broadcast";
+
     default:
       return key;
   }
