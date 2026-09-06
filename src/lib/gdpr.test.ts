@@ -101,6 +101,22 @@ describe("exportOwnData", () => {
     expect(bundle.sections.invoices).toEqual([]);
     expect(auditActions(db)).toContain("gdpr.export");
   });
+
+  it("gives the subject their own identifier without exposing key material", async () => {
+    const bundle = await exportOwnData(ctx(USER));
+    const record = bundle.sections.student_record[0];
+
+    expect(record.national_id_enc).toBeUndefined();
+    expect(record.national_id_hash).toBeUndefined();
+    expect(record.national_id_keyver).toBeUndefined();
+    expect("national_id" in record).toBe(true);
+    // The self-read is accountable like every other reveal.
+    expect(
+      (db["national_id_access_log"] ?? []).some(
+        (r: any) => r.actor_id === USER && r.purpose === "gdpr.export",
+      ),
+    ).toBe(true);
+  });
 });
 
 describe("requestErasure", () => {
