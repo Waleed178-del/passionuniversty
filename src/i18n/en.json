@@ -573,7 +573,11 @@
       "return": "Returned",
       "comment": "Note",
       "assign": "Assigned"
-    }
+    },
+    "leaveStart": "First day of leave",
+    "leaveEnd": "Last day of leave",
+    "leavePeriod": "Leave period",
+    "leaveNotice": "Approved leave is recorded only — it does not cancel or reassign scheduled sessions. Arrange cover with your department separately."
   },
   "requestType": {
     "document": "Document request",
@@ -1790,7 +1794,8 @@
     "nationalityMin": "Enter your nationality",
     "gpaRange": "Enter a score between 0 and 100",
     "documentRequired": "Upload this document to continue",
-    "messageMin": "Enter at least 10 characters"
+    "messageMin": "Enter at least 10 characters",
+    "dateRange": "The end date cannot be before the start date"
   },
   "fees": {
     "title": "Fees & Billing",

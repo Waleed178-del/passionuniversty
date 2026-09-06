@@ -51,6 +51,31 @@ describe("request schema", () => {
     expect(res.success).toBe(true);
   });
 
+  it("requires both dates on a leave request", () => {
+    const res = requestSubmissionSchema.safeParse({ type: "leave", title: "Family leave" });
+    expect(res.success).toBe(false);
+  });
+
+  it("rejects a leave period that ends before it starts", () => {
+    const res = requestSubmissionSchema.safeParse({
+      type: "leave",
+      title: "Family leave",
+      leaveStart: "2026-05-10",
+      leaveEnd: "2026-05-01",
+    });
+    expect(res.success).toBe(false);
+  });
+
+  it("accepts a well-formed leave period", () => {
+    const res = requestSubmissionSchema.safeParse({
+      type: "leave",
+      title: "Family leave",
+      leaveStart: "2026-05-01",
+      leaveEnd: "2026-05-10",
+    });
+    expect(res.success).toBe(true);
+  });
+
   it("rejects an unknown request type", () => {
     expect(requestSubmissionSchema.safeParse({ type: "nope", title: "abc" }).success).toBe(false);
   });

@@ -77,7 +77,13 @@ export const Route = createFileRoute("/_authenticated/requests")({
   component: RequestsPage,
 });
 
-type RequestType = "document" | "grade_objection" | "grievance" | "scholarship" | "other";
+type RequestType =
+  | "document"
+  | "grade_objection"
+  | "grievance"
+  | "scholarship"
+  | "leave"
+  | "other";
 type RequestStatus = "open" | "in_review" | "approved" | "rejected" | "closed";
 
 type RequestRow = {
@@ -112,7 +118,19 @@ const REQUEST_TYPES: RequestType[] = [
   "grade_objection",
   "grievance",
   "scholarship",
+  "leave",
   "other",
+];
+/** Leave is staff self-service: hidden from anyone without a staff-ish role. */
+const STAFF_REQUEST_TYPES: RequestType[] = ["leave"];
+const LEAVE_ELIGIBLE_ROLES = [
+  "teacher",
+  "trainer",
+  "staff",
+  "registrar",
+  "department_head",
+  "dean",
+  "super_admin",
 ];
 const STATUSES: RequestStatus[] = ["open", "in_review", "approved", "rejected", "closed"];
 
@@ -295,6 +313,12 @@ function NewRequestDialog({
   const qc = useQueryClient();
   const pick = useLocaleName();
   const create = useServerFn(submitRequest);
+  const workflow = useWorkflow();
+  const roles = workflow.data?.roles ?? [];
+  const canRequestLeave = LEAVE_ELIGIBLE_ROLES.some((r) => roles.includes(r));
+  const availableTypes = REQUEST_TYPES.filter(
+    (rt) => !STAFF_REQUEST_TYPES.includes(rt) || canRequestLeave,
+  );
 
   const form = useForm<RequestSubmissionValues>({
     resolver: zodResolver(requestSubmissionSchema),
@@ -304,6 +328,8 @@ function NewRequestDialog({
       description: "",
       courseId: "",
       attachmentUrl: "",
+      leaveStart: "",
+      leaveEnd: "",
     },
     mode: "onSubmit",
   });
@@ -334,6 +360,12 @@ function NewRequestDialog({
       const metadata: Record<string, unknown> = {};
       if (values.courseId) metadata.course_id = values.courseId;
       if (values.attachmentUrl) metadata.attachment_url = values.attachmentUrl;
+      if (values.type === "leave") {
+        metadata.leave_start = values.leaveStart;
+        metadata.leave_end = values.leaveEnd;
+        // Record-only workflow: an approved leave does not alter class sessions.
+        metadata.schedule_impact = "none";
+      }
       return create({
         data: {
           type: values.type,
@@ -377,7 +409,7 @@ function NewRequestDialog({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {REQUEST_TYPES.map((rt) => (
+              {availableTypes.map((rt) => (
                 <SelectItem key={rt} value={rt}>
                   {t(`requestType.${rt}`)}
                 </SelectItem>
@@ -396,6 +428,23 @@ function NewRequestDialog({
           <Textarea id="request-description" rows={4} {...register("description")} />
           {err("description")}
         </div>
+        {type === "leave" && (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <Label htmlFor="leave-start">{t("requests.leaveStart")}</Label>
+              <Input id="leave-start" type="date" {...register("leaveStart")} />
+              {err("leaveStart")}
+            </div>
+            <div>
+              <Label htmlFor="leave-end">{t("requests.leaveEnd")}</Label>
+              <Input id="leave-end" type="date" {...register("leaveEnd")} />
+              {err("leaveEnd")}
+            </div>
+            <p className="text-xs text-muted-foreground sm:col-span-2">
+              {t("requests.leaveNotice")}
+            </p>
+          </div>
+        )}
         {(type === "grade_objection" || type === "document") && (
           <div>
             <Label>{t("requests.relatedCourse")}</Label>
@@ -760,6 +809,7 @@ function RequestDetailsDialog({ request }: { request: RequestRow }) {
 
   const courseId = (request.metadata as { course_id?: string } | null)?.course_id;
   const attachment = (request.metadata as { attachment_url?: string } | null)?.attachment_url;
+  const leave = request.metadata as { leave_start?: string; leave_end?: string } | null;
 
   const { data: course } = useQuery({
     queryKey: ["request-course", courseId],
@@ -855,7 +905,15 @@ function RequestDetailsDialog({ request }: { request: RequestRow }) {
             {course.code} — {pick(course)}
           </div>
         )}
+        {request.type === "leave" && leave?.leave_start && leave?.leave_end && (
+          <div className="text-sm">
+            <span className="font-medium">{t("requests.leavePeriod")}: </span>
+            {formatDate(leave.leave_start)} — {formatDate(leave.leave_end)}
+            <p className="mt-1 text-xs text-muted-foreground">{t("requests.leaveNotice")}</p>
+          </div>
+        )}
         {attachment && <FileLink value={attachment}>{t("requests.attachmentUrl")}</FileLink>}
+
 
         <StageTimeline
           chain={chain}
