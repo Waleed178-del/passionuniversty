@@ -79,6 +79,16 @@ Three exceptions, all still logged:
 - Bulk reveals go through `recordBulkReveal`; above `BULK_REVEAL_THRESHOLD`
   subjects they raise the `national_id.bulk_reveal` operator alert.
 
+Declaring a run as bulk is not the only safeguard, because the failure mode is
+a caller that never declares anything. `revealNationalId` therefore counts the
+actor's `national_id_access_log` rows over `REVEAL_BURST_WINDOW_MS` (10 minutes)
+after each reveal and raises the same `national_id.bulk_reveal` alert once the
+count passes `BULK_REVEAL_THRESHOLD`. A loop reading one row at a time pages
+operators exactly like a declared export; `raiseAlert`'s cooldown keeps a long
+legitimate run to one page. `src/lib/national-id-burst.test.ts` pins the
+behaviour.
+
+
 Every reveal writes a `national_id_access_log` row (actor, subject, purpose,
 correlation id). Every refusal writes a `security.national_id.read_denied`
 audit row and counts into the `security.denied` metric, where
