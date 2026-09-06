@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useRouter } from "@tanstack/react-router";
 import { AlertTriangle, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ErrorCode } from "@/lib/server-errors";
+import { ErrorCode, parseServerError } from "@/lib/server-errors";
 import { lastCorrelationId } from "@/lib/correlation";
 
 /**
@@ -15,8 +15,11 @@ export function RouteError({ error }: { error?: unknown }) {
   const { t } = useTranslation();
   const router = useRouter();
   // Read after mount only: sessionStorage does not exist during SSR.
-  const [reference, setReference] = useState<string | null>(null);
-  useEffect(() => setReference(lastCorrelationId()), []);
+  // The server stamps its own correlation id onto refusals; fall back to the
+  // last id this browser sent when the failure carried none.
+  const fromError = parseServerError(error).correlationId;
+  const [reference, setReference] = useState<string | null>(fromError);
+  useEffect(() => setReference(fromError ?? lastCorrelationId()), [fromError]);
 
   return (
     <div className="flex min-h-[50vh] flex-col items-center justify-center rounded-lg border border-destructive/30 bg-destructive/5 p-10 text-center">
@@ -46,8 +49,8 @@ export function RouteError({ error }: { error?: unknown }) {
 
 /** Maps our stable server error codes onto translated copy; never leaks raw messages. */
 function describe(error: unknown, t: (key: string) => string): string {
-  const message = error instanceof Error ? error.message : String(error ?? "");
-  switch (message) {
+  const { code } = parseServerError(error);
+  switch (code) {
     case ErrorCode.FORBIDDEN:
       return t("errors.forbidden");
     case ErrorCode.UNAUTHORIZED:
