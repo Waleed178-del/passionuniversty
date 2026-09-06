@@ -1614,7 +1614,20 @@
     "actionQueue": "قائمة الطلبات",
     "actionAdmissions": "القبول",
     "actionReports": "التقارير",
-    "actionAnalytics": "التحليلات"
+    "actionAnalytics": "التحليلات",
+    "pendingBroadcasts": "إعلانات بانتظار المراجعة",
+    "expiringBroadcasts": "طلبات منتهية",
+    "upcomingBookings": "مواعيد قادمة",
+    "unassignedCourses": "مقررات بلا مدرّس",
+    "instructorsAssigned": "مدرّسون معيّنون",
+    "pendingBroadcastsTitle": "إعلانات عامة بانتظار المراجعة",
+    "requestedBy": "مقدّم الطلب",
+    "reviewQueue": "مراجعة",
+    "expiredRequest": "منتهي",
+    "officeHourBookings": "حجوزات الساعات المكتبية القادمة",
+    "withHost": "مع",
+    "teachingLoadGaps": "فجوات العبء التدريسي",
+    "noInstructor": "لا مدرّس معيّن"
   },
   "studentDetail": {
     "academic": "السجل الأكاديمي",
