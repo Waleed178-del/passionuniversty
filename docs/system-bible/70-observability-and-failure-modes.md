@@ -25,8 +25,9 @@ assumes about tracing must be treated as a proposal, not an audit.
 1. **Alerting.** Nothing notifies a human. A broken RLS grant silently empties 17
    pages (this exact class of incident has already happened here) and is only
    found by a user complaining.
-2. **Correlation ids.** A server-fn failure cannot be tied to the browser session
-   that caused it; logs carry no request id, user id, or route.
+2. ~~**Correlation ids.**~~ Closed — see §7. Every server-fn call mints an id and
+   every `audit_log` row now carries one, including rows written by triggers.
+
 3. **Structured logs.** `console.error` with free-form prefixes is not queryable.
 4. **Uptime/SLO monitoring** for the app and the RAG upstream.
 5. **Metrics**: no counters for RPC latency, error rate by `ErrorCode`, exam
@@ -120,3 +121,39 @@ list still renders as empty.
 
 `RouteError` reads the id from the error itself (`parseServerError`) and falls
 back to `lastCorrelationId()` only when the failure carried none.
+
+## 7. Correlation ids in the database (plan §2.3)
+
+`correlationMiddleware` (`src/lib/correlation.ts`) mints one id per server-function
+call and logs both sides under it. Application audit rows carry it explicitly
+(`recordAudit`), but rows inserted by PL/pgSQL triggers had none, so a slice of
+`audit_log` could not be tied back to a request.
+
+Closed at the database boundary:
+
+- `private.current_correlation_id()` reads PostgREST's `request.headers` GUC and
+  returns `x-correlation-id` when present, else `txid:<xid>` so every row written
+  in one transaction — a trigger cascade — shares a groupable id.
+- `public.audit_log_stamp_correlation()` runs `before insert on public.audit_log`
+  and fills `correlation_id` only when the writer left it empty. Both helpers are
+  revoked from `public`, `anon` and `authenticated`.
+- `adminForCorrelation(id)` (`src/lib/db-correlation.server.ts`) is a service-role
+  client that sends the header, so the id reaches the GUC. `runJob` uses it for the
+  whole tick, which means audit rows written by scheduled work carry the cron id
+  that also appears in `job_runs.correlation_id`.
+- `src/lib/audit-correlation.test.ts` fails the build if the function, the trigger,
+  the revokes or the job wiring disappear.
+
+Limitation, stated rather than hidden: writes issued directly by the browser client
+cannot set the header (the generated client is not editable), so trigger rows from
+those paths fall back to `txid:<xid>` and join to the request through the
+application audit row written in the same action.
+
+## 8. Job dead-man switch
+
+`heartbeat_watch` (`src/lib/ops-jobs.server.ts`, daily tick) alerts on any registered
+job whose last completed `job_runs` row is older than twice its expected cadence — the
+"stopped running" failure mode, distinct from "ran and failed". A job that has never
+completed is treated as newly registered rather than stalled. Because the watchdog runs
+on the same scheduler it watches, it detects a single stalled job, not a dead scheduler;
+the `/ops` board shows last-run times for that case.

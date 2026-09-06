@@ -25,10 +25,18 @@ import { SECURITY_ALERT_ACTION, SECURITY_ANOMALY_ACTION } from "@/lib/security-e
 
 type Db = Awaited<ReturnType<typeof admin>>;
 
+/**
+ * Correlation id of the job currently running, so every database write made by
+ * a job — including the audit rows its triggers write — carries the tick's id.
+ * Set by `runJob`; null outside a job, where the shared admin client is used.
+ */
+let currentJobCorrelationId: string | null = null;
+
 async function admin() {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  return supabaseAdmin;
+  const { adminForCorrelation } = await import("@/lib/db-correlation.server");
+  return adminForCorrelation(currentJobCorrelationId);
 }
+
 
 /** How long each telemetry class is kept. Retention, not "delete everything". */
 export const RETENTION_DAYS = {
@@ -558,7 +566,9 @@ export async function runJob(
   name: OpsJobName,
   correlationId: string,
 ): Promise<{ job: string; status: "ok" | "failed" | "skipped"; rows: number; error?: string }> {
+  currentJobCorrelationId = correlationId;
   const db = await admin();
+
   const { data: claimed, error: leaseError } = await db.rpc("ops_claim_job_lease", {
     _job: name,
     _ttl_seconds: JOB_LEASE_SECONDS,
@@ -607,8 +617,10 @@ export async function runJob(
     return { job: name, status: "failed", rows: 0, error: message };
   } finally {
     await db.rpc("ops_release_job_lease", { _job: name });
+    currentJobCorrelationId = null;
   }
 }
+
 
 export async function runJobs(names: OpsJobName[], correlationId: string) {
   const results = [];

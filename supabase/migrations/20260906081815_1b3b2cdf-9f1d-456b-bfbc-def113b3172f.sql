@@ -1,0 +1,1 @@
+REVOKE ALL ON FUNCTION public.audit_log_stamp_correlation() FROM public, anon, authenticated;
