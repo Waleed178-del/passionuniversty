@@ -173,6 +173,23 @@ dropped. `audit_log.metadata` was checked for plaintext identifier payloads and
 contains none. Plaintext remains recoverable only from backups/PITR until that
 retention window rolls over.
 
+### Audit payload redaction
+
+`audit_log.metadata` is written by roughly twenty server modules with the
+service role, so redacting at a call site proves nothing about the next module
+someone adds. The guarantee is enforced in the database instead: trigger
+`audit_log_redact_metadata_trg` (BEFORE INSERT OR UPDATE OF metadata) runs
+`private.redact_audit_metadata`, which walks the JSON recursively, replaces any
+key ending in a national-ID/password/token/secret/OTP/card name with
+`[redacted]`, and masks bare digit runs of 9–20 characters inside string values.
+The same helper scrubbed the historical rows in the migration that introduced
+it. Execute is revoked from `anon`/`authenticated`; the trigger function is
+`security definer` with `search_path = ''`.
+
+`src/lib/audit-redaction.test.ts` pins the helper, the trigger and the revoke in
+the migration history, so removing any of them fails the build. This is the
+database-side twin of `src/lib/redact.ts`, which covers logs and `app_events`.
+
 ### Subject access to their own identifier
 
 The Art. 15 personal-data export applies the owner-self-read rule: the student
