@@ -203,7 +203,26 @@ describe("executeErasure", () => {
     expect(notices[0].title).toBe("Account erased");
   });
 
+  it("retains the identifier under a legal retention window and records the refusal", async () => {
+    // An enrolled student: the retention matrix outranks erasure for the ID.
+    db["students"][0]!.admission_status = "final_accept";
+    db["enrollments"] = [{ id: "e1", student_id: STUDENT_ID, course_id: "c1" }];
+
+    const id = await approvedErasure();
+    const result = await executeErasure(ctx(STAFF_USER), id);
+
+    expect(result.refused).toContain("student_national_id");
+    const student = db["students"].find((s) => s.id === STUDENT_ID);
+    expect(student.national_id_enc).toBe("sealed-blob");
+
+    const request = db["requests"].find((r) => r.id === id);
+    expect(request.metadata.refused).toContain("student_national_id");
+    // Behavioural data is still erased regardless of the identifier refusal.
+    expect(db["session_fingerprints"] ?? []).toHaveLength(0);
+  });
+
   it("cannot be executed twice", async () => {
+
     const id = await approvedErasure();
     await executeErasure(ctx(STAFF_USER), id);
     await expect(executeErasure(ctx(STAFF_USER), id)).rejects.toThrow(ErrorCode.INVALID_INPUT);
