@@ -33,6 +33,37 @@ export interface ExportSection {
 }
 
 /**
+ * Storage-layer identifier columns. They are internal cryptographic material
+ * (ciphertext, blind index, key version) and never belong in a personal-data
+ * bundle: the subject is entitled to their identifier, not to our key handling.
+ */
+export const IDENTIFIER_STORAGE_COLUMNS = [
+  "national_id_enc",
+  "national_id_hash",
+  "national_id_keyver",
+  "applicant_national_id_enc",
+  "applicant_national_id_hash",
+  "applicant_national_id_keyver",
+] as const;
+
+/**
+ * Replaces the storage columns of one exported row with the plaintext the
+ * subject is entitled to (plan §1.5 owner-self-read rule). Pure so the shape
+ * is testable without a decrypt.
+ */
+export function withOwnIdentifier<T extends Record<string, unknown>>(
+  row: T,
+  plainId: string | null,
+): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...row };
+  for (const column of IDENTIFIER_STORAGE_COLUMNS) delete out[column];
+  if ("national_id_enc" in row || "applicant_national_id_enc" in row) {
+    out["national_id"] = plainId;
+  }
+  return out;
+}
+
+/**
  * The personal-data bundle, ordered. Every query runs as the caller (RLS
  * applies), so even a mistake here cannot leak another user's rows.
  */
