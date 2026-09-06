@@ -38,9 +38,12 @@ export const emailField = z
 export const nationalIdField = z
   .string()
   .trim()
-  .min(4, "validation.nationalIdShort")
   .max(40, "validation.tooLong")
-  .regex(/^[A-Za-z0-9][A-Za-z0-9 -]*$/, "validation.nationalId");
+  .regex(/^[A-Za-z0-9][A-Za-z0-9 -]*$/, "validation.nationalId")
+  // The storage layer requires at least 6 characters after normalisation, so
+  // enforce the same floor here: otherwise a short id passes the form and then
+  // fails server-side with no field-level guidance.
+  .refine((v) => normalizeNationalId(v).length >= 6, "validation.nationalIdShort");
 
 export function normalizeNationalId(value: string): string {
   return value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase();

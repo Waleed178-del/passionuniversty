@@ -34,8 +34,18 @@ const SINK_TIMEOUT_MS = 2_000;
 let queued = 0;
 let dropped = 0;
 
-/** Per-worker id so metric increments from different instances never collide. */
-const INSTANCE_ID = crypto.randomUUID().slice(0, 8);
+/**
+ * Per-worker id so metric increments from different instances never collide.
+ * Generated LAZILY: the Worker runtime forbids random generation in global
+ * scope, and a module-scope `crypto.randomUUID()` here crashed every SSR
+ * request with an unhandled 500.
+ */
+let instanceId: string | undefined;
+function instanceIdOf(): string {
+  if (!instanceId) instanceId = crypto.randomUUID().slice(0, 8);
+  return instanceId;
+}
+
 
 function minuteOf(date = new Date()): string {
   const d = new Date(date);
@@ -126,7 +136,7 @@ export function metric(name: string, value = 1, bucket?: string): void {
     return supabaseAdmin.from("app_metric_increments").insert({
       metric: name,
       minute: minuteOf(),
-      instance_id: INSTANCE_ID,
+      instance_id: instanceIdOf(),
       value,
       bucket: bucket ?? null,
     });
