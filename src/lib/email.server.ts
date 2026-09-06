@@ -6,9 +6,11 @@
  * writes an `email_outbox` row (the durable record), and sends it when a sender
  * domain is configured.
  *
- * Until a sender domain exists there is nothing to send from, so the row is
- * stored with status `skipped` and the send switches on — with no code change —
- * as soon as `RESEND_API_KEY` and `EMAIL_FROM` are present.
+ * Delivery runs through Lovable's managed email API from the verified sender
+ * subdomain `notify.piu-syr.education`; retries, rate limits, suppression and
+ * unsubscribe are handled there. When no send credential is present the row is
+ * stored with status `skipped` and sending switches on with no code change.
+
  *
  * Emails never replace the in-app notification: `notifyAndEmail` writes both,
  * and an email failure never fails the caller's business operation.
@@ -72,38 +74,48 @@ async function resolveRecipient(admin: Admin, r: Recipient): Promise<Recipient |
 /** Base64-encoded file delivered alongside the email. */
 export type EmailAttachment = { filename: string; base64: string };
 
+const SITE_NAME = "Passion International University";
+/** Verified sender subdomain delegated for outgoing mail. */
+const SENDER_DOMAIN = "notify.piu-syr.education";
+/** Domain shown in the From: header. */
+const FROM_DOMAIN = "piu-syr.education";
+
 async function send(
   subject: string,
   html: string,
   text: string,
   to: string,
-  attachments?: EmailAttachment[],
+  idempotencyKey?: string,
 ): Promise<{ ok: boolean; id?: string; error?: string }> {
-  const key = process.env["RESEND_API_KEY"];
-  const from = process.env["EMAIL_FROM"];
-  if (!key || !from) return { ok: false, error: "no_sender_domain" };
+  const apiKey = process.env["LOVABLE_API_KEY"];
+  if (!apiKey) return { ok: false, error: "no_sender_domain" };
   try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from,
-        to: [to],
+    const { sendLovableEmail } = await import("@lovable.dev/email-js");
+    const res = await sendLovableEmail(
+      {
+        to,
+        from: `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
+        sender_domain: SENDER_DOMAIN,
         subject,
         html,
         text,
-        ...(attachments?.length
-          ? { attachments: attachments.map((a) => ({ filename: a.filename, content: a.base64 })) }
-          : {}),
-      }),
-    });
-    const body = (await res.json().catch(() => ({}))) as { id?: string; message?: string };
-    if (!res.ok) return { ok: false, error: body.message ?? `http_${res.status}` };
-    return { ok: true, id: body.id };
+        purpose: "transactional",
+        idempotency_key: idempotencyKey ?? crypto.randomUUID(),
+      },
+      { apiKey, sendUrl: process.env["LOVABLE_SEND_URL"] },
+    );
+    return { ok: true, id: res.message_id };
   } catch (error) {
+    const { EmailAPIError } = await import("@lovable.dev/email-js");
+    if (error instanceof EmailAPIError) {
+      // A suppressed recipient (earlier bounce, complaint or unsubscribe) is an
+      // expected outcome, never an error to retry around.
+      return { ok: false, error: error.code ?? `http_${error.status}` };
+    }
     return { ok: false, error: error instanceof Error ? error.message : "send_failed" };
   }
 }
+
 
 /**
  * Renders, records and (when possible) sends one transactional email.
@@ -116,8 +128,15 @@ export async function dispatchEmail(
     template: EmailTemplateKey;
     vars: EmailVars;
     link?: string;
+    /** Dedupes retries of the same logical send. */
+    idempotencyKey?: string;
+    /**
+     * Kept for callers that used to attach a PDF. Managed delivery carries no
+     * attachments, so documents are linked from the email body instead.
+     */
     attachments?: EmailAttachment[];
   },
+
 ): Promise<{ status: "sent" | "skipped" | "failed"; reason?: string }> {
   try {
     const to = await resolveRecipient(admin, args.to);
@@ -132,8 +151,9 @@ export async function dispatchEmail(
       rendered.html,
       rendered.text,
       to.email,
-      args.attachments,
+      args.idempotencyKey,
     );
+
     const status = result.ok ? "sent" : result.error === "no_sender_domain" ? "skipped" : "failed";
 
     await admin.from("email_outbox").insert({
