@@ -586,7 +586,7 @@ export function WidgetView({ widget }: { widget: Widget }) {
                     </span>
                     <span className="flex flex-wrap gap-1 text-xs">
                       {b.courseCode && <Badge variant="outline">{b.courseCode}</Badge>}
-                      <Badge variant="secondary">{t(`interviewMode.${b.mode}`, b.mode)}</Badge>
+                      <Badge variant="secondary">{String(b.mode)}</Badge>
                     </span>
                   </div>
                   <div className="text-xs text-muted-foreground">
