@@ -226,3 +226,33 @@ the ciphertext no longer matches its row id — almost always a row copied or
 restored between environments. Do **not** delete it: the identifier is
 unrecoverable by design, so the subject must re-supply it through the normal
 correction path, and the incident is recorded.
+
+---
+
+# Staff leave requests (record-only)
+
+Leave rides the existing `requests` workflow as request type `leave`; nothing
+about it is bespoke code.
+
+**Approval chain** (`request_stage_definitions`, so it is editable without a
+deploy):
+
+1. `dept_review` — `department_head`, SLA 3 days.
+2. `registry_record` — `registrar`, SLA 5 days, terminal.
+
+**Who can raise one:** teaching and administrative roles only
+(`teacher`, `trainer`, `staff`, `registrar`, `department_head`, `dean`,
+`super_admin`). Students never see the option — the form filters
+`STAFF_REQUEST_TYPES` by role, and the chain's approver roles mean a student
+could not act on it anyway.
+
+**Shape:** `metadata.leave_start` / `metadata.leave_end` (inclusive ISO dates,
+validated in `src/schemas/requests.ts` so end cannot precede start), plus
+`metadata.schedule_impact = "none"`.
+
+**Schedule impact is deliberately none.** An approved leave does **not** cancel,
+move, or reassign `class_sessions`, and does not touch the timetable. Cover is
+arranged by the department outside the system, and both the form and the request
+detail view say so in Arabic and English. If schedule integration is ever wanted,
+it is a new decision — who substitutes, and whether students are notified — not a
+silent extension of this workflow.
