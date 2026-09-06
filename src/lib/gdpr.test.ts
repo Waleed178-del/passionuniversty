@@ -59,9 +59,18 @@ function seedBase() {
     { id: USER, email: "user@example.com", full_name_en: "Real Name", phone: "123" },
     { id: OTHER_USER, email: "other@example.com", full_name_en: "Other Name" },
   ];
+  // National IDs are stored encrypted (Phase 1); no plaintext column exists.
   db["students"] = [
-    { id: STUDENT_ID, user_id: USER, national_id: "NID-1", national_id_normalized: "nid1" },
+    {
+      id: STUDENT_ID,
+      user_id: USER,
+      admission_status: "submitted",
+      national_id_enc: "sealed-blob",
+      national_id_hash: "hash-1",
+      national_id_last4: "0001",
+    },
   ];
+
 }
 
 beforeEach(async () => {
