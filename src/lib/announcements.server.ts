@@ -147,6 +147,43 @@ function columnsOf(input: SaveAnnouncementValue, authorId: string) {
 }
 
 /**
+ * Turns a teacher's campus-wide draft into a two-person approval request. The
+ * teacher may propose but not approve their own request (the MPA state machine
+ * and its database trigger both enforce that), so the broadcast reaches students
+ * only once a registrar, student-affairs officer or administrator signs it off.
+ */
+async function requestBroadcastApproval(ctx: Ctx, input: SaveAnnouncementValue) {
+  const { proposeAction } = await import("@/lib/mpa.server");
+  const request = await proposeAction(
+    ctx.userId,
+    "announcement.broadcast_all",
+    {
+      titleAr: input.titleAr,
+      titleEn: input.titleEn,
+      bodyAr: input.bodyAr,
+      bodyEn: input.bodyEn,
+      replyAllowed: input.replyAllowed,
+      ...(input.publishAt ? { publishAt: input.publishAt } : {}),
+      expiresAt: input.expiresAt ?? null,
+    },
+    `Campus-wide broadcast requested by author: ${input.titleEn}`.slice(0, 1000),
+  );
+
+  await writeAudit(ctx, "announcements.broadcast_requested", request.id, {
+    audience: "all_students",
+    publish_at: input.publishAt ?? null,
+  });
+  log({
+    event: "announcements.broadcast_requested",
+    userId: ctx.userId,
+    correlationId: ctx.correlationId ?? null,
+    detail: { request: request.id },
+  });
+
+  return { announcement: null, notified: 0, pending: true as const, requestId: request.id };
+}
+
+/**
  * Creates or updates an announcement through the caller's own client, so an
  * unauthorised course is refused by RLS rather than by a role list here.
  * Editing an already-notified announcement does NOT re-notify.
