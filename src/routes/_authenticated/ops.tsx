@@ -29,7 +29,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useAuth } from "@/contexts/AuthContext";
-import { opsOverview, runOpsJobsNow } from "@/lib/ops.functions";
+import { acknowledgeAlert, opsOverview, runOpsJobsNow } from "@/lib/ops.functions";
 
 export const Route = createFileRoute("/_authenticated/ops")({
   errorComponent: RouteError,
@@ -86,6 +86,7 @@ function OpsPage() {
   const isOperator = hasAnyRole(["super_admin", "admin"]);
   const fetchOverview = useServerFn(opsOverview);
   const runJobs = useServerFn(runOpsJobsNow);
+  const ackAlert = useServerFn(acknowledgeAlert);
 
   const { data, isLoading } = useQuery({
     queryKey: ["ops-overview"],
@@ -100,6 +101,15 @@ function OpsPage() {
       const failed = result.results.filter((r) => r.status === "failed");
       if (failed.length > 0) toast.error(t("ops.runFailed", { count: failed.length }));
       else toast.success(t("ops.runOk"));
+      void qc.invalidateQueries({ queryKey: ["ops-overview"] });
+    },
+    onError: () => toast.error(t("common.error")),
+  });
+
+  const acknowledge = useMutation({
+    mutationFn: (alertKey: string) => ackAlert({ data: { alertKey } }),
+    onSuccess: () => {
+      toast.success(t("ops.alerts.acknowledged"));
       void qc.invalidateQueries({ queryKey: ["ops-overview"] });
     },
     onError: () => toast.error(t("common.error")),
@@ -209,6 +219,8 @@ function OpsPage() {
                       <TableHead>{t("ops.alerts.key")}</TableHead>
                       <TableHead>{t("ops.alerts.hits")}</TableHead>
                       <TableHead>{t("ops.alerts.lastFired")}</TableHead>
+                      <TableHead>{t("ops.alerts.state")}</TableHead>
+                      <TableHead className="text-end">{t("ops.alerts.action")}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -217,6 +229,27 @@ function OpsPage() {
                         <TableCell className="font-mono text-xs">{a.alert_key}</TableCell>
                         <TableCell>{a.hits}</TableCell>
                         <TableCell className="text-xs">{fmt(a.last_fired_at)}</TableCell>
+                        <TableCell className="text-xs">
+                          {a.escalated_at ? (
+                            <Badge variant="destructive">{t("ops.alerts.escalated")}</Badge>
+                          ) : a.acknowledged_at ? (
+                            <Badge variant="secondary">{t("ops.alerts.acknowledged")}</Badge>
+                          ) : (
+                            <Badge variant="outline">{t("ops.alerts.unacknowledged")}</Badge>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-end">
+                          {a.acknowledged_at ? null : (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              disabled={acknowledge.isPending}
+                              onClick={() => acknowledge.mutate(a.alert_key)}
+                            >
+                              {t("ops.alerts.acknowledge")}
+                            </Button>
+                          )}
+                        </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
