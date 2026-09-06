@@ -8,7 +8,7 @@ raise before a compliance review.
 | Category | Where | Sensitivity |
 | --- | --- | --- |
 | Account identity | managed Auth (`auth.users`), mirrored into `profiles` (`email`, `full_name_ar/en`, `avatar_url`) | standard |
-| Government identity | `students.national_id`, `national_id_registry`, admissions identity columns | **high** — national ID numbers |
+| Government identity | `students.national_id_enc/_hash/_last4`, `national_id_registry`, admissions and instructor-intake identity columns (no plaintext anywhere) | **high** — national ID numbers |
 | Admission dossier | `admissions` (identity, contact, decisions, reasons, conditions) | high |
 | Instructor intake | `instructor_applications`, `instructor_application_files` (CVs, certificates, ID scans) | high |
 | Documents | Storage `private-docs`, `submissions`, `avatars`, `media` | high |
@@ -19,7 +19,33 @@ raise before a compliance review.
 | Audit | `audit_log` metadata (may embed old/new field values) | high |
 | AI usage | `ai_usage` (user_id, prompt_chars) locally; **transcripts on the external RAG service** | high |
 
+### 1b. The register is executable, not prose
+
+The table above is the human view. The enforceable version is
+`src/lib/data-classification.ts`: three classes (`restricted`, `confidential`,
+`internal`), the named treatment of every Restricted column, and name patterns
+that classify a column nobody has written code for yet.
+
+`src/lib/data-classification.test.ts` reads the generated schema and fails the
+build when:
+
+- any column named for health, accommodation, disability, allergy, diagnosis or
+  blood type exists — the plan's Phase 0 audit item, now checked on every change
+  instead of once (today: none exist, and no date-of-birth column exists either);
+- a column matching a Restricted pattern (`national_id`, `passport`, …) is added
+  without a register entry stating how it is protected;
+- a plaintext national-ID column reappears after the Phase 1.7 drop;
+- the register still names a column that has been dropped.
+
+What is **not** encrypted, deliberately (plan §0): phone numbers, physical and
+emergency-contact details, nationality and gender are Confidential — RLS-scoped,
+never reachable by `anon`, audited when staff read another person's row — but
+they stay in plaintext. That is a stated priority call in favour of the single
+highest-severity identifier, not an oversight. `buildings.address` is estate,
+not a person, and classifies as Internal.
+
 ## 2. Privacy-positive design already in place
+
 
 - Identity fields are immutable to the data subject and to most staff; changes go
   through `data_change_requests` and `decide_profile_change`, which records old and
