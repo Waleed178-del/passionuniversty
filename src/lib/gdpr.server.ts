@@ -205,74 +205,11 @@ export async function executeErasure(ctx: Ctx, requestId: string) {
     admin.from("profiles").update(anonymizedProfile(target)).eq("id", target),
   );
 
-  const { data: student } = await admin
-    .from("students")
-    .select("id,admission_status,academic_stage,created_at,updated_at")
-    .eq("user_id", target)
-    .maybeSingle();
-
-  // Identifier erasure is conditional (retention matrix). A conflict produces a
-  // documented refusal carried on the request, never a silent skip.
-  let identifierDecision: ErasureDecision = {
-    state: "no_record",
-    identifier: "erase",
-    basis: RETENTION_MATRIX.no_record.basis,
-  };
-
-  // Holds outrank the clock: an open legal hold, audit, complaint, litigation,
-  // regulatory investigation, or an accreditation / statutory reporting need
-  // refuses erasure on its own.
-  const { data: holdRows } = await admin
-    .from("legal_holds")
-    .select("kind,reason")
-    .eq("subject_user_id", target)
-    .is("released_at", null);
-  const holds = (holdRows ?? []) as ActiveHold[];
-
-  if (holds.length > 0 && !student?.id) {
-    identifierDecision = decideIdentifierErasure({
-      state: "no_record",
-      referenceDate: new Date().toISOString(),
-      holds,
-    });
-  }
+  const snapshot = await retentionSnapshot(admin, target);
+  const student = snapshot.student;
+  const identifierDecision: ErasureDecision = snapshot.decision;
 
   if (student?.id) {
-    const { count: enrollmentCount } = await admin
-      .from("enrollments")
-      .select("id", { count: "exact", head: true })
-      .eq("student_id", student.id);
-    const state = classifySubject({
-      hasStudentRecord: true,
-      admissionStatus: student.admission_status as string | null,
-      graduated:
-        String((student as Record<string, unknown>)["academic_stage"] ?? "").toLowerCase() ===
-        "graduated",
-      dismissed:
-        String((student as Record<string, unknown>)["academic_stage"] ?? "").toLowerCase() ===
-        "dismissed",
-      hasEnrollments: (enrollmentCount ?? 0) > 0,
-    });
-    // Reference date = "last activity", read from the columns named in
-    // LAST_ACTIVITY_COLUMNS: the newest enrolment activity, else the student row.
-    const { data: lastEnrollment } = await admin
-      .from("enrollments")
-      .select("computed_at,created_at")
-      .eq("student_id", student.id)
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    const lastActivity =
-      (lastEnrollment?.computed_at as string | null) ??
-      (lastEnrollment?.created_at as string | null) ??
-      (student.updated_at as string) ??
-      (student.created_at as string);
-    identifierDecision = decideIdentifierErasure({
-      state,
-      referenceDate: lastActivity,
-      holds,
-    });
-
     if (identifierDecision.identifier === "erase") {
       // The academic record itself is retained; the government ID is not.
       await step("student_national_id", () =>
@@ -296,6 +233,7 @@ export async function executeErasure(ctx: Ctx, requestId: string) {
       refused.push("student_national_id");
     }
   }
+
 
   // Behavioural and credential data: no retention justification.
   await step("session_fingerprints", () =>
