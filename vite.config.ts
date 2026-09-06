@@ -19,7 +19,19 @@ export default defineConfig({
         // own UMD file; under the bundler's CJS interop that default is undefined and
         // destructuring `__extends` throws. Point at the real ESM build instead.
         { find: /^tslib$/, replacement: "tslib/tslib.es6.js" },
+        // React Email needs entities v4; a nested v7 copy drops ./lib/decode.js and
+        // breaks SSR, so pin every entities import at the hoisted 4.5.0 install.
+        {
+          find: /^entities\/lib\/decode\.js$/,
+          replacement: path.resolve(dirname, "node_modules/entities/lib/decode.js"),
+        },
+        {
+          find: /^entities\/lib\/encode\.js$/,
+          replacement: path.resolve(dirname, "node_modules/entities/lib/encode.js"),
+        },
+        { find: /^entities$/, replacement: path.resolve(dirname, "node_modules/entities") },
       ],
     },
   },
 });
+
