@@ -301,7 +301,47 @@ export async function advanceRequest(
     ctx.correlationId,
   );
 
-  return { status: nextStatus, stage: nextStage, assignedTo: nextAssignee, dueAt: due };
+  // Approved staff leave is not finished when it is approved: every affected
+  // class must end up reassigned or cancelled. Opening the resolution tasks here
+  // is what stops a class from hanging.
+  let scheduleTasks: { opened: number; affected: number } | null = null;
+  if (request!.type === "leave" && nextStatus === "approved") {
+    const { data: full } = await admin
+      .from("requests")
+      .select("metadata")
+      .eq("id", input.requestId)
+      .maybeSingle();
+    const meta = ((full?.metadata ?? {}) as Record<string, unknown>) ?? {};
+    const start = String(meta["start_date"] ?? "");
+    const end = String(meta["end_date"] ?? "");
+    if (start && end) {
+      const { openLeaveScheduleTasks } = await import("@/lib/leave-schedule.server");
+      scheduleTasks = await openLeaveScheduleTasks(admin, {
+        requestId: input.requestId,
+        instructorId: request!.requester_id,
+        startDate: start,
+        endDate: end,
+      });
+      await admin
+        .from("requests")
+        .update({
+          metadata: {
+            ...meta,
+            schedule_impact: scheduleTasks.opened > 0 ? "pending" : "no_sessions",
+            schedule_pending: scheduleTasks.opened,
+          } as never,
+        })
+        .eq("id", input.requestId);
+    }
+  }
+
+  return {
+    status: nextStatus,
+    stage: nextStage,
+    assignedTo: nextAssignee,
+    dueAt: due,
+    scheduleTasks,
+  };
 }
 
 /* ------------------------------- reassign ------------------------------- */

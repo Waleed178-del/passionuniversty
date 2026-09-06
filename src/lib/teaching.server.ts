@@ -7,11 +7,11 @@
  * timetable rows from which contact hours are computed. Nothing here writes
  * academic state.
  *
- * Leave is deliberately *record-only*: it is filed through the existing
- * `requests` workflow (type `leave`, head review then dean decision) and has no
- * effect on scheduled sessions. Substitution/cancellation of sessions during an
- * approved leave is out of scope and must stay a manual registrar action until
- * the approval chain and schedule impact are agreed.
+ * Leave is filed through the existing `requests` workflow (type `leave`, head
+ * review then registry recording). It is NOT record-only any more: on approval
+ * the workflow opens one mandatory timetable task per affected class
+ * (`src/lib/leave-schedule.server.ts`), and the leave counts as fully processed
+ * only once each of those classes has a substitute or is cancelled.
  */
 import { ErrorCode, fail } from "@/lib/server-errors";
 
@@ -172,8 +172,9 @@ export async function submitLeaveRequest(
       leave_kind: input.kind,
       start_date: input.startDate,
       end_date: input.endDate,
-      // Recorded so nobody assumes the timetable was touched.
-      schedule_impact: "none",
+      // Set to "pending" on approval, then "resolved" once every affected class
+      // has a substitute or is cancelled.
+      schedule_impact: "not_approved",
     },
   });
 }
