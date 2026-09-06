@@ -150,9 +150,11 @@ function AnnouncementsPage() {
       }),
     onSuccess: (result) => {
       setDraft(null);
-      toast.success(t("announce.saved", { count: result.notified }));
+      if (result.pending) toast.success(t("announce.broadcastRequested"));
+      else toast.success(t("announce.saved", { count: result.notified }));
       void qc.invalidateQueries({ queryKey: ["announcements"] });
     },
+
     onError: (error: Error) => toast.error(t(`errors.${error.message}`, t("announce.saveFailed"))),
   });
 
