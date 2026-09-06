@@ -158,3 +158,39 @@ Edge cases to study deliberately:
 4. Read the `lesson_progress` RLS policies and the `stamp_lesson_completion`
    trigger; then draft the retention rule chapter 80 would require for this
    viewing-behaviour data.
+
+## Teacher tools and the broadcast approval chain
+
+The four teacher-facing surfaces are `/announcements` (course notices and
+class broadcasts, replies materialised lazily per student), `/office-hours`
+(templates, generated slots, student booking with the
+`enforce_office_hour_booking` trigger as the arbiter), `/teaching` (assigned
+sections, weekly contact hours, enrolled counts, and leave filing through the
+request workflow) and the shared approvals queue.
+
+One audience is deliberately not a teacher's to release. RLS on
+`public.announcements` allows a teacher to write only `audience = 'course'`
+rows for a course they instruct, so a campus-wide notice cannot be inserted by
+them at all. Rather than surfacing that refusal, `saveAnnouncement` converts a
+non-admin `all_students` draft into an MPA request:
+
+- action `announcement.broadcast_all` (`src/lib/mpa.schemas.ts` /
+  `mpa.server.ts`), approvable by `super_admin`, `admin`, `registrar`,
+  `student_affairs`, and proposable — not approvable — by `teacher`, `trainer`,
+  `dean`, `department_head` via the new `proposerRoles` split;
+- the payload carries the whole draft and NO author field. The executor writes
+  `author_id` from the request's `initiator_id`, so a proposer cannot attribute
+  a broadcast to a colleague;
+- `canDecide` plus the `assert_approval_transition` trigger keep the two pairs
+  of eyes: nobody releases their own request;
+- on approval the row is inserted and fanned out through the shared
+  `fanOutAnnouncement`, so a scheduled broadcast still waits for the
+  `announcement_fanout` tick rather than being sent early;
+- the approvals queue shows approvers everything they may sign, and shows a
+  proposer only their own requests, so a teacher can track or cancel a pending
+  broadcast without seeing anyone else's;
+- the UI says "sent for approval", never "sent", when the result is pending.
+
+`src/lib/announcement-broadcast.test.ts` fails the build if the proposer/approver
+split, the initiator attribution, the pending marker or the self-approval guard
+is removed.
