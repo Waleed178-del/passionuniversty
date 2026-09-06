@@ -126,8 +126,15 @@ export async function dispatchEmail(
     template: EmailTemplateKey;
     vars: EmailVars;
     link?: string;
+    /** Dedupes retries of the same logical send. */
+    idempotencyKey?: string;
+    /**
+     * Kept for callers that used to attach a PDF. Managed delivery carries no
+     * attachments, so documents are linked from the email body instead.
+     */
     attachments?: EmailAttachment[];
   },
+
 ): Promise<{ status: "sent" | "skipped" | "failed"; reason?: string }> {
   try {
     const to = await resolveRecipient(admin, args.to);
