@@ -5824,6 +5824,235 @@ export type Database = {
           },
         ]
       }
+      survey_answers: {
+        Row: {
+          choices: string[]
+          id: string
+          question_id: string
+          rating: number | null
+          response_id: string
+          text_value: string | null
+        }
+        Insert: {
+          choices?: string[]
+          id?: string
+          question_id: string
+          rating?: number | null
+          response_id: string
+          text_value?: string | null
+        }
+        Update: {
+          choices?: string[]
+          id?: string
+          question_id?: string
+          rating?: number | null
+          response_id?: string
+          text_value?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "survey_answers_question_id_fkey"
+            columns: ["question_id"]
+            isOneToOne: false
+            referencedRelation: "survey_questions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "survey_answers_response_id_fkey"
+            columns: ["response_id"]
+            isOneToOne: false
+            referencedRelation: "survey_responses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      survey_forms: {
+        Row: {
+          closes_at: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          intro_ar: string | null
+          intro_en: string | null
+          is_published: boolean
+          kind: Database["public"]["Enums"]["survey_kind"]
+          min_responses: number
+          opens_at: string
+          term_id: string | null
+          title_ar: string
+          title_en: string
+          updated_at: string
+        }
+        Insert: {
+          closes_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          intro_ar?: string | null
+          intro_en?: string | null
+          is_published?: boolean
+          kind: Database["public"]["Enums"]["survey_kind"]
+          min_responses?: number
+          opens_at?: string
+          term_id?: string | null
+          title_ar: string
+          title_en: string
+          updated_at?: string
+        }
+        Update: {
+          closes_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          intro_ar?: string | null
+          intro_en?: string | null
+          is_published?: boolean
+          kind?: Database["public"]["Enums"]["survey_kind"]
+          min_responses?: number
+          opens_at?: string
+          term_id?: string | null
+          title_ar?: string
+          title_en?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "survey_forms_term_id_fkey"
+            columns: ["term_id"]
+            isOneToOne: false
+            referencedRelation: "academic_terms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      survey_invitations: {
+        Row: {
+          course_id: string | null
+          created_at: string
+          form_id: string
+          has_responded: boolean
+          id: string
+          responded_at: string | null
+          user_id: string
+        }
+        Insert: {
+          course_id?: string | null
+          created_at?: string
+          form_id: string
+          has_responded?: boolean
+          id?: string
+          responded_at?: string | null
+          user_id: string
+        }
+        Update: {
+          course_id?: string | null
+          created_at?: string
+          form_id?: string
+          has_responded?: boolean
+          id?: string
+          responded_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "survey_invitations_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "survey_invitations_form_id_fkey"
+            columns: ["form_id"]
+            isOneToOne: false
+            referencedRelation: "survey_forms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      survey_questions: {
+        Row: {
+          created_at: string
+          form_id: string
+          id: string
+          is_required: boolean
+          kind: Database["public"]["Enums"]["survey_question_kind"]
+          options: Json
+          ordinal: number
+          prompt_ar: string
+          prompt_en: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          form_id: string
+          id?: string
+          is_required?: boolean
+          kind: Database["public"]["Enums"]["survey_question_kind"]
+          options?: Json
+          ordinal: number
+          prompt_ar: string
+          prompt_en: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          form_id?: string
+          id?: string
+          is_required?: boolean
+          kind?: Database["public"]["Enums"]["survey_question_kind"]
+          options?: Json
+          ordinal?: number
+          prompt_ar?: string
+          prompt_en?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "survey_questions_form_id_fkey"
+            columns: ["form_id"]
+            isOneToOne: false
+            referencedRelation: "survey_forms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      survey_responses: {
+        Row: {
+          course_id: string | null
+          form_id: string
+          id: string
+          submitted_at: string
+        }
+        Insert: {
+          course_id?: string | null
+          form_id: string
+          id?: string
+          submitted_at?: string
+        }
+        Update: {
+          course_id?: string | null
+          form_id?: string
+          id?: string
+          submitted_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "survey_responses_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "survey_responses_form_id_fkey"
+            columns: ["form_id"]
+            isOneToOne: false
+            referencedRelation: "survey_forms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       transcripts: {
         Row: {
           generated_at: string
@@ -6242,6 +6471,8 @@ export type Database = {
         | "answered"
         | "resolved"
         | "closed"
+      survey_kind: "course_feedback" | "graduate"
+      survey_question_kind: "rating" | "single_choice" | "multi_choice" | "text"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -6576,6 +6807,8 @@ export const Constants = {
         "resolved",
         "closed",
       ],
+      survey_kind: ["course_feedback", "graduate"],
+      survey_question_kind: ["rating", "single_choice", "multi_choice", "text"],
     },
   },
 } as const

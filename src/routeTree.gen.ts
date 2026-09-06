@@ -30,6 +30,7 @@ import { Route as ProgramsInfoProgramIdRouteImport } from './routes/programs-inf
 import { Route as AuthenticatedTimetableRouteImport } from './routes/_authenticated/timetable'
 import { Route as AuthenticatedTeachingRouteImport } from './routes/_authenticated/teaching'
 import { Route as AuthenticatedTeachersRouteImport } from './routes/_authenticated/teachers'
+import { Route as AuthenticatedSurveysRouteImport } from './routes/_authenticated/surveys'
 import { Route as AuthenticatedSupportRouteImport } from './routes/_authenticated/support'
 import { Route as AuthenticatedStudentsRouteImport } from './routes/_authenticated/students'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
@@ -186,6 +187,11 @@ const AuthenticatedTeachingRoute = AuthenticatedTeachingRouteImport.update({
 const AuthenticatedTeachersRoute = AuthenticatedTeachersRouteImport.update({
   id: '/teachers',
   path: '/teachers',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedSurveysRoute = AuthenticatedSurveysRouteImport.update({
+  id: '/surveys',
+  path: '/surveys',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedSupportRoute = AuthenticatedSupportRouteImport.update({
@@ -530,6 +536,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AuthenticatedSettingsRoute
   '/students': typeof AuthenticatedStudentsRouteWithChildren
   '/support': typeof AuthenticatedSupportRoute
+  '/surveys': typeof AuthenticatedSurveysRoute
   '/teachers': typeof AuthenticatedTeachersRoute
   '/teaching': typeof AuthenticatedTeachingRoute
   '/timetable': typeof AuthenticatedTimetableRoute
@@ -602,6 +609,7 @@ export interface FileRoutesByTo {
   '/security-audit': typeof AuthenticatedSecurityAuditRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/support': typeof AuthenticatedSupportRoute
+  '/surveys': typeof AuthenticatedSurveysRoute
   '/teachers': typeof AuthenticatedTeachersRoute
   '/teaching': typeof AuthenticatedTeachingRoute
   '/timetable': typeof AuthenticatedTimetableRoute
@@ -679,6 +687,7 @@ export interface FileRoutesById {
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/students': typeof AuthenticatedStudentsRouteWithChildren
   '/_authenticated/support': typeof AuthenticatedSupportRoute
+  '/_authenticated/surveys': typeof AuthenticatedSurveysRoute
   '/_authenticated/teachers': typeof AuthenticatedTeachersRoute
   '/_authenticated/teaching': typeof AuthenticatedTeachingRoute
   '/_authenticated/timetable': typeof AuthenticatedTimetableRoute
@@ -756,6 +765,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/students'
     | '/support'
+    | '/surveys'
     | '/teachers'
     | '/teaching'
     | '/timetable'
@@ -828,6 +838,7 @@ export interface FileRouteTypes {
     | '/security-audit'
     | '/settings'
     | '/support'
+    | '/surveys'
     | '/teachers'
     | '/teaching'
     | '/timetable'
@@ -904,6 +915,7 @@ export interface FileRouteTypes {
     | '/_authenticated/settings'
     | '/_authenticated/students'
     | '/_authenticated/support'
+    | '/_authenticated/surveys'
     | '/_authenticated/teachers'
     | '/_authenticated/teaching'
     | '/_authenticated/timetable'
@@ -1095,6 +1107,13 @@ declare module '@tanstack/react-router' {
       path: '/teachers'
       fullPath: '/teachers'
       preLoaderRoute: typeof AuthenticatedTeachersRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/surveys': {
+      id: '/_authenticated/surveys'
+      path: '/surveys'
+      fullPath: '/surveys'
+      preLoaderRoute: typeof AuthenticatedSurveysRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/support': {
@@ -1541,6 +1560,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedStudentsRoute: typeof AuthenticatedStudentsRouteWithChildren
   AuthenticatedSupportRoute: typeof AuthenticatedSupportRoute
+  AuthenticatedSurveysRoute: typeof AuthenticatedSurveysRoute
   AuthenticatedTeachersRoute: typeof AuthenticatedTeachersRoute
   AuthenticatedTeachingRoute: typeof AuthenticatedTeachingRoute
   AuthenticatedTimetableRoute: typeof AuthenticatedTimetableRoute
@@ -1590,6 +1610,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedStudentsRoute: AuthenticatedStudentsRouteWithChildren,
   AuthenticatedSupportRoute: AuthenticatedSupportRoute,
+  AuthenticatedSurveysRoute: AuthenticatedSurveysRoute,
   AuthenticatedTeachersRoute: AuthenticatedTeachersRoute,
   AuthenticatedTeachingRoute: AuthenticatedTeachingRoute,
   AuthenticatedTimetableRoute: AuthenticatedTimetableRoute,

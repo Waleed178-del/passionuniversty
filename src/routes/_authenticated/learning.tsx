@@ -57,6 +57,7 @@ import {
 
 import type { Database } from "@/integrations/supabase/types";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
+import { OfflineReading } from "@/components/lms/OfflineReading";
 
 export const Route = createFileRoute("/_authenticated/learning")({
   errorComponent: RouteError,
@@ -214,6 +215,16 @@ function LearningPage() {
           </div>
         }
       />
+
+      {courseId && (
+        <OfflineReading
+          courseId={courseId}
+          courseLabel={(() => {
+            const c = courses.find((x) => x.id === courseId);
+            return c ? `${c.code} — ${pick(c)}` : courseId;
+          })()}
+        />
+      )}
 
       {courseId && isStudent && courseContentIds.length > 0 && (
         <div className="mt-4 space-y-2 rounded-lg border border-border bg-card p-4">

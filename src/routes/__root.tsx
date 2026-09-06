@@ -16,6 +16,7 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import { Toaster } from "@/components/ui/sonner";
 import { SessionStepUpDialog } from "@/components/auth/SessionStepUpDialog";
 import { supabase } from "@/integrations/supabase/client";
+import { clearOfflineCourses } from "@/lib/offline-lessons";
 import { getRequestLocale } from "@/lib/locale.functions";
 import { DEFAULT_LOCALE, isRtl } from "@/i18n/config";
 
@@ -149,6 +150,7 @@ function AuthStateSync() {
     const { data: sub } = supabase.auth.onAuthStateChange((event) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       router.invalidate();
+      if (event === "SIGNED_OUT") clearOfflineCourses();
       if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
     });
     return () => sub.subscription.unsubscribe();
