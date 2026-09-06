@@ -10,6 +10,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ErrorCode, fail } from "@/lib/server-errors";
+import { deny } from "@/lib/deny";
 import { autoGrade, VIOLATION_KINDS, severityFor, type ViolationKind } from "@/lib/exam-integrity";
 import { isTeachingRole } from "@/lib/roles";
 
@@ -51,7 +52,7 @@ async function assertGrader(context: { supabase: any; userId: string }) {
     .eq("user_id", context.userId);
   const roles = (data ?? []).map((r: { role: string }) => r.role);
   if (!isTeachingRole(roles) && !["staff", "super_admin"].some((r) => roles.includes(r))) {
-    throw new Error(ErrorCode.FORBIDDEN);
+    deny(ErrorCode.FORBIDDEN, context);
   }
 }
 
@@ -64,7 +65,7 @@ async function assertAttemptGrader(userId: string, attemptId: string) {
   try {
     await assertCourseGrader(userId, await courseIdForAttempt(attemptId));
   } catch {
-    throw new Error(ErrorCode.FORBIDDEN);
+    deny(ErrorCode.FORBIDDEN, context);
   }
 }
 
@@ -75,7 +76,7 @@ async function assertOwnStudent(context: { supabase: any; userId: string }, stud
     .eq("id", studentId)
     .maybeSingle();
   if (error) fail(ErrorCode.INTERNAL, error);
-  if (!data || data.user_id !== context.userId) throw new Error(ErrorCode.FORBIDDEN);
+  if (!data || data.user_id !== context.userId) deny(ErrorCode.FORBIDDEN, context);
 }
 
 const OpenInput = z.object({ examId: z.string().uuid(), studentId: z.string().uuid() });

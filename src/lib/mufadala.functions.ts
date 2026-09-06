@@ -2,6 +2,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ErrorCode, fail } from "@/lib/server-errors";
+import { deny } from "@/lib/deny";
 import {
   DecideSubmissionInput,
   ListSubmissionsInput,
@@ -26,7 +27,7 @@ const PASS_THROUGH = new Set([
 
 function mapError(error: unknown): never {
   const message = error instanceof Error ? error.message : "";
-  if (message === "forbidden") throw new Error(ErrorCode.FORBIDDEN);
+  if (message === "forbidden") deny(ErrorCode.FORBIDDEN, context);
   if (message === "not_found") throw new Error(ErrorCode.NOT_FOUND);
   if (PASS_THROUGH.has(message)) throw new Error(message);
   fail(ErrorCode.INTERNAL, error);

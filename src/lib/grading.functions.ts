@@ -7,6 +7,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireBoundSession } from "@/lib/session-binding.functions";
 import { ErrorCode, fail } from "@/lib/server-errors";
+import { deny } from "@/lib/deny";
 import { courseTotal, letterForGrade, type WeightedCategory } from "@/lib/grading";
 
 async function rolesOf(context: { supabase: any; userId: string }): Promise<string[]> {
@@ -26,7 +27,7 @@ async function assertGradesCourse(userId: string, courseId: string | null) {
   try {
     await assertCourseGrader(userId, courseId);
   } catch {
-    throw new Error(ErrorCode.FORBIDDEN);
+    deny(ErrorCode.FORBIDDEN, context);
   }
 }
 
@@ -38,7 +39,7 @@ async function assertGradesAttempt(userId: string, attemptId: string) {
 async function assertRegistrar(context: { supabase: any; userId: string }) {
   const roles = await rolesOf(context);
   if (!["staff", "super_admin"].some((r) => roles.includes(r))) {
-    throw new Error(ErrorCode.FORBIDDEN);
+    deny(ErrorCode.FORBIDDEN, context);
   }
 }
 

@@ -2,6 +2,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ErrorCode, fail } from "@/lib/server-errors";
+import { deny } from "@/lib/deny";
 import {
   BuildingIdInput,
   RoomIdInput,
@@ -15,7 +16,7 @@ import {
 
 function mapError(error: unknown): never {
   const message = error instanceof Error ? error.message : "";
-  if (message === "forbidden") throw new Error(ErrorCode.FORBIDDEN);
+  if (message === "forbidden") deny(ErrorCode.FORBIDDEN, context);
   if (message === "not_found") throw new Error(ErrorCode.NOT_FOUND);
   if (message === "room_in_use") throw new Error("ROOM_IN_USE");
   if (message === "invalid_time_range") throw new Error(ErrorCode.INVALID_INPUT);

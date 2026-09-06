@@ -3,6 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ErrorCode } from "@/lib/server-errors";
+import { deny } from "@/lib/deny";
 
 const Input = z.object({ courseId: z.string().uuid() });
 
@@ -17,7 +18,7 @@ export const getCourseOverview = createServerFn({ method: "GET" })
     const { resolveCourseAccess, buildCourseOverview } = await import("@/lib/courses.server");
     const ctx = { supabase: context.supabase, userId: context.userId };
     const access = await resolveCourseAccess(ctx, data.courseId);
-    if (!access.allowed) throw new Error(ErrorCode.FORBIDDEN);
+    if (!access.allowed) deny(ErrorCode.FORBIDDEN, context);
     const overview = await buildCourseOverview(ctx, data.courseId, access);
     if (!overview) throw new Error(ErrorCode.NOT_FOUND);
     return overview;

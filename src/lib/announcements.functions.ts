@@ -3,6 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { correlationIdOf } from "@/lib/correlation";
 import { ErrorCode, fail } from "@/lib/server-errors";
+import { deny } from "@/lib/deny";
 import {
   AnnouncementIdInput,
   ListAnnouncementsInput,
@@ -12,7 +13,7 @@ import {
 
 function mapError(error: unknown): never {
   const message = error instanceof Error ? error.message : "";
-  if (message === "forbidden") throw new Error(ErrorCode.FORBIDDEN);
+  if (message === "forbidden") deny(ErrorCode.FORBIDDEN, context);
   if (message === "not_found") throw new Error(ErrorCode.NOT_FOUND);
   fail(ErrorCode.INTERNAL, error);
 }

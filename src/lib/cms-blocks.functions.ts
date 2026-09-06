@@ -3,6 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ErrorCode, fail } from "@/lib/server-errors";
+import { deny } from "@/lib/deny";
 import { cmsBlockDocumentSchema } from "@/lib/cms-blocks";
 
 const SaveBlocksInput = z.object({
@@ -42,7 +43,7 @@ function validator<T>(schema: { safeParse: (i: unknown) => { success: boolean; d
 
 function mapError(error: unknown): never {
   const message = error instanceof Error ? error.message : "";
-  if (message === "forbidden") throw new Error(ErrorCode.FORBIDDEN);
+  if (message === "forbidden") deny(ErrorCode.FORBIDDEN, context);
   if (message === "not_found") throw new Error(ErrorCode.NOT_FOUND);
   if (message === "invalid_document") throw new Error(ErrorCode.INVALID_INPUT);
   if (message === "media_not_found") throw new Error("media_not_found");

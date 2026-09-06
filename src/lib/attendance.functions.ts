@@ -2,6 +2,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ErrorCode, fail } from "@/lib/server-errors";
+import { deny } from "@/lib/deny";
 import {
   CourseAttendanceReportInput,
   CreateSessionInput,
@@ -13,7 +14,7 @@ import {
 
 function mapError(error: unknown): never {
   const message = error instanceof Error ? error.message : "";
-  if (message === "forbidden") throw new Error(ErrorCode.FORBIDDEN);
+  if (message === "forbidden") deny(ErrorCode.FORBIDDEN, context);
   if (message === "not_found") throw new Error(ErrorCode.NOT_FOUND);
   fail(ErrorCode.INTERNAL, error);
 }
@@ -137,7 +138,7 @@ export const getStudentAttendance = createServerFn({ method: "GET" })
           .select("id")
           .eq("user_id", context.userId)
           .maybeSingle();
-        if (!own || own.id !== studentId) throw new Error(ErrorCode.FORBIDDEN);
+        if (!own || own.id !== studentId) deny(ErrorCode.FORBIDDEN, context);
       }
     } else {
       const { data: own } = await context.supabase

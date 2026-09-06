@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ErrorCode, fail } from "@/lib/server-errors";
+import { deny } from "@/lib/deny";
 
 type Ctx = { supabase: any; userId: string };
 
@@ -20,7 +21,7 @@ async function assertStudentAccess(ctx: Ctx, studentId: string) {
     .select("id")
     .eq("user_id", ctx.userId)
     .maybeSingle();
-  if (!own || own.id !== studentId) throw new Error(ErrorCode.FORBIDDEN);
+  if (!own || own.id !== studentId) deny(ErrorCode.FORBIDDEN, context);
 }
 
 const TranscriptInput = z.object({
@@ -126,7 +127,7 @@ export const emailFeeDocument = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const ctx = context as unknown as Ctx;
     const roles = await rolesOf(ctx);
-    if (!roles.some((r) => STAFF.includes(r))) throw new Error(ErrorCode.FORBIDDEN);
+    if (!roles.some((r) => STAFF.includes(r))) deny(ErrorCode.FORBIDDEN, context);
     const mod = await import("@/lib/fee-docs.server");
     try {
       return await mod.emailFeeDocument(ctx, data);

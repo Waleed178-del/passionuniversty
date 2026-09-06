@@ -8,6 +8,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ErrorCode, fail } from "@/lib/server-errors";
+import { deny } from "@/lib/deny";
 import { onlinePaymentsEnabled } from "@/lib/feature-flags";
 import {
   AttemptIdInput,
@@ -18,7 +19,7 @@ import {
 
 /** Refuses every payment RPC while the integration is frozen. */
 function assertEnabled(): void {
-  if (!onlinePaymentsEnabled) throw new Error(ErrorCode.FORBIDDEN);
+  if (!onlinePaymentsEnabled) deny(ErrorCode.FORBIDDEN, context);
 }
 
 export const startCheckout = createServerFn({ method: "POST" })
