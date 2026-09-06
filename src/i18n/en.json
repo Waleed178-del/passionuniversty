@@ -592,7 +592,14 @@
       "reassign": "Assign substitute",
       "cancel": "Cancel class",
       "reassigned": "Substitute assigned.",
-      "cancelled": "Class cancelled; {{count}} student(s) notified."
+      "cancelled": "Class cancelled; {{count}} student(s) notified.",
+      "qualified": "Qualified",
+      "taughtBefore": "Taught before",
+      "showAll": "Show all teachers",
+      "onlyQualified": "Only qualified",
+      "noneQualified": "No qualified substitute is available — this class must be cancelled.",
+      "overrideReason": "Reason for assigning an unqualified substitute",
+      "overridePlaceholder": "Explain why this person is assigned despite not being qualified (recorded in the audit log)."
     }
   },
   "requestType": {
