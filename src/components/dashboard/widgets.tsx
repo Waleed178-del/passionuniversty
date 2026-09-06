@@ -508,7 +508,135 @@ export function WidgetView({ widget }: { widget: Widget }) {
         </Panel>
       );
 
+    case "staff_ops_summary":
+      return (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Stat
+            label={t("dash.pendingBroadcasts")}
+            value={num(d.pendingBroadcasts)}
+            hint={
+              d.expiringBroadcasts > 0
+                ? `${d.expiringBroadcasts} ${t("dash.expiringBroadcasts")}`
+                : undefined
+            }
+          />
+          <Stat label={t("dash.upcomingBookings")} value={num(d.upcomingBookings)} />
+          <Stat label={t("dash.unassignedCourses")} value={num(d.unassignedCourses)} />
+          <Stat label={t("dash.instructorsAssigned")} value={num(d.instructorsAssigned)} />
+        </div>
+      );
+
+    case "pending_broadcasts":
+      return (
+        <Panel
+          title={t("dash.pendingBroadcastsTitle")}
+          action={
+            <Button asChild size="sm" variant="ghost">
+              <Link to="/administration">{t("dash.reviewQueue")}</Link>
+            </Button>
+          }
+        >
+          {d.length === 0 ? (
+            <Empty />
+          ) : (
+            <ul className="divide-y divide-border">
+              {d.map((r: any) => (
+                <li key={r.id} className="py-2 text-sm">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="truncate font-medium">
+                      {pick({ name_ar: r.title_ar, name_en: r.title_en })}
+                    </span>
+                    {r.expired ? (
+                      <Badge variant="destructive">{t("dash.expiredRequest")}</Badge>
+                    ) : (
+                      <Badge variant="outline">
+                        {new Date(r.createdAt).toLocaleDateString()}
+                      </Badge>
+                    )}
+                  </div>
+                  <div className="text-xs text-muted-foreground">
+                    {t("dash.requestedBy")}: {r.requestedBy ? pick(r.requestedBy) : "—"}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+      );
+
+    case "office_hour_bookings":
+      return (
+        <Panel
+          title={t("dash.officeHourBookings")}
+          action={
+            <Button asChild size="sm" variant="ghost">
+              <Link to="/office-hours">{t("dash.open")}</Link>
+            </Button>
+          }
+        >
+          {d.length === 0 ? (
+            <Empty />
+          ) : (
+            <ul className="divide-y divide-border">
+              {d.map((b: any) => (
+                <li key={b.id} className="py-2 text-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-medium">
+                      {new Date(b.startsAt).toLocaleString()}
+                    </span>
+                    <span className="flex flex-wrap gap-1 text-xs">
+                      {b.courseCode && <Badge variant="outline">{b.courseCode}</Badge>}
+                      <Badge variant="secondary">{t(`interviewMode.${b.mode}`, b.mode)}</Badge>
+                    </span>
+                  </div>
+                  <div className="text-xs text-muted-foreground">
+                    {b.student ? pick(b.student) : "—"} {t("dash.withHost")}{" "}
+                    {b.host ? pick(b.host) : "—"}
+                    {b.topic ? ` · ${b.topic}` : ""}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+      );
+
+    case "teaching_load_gaps":
+      return (
+        <Panel
+          title={t("dash.teachingLoadGaps")}
+          action={
+            <Button asChild size="sm" variant="ghost">
+              <Link to="/courses">{t("dash.open")}</Link>
+            </Button>
+          }
+        >
+          {d.length === 0 ? (
+            <Empty />
+          ) : (
+            <ul className="divide-y divide-border">
+              {d.map((row: any) => (
+                <li
+                  key={row.course?.id}
+                  className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"
+                >
+                  <span className="truncate">
+                    <span className="font-medium">{row.course?.code}</span> —{" "}
+                    {row.course ? pick(row.course) : ""}
+                  </span>
+                  <span className="flex flex-wrap gap-1 text-xs">
+                    <Badge variant="destructive">{t("dash.noInstructor")}</Badge>
+                    <Badge variant="outline">{t("dash.enrolled", { count: row.students })}</Badge>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+      );
+
     default:
       return null;
   }
 }
+
