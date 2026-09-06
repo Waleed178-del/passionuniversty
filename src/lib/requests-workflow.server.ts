@@ -312,8 +312,10 @@ export async function advanceRequest(
       .eq("id", input.requestId)
       .maybeSingle();
     const meta = ((full?.metadata ?? {}) as Record<string, unknown>) ?? {};
-    const start = String(meta["start_date"] ?? "");
-    const end = String(meta["end_date"] ?? "");
+    // Two entry points write the dates: the teaching self-service helper
+    // (start_date/end_date) and the requests form (leave_start/leave_end).
+    const start = String(meta["start_date"] ?? meta["leave_start"] ?? "");
+    const end = String(meta["end_date"] ?? meta["leave_end"] ?? "");
     if (start && end) {
       const { openLeaveScheduleTasks } = await import("@/lib/leave-schedule.server");
       scheduleTasks = await openLeaveScheduleTasks(admin, {

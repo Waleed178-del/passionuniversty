@@ -363,7 +363,7 @@ function NewRequestDialog({
       if (values.type === "leave") {
         metadata.leave_start = values.leaveStart;
         metadata.leave_end = values.leaveEnd;
-        // Record-only workflow: an approved leave does not alter class sessions.
+        // On approval this opens one timetable task per affected class.
         metadata.schedule_impact = "none";
       }
       return create({
