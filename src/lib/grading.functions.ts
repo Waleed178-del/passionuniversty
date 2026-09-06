@@ -22,7 +22,7 @@ async function rolesOf(context: { supabase: any; userId: string }): Promise<stri
  * A blanket `teacher` role is not enough: teachers may only act on courses they
  * are assigned to. Registrar-level roles keep institution-wide access.
  */
-async function assertGradesCourse(userId: string, courseId: string | null) {
+async function assertGradesCourse(userId: string, courseId: string | null, context?: unknown) {
   const { assertCourseGrader } = await import("@/lib/course-access.server");
   try {
     await assertCourseGrader(userId, courseId);
@@ -31,9 +31,9 @@ async function assertGradesCourse(userId: string, courseId: string | null) {
   }
 }
 
-async function assertGradesAttempt(userId: string, attemptId: string) {
+async function assertGradesAttempt(userId: string, attemptId: string, context?: unknown) {
   const { courseIdForAttempt } = await import("@/lib/course-access.server");
-  await assertGradesCourse(userId, await courseIdForAttempt(attemptId));
+  await assertGradesCourse(userId, await courseIdForAttempt(attemptId), context);
 }
 
 async function assertRegistrar(context: { supabase: any; userId: string }) {
@@ -59,7 +59,7 @@ export const gradeExamAnswer = createServerFn({ method: "POST" })
   })
   .middleware([requireBoundSession])
   .handler(async ({ data, context }) => {
-    await assertGradesAttempt(context.userId, data.attemptId);
+    await assertGradesAttempt(context.userId, data.attemptId, context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: row } = await supabaseAdmin
@@ -142,7 +142,7 @@ export const gradeAssignmentSubmission = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     {
       const { courseIdForSubmission } = await import("@/lib/course-access.server");
-      await assertGradesCourse(context.userId, await courseIdForSubmission(data.submissionId));
+      await assertGradesCourse(context.userId, await courseIdForSubmission(data.submissionId), context);
     }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
@@ -188,7 +188,7 @@ export const releaseAssessmentGrades = createServerFn({ method: "POST" })
         data.kind === "exam"
           ? await courseIdForExam(data.id)
           : await courseIdForAssignment(data.id);
-      await assertGradesCourse(context.userId, courseId);
+      await assertGradesCourse(context.userId, courseId, context);
     }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
@@ -256,7 +256,7 @@ export const recomputeCourseTotals = createServerFn({ method: "POST" })
   })
   .middleware([requireBoundSession])
   .handler(async ({ data, context }) => {
-    await assertGradesCourse(context.userId, data.courseId);
+    await assertGradesCourse(context.userId, data.courseId, context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: categories } = await supabaseAdmin
@@ -389,7 +389,7 @@ export const releaseFinalGrades = createServerFn({ method: "POST" })
   })
   .middleware([requireBoundSession])
   .handler(async ({ data, context }) => {
-    await assertGradesCourse(context.userId, data.courseId);
+    await assertGradesCourse(context.userId, data.courseId, context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { error } = await supabaseAdmin

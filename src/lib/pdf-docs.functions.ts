@@ -21,7 +21,7 @@ async function assertStudentAccess(ctx: Ctx, studentId: string) {
     .select("id")
     .eq("user_id", ctx.userId)
     .maybeSingle();
-  if (!own || own.id !== studentId) deny(ErrorCode.FORBIDDEN, context);
+  if (!own || own.id !== studentId) deny(ErrorCode.FORBIDDEN, ctx);
 }
 
 const TranscriptInput = z.object({
