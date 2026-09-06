@@ -3,7 +3,6 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ErrorCode, fail } from "@/lib/server-errors";
 import { deny } from "@/lib/deny";
-import { isTeachingRole } from "@/lib/roles";
 
 /**
  * MFA lives in Supabase Auth (native TOTP factors, AAL2 assurance level), so
