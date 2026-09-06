@@ -61,6 +61,8 @@ async function reveal(n: number) {
       subjectKind: "student",
       subjectId: `subject-${i}`,
       purpose: "roster.print",
+      sealed: null,
+
       correlationId: "corr-1",
     });
   }
