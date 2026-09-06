@@ -136,7 +136,7 @@ export function metric(name: string, value = 1, bucket?: string): void {
     return supabaseAdmin.from("app_metric_increments").insert({
       metric: name,
       minute: minuteOf(),
-      instance_id: INSTANCE_ID,
+      instance_id: instanceIdOf(),
       value,
       bucket: bucket ?? null,
     });
