@@ -3,6 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ErrorCode } from "@/lib/server-errors";
+import { deny } from "@/lib/deny";
 
 const Input = z.object({ studentId: z.string().uuid() });
 
@@ -17,7 +18,7 @@ export const getStudentRecord = createServerFn({ method: "GET" })
     const { resolveAccess, buildStudentRecord } = await import("@/lib/student-record.server");
     const ctx = { supabase: context.supabase, userId: context.userId };
     const access = await resolveAccess(ctx, data.studentId);
-    if (!access.allowed) throw new Error(ErrorCode.FORBIDDEN);
+    if (!access.allowed) deny(ErrorCode.FORBIDDEN, context);
     const record = await buildStudentRecord(ctx, data.studentId, access.canEdit);
     if (!record) throw new Error(ErrorCode.NOT_FOUND);
     return record;

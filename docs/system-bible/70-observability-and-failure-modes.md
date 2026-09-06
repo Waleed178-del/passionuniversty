@@ -95,3 +95,28 @@ Produce a one-page failure catalogue for your own three highest-risk paths
 (login, enroll, exam submit) using the table format above, plus a prioritised
 telemetry proposal with an estimate. That page is the artefact reviewed at the end
 of Week 3.
+
+## Refused vs empty (plan §2.6)
+
+The worst failure mode this system had was a refused read rendering as "no
+records": the user concludes the data does not exist, and support has nothing to
+look up. It is now closed on both sides.
+
+**Server.** Every `.functions.ts` handler refuses through `deny(code, context)`
+(`src/lib/deny.ts`), which throws the stable code with the caller's correlation
+id attached (`forbidden|<cid>`). `src/lib/deny.test.ts` scans all sources and
+fails the build on a bare `throw new Error(ErrorCode.FORBIDDEN)`. Three files
+are exempt and listed in that test: refusals raised below the server-function
+boundary (`gdpr.ts` precondition, `mpa.server.ts` approval guard,
+`session-binding.server.ts` step-up), each re-thrown or handled elsewhere.
+
+**Client.** `isDenial(error)` in `src/lib/server-errors.ts` distinguishes a
+refusal from an empty result or a transport failure, and the query client sets
+`throwOnError: isDenial` (`src/router.tsx`). A denial therefore escalates to the
+route error boundary — every authenticated route sets `errorComponent:
+RouteError` — which names the refusal and prints the reference id the user can
+quote. Ordinary failures keep their local error/empty handling, and an empty
+list still renders as empty.
+
+`RouteError` reads the id from the error itself (`parseServerError`) and falls
+back to `lastCorrelationId()` only when the failure carried none.

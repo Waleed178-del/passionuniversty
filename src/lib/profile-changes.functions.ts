@@ -2,6 +2,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ErrorCode, fail } from "@/lib/server-errors";
+import { deny } from "@/lib/deny";
 import {
   CancelChangeRequestInput,
   CreateChangeRequestInput,
@@ -9,9 +10,9 @@ import {
   ListChangeRequestsInput,
 } from "@/lib/profile-changes.schemas";
 
-function mapError(error: unknown): never {
+function mapError(error: unknown, context?: unknown): never {
   const message = error instanceof Error ? error.message : "";
-  if (message === "forbidden") throw new Error(ErrorCode.FORBIDDEN);
+  if (message === "forbidden") deny(ErrorCode.FORBIDDEN, context);
   if (message === "not_found") throw new Error(ErrorCode.NOT_FOUND);
   if (message === "already_pending") throw new Error("already_pending");
   if (message === "already_decided") throw new Error("already_decided");
@@ -37,7 +38,7 @@ export const listProfileChangeRequests = createServerFn({ method: "GET" })
     try {
       return await mod.listRequests({ supabase: context.supabase, userId: context.userId }, data);
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -49,7 +50,7 @@ export const createProfileChangeRequest = createServerFn({ method: "POST" })
     try {
       return await mod.createRequest({ supabase: context.supabase, userId: context.userId }, data);
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -64,7 +65,7 @@ export const cancelProfileChangeRequest = createServerFn({ method: "POST" })
         data.requestId,
       );
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -76,6 +77,6 @@ export const decideProfileChangeRequest = createServerFn({ method: "POST" })
     try {
       return await mod.decideRequest({ supabase: context.supabase, userId: context.userId }, data);
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });

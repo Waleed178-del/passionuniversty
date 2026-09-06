@@ -4,6 +4,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ErrorCode, fail } from "@/lib/server-errors";
+import { deny } from "@/lib/deny";
 
 export const seedDemoDataFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -13,7 +14,7 @@ export const seedDemoDataFn = createServerFn({ method: "POST" })
       .select("role")
       .eq("user_id", context.userId);
     if (!(roles ?? []).some((r: { role: string }) => r.role === "super_admin")) {
-      throw new Error(ErrorCode.FORBIDDEN);
+      deny(ErrorCode.FORBIDDEN, context);
     }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { seedDemoData } = await import("@/lib/seed-demo.server");

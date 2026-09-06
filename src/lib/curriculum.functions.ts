@@ -2,6 +2,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ErrorCode, fail } from "@/lib/server-errors";
+import { deny } from "@/lib/deny";
 import {
   AddPrereqItemInput,
   CourseIdInput,
@@ -16,9 +17,9 @@ import {
   UpsertRequirementInput,
 } from "@/lib/curriculum.schemas";
 
-function mapError(error: unknown): never {
+function mapError(error: unknown, context?: unknown): never {
   const message = error instanceof Error ? error.message : "";
-  if (message === "forbidden") throw new Error(ErrorCode.FORBIDDEN);
+  if (message === "forbidden") deny(ErrorCode.FORBIDDEN, context);
   if (message === "not_found") throw new Error(ErrorCode.NOT_FOUND);
   if (message === "prerequisites_not_met") {
     const missing = (error as Error & { missing?: string[] }).missing ?? [];
@@ -52,7 +53,7 @@ export const getProgramRequirements = createServerFn({ method: "GET" })
         data.programId,
       );
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -67,7 +68,7 @@ export const saveProgramRequirement = createServerFn({ method: "POST" })
         data,
       );
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -82,7 +83,7 @@ export const removeProgramRequirement = createServerFn({ method: "POST" })
         data.requirementId,
       );
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -97,7 +98,7 @@ export const getCoursePrerequisites = createServerFn({ method: "GET" })
         data.courseId,
       );
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -112,7 +113,7 @@ export const savePrerequisiteGroup = createServerFn({ method: "POST" })
         data,
       );
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -127,7 +128,7 @@ export const removePrerequisiteGroup = createServerFn({ method: "POST" })
         data.groupId,
       );
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -139,7 +140,7 @@ export const addPrerequisiteItem = createServerFn({ method: "POST" })
     try {
       return await mod.addPrereqItem({ supabase: context.supabase, userId: context.userId }, data);
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -154,7 +155,7 @@ export const removePrerequisiteItem = createServerFn({ method: "POST" })
         data.itemId,
       );
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -169,7 +170,7 @@ export const getDegreeAudit = createServerFn({ method: "GET" })
         data.studentId ?? null,
       );
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -185,7 +186,7 @@ export const getEnrollmentEligibility = createServerFn({ method: "GET" })
         data.courseId,
       );
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -197,6 +198,6 @@ export const enrollWithPrerequisiteCheck = createServerFn({ method: "POST" })
     try {
       return await mod.enrollStudent({ supabase: context.supabase, userId: context.userId }, data);
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });

@@ -2,6 +2,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ErrorCode, fail } from "@/lib/server-errors";
+import { deny } from "@/lib/deny";
 import {
   DecideSubmissionInput,
   ListSubmissionsInput,
@@ -24,9 +25,9 @@ const PASS_THROUGH = new Set([
   "invalid_bounds",
 ]);
 
-function mapError(error: unknown): never {
+function mapError(error: unknown, context?: unknown): never {
   const message = error instanceof Error ? error.message : "";
-  if (message === "forbidden") throw new Error(ErrorCode.FORBIDDEN);
+  if (message === "forbidden") deny(ErrorCode.FORBIDDEN, context);
   if (message === "not_found") throw new Error(ErrorCode.NOT_FOUND);
   if (PASS_THROUGH.has(message)) throw new Error(message);
   fail(ErrorCode.INTERNAL, error);
@@ -51,7 +52,7 @@ export const listPreferenceRounds = createServerFn({ method: "GET" })
     try {
       return await mod.listRounds({ supabase: context.supabase, userId: context.userId });
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -63,7 +64,7 @@ export const upsertPreferenceRound = createServerFn({ method: "POST" })
     try {
       return await mod.upsertRound({ supabase: context.supabase, userId: context.userId }, data);
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -75,7 +76,7 @@ export const setPreferenceRoundStatus = createServerFn({ method: "POST" })
     try {
       return await mod.setRoundStatus({ supabase: context.supabase, userId: context.userId }, data);
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -90,7 +91,7 @@ export const myPreferenceRound = createServerFn({ method: "GET" })
         data.roundId,
       );
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -105,7 +106,7 @@ export const savePreferenceList = createServerFn({ method: "POST" })
         data,
       );
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -120,7 +121,7 @@ export const submitPreferenceList = createServerFn({ method: "POST" })
         data.roundId,
       );
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -135,7 +136,7 @@ export const withdrawPreferenceList = createServerFn({ method: "POST" })
         data.roundId,
       );
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -150,7 +151,7 @@ export const listPreferenceSubmissions = createServerFn({ method: "GET" })
         data,
       );
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -165,7 +166,7 @@ export const decidePreferenceSubmission = createServerFn({ method: "POST" })
         data,
       );
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -180,6 +181,6 @@ export const allocatePreferenceRound = createServerFn({ method: "POST" })
         data.roundId,
       );
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });

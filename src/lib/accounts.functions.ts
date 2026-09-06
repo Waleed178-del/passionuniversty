@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ErrorCode, fail } from "@/lib/server-errors";
+import { deny } from "@/lib/deny";
 
 const StatusInput = z.object({
   status: z.enum(["guest", "approved", "rejected"]).default("guest"),
@@ -30,7 +31,7 @@ export const listAccounts = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { callerIsAccountAdmin, fetchAccounts } = await import("@/lib/accounts.server");
     if (!(await callerIsAccountAdmin(context.supabase, context.userId))) {
-      throw new Error(ErrorCode.FORBIDDEN);
+      deny(ErrorCode.FORBIDDEN, context);
     }
     try {
       return await fetchAccounts(data.status);
@@ -46,7 +47,7 @@ export const decideAccount = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { callerIsAccountAdmin, applyDecision } = await import("@/lib/accounts.server");
     if (!(await callerIsAccountAdmin(context.supabase, context.userId))) {
-      throw new Error(ErrorCode.FORBIDDEN);
+      deny(ErrorCode.FORBIDDEN, context);
     }
     if (data.userId === context.userId) throw new Error("cannot_decide_own_account");
     try {

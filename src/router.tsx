@@ -1,6 +1,7 @@
 import { QueryCache, QueryClient, MutationCache } from "@tanstack/react-query";
 
 import { handlePossibleStepUp } from "./lib/session-step-up";
+import { isDenial } from "./lib/server-errors";
 import { createRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
 
@@ -22,6 +23,10 @@ export const getRouter = () => {
         refetchOnWindowFocus: false,
         refetchOnReconnect: "always",
         retry: 1,
+        // A refused read must never render as "no records": escalate denials to
+        // the route error boundary, which names the refusal and its reference.
+        // Everything else keeps its local empty/error handling.
+        throwOnError: (error: unknown) => isDenial(error),
       },
       mutations: { retry: 0 },
     },

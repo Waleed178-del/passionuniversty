@@ -8,6 +8,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ErrorCode, fail } from "@/lib/server-errors";
+import { deny } from "@/lib/deny";
 import { onlinePaymentsEnabled } from "@/lib/feature-flags";
 import {
   AttemptIdInput,
@@ -17,8 +18,8 @@ import {
 } from "@/lib/payments.schemas";
 
 /** Refuses every payment RPC while the integration is frozen. */
-function assertEnabled(): void {
-  if (!onlinePaymentsEnabled) throw new Error(ErrorCode.FORBIDDEN);
+function assertEnabled(context: unknown): void {
+  if (!onlinePaymentsEnabled) deny(ErrorCode.FORBIDDEN, context);
 }
 
 export const startCheckout = createServerFn({ method: "POST" })
@@ -29,7 +30,7 @@ export const startCheckout = createServerFn({ method: "POST" })
     return parsed.data;
   })
   .handler(async ({ data, context }): Promise<any> => {
-    assertEnabled();
+    assertEnabled(context);
     const mod = await import("@/lib/payments.server");
     try {
       return await mod.startCheckout({ supabase: context.supabase, userId: context.userId }, data);
@@ -46,7 +47,7 @@ export const listInvoiceAttempts = createServerFn({ method: "POST" })
     return parsed.data;
   })
   .handler(async ({ data, context }): Promise<any> => {
-    assertEnabled();
+    assertEnabled(context);
     const mod = await import("@/lib/payments.server");
     try {
       return await mod.listAttempts(
@@ -66,7 +67,7 @@ export const cancelCheckout = createServerFn({ method: "POST" })
     return parsed.data;
   })
   .handler(async ({ data, context }): Promise<any> => {
-    assertEnabled();
+    assertEnabled(context);
     const mod = await import("@/lib/payments.server");
     try {
       return await mod.cancelAttempt(
@@ -81,7 +82,7 @@ export const cancelCheckout = createServerFn({ method: "POST" })
 export const reconcilePayments = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<any> => {
-    assertEnabled();
+    assertEnabled(context);
     const mod = await import("@/lib/payments.server");
     try {
       return await mod.reconcilePending({
@@ -101,7 +102,7 @@ export const simulateGatewayCallback = createServerFn({ method: "POST" })
     return parsed.data;
   })
   .handler(async ({ data, context }): Promise<any> => {
-    assertEnabled();
+    assertEnabled(context);
     const mod = await import("@/lib/payments.server");
     try {
       return await mod.simulateCallback(
@@ -117,7 +118,7 @@ export const simulateGatewayCallback = createServerFn({ method: "POST" })
 export const listWebhookEvents = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<any> => {
-    assertEnabled();
+    assertEnabled(context);
     const mod = await import("@/lib/payments.server");
     try {
       return await mod.recentWebhookEvents({

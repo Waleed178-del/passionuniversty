@@ -3,6 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { correlationIdOf } from "@/lib/correlation";
 import { ErrorCode, fail } from "@/lib/server-errors";
+import { deny } from "@/lib/deny";
 import {
   AnnouncementIdInput,
   ListAnnouncementsInput,
@@ -10,9 +11,9 @@ import {
   SaveAnnouncementInput,
 } from "@/lib/announcements.schemas";
 
-function mapError(error: unknown): never {
+function mapError(error: unknown, context?: unknown): never {
   const message = error instanceof Error ? error.message : "";
-  if (message === "forbidden") throw new Error(ErrorCode.FORBIDDEN);
+  if (message === "forbidden") deny(ErrorCode.FORBIDDEN, context);
   if (message === "not_found") throw new Error(ErrorCode.NOT_FOUND);
   fail(ErrorCode.INTERNAL, error);
 }
@@ -38,7 +39,7 @@ export const listAnnouncements = createServerFn({ method: "GET" })
         data,
       );
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -49,7 +50,7 @@ export const announcementCourses = createServerFn({ method: "GET" })
     try {
       return await mod.authorableCourses({ supabase: context.supabase, userId: context.userId });
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -68,7 +69,7 @@ export const saveAnnouncement = createServerFn({ method: "POST" })
         data,
       );
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -87,7 +88,7 @@ export const deleteAnnouncement = createServerFn({ method: "POST" })
         data.id,
       );
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -107,7 +108,7 @@ export const replyToAnnouncement = createServerFn({ method: "POST" })
         data.body,
       );
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -122,6 +123,6 @@ export const announcementThreads = createServerFn({ method: "GET" })
         data.id,
       );
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });

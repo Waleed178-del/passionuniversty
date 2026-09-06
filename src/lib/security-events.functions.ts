@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ErrorCode } from "@/lib/server-errors";
+import { deny } from "@/lib/deny";
 import { securityEventSchema } from "@/lib/security-events.schemas";
 
 /**
@@ -48,7 +49,7 @@ export const readSecurityMetrics = createServerFn({ method: "GET" })
       .eq("user_id", context.userId);
     const roles = (data ?? []).map((r) => r.role as string);
     if (!roles.some((r) => ["staff", "super_admin"].includes(r))) {
-      throw new Error(ErrorCode.FORBIDDEN);
+      deny(ErrorCode.FORBIDDEN, context);
     }
     const { securityMetrics } = await import("@/lib/security-events.server");
     return { metrics: securityMetrics() };

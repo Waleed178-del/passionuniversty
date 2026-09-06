@@ -3,6 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ErrorCode, fail } from "@/lib/server-errors";
+import { deny } from "@/lib/deny";
 import { cmsBlockDocumentSchema } from "@/lib/cms-blocks";
 
 const SaveBlocksInput = z.object({
@@ -40,9 +41,9 @@ function validator<T>(schema: { safeParse: (i: unknown) => { success: boolean; d
   };
 }
 
-function mapError(error: unknown): never {
+function mapError(error: unknown, context?: unknown): never {
   const message = error instanceof Error ? error.message : "";
-  if (message === "forbidden") throw new Error(ErrorCode.FORBIDDEN);
+  if (message === "forbidden") deny(ErrorCode.FORBIDDEN, context);
   if (message === "not_found") throw new Error(ErrorCode.NOT_FOUND);
   if (message === "invalid_document") throw new Error(ErrorCode.INVALID_INPUT);
   if (message === "media_not_found") throw new Error("media_not_found");
@@ -66,7 +67,7 @@ export const saveCmsBlocks = createServerFn({ method: "POST" })
           data.document,
         );
       } catch (error) {
-        mapError(error);
+        mapError(error, context);
       }
     },
   );
@@ -86,7 +87,7 @@ export const getCmsBlocks = createServerFn({ method: "GET" })
           data.pageId,
         );
       } catch (error) {
-        mapError(error);
+        mapError(error, context);
       }
     },
   );
@@ -108,7 +109,7 @@ export const registerMediaAsset = createServerFn({ method: "POST" })
           data,
         );
       } catch (error) {
-        mapError(error);
+        mapError(error, context);
       }
     },
   );
@@ -130,7 +131,7 @@ export const updateMediaAsset = createServerFn({ method: "POST" })
           patch,
         );
       } catch (error) {
-        mapError(error);
+        mapError(error, context);
       }
     },
   );
@@ -150,7 +151,7 @@ export const listMediaAssets = createServerFn({ method: "GET" })
           data.limit ?? 60,
         );
       } catch (error) {
-        mapError(error);
+        mapError(error, context);
       }
     },
   );

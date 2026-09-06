@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ErrorCode, fail } from "@/lib/server-errors";
+import { deny } from "@/lib/deny";
 import { isTeachingRole } from "@/lib/roles";
 
 /**
@@ -77,7 +78,7 @@ export const issueRecoveryCodes = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const factors = await verifiedFactorIds(context.userId);
-    if (factors.length === 0) throw new Error(ErrorCode.FORBIDDEN);
+    if (factors.length === 0) deny(ErrorCode.FORBIDDEN, context);
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const codes = Array.from({ length: CODE_COUNT }, () => newCode());
@@ -135,7 +136,7 @@ export const redeemRecoveryCode = createServerFn({ method: "POST" })
       .is("used_at", null)
       .maybeSingle();
     if (error) fail(ErrorCode.INTERNAL, error);
-    if (!row) throw new Error(ErrorCode.FORBIDDEN);
+    if (!row) deny(ErrorCode.FORBIDDEN, context);
 
     await supabaseAdmin
       .from("mfa_recovery_codes")
@@ -182,7 +183,7 @@ export const startExamAttempt = createServerFn({ method: "POST" })
       .eq("id", data.studentId)
       .maybeSingle();
     if (sErr) fail(ErrorCode.INTERNAL, sErr);
-    if (!student || student.user_id !== context.userId) throw new Error(ErrorCode.FORBIDDEN);
+    if (!student || student.user_id !== context.userId) deny(ErrorCode.FORBIDDEN, context);
 
     const { data: exam, error: eErr } = await context.supabase
       .from("exams")
@@ -269,7 +270,7 @@ export const unlockExamAttempt = createServerFn({ method: "POST" })
     const roles = (roleRows ?? []).map((r: { role: string }) => r.role);
     const allowed =
       isTeachingRole(roles) || ["staff", "super_admin"].some((r) => roles.includes(r));
-    if (!allowed) throw new Error(ErrorCode.FORBIDDEN);
+    if (!allowed) deny(ErrorCode.FORBIDDEN, context);
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin

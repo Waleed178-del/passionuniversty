@@ -6,6 +6,7 @@ import { createMiddleware, createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ErrorCode } from "@/lib/server-errors";
+import { deny } from "@/lib/deny";
 
 /**
  * Binds an authenticated session to the browser and network it started on.
@@ -17,7 +18,7 @@ export const requireBoundSession = createMiddleware({ type: "function" })
   .server(async ({ next, context }) => {
     const request = getRequest();
     const token = request?.headers.get("authorization")?.replace("Bearer ", "") ?? "";
-    if (!token) throw new Error(ErrorCode.UNAUTHORIZED);
+    if (!token) deny(ErrorCode.UNAUTHORIZED, context);
 
     const mod = await import("@/lib/session-binding.server");
     const fingerprint = await mod.fingerprintRequest(request!.headers, token);
@@ -35,7 +36,7 @@ export const confirmSessionStepUp = createServerFn({ method: "POST" })
   .handler(async ({ context }) => {
     const request = getRequest();
     const token = request?.headers.get("authorization")?.replace("Bearer ", "") ?? "";
-    if (!token) throw new Error(ErrorCode.UNAUTHORIZED);
+    if (!token) deny(ErrorCode.UNAUTHORIZED, context);
 
     const mod = await import("@/lib/session-binding.server");
     const fingerprint = await mod.fingerprintRequest(request!.headers, token);

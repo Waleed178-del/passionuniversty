@@ -3,6 +3,7 @@ import { z } from "zod";
 import { correlationIdOf } from "@/lib/correlation";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ErrorCode, fail } from "@/lib/server-errors";
+import { deny } from "@/lib/deny";
 import { letterForGrade, pointsForLetter } from "@/lib/grading";
 
 type Ctx = { supabase: any; userId: string };
@@ -81,7 +82,7 @@ export const setUserRole = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => parse(SetRoleInput, input))
   .handler(async ({ data, context }) => {
     const email = (context.claims as { email?: string }).email?.toLowerCase();
-    if (!email || !FOUNDER_EMAILS.has(email)) throw new Error(ErrorCode.FORBIDDEN);
+    if (!email || !FOUNDER_EMAILS.has(email)) deny(ErrorCode.FORBIDDEN, context);
     if (data.userId === context.userId && data.role === "super_admin" && !data.grant) {
       throw new Error("cannot_revoke_own_super_admin");
     }
@@ -133,7 +134,7 @@ export const generateTranscript = createServerFn({ method: "POST" })
         .select("id")
         .eq("user_id", context.userId)
         .maybeSingle();
-      if (!own || own.id !== data.studentId) throw new Error(ErrorCode.FORBIDDEN);
+      if (!own || own.id !== data.studentId) deny(ErrorCode.FORBIDDEN, context);
     }
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

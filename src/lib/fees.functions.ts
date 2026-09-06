@@ -2,6 +2,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireBoundSession } from "@/lib/session-binding.functions";
 import { ErrorCode, fail } from "@/lib/server-errors";
+import { deny } from "@/lib/deny";
 import {
   CreateInvoiceInput,
   InvoiceIdInput,
@@ -19,7 +20,7 @@ export const createInvoice = createServerFn({ method: "POST" })
   .handler(async ({ data, context }): Promise<any> => {
     const mod = await import("@/lib/fees.server");
     const ctx = { supabase: context.supabase, userId: context.userId };
-    if (!(await mod.isFinanceStaff(ctx))) throw new Error(ErrorCode.FORBIDDEN);
+    if (!(await mod.isFinanceStaff(ctx))) deny(ErrorCode.FORBIDDEN, context);
     try {
       return await mod.createInvoice(ctx, data);
     } catch (error) {
@@ -37,7 +38,7 @@ export const issueInvoice = createServerFn({ method: "POST" })
   .handler(async ({ data, context }): Promise<any> => {
     const mod = await import("@/lib/fees.server");
     const ctx = { supabase: context.supabase, userId: context.userId };
-    if (!(await mod.isFinanceStaff(ctx))) throw new Error(ErrorCode.FORBIDDEN);
+    if (!(await mod.isFinanceStaff(ctx))) deny(ErrorCode.FORBIDDEN, context);
     try {
       return await mod.setInvoiceStatus(ctx, data.invoiceId, "issued");
     } catch (error) {
@@ -55,7 +56,7 @@ export const cancelInvoice = createServerFn({ method: "POST" })
   .handler(async ({ data, context }): Promise<any> => {
     const mod = await import("@/lib/fees.server");
     const ctx = { supabase: context.supabase, userId: context.userId };
-    if (!(await mod.isFinanceStaff(ctx))) throw new Error(ErrorCode.FORBIDDEN);
+    if (!(await mod.isFinanceStaff(ctx))) deny(ErrorCode.FORBIDDEN, context);
     try {
       return await mod.setInvoiceStatus(ctx, data.invoiceId, "cancelled");
     } catch (error) {
@@ -73,7 +74,7 @@ export const recordPayment = createServerFn({ method: "POST" })
   .handler(async ({ data, context }): Promise<any> => {
     const mod = await import("@/lib/fees.server");
     const ctx = { supabase: context.supabase, userId: context.userId };
-    if (!(await mod.isFinanceStaff(ctx))) throw new Error(ErrorCode.FORBIDDEN);
+    if (!(await mod.isFinanceStaff(ctx))) deny(ErrorCode.FORBIDDEN, context);
     try {
       return await mod.recordPayment(ctx, data);
     } catch (error) {
@@ -97,7 +98,7 @@ export const getStudentFees = createServerFn({ method: "GET" })
         .select("id")
         .eq("user_id", context.userId)
         .maybeSingle();
-      if (!own || own.id !== data.studentId) throw new Error(ErrorCode.FORBIDDEN);
+      if (!own || own.id !== data.studentId) deny(ErrorCode.FORBIDDEN, context);
     }
     try {
       return await mod.studentFees(ctx, data.studentId);

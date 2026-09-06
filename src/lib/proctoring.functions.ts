@@ -3,6 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ErrorCode, fail } from "@/lib/server-errors";
+import { deny } from "@/lib/deny";
 
 const OverviewInput = z.object({
   examId: z.string().uuid().nullish(),
@@ -14,9 +15,9 @@ const OverviewInput = z.object({
 
 const AttemptInput = z.object({ attemptId: z.string().uuid() });
 
-function mapError(error: unknown): never {
+function mapError(error: unknown, context?: unknown): never {
   const message = error instanceof Error ? error.message : "";
-  if (message === "forbidden") throw new Error(ErrorCode.FORBIDDEN);
+  if (message === "forbidden") deny(ErrorCode.FORBIDDEN, context);
   if (message === "not_found") throw new Error(ErrorCode.NOT_FOUND);
   fail(ErrorCode.INTERNAL, error);
 }
@@ -36,7 +37,7 @@ export const getProctoringOverview = createServerFn({ method: "GET" })
         data,
       );
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -55,6 +56,6 @@ export const getAttemptIntegrity = createServerFn({ method: "GET" })
         data.attemptId,
       );
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
