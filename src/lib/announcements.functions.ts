@@ -126,3 +126,18 @@ export const announcementThreads = createServerFn({ method: "GET" })
       mapError(error, context);
     }
   });
+
+export const myAnnouncementThread = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(validator(AnnouncementIdInput))
+  .handler(async ({ data, context }): Promise<Awaited<ReturnType<Mod["myAnnouncementThread"]>>> => {
+    const mod = await import("@/lib/announcements.server");
+    try {
+      return await mod.myAnnouncementThread(
+        { supabase: context.supabase, userId: context.userId },
+        data.id,
+      );
+    } catch (error) {
+      mapError(error, context);
+    }
+  });

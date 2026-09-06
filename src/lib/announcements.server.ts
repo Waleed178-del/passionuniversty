@@ -491,3 +491,57 @@ export async function announcementThreads(ctx: Ctx, id: string) {
 }
 
 export type ChatName = { id: string; full_name_ar: string | null; full_name_en: string | null };
+
+/**
+ * The caller's OWN private thread on one announcement, with its messages.
+ *
+ * Student side of `announcementThreads`: the thread lookup is scoped to
+ * `ctx.userId` (so it can only ever be their own), and the messages are read
+ * through the caller's client, where the conversation-participant policy is the
+ * authorisation. Returns an empty thread rather than an error when the student
+ * has not written yet — that is the normal first state.
+ */
+export async function myAnnouncementThread(ctx: Ctx, id: string) {
+  const row = await readableAnnouncement(ctx, id);
+
+  const { data: thread, error: threadError } = await ctx.supabase
+    .from("announcement_threads")
+    .select("id,conversation_id")
+    .eq("announcement_id", row.id)
+    .eq("student_user_id", ctx.userId)
+    .maybeSingle();
+  if (threadError) throw new Error(threadError.message);
+
+  const author = await namesOfAuthors([row.author_id]);
+  const authorName = author.get(row.author_id) ?? null;
+  if (!thread) return { conversationId: null, authorName, messages: [] as ThreadMessage[] };
+
+  const { data, error } = await ctx.supabase
+    .from("messages")
+    .select("id,sender_id,body,created_at")
+    .eq("conversation_id", thread.conversation_id)
+    .order("created_at", { ascending: true })
+    .limit(200);
+  if (error) throw new Error(error.message);
+
+  const messages = (data ?? []).map((message) => ({
+    id: message.id,
+    body: message.body,
+    created_at: message.created_at,
+    mine: message.sender_id === ctx.userId,
+  }));
+  return { conversationId: thread.conversation_id, authorName, messages };
+}
+
+export type ThreadMessage = { id: string; body: string; created_at: string; mine: boolean };
+
+/** Display names only, through the service role (profiles RLS hides others). */
+async function namesOfAuthors(ids: string[]): Promise<Map<string, string>> {
+  const unique = [...new Set(ids.filter(Boolean))];
+  if (!unique.length) return new Map();
+  const db = await admin();
+  const { data } = await db.from("profiles").select("id,full_name_ar,full_name_en").in("id", unique);
+  return new Map(
+    (data ?? []).map((row) => [row.id, row.full_name_en || row.full_name_ar || ""] as const),
+  );
+}
