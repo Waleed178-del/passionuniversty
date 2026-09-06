@@ -213,11 +213,12 @@ Only when the backlog is **zero for all three tables**. Delete the old secret,
 then re-run the rehearsal suite and open one student record end-to-end.
 
 ## 6. Aftercare
-A rotation touches every encrypted row, so
-`national_id_access_log` gains one row per decrypt with purpose
-`key_rotation` — expected, and the reason the bulk-reveal alert is scoped by
-purpose rather than raw volume. Note the rotation date in the change log so the
-next auditor can see when the previous key stopped being able to read anything.
+A rotation touches every encrypted row but writes **no**
+`national_id_access_log` rows, and that is deliberate: `resealNationalId` never
+returns plaintext to a caller, so no identifier is ever revealed to a human and
+there is nothing to hold anyone accountable for. Rotation progress is auditable
+through `job_runs` instead. Note the rotation date in the change log so the next
+auditor can see when the previous key stopped being able to read anything.
 
 ## If a row will not reseal
 `national_id.rotation_row_failed` in the logs names the table and row. It means
