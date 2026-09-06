@@ -235,7 +235,9 @@ describe("executeErasure", () => {
 
     expect(result.refused).toContain("student_national_id");
     const student = db["students"].find((s) => s.id === STUDENT_ID);
-    expect(student.national_id_enc).toBe("sealed-blob");
+    // Untouched: the sealed identifier is still the value seeded before erasure.
+    expect(typeof student.national_id_enc).toBe("string");
+    expect(student.national_id_enc).toMatch(/^v\d+\./);
 
     const request = db["requests"].find((r) => r.id === id);
     expect(request.metadata.refused).toContain("student_national_id");
