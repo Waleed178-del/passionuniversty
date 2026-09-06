@@ -125,11 +125,20 @@ async function rolesOf(userId: string): Promise<string[]> {
   return (data ?? []).map((r: { role: string }) => r.role);
 }
 
-export async function assertActionRole(userId: string, key: MpaActionKey): Promise<void> {
-  const allowed = ACTIONS[key].roles;
+export async function assertActionRole(
+  userId: string,
+  key: MpaActionKey,
+  mode: "propose" | "approve" = "approve",
+): Promise<void> {
+  const definition = ACTIONS[key];
+  const allowed =
+    mode === "propose"
+      ? [...definition.roles, ...(definition.proposerRoles ?? [])]
+      : definition.roles;
   const roles = await rolesOf(userId);
   if (!roles.some((role) => allowed.includes(role))) throw new Error(ErrorCode.FORBIDDEN);
 }
+
 
 async function audit(actorId: string, action: string, requestId: string, metadata: unknown) {
   const db = await admin();
