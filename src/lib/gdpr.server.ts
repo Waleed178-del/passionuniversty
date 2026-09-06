@@ -73,6 +73,29 @@ export async function exportOwnData(ctx: Ctx) {
     sections[section.key] = data ?? [];
   }
 
+  // The subject is entitled to their own identifier (plan §1.5 owner rule) but
+  // never to our key material. Reveal it through the audited path — the reveal
+  // is logged like any other, with the owner rule instead of officer permission.
+  const studentRows = sections["student_record"] ?? [];
+  if (studentRows.length) {
+    const { revealNationalId } = await import("@/lib/national-id.server");
+    const { withOwnIdentifier } = await import("@/lib/gdpr");
+    sections["student_record"] = await Promise.all(
+      studentRows.map(async (row: any) => {
+        const plain = await revealNationalId({
+          actorId: ctx.userId,
+          subjectKind: "student",
+          subjectId: row.id,
+          purpose: "gdpr.export",
+          correlationId: ctx.correlationId ?? null,
+          sealed: row.national_id_enc ?? null,
+          ownerUserId: ctx.userId,
+        });
+        return withOwnIdentifier(row, plain);
+      }),
+    );
+  }
+
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   await audit(
     supabaseAdmin,

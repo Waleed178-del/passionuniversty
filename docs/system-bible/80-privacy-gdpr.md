@@ -136,6 +136,18 @@ dropped. `audit_log.metadata` was checked for plaintext identifier payloads and
 contains none. Plaintext remains recoverable only from backups/PITR until that
 retention window rolls over.
 
+### Subject access to their own identifier
+
+The Art. 15 personal-data export applies the owner-self-read rule: the student
+receives `national_id` in plaintext without holding `national_id.read_full`,
+and never receives the storage columns (`national_id_enc`, `national_id_hash`,
+`national_id_keyver`) — the subject is entitled to their identifier, not to our
+key handling. The self-read goes through `revealNationalId` like any other, so
+it writes a `national_id_access_log` row with purpose `gdpr.export`. Bulk
+reveals (exports, print runs) use `recordBulkReveal`, which logs one row with a
+subject count and raises the `national_id.bulk_reveal` operator alert above
+`BULK_REVEAL_THRESHOLD`.
+
 ## 5. Engineering rules to follow now (non-negotiable)
 
 - Never log PII, tokens, national IDs, or full prompt text. `fail(code, detail)`

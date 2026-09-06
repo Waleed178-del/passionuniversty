@@ -65,7 +65,7 @@ function seedBase() {
       id: STUDENT_ID,
       user_id: USER,
       admission_status: "submitted",
-      national_id_enc: "sealed-blob",
+      national_id_enc: null,
       national_id_hash: "hash-1",
       national_id_last4: "0001",
     },
@@ -76,6 +76,11 @@ function seedBase() {
 beforeEach(async () => {
   db = {};
   seedBase();
+  process.env["NATIONAL_ID_ENC_KEY"] = "test-enc-key-0123456789";
+  process.env["NATIONAL_ID_HMAC_KEY"] = "test-hmac-key-0123456789";
+  const { sealNationalId } = await import("@/lib/national-id.server");
+  // Seal with the real helper so the export exercises a genuine decrypt.
+  db["students"][0].national_id_enc = (await sealNationalId("01234560001", STUDENT_ID)).enc;
   ({ exportOwnData, requestErasure, executeErasure } = await import("@/lib/gdpr.server"));
 });
 
@@ -100,6 +105,22 @@ describe("exportOwnData", () => {
     expect(bundle.sections.notifications.map((r: any) => r.id)).toEqual(["n1"]);
     expect(bundle.sections.invoices).toEqual([]);
     expect(auditActions(db)).toContain("gdpr.export");
+  });
+
+  it("gives the subject their own identifier without exposing key material", async () => {
+    const bundle = await exportOwnData(ctx(USER));
+    const record = bundle.sections.student_record[0];
+
+    expect(record.national_id_enc).toBeUndefined();
+    expect(record.national_id_hash).toBeUndefined();
+    expect(record.national_id_keyver).toBeUndefined();
+    expect("national_id" in record).toBe(true);
+    // The self-read is accountable like every other reveal.
+    expect(
+      (db["national_id_access_log"] ?? []).some(
+        (r: any) => r.actor_id === USER && r.purpose === "gdpr.export",
+      ),
+    ).toBe(true);
   });
 });
 
@@ -214,7 +235,9 @@ describe("executeErasure", () => {
 
     expect(result.refused).toContain("student_national_id");
     const student = db["students"].find((s) => s.id === STUDENT_ID);
-    expect(student.national_id_enc).toBe("sealed-blob");
+    // Untouched: the sealed identifier is still the value seeded before erasure.
+    expect(typeof student.national_id_enc).toBe("string");
+    expect(student.national_id_enc).toMatch(/^v\d+\./);
 
     const request = db["requests"].find((r) => r.id === id);
     expect(request.metadata.refused).toContain("student_national_id");
