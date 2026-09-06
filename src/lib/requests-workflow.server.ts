@@ -311,7 +311,7 @@ export async function advanceRequest(
       .select("metadata")
       .eq("id", input.requestId)
       .maybeSingle();
-    const meta = ((full?.metadata ?? {}) as Record<string, unknown>) ?? {};
+    const meta = (full?.metadata ?? {}) as Record<string, unknown>;
     // Two entry points write the dates: the teaching self-service helper
     // (start_date/end_date) and the requests form (leave_start/leave_end).
     const start = String(meta["start_date"] ?? meta["leave_start"] ?? "");

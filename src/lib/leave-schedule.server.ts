@@ -266,7 +266,7 @@ export async function resolveLeaveScheduleTask(ctx: Ctx, input: ResolveLeaveTask
     .from("requests")
     .update({
       metadata: {
-        ...(((request?.metadata ?? {}) as Record<string, unknown>) ?? {}),
+        ...((request?.metadata ?? {}) as Record<string, unknown>),
         schedule_impact: state.fullyProcessed ? "resolved" : "pending",
         schedule_pending: state.pending,
       } as never,
