@@ -632,8 +632,9 @@ export async function buildDashboard(
   if (role === "student") widgets = await studentWidgets(ctx, termId);
   else if (role === "teacher") widgets = await teacherWidgets(ctx, termId);
   else if (role === "dean" || role === "department_head")
-    widgets = await leadershipWidgets(ctx, termId, scope);
-  else widgets = await registrarWidgets(ctx, termId);
+    widgets = [...(await campusOpsWidgets(ctx, termId)), ...(await leadershipWidgets(ctx, termId, scope))];
+  else widgets = [...(await campusOpsWidgets(ctx, termId)), ...(await registrarWidgets(ctx, termId))];
+
 
   return { role, availableRoles: dashboardRolesFor(roles), term, widgets };
 }
