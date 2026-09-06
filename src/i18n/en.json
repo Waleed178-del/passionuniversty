@@ -2976,7 +2976,13 @@
       "empty": "No alerts raised.",
       "key": "Alert",
       "hits": "Hits",
-      "lastFired": "Last notified"
+      "lastFired": "Last notified",
+      "state": "State",
+      "action": "",
+      "acknowledge": "Acknowledge",
+      "acknowledged": "Acknowledged",
+      "unacknowledged": "Not acknowledged",
+      "escalated": "Escalated"
     },
     "jobs": {
       "title": "Scheduled job runs",
