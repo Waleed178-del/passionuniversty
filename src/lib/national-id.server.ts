@@ -260,9 +260,45 @@ export async function revealNationalId(req: RevealRequest): Promise<string | nul
     subject_count: 1,
     correlation_id: req.correlationId ?? null,
   });
+  await noteRevealBurst(req.actorId, req.purpose, req.correlationId ?? null);
   if (!req.sealed) return null;
   return openNationalId(req.sealed, req.subjectId);
 }
+
+/** Window the burst tripwire looks back over. */
+export const REVEAL_BURST_WINDOW_MS = 10 * 60_000;
+
+/**
+ * The bulk tripwire that does not depend on a caller remembering it exists.
+ *
+ * `recordBulkReveal` covers paths that KNOW they are bulk (an export, a print
+ * run). A loop that reveals one row at a time is exactly the shape that slips
+ * past such a declaration, so single reveals are also counted: more than
+ * `BULK_REVEAL_THRESHOLD` reveals by one actor inside the window raises the same
+ * operator alert. `raiseAlert` carries the cooldown, so a genuine long run of
+ * lookups pages once, not once per row.
+ */
+async function noteRevealBurst(
+  actorId: string,
+  purpose: string,
+  correlationId: string | null,
+): Promise<void> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const since = new Date(Date.now() - REVEAL_BURST_WINDOW_MS).toISOString();
+  const { count } = await supabaseAdmin
+    .from("national_id_access_log")
+    .select("id", { count: "exact", head: true })
+    .eq("actor_id", actorId)
+    .gte("created_at", since);
+  if ((count ?? 0) <= BULK_REVEAL_THRESHOLD) return;
+  const { raiseAlert } = await import("@/lib/ops-jobs.server");
+  await raiseAlert(
+    "national_id.bulk_reveal",
+    `${actorId} revealed ${count} identifiers in ${REVEAL_BURST_WINDOW_MS / 60_000} minutes (latest purpose "${purpose}"${correlationId ? `, correlation ${correlationId}` : ""}).`,
+    count ?? 0,
+  );
+}
+
 
 /**
  * Records a bulk reveal (export, print run) as one row with its subject count.
