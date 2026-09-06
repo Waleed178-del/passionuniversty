@@ -203,7 +203,7 @@ function DataProtectionPage() {
               {(data?.history.length ?? 0) > 0 ? (
                 <div className="space-y-1 pt-2">
                   <p className="text-sm font-medium">{t("dpo.historyTitle")}</p>
-                  {data?.history.map((row) => (
+                  {data?.history.map((row: { id: string; status: string; createdAt: string }) => (
                     <p key={row.id} className="text-xs text-muted-foreground">
                       {fmt(row.createdAt)} — {row.status}
                     </p>
