@@ -123,7 +123,7 @@ type Term = { id: string; name_ar: string; name_en: string | null; is_active: bo
 function ExamsPage() {
   const { t } = useTranslation();
   const { hasAnyRole, hasRole } = useAuth();
-  const canManage = hasAnyRole(["teacher", "staff", "super_admin"]);
+  const canManage = hasAnyRole(["teacher", "trainer", "staff", "super_admin"]);
   const isStudent = hasRole("student");
   const [courseId, setCourseId] = useState("");
   const { data: courses = [], isLoading: cLoading } = useAccessibleCourses();

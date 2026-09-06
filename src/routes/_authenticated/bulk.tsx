@@ -89,7 +89,7 @@ function BulkToolsPage() {
   const { t } = useTranslation();
   const { hasAnyRole } = useAuth();
   const isStaff = hasAnyRole([...STAFF]);
-  const canExport = isStaff || hasAnyRole(["teacher"]);
+  const canExport = isStaff || hasAnyRole(["teacher", "trainer"]);
 
   if (!isStaff && !canExport) {
     return (

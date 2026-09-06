@@ -80,7 +80,7 @@ type Content = {
 function LearningPage() {
   const { t, i18n } = useTranslation();
   const { user, hasAnyRole } = useAuth();
-  const canManage = hasAnyRole(["teacher", "staff", "super_admin"]);
+  const canManage = hasAnyRole(["teacher", "trainer", "staff", "super_admin"]);
   const isStudent = hasAnyRole(["student"]);
   const qc = useQueryClient();
   const pick = useLocaleName();

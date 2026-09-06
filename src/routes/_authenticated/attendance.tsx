@@ -89,7 +89,7 @@ export const Route = createFileRoute("/_authenticated/attendance")({
 function AttendancePage() {
   const { t } = useTranslation();
   const { hasAnyRole } = useAuth();
-  const canMark = hasAnyRole(["teacher", "staff", "super_admin", "registrar"]);
+  const canMark = hasAnyRole(["teacher", "trainer", "staff", "super_admin", "registrar"]);
 
   return (
     <>

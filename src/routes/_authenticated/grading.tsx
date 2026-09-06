@@ -35,7 +35,7 @@ export const Route = createFileRoute("/_authenticated/grading")({
 function GradingQueuePage() {
   const { t } = useTranslation();
   const { hasAnyRole } = useAuth();
-  const canGrade = hasAnyRole(["teacher", "staff", "super_admin"]);
+  const canGrade = hasAnyRole(["teacher", "trainer", "staff", "super_admin"]);
   const { data: courses = [], isLoading } = useAccessibleCourses();
   const pick = useLocaleName();
   const [courseId, setCourseId] = useState("");

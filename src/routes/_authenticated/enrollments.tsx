@@ -74,7 +74,7 @@ function useTerms() {
 function EnrollmentsPage() {
   const { t } = useTranslation();
   const { hasAnyRole } = useAuth();
-  const isStaff = hasAnyRole(["staff", "super_admin", "teacher"]);
+  const isStaff = hasAnyRole(["staff", "super_admin", "teacher", "trainer"]);
   return (
     <>
       <PageHeader title={t("enroll.title")} description={t("enroll.subtitle")} />
