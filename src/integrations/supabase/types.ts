@@ -1125,6 +1125,38 @@ export type Database = {
           },
         ]
       }
+      course_competencies: {
+        Row: {
+          competency: Database["public"]["Enums"]["competency_code"]
+          course_id: string
+          created_at: string
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          competency: Database["public"]["Enums"]["competency_code"]
+          course_id: string
+          created_at?: string
+          id?: string
+          updated_at?: string
+        }
+        Update: {
+          competency?: Database["public"]["Enums"]["competency_code"]
+          course_id?: string
+          created_at?: string
+          id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_competencies_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       course_content: {
         Row: {
           body: string | null
@@ -2355,6 +2387,39 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      instructor_competencies: {
+        Row: {
+          competency: Database["public"]["Enums"]["competency_code"]
+          created_at: string
+          id: string
+          note: string | null
+          updated_at: string
+          user_id: string
+          verified_at: string | null
+          verified_by: string | null
+        }
+        Insert: {
+          competency: Database["public"]["Enums"]["competency_code"]
+          created_at?: string
+          id?: string
+          note?: string | null
+          updated_at?: string
+          user_id: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Update: {
+          competency?: Database["public"]["Enums"]["competency_code"]
+          created_at?: string
+          id?: string
+          note?: string | null
+          updated_at?: string
+          user_id?: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Relationships: []
       }
       interview_slots: {
         Row: {
@@ -5347,6 +5412,17 @@ export type Database = {
         Returns: Json
       }
       student_credits_earned: { Args: { _student_id: string }; Returns: number }
+      substitute_candidates: {
+        Args: { _session_id: string }
+        Returns: {
+          competency_match: boolean
+          full_name: string
+          matched_competencies: Database["public"]["Enums"]["competency_code"][]
+          score: number
+          taught_before: boolean
+          user_id: string
+        }[]
+      }
       unmet_prerequisites: {
         Args: { _course_id: string; _student_id: string }
         Returns: string[]
