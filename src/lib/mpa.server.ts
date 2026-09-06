@@ -225,7 +225,13 @@ export async function decideAction(
     .single();
   if (claimError || !claimed) fail(ErrorCode.INVALID_INPUT, claimError);
 
-  const result = await ACTIONS[key].execute(db, request.mutation_payload, approverId);
+  const result = await ACTIONS[key].execute(
+    db,
+    request.mutation_payload,
+    approverId,
+    request.initiator_id,
+  );
+
 
   const { data: executed } = await db
     .from("approval_requests")
