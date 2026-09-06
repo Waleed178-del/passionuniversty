@@ -13,9 +13,20 @@ import { ErrorCode, fail } from "@/lib/server-errors";
 type Admin = Awaited<typeof import("@/integrations/supabase/client.server")>["supabaseAdmin"];
 
 interface ActionDefinition {
-  /** Roles allowed to propose AND to approve this action. */
+  /** Roles allowed to APPROVE this action (and, by default, to propose it). */
   roles: readonly string[];
-  execute: (admin: Admin, payload: unknown, actorId: string) => Promise<unknown>;
+  /**
+   * Roles allowed to propose but NOT to approve. Used where the person who
+   * needs the change is deliberately not one of the people who may sign it off
+   * — a teacher requesting a campus-wide broadcast, for example.
+   */
+  proposerRoles?: readonly string[];
+  execute: (
+    admin: Admin,
+    payload: unknown,
+    actorId: string,
+    initiatorId: string,
+  ) => Promise<unknown>;
 }
 
 const ACTIONS: Record<MpaActionKey, ActionDefinition> = {
@@ -59,7 +70,45 @@ const ACTIONS: Record<MpaActionKey, ActionDefinition> = {
       return { invoiceId, status: "cancelled" };
     },
   },
+  /**
+   * A teacher cannot write an `all_students` announcement — RLS forbids it —
+   * so the draft is held here and written on approval, attributed to the
+   * teacher who proposed it (`initiatorId`, never a payload field), then fanned
+   * out through the normal announcement path.
+   */
+  "announcement.broadcast_all": {
+    roles: ["super_admin", "admin", "registrar", "student_affairs"],
+    proposerRoles: ["teacher", "trainer", "dean", "department_head"],
+    execute: async (admin, payload, _actorId, initiatorId) => {
+      const draft = MpaPayloads["announcement.broadcast_all"].parse(payload);
+      const { data, error } = await admin
+        .from("announcements")
+        .insert({
+          author_id: initiatorId,
+          audience: "all_students",
+          course_id: null,
+          title_ar: draft.titleAr,
+          title_en: draft.titleEn,
+          body_ar: draft.bodyAr,
+          body_en: draft.bodyEn,
+          reply_allowed: draft.replyAllowed,
+          publish_at: draft.publishAt ?? new Date().toISOString(),
+          expires_at: draft.expiresAt ?? null,
+        })
+        .select("*")
+        .single();
+      if (error || !data) fail(ErrorCode.INTERNAL, error);
+
+      let notified = 0;
+      if (new Date(data.publish_at).getTime() <= Date.now()) {
+        const { fanOutAnnouncement } = await import("@/lib/announcements.server");
+        notified = await fanOutAnnouncement(data as never);
+      }
+      return { announcementId: data.id, notified, scheduledFor: data.publish_at };
+    },
+  },
 };
+
 
 export function actionDefinition(key: MpaActionKey): ActionDefinition {
   return ACTIONS[key];
