@@ -15,6 +15,7 @@ export const PRIVILEGED_ROLES = [
   "registrar",
   "finance_staff",
   "teacher",
+  "trainer",
   "student_affairs",
   "exam_board",
   "department_head",

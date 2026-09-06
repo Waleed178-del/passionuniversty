@@ -58,7 +58,7 @@ type Row = {
 function GradebookPage() {
   const { t } = useTranslation();
   const { hasAnyRole } = useAuth();
-  const canManage = hasAnyRole(["teacher", "staff", "super_admin"]);
+  const canManage = hasAnyRole(["teacher", "trainer", "staff", "super_admin"]);
   const isRegistrar = hasAnyRole(["staff", "super_admin"]);
   const { data: courses = [], isLoading } = useAccessibleCourses();
   const pick = useLocaleName();

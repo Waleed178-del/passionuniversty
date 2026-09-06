@@ -70,7 +70,7 @@ type Submission = {
 function AssignmentsPage() {
   const { t } = useTranslation();
   const { user, hasRole, hasAnyRole } = useAuth();
-  const canManage = hasAnyRole(["teacher", "staff", "super_admin"]);
+  const canManage = hasAnyRole(["teacher", "trainer", "staff", "super_admin"]);
   const isStudent = hasRole("student");
   const qc = useQueryClient();
   const pick = useLocaleName();

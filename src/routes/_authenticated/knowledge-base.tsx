@@ -69,7 +69,7 @@ const MAX_BYTES = 20 * 1024 * 1024;
 function KnowledgeBasePage() {
   const { t } = useTranslation();
   const { hasRole } = useAuth();
-  const allowed = hasRole("staff") || hasRole("super_admin") || hasRole("teacher");
+  const allowed = hasRole("staff") || hasRole("super_admin") || hasRole("teacher") || hasRole("trainer");
 
   if (!allowed) {
     return (
