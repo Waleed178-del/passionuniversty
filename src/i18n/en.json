@@ -1614,7 +1614,20 @@
     "actionQueue": "Requests queue",
     "actionAdmissions": "Admissions",
     "actionReports": "Reports",
-    "actionAnalytics": "Analytics"
+    "actionAnalytics": "Analytics",
+    "pendingBroadcasts": "Notices awaiting review",
+    "expiringBroadcasts": "Expired requests",
+    "upcomingBookings": "Upcoming meetings",
+    "unassignedCourses": "Courses without an instructor",
+    "instructorsAssigned": "Instructors assigned",
+    "pendingBroadcastsTitle": "Campus-wide notices awaiting review",
+    "requestedBy": "Requested by",
+    "reviewQueue": "Review",
+    "expiredRequest": "Expired",
+    "officeHourBookings": "Upcoming office-hours bookings",
+    "withHost": "with",
+    "teachingLoadGaps": "Teaching-load gaps",
+    "noInstructor": "No instructor assigned"
   },
   "studentDetail": {
     "academic": "Academic record",
