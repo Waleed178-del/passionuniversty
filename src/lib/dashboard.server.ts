@@ -253,7 +253,136 @@ async function teacherWidgets(ctx: Ctx, termId: string | null): Promise<Widget[]
   ];
 }
 
+/* ---------------------------- campus operations ---------------------------- */
+
+/**
+ * Cross-cutting operational view for office staff and leadership: broadcasts
+ * waiting for a second pair of eyes, upcoming office-hours bookings, and
+ * courses running this term without a named instructor.
+ *
+ * These three reads deliberately use the service role: approval requests are
+ * readable only by their initiator, and bookings only by the slot owner, so a
+ * registrar or dean could otherwise never see the queue they are accountable
+ * for. The gate is the caller's dashboard role, resolved before this runs.
+ */
+async function campusOpsWidgets(ctx: Ctx, termId: string | null): Promise<Widget[]> {
+  const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
+  const nowIso = now();
+
+  const [pending, bookings, instructors, enrol] = await Promise.all([
+    db
+      .from("approval_requests")
+      .select("id,action_key,status,reason,initiator_id,created_at,expires_at,mutation_payload")
+      .eq("action_key", "announcement.broadcast_all")
+      .eq("status", "pending")
+      .order("created_at", { ascending: true })
+      .limit(10),
+    db
+      .from("office_hour_bookings")
+      .select(
+        "id,topic,status,created_at,student_user_id,office_hour_slots(id,teacher_id,starts_at,ends_at,mode,location_or_url,courses(code))",
+      )
+      .eq("status", "booked")
+      .order("created_at", { ascending: false })
+      .limit(60),
+    termId
+      ? db.from("course_instructors").select("course_id,teacher_id").eq("term_id", termId)
+      : Promise.resolve({ data: [] as any[] }),
+    termId
+      ? db
+          .from("enrollments")
+          .select("course_id,courses(id,code,title_ar,title_en)")
+          .eq("term_id", termId)
+      : Promise.resolve({ data: [] as any[] }),
+  ]);
+
+  // ---- pending campus-wide notices
+  const initiatorIds = (pending.data ?? []).map((r: any) => r.initiator_id).filter(Boolean);
+  const teacherIds = (bookings.data ?? [])
+    .map((b: any) => b.office_hour_slots?.teacher_id)
+    .filter(Boolean);
+  const studentUserIds = (bookings.data ?? []).map((b: any) => b.student_user_id).filter(Boolean);
+  const { data: profileRows } = await db
+    .from("profiles")
+    .select("id,full_name_ar,full_name_en")
+    .in("id", [...new Set([...initiatorIds, ...teacherIds, ...studentUserIds])] as string[]);
+  const nameOf = new Map(
+    (profileRows ?? []).map((p: any) => [
+      p.id,
+      { name_ar: p.full_name_ar ?? "", name_en: p.full_name_en ?? "" },
+    ]),
+  );
+
+  const pendingRows = (pending.data ?? []).map((r: any) => {
+    const payload = (r.mutation_payload ?? {}) as Record<string, unknown>;
+    return {
+      id: r.id,
+      title_ar: (payload.titleAr as string) ?? "",
+      title_en: (payload.titleEn as string) ?? "",
+      reason: r.reason ?? null,
+      requestedBy: nameOf.get(r.initiator_id) ?? null,
+      createdAt: r.created_at,
+      expiresAt: r.expires_at,
+      expired: r.expires_at ? new Date(r.expires_at).getTime() < Date.now() : false,
+    };
+  });
+
+  // ---- upcoming office-hours bookings
+  const upcoming = (bookings.data ?? [])
+    .filter((b: any) => b.office_hour_slots?.ends_at && b.office_hour_slots.ends_at > nowIso)
+    .sort((a: any, b: any) =>
+      a.office_hour_slots.starts_at < b.office_hour_slots.starts_at ? -1 : 1,
+    );
+
+  const bookingRows = upcoming.slice(0, 8).map((b: any) => ({
+    id: b.id,
+    startsAt: b.office_hour_slots.starts_at,
+    endsAt: b.office_hour_slots.ends_at,
+    mode: b.office_hour_slots.mode,
+    place: b.office_hour_slots.location_or_url ?? null,
+    courseCode: b.office_hour_slots.courses?.code ?? null,
+    topic: b.topic ?? null,
+    host: nameOf.get(b.office_hour_slots.teacher_id) ?? null,
+    student: nameOf.get(b.student_user_id) ?? null,
+  }));
+
+  // ---- teaching-load gaps: courses with enrolments this term and no instructor
+  const assignedCourseIds = new Set((instructors.data ?? []).map((r: any) => r.course_id));
+  const loadByTeacher = new Map<string, number>();
+  for (const r of instructors.data ?? []) {
+    loadByTeacher.set(r.teacher_id, (loadByTeacher.get(r.teacher_id) ?? 0) + 1);
+  }
+  const enrolByCourse = new Map<string, { course: any; students: number }>();
+  for (const e of (enrol.data ?? []) as any[]) {
+    if (!e.courses) continue;
+    const row = enrolByCourse.get(e.course_id) ?? { course: e.courses, students: 0 };
+    row.students += 1;
+    enrolByCourse.set(e.course_id, row);
+  }
+  const gapRows = Array.from(enrolByCourse.entries())
+    .filter(([courseId]) => !assignedCourseIds.has(courseId))
+    .map(([, row]) => row)
+    .sort((a, b) => b.students - a.students)
+    .slice(0, 8);
+
+  return [
+    widget("staff_ops_summary", {
+      pendingBroadcasts: pendingRows.length,
+      expiringBroadcasts: pendingRows.filter((r) => r.expired).length,
+      upcomingBookings: upcoming.length,
+      unassignedCourses: Array.from(enrolByCourse.keys()).filter(
+        (id) => !assignedCourseIds.has(id),
+      ).length,
+      instructorsAssigned: loadByTeacher.size,
+    }),
+    widget("pending_broadcasts", pendingRows),
+    widget("office_hour_bookings", bookingRows),
+    widget("teaching_load_gaps", gapRows),
+  ];
+}
+
 /* --------------------------- registrar/staff --------------------------- */
+
 
 async function registrarWidgets(ctx: Ctx, termId: string | null): Promise<Widget[]> {
   const [students, enrol, attendance, balances, requests, stageDefs, admissions] =
