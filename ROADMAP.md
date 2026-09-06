@@ -158,3 +158,19 @@ Execution should proceed one phase at a time, with a check-in and re-scoping bef
 next. Each phase's findings will shift the estimates in the phases after it, several items are
 blocked on the decisions above, and the schema work in Phase 3 will surface constraints that change
 Phase 4 scope. This pass ends at the plan — no application code was written or modified.
+
+
+---
+
+## September 2026 approved decisions — status
+
+| Decision | State | Where it lives |
+|---|---|---|
+| Operations alerts go to one static group address, two named members minimum, 4-hour escalation to one designated person | Implemented; **waiting on the group mailbox and escalation address being recorded** — nothing sends until then | `src/lib/ops-alert-routing.ts`, `src/lib/ops-jobs.server.ts` (`alert_escalation_watch`), Acknowledge button on `/ops` |
+| Authoritative retention (5y rejected/withdrawn, enrolment + 6y, transcripts permanent, 6y dismissed), legal-hold blocks, verbatim refusal wording | Implemented; the old 1-year figure is gone | `src/lib/gdpr-retention.ts`, `src/lib/gdpr.server.ts`, `legal_holds` |
+| Partial (middle-digit) ID search stays out of scope; exact match and last-4 + name only | Held by decision, guarded by tests | `src/lib/national-id.server.ts`, `src/lib/national-id-lookup.test.ts` |
+| Approved leave drives the timetable: reassign or cancel per class, cancellation notifies students, leave processed only when nothing is pending | Phase 1 implemented (human decides each class) | `src/lib/leave-schedule.server.ts`, `leave_schedule_tasks`, `src/components/requests/LeaveScheduleTasks.tsx` |
+| Phase 2 substitute-eligibility model (competency → course) | Deliberately future work | — |
+
+Internal bookkeeping tables (`app_metric_increments`, `job_leases`) now carry explicit
+no-client-access rules so "no policies" can no longer be mistaken for an oversight.
