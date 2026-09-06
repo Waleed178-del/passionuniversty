@@ -30,7 +30,9 @@ const FULL_WIDTH = new Set([
   "teacher_grading_queue",
   "scope_summary",
   "no_student_record",
+  "staff_ops_summary",
 ]);
+
 
 const QUICK_ACTIONS: Record<
   string,
