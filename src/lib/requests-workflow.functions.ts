@@ -5,7 +5,14 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ErrorCode } from "@/lib/server-errors";
 import { correlationIdOf } from "@/lib/correlation";
 
-const REQUEST_TYPES = ["document", "grade_objection", "grievance", "scholarship", "other"] as const;
+const REQUEST_TYPES = [
+  "document",
+  "grade_objection",
+  "grievance",
+  "scholarship",
+  "leave",
+  "other",
+] as const;
 
 const CreateInput = z.object({
   type: z.enum(REQUEST_TYPES),

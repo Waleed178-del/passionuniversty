@@ -77,7 +77,13 @@ export const Route = createFileRoute("/_authenticated/requests")({
   component: RequestsPage,
 });
 
-type RequestType = "document" | "grade_objection" | "grievance" | "scholarship" | "other";
+type RequestType =
+  | "document"
+  | "grade_objection"
+  | "grievance"
+  | "scholarship"
+  | "leave"
+  | "other";
 type RequestStatus = "open" | "in_review" | "approved" | "rejected" | "closed";
 
 type RequestRow = {
@@ -112,7 +118,19 @@ const REQUEST_TYPES: RequestType[] = [
   "grade_objection",
   "grievance",
   "scholarship",
+  "leave",
   "other",
+];
+/** Leave is staff self-service: hidden from anyone without a staff-ish role. */
+const STAFF_REQUEST_TYPES: RequestType[] = ["leave"];
+const LEAVE_ELIGIBLE_ROLES = [
+  "teacher",
+  "trainer",
+  "staff",
+  "registrar",
+  "department_head",
+  "dean",
+  "super_admin",
 ];
 const STATUSES: RequestStatus[] = ["open", "in_review", "approved", "rejected", "closed"];
 
