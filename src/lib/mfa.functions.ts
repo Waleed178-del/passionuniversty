@@ -3,7 +3,6 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ErrorCode, fail } from "@/lib/server-errors";
 import { deny } from "@/lib/deny";
-import { isTeachingRole } from "@/lib/roles";
 
 /**
  * MFA lives in Supabase Auth (native TOTP factors, AAL2 assurance level), so
@@ -263,14 +262,17 @@ export const unlockExamAttempt = createServerFn({ method: "POST" })
     return parsed.data;
   })
   .handler(async ({ data, context }) => {
-    const { data: roleRows } = await context.supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", context.userId);
-    const roles = (roleRows ?? []).map((r: { role: string }) => r.role);
-    const allowed =
-      isTeachingRole(roles) || ["staff", "super_admin"].some((r) => roles.includes(r));
-    if (!allowed) deny(ErrorCode.FORBIDDEN, context);
+    // A blanket teaching role must never be enough: the caller must either hold
+    // an institution-wide role or actually teach the attempt's course.
+    const { assertCourseGrader, courseIdForAttempt } = await import(
+      "@/lib/course-access.server"
+    );
+    try {
+      await assertCourseGrader(context.userId, await courseIdForAttempt(data.attemptId));
+    } catch {
+      deny(ErrorCode.FORBIDDEN, context);
+    }
+
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin
