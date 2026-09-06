@@ -8,7 +8,7 @@ raise before a compliance review.
 | Category | Where | Sensitivity |
 | --- | --- | --- |
 | Account identity | managed Auth (`auth.users`), mirrored into `profiles` (`email`, `full_name_ar/en`, `avatar_url`) | standard |
-| Government identity | `students.national_id`, `national_id_registry`, admissions identity columns | **high** — national ID numbers |
+| Government identity | `students.national_id_enc/_hash/_last4`, `national_id_registry`, admissions and instructor-intake identity columns (no plaintext anywhere) | **high** — national ID numbers |
 | Admission dossier | `admissions` (identity, contact, decisions, reasons, conditions) | high |
 | Instructor intake | `instructor_applications`, `instructor_application_files` (CVs, certificates, ID scans) | high |
 | Documents | Storage `private-docs`, `submissions`, `avatars`, `media` | high |
