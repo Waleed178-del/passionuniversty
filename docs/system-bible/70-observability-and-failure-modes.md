@@ -25,8 +25,9 @@ assumes about tracing must be treated as a proposal, not an audit.
 1. **Alerting.** Nothing notifies a human. A broken RLS grant silently empties 17
    pages (this exact class of incident has already happened here) and is only
    found by a user complaining.
-2. **Correlation ids.** A server-fn failure cannot be tied to the browser session
-   that caused it; logs carry no request id, user id, or route.
+2. ~~**Correlation ids.**~~ Closed — see §7. Every server-fn call mints an id and
+   every `audit_log` row now carries one, including rows written by triggers.
+
 3. **Structured logs.** `console.error` with free-form prefixes is not queryable.
 4. **Uptime/SLO monitoring** for the app and the RAG upstream.
 5. **Metrics**: no counters for RPC latency, error rate by `ErrorCode`, exam
