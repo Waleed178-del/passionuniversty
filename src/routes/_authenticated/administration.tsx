@@ -27,6 +27,11 @@ import { InstructorApplicationQueue } from "@/components/intake/InstructorApplic
 import { ApprovalQueue } from "@/components/admin/ApprovalQueue";
 import { CompetencyRegisters } from "@/components/admin/CompetencyRegisters";
 import { COMPETENCY_CURATOR_ROLES } from "@/lib/competency-roles";
+import { ScholarshipsAdmin } from "@/components/admin/ScholarshipsAdmin";
+import {
+  SCHOLARSHIP_FINANCE_ROLES,
+  SCHOLARSHIP_OFFICER_ROLES,
+} from "@/lib/scholarship-roles";
 
 import {
   Table,
@@ -60,8 +65,11 @@ function AdministrationPage() {
   // Registry, heads and deans curate the qualification registers behind
   // substitute eligibility (leave → timetable).
   const isCurator = COMPETENCY_CURATOR_ROLES.some((r) => hasRole(r as AppRole));
+  // Finance decides scholarship awards and appeals; registry may only propose.
+  const isScholarshipOfficer = SCHOLARSHIP_OFFICER_ROLES.some((r) => hasRole(r as AppRole));
+  const canDecideScholarships = SCHOLARSHIP_FINANCE_ROLES.some((r) => hasRole(r as AppRole));
 
-  if (!isAdmin && !isReviewer && !isAccountAdmin && !isCurator) {
+  if (!isAdmin && !isReviewer && !isAccountAdmin && !isCurator && !isScholarshipOfficer) {
     return (
       <>
         <PageHeader title={t("nav.administration")} />
@@ -83,7 +91,9 @@ function AdministrationPage() {
                 ? "accounts"
                 : isReviewer
                   ? "changes"
-                  : "competencies"
+                  : isCurator
+                    ? "competencies"
+                    : "scholarships"
         }
         className="mt-4"
       >
@@ -103,10 +113,18 @@ function AdministrationPage() {
           {isCurator && (
             <TabsTrigger value="competencies">{t("competencies.tab")}</TabsTrigger>
           )}
+          {isScholarshipOfficer && (
+            <TabsTrigger value="scholarships">{t("scholarships.tab")}</TabsTrigger>
+          )}
         </TabsList>
         {isCurator && (
           <TabsContent value="competencies" className="mt-4">
             <CompetencyRegisters />
+          </TabsContent>
+        )}
+        {isScholarshipOfficer && (
+          <TabsContent value="scholarships" className="mt-4">
+            <ScholarshipsAdmin canDecide={canDecideScholarships} />
           </TabsContent>
         )}
         {isAdmin && (
