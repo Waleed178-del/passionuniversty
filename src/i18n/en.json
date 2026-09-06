@@ -592,7 +592,14 @@
       "reassign": "Assign substitute",
       "cancel": "Cancel class",
       "reassigned": "Substitute assigned.",
-      "cancelled": "Class cancelled; {{count}} student(s) notified."
+      "cancelled": "Class cancelled; {{count}} student(s) notified.",
+      "qualified": "Qualified",
+      "taughtBefore": "Taught before",
+      "showAll": "Show all teachers",
+      "onlyQualified": "Only qualified",
+      "noneQualified": "No qualified substitute is available — this class must be cancelled.",
+      "overrideReason": "Reason for assigning an unqualified substitute",
+      "overridePlaceholder": "Explain why this person is assigned despite not being qualified (recorded in the audit log)."
     }
   },
   "requestType": {
@@ -3175,5 +3182,24 @@
     "replyFailed": "That could not be sent.",
     "noBookings": "You have no upcoming meetings.",
     "slotRemoved": "This slot was removed."
+  },
+  "competencies": {
+    "tab": "Qualifications",
+    "intro": "Substitute eligibility comes from these two lists: what a course requires, and what a teacher is verified to teach. Changes take effect immediately.",
+    "courses": "Course requirements",
+    "instructors": "Teacher qualifications",
+    "noCourses": "No courses yet",
+    "noInstructors": "No teachers or trainers yet",
+    "saved": "Saved",
+    "empty": "Nothing to show",
+    "count": "{{count}} qualification",
+    "count_plural": "{{count}} qualifications",
+    "codes": {
+      "management": "Management",
+      "marketing_sales": "Marketing & sales",
+      "software_engineering": "Software engineering",
+      "database_systems": "Database systems",
+      "networking_infrastructure": "Networking & infrastructure"
+    }
   }
 }
