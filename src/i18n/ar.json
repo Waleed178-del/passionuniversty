@@ -2976,7 +2976,13 @@
       "empty": "لا توجد تنبيهات.",
       "key": "التنبيه",
       "hits": "التكرارات",
-      "lastFired": "آخر إشعار"
+      "lastFired": "آخر إشعار",
+      "state": "الحالة",
+      "action": "",
+      "acknowledge": "إقرار",
+      "acknowledged": "تم الإقرار",
+      "unacknowledged": "بدون إقرار",
+      "escalated": "تم التصعيد"
     },
     "jobs": {
       "title": "سجل المهام المجدولة",
