@@ -182,8 +182,12 @@ describe("executeErasure", () => {
     expect(profile.phone).toBeNull();
 
     const student = db["students"].find((s) => s.id === STUDENT_ID);
-    expect(student.national_id).toBeNull();
+    expect(student.national_id_enc).toBeNull();
+    expect(student.national_id_hash).toBeNull();
+    expect(student.national_id_last4).toBeNull();
+    expect(result.refused).toEqual([]);
     expect(db["national_id_registry"]).toHaveLength(0);
+
     expect(db["session_fingerprints"]).toHaveLength(0);
     expect(db["ai_conversations"]).toHaveLength(0);
     expect(db["ai_messages"]).toHaveLength(0);
