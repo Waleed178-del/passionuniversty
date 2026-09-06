@@ -617,8 +617,10 @@ export async function runJob(
     return { job: name, status: "failed", rows: 0, error: message };
   } finally {
     await db.rpc("ops_release_job_lease", { _job: name });
+    currentJobCorrelationId = null;
   }
 }
+
 
 export async function runJobs(names: OpsJobName[], correlationId: string) {
   const results = [];
