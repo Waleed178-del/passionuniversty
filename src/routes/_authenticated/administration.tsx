@@ -25,6 +25,8 @@ import { AccountApprovalQueue } from "@/components/admin/AccountApprovalQueue";
 import { ProfileChangeReview } from "@/components/admin/ProfileChangeReview";
 import { InstructorApplicationQueue } from "@/components/intake/InstructorApplicationQueue";
 import { ApprovalQueue } from "@/components/admin/ApprovalQueue";
+import { CompetencyRegisters } from "@/components/admin/CompetencyRegisters";
+import { COMPETENCY_CURATOR_ROLES } from "@/lib/competency-roles";
 
 import {
   Table,
@@ -55,8 +57,11 @@ function AdministrationPage() {
   const isReviewer = PROFILE_REVIEWER_ROLES.some((r) => hasRole(r));
   // `admin` can decide account approvals but never manage roles.
   const isAccountAdmin = ACCOUNT_ADMIN_ROLES.some((r) => hasRole(r));
+  // Registry, heads and deans curate the qualification registers behind
+  // substitute eligibility (leave → timetable).
+  const isCurator = COMPETENCY_CURATOR_ROLES.some((r) => hasRole(r as AppRole));
 
-  if (!isAdmin && !isReviewer && !isAccountAdmin) {
+  if (!isAdmin && !isReviewer && !isAccountAdmin && !isCurator) {
     return (
       <>
         <PageHeader title={t("nav.administration")} />
@@ -70,7 +75,15 @@ function AdministrationPage() {
       <PageHeader title={t("nav.administration")} description={t("admin.subtitle")} />
       <Tabs
         defaultValue={
-          isFounder ? "users" : isAdmin ? "perms" : isAccountAdmin ? "accounts" : "changes"
+          isFounder
+            ? "users"
+            : isAdmin
+              ? "perms"
+              : isAccountAdmin
+                ? "accounts"
+                : isReviewer
+                  ? "changes"
+                  : "competencies"
         }
         className="mt-4"
       >
@@ -87,7 +100,15 @@ function AdministrationPage() {
           <TabsTrigger value="changes">{t("dcr.queue")}</TabsTrigger>
           <TabsTrigger value="approvals">{t("mpa.queue")}</TabsTrigger>
           <TabsTrigger value="intake">{t("intake.review.title")}</TabsTrigger>
+          {isCurator && (
+            <TabsTrigger value="competencies">{t("competencies.tab")}</TabsTrigger>
+          )}
         </TabsList>
+        {isCurator && (
+          <TabsContent value="competencies" className="mt-4">
+            <CompetencyRegisters />
+          </TabsContent>
+        )}
         {isAdmin && (
           <>
             {isFounder && (

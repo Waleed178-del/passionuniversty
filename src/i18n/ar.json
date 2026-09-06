@@ -3182,5 +3182,23 @@
     "replyFailed": "لم يتم الإرسال.",
     "noBookings": "لا مواعيد قادمة لديك.",
     "slotRemoved": "تم إزالة هذا الموعد."
+  },
+  "competencies": {
+    "tab": "المؤهلات",
+    "intro": "تأهيل البديل يُستمد من قائمتين: ما يتطلبه المقرر، وما يُعتمد المدرس لتدريسه. تسري التغييرات فوراً.",
+    "courses": "متطلبات المقررات",
+    "instructors": "مؤهلات المدرسين",
+    "noCourses": "لا توجد مقررات",
+    "noInstructors": "لا يوجد مدرسون",
+    "saved": "تم الحفظ",
+    "empty": "لا توجد بيانات",
+    "count": "{{count}} مؤهل",
+    "codes": {
+      "management": "إدارة",
+      "marketing_sales": "تسويق وبيع",
+      "software_engineering": "هندسة برمجيات",
+      "database_systems": "قواعد بيانات",
+      "networking_infrastructure": "شبكات وبنية تحتية"
+    }
   }
 }
