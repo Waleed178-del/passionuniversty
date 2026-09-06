@@ -120,8 +120,9 @@ audit row and counts into the `security.denied` metric, where
    tokenised. `national_id_registry` exists specifically to check uniqueness
    platform-wide — confirm it stores what is minimally necessary.
 6. **`audit_log.metadata` may contain personal values** (e.g. old/new name and
-   email in profile-change decisions). Access is restricted, but retention and
-   redaction rules are undefined.
+   email in profile-change decisions). Access is restricted; identifier-class
+   values are now redacted at write time (see "Audit payload redaction"), but a
+   retention rule for the remaining Confidential values is still undefined.
 7. **Proctoring data** (`exam_violations`, plus whatever `useProctor` captures)
    needs a documented lawful basis, a student-facing notice, and a retention
    limit.
