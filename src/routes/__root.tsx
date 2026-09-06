@@ -17,6 +17,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { SessionStepUpDialog } from "@/components/auth/SessionStepUpDialog";
 import { supabase } from "@/integrations/supabase/client";
 import { clearOfflineCourses } from "@/lib/offline-lessons";
+import { registerOfflineWorker } from "@/lib/register-sw";
 import { getRequestLocale } from "@/lib/locale.functions";
 import { DEFAULT_LOCALE, isRtl } from "@/i18n/config";
 
@@ -143,6 +144,13 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+function OfflineWorkerSync() {
+  useEffect(() => {
+    registerOfflineWorker();
+  }, []);
+  return null;
+}
+
 function AuthStateSync() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
@@ -167,6 +175,7 @@ function RootComponent() {
       <I18nProvider initialLocale={locale}>
         <AuthProvider>
           <AuthStateSync />
+          <OfflineWorkerSync />
           <Outlet />
           <SessionStepUpDialog />
           <Toaster />
