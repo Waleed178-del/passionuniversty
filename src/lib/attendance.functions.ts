@@ -12,7 +12,7 @@ import {
   StudentAttendanceInput,
 } from "@/lib/attendance.schemas";
 
-function mapError(error: unknown): never {
+function mapError(error: unknown, context?: unknown): never {
   const message = error instanceof Error ? error.message : "";
   if (message === "forbidden") deny(ErrorCode.FORBIDDEN, context);
   if (message === "not_found") throw new Error(ErrorCode.NOT_FOUND);
@@ -34,7 +34,7 @@ export const listMarkableOfferings = createServerFn({ method: "GET" })
     try {
       return await mod.markableOfferings({ supabase: context.supabase, userId: context.userId });
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -51,7 +51,7 @@ export const getOfferingSessions = createServerFn({ method: "GET" })
         data.limit,
       );
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -63,7 +63,7 @@ export const createClassSession = createServerFn({ method: "POST" })
     try {
       return await mod.createSession({ supabase: context.supabase, userId: context.userId }, data);
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -78,7 +78,7 @@ export const toggleSessionCancelled = createServerFn({ method: "POST" })
         data.sessionId,
       );
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -93,7 +93,7 @@ export const getRollCallSheet = createServerFn({ method: "GET" })
         data.sessionId,
       );
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -105,7 +105,7 @@ export const saveRollCall = createServerFn({ method: "POST" })
     try {
       return await mod.saveRollCall({ supabase: context.supabase, userId: context.userId }, data);
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -120,7 +120,7 @@ export const getOfferingAttendanceReport = createServerFn({ method: "GET" })
         data.offeringId,
       );
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -152,6 +152,6 @@ export const getStudentAttendance = createServerFn({ method: "GET" })
     try {
       return await mod.studentAttendance(ctx, studentId);
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });

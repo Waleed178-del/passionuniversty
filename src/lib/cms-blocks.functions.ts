@@ -41,7 +41,7 @@ function validator<T>(schema: { safeParse: (i: unknown) => { success: boolean; d
   };
 }
 
-function mapError(error: unknown): never {
+function mapError(error: unknown, context?: unknown): never {
   const message = error instanceof Error ? error.message : "";
   if (message === "forbidden") deny(ErrorCode.FORBIDDEN, context);
   if (message === "not_found") throw new Error(ErrorCode.NOT_FOUND);
@@ -67,7 +67,7 @@ export const saveCmsBlocks = createServerFn({ method: "POST" })
           data.document,
         );
       } catch (error) {
-        mapError(error);
+        mapError(error, context);
       }
     },
   );
@@ -87,7 +87,7 @@ export const getCmsBlocks = createServerFn({ method: "GET" })
           data.pageId,
         );
       } catch (error) {
-        mapError(error);
+        mapError(error, context);
       }
     },
   );
@@ -109,7 +109,7 @@ export const registerMediaAsset = createServerFn({ method: "POST" })
           data,
         );
       } catch (error) {
-        mapError(error);
+        mapError(error, context);
       }
     },
   );
@@ -131,7 +131,7 @@ export const updateMediaAsset = createServerFn({ method: "POST" })
           patch,
         );
       } catch (error) {
-        mapError(error);
+        mapError(error, context);
       }
     },
   );
@@ -151,7 +151,7 @@ export const listMediaAssets = createServerFn({ method: "GET" })
           data.limit ?? 60,
         );
       } catch (error) {
-        mapError(error);
+        mapError(error, context);
       }
     },
   );

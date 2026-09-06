@@ -11,7 +11,7 @@ import {
   UpdateTicketInput,
 } from "@/lib/support.schemas";
 
-function mapError(error: unknown): never {
+function mapError(error: unknown, context?: unknown): never {
   const message = error instanceof Error ? error.message : "";
   if (message === "forbidden") deny(ErrorCode.FORBIDDEN, context);
   if (message === "not_found") throw new Error(ErrorCode.NOT_FOUND);
@@ -36,7 +36,7 @@ export const listSupportTickets = createServerFn({ method: "GET" })
     try {
       return await mod.listTickets({ supabase: context.supabase, userId: context.userId }, data);
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -51,7 +51,7 @@ export const getSupportTicket = createServerFn({ method: "GET" })
         data,
       );
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -63,7 +63,7 @@ export const openSupportTicket = createServerFn({ method: "POST" })
     try {
       return await mod.createTicket({ supabase: context.supabase, userId: context.userId }, data);
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -75,7 +75,7 @@ export const replySupportTicket = createServerFn({ method: "POST" })
     try {
       return await mod.replyToTicket({ supabase: context.supabase, userId: context.userId }, data);
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -87,6 +87,6 @@ export const triageSupportTicket = createServerFn({ method: "POST" })
     try {
       return await mod.updateTicket({ supabase: context.supabase, userId: context.userId }, data);
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });

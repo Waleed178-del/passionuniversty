@@ -15,7 +15,7 @@ const OverviewInput = z.object({
 
 const AttemptInput = z.object({ attemptId: z.string().uuid() });
 
-function mapError(error: unknown): never {
+function mapError(error: unknown, context?: unknown): never {
   const message = error instanceof Error ? error.message : "";
   if (message === "forbidden") deny(ErrorCode.FORBIDDEN, context);
   if (message === "not_found") throw new Error(ErrorCode.NOT_FOUND);
@@ -37,7 +37,7 @@ export const getProctoringOverview = createServerFn({ method: "GET" })
         data,
       );
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -56,6 +56,6 @@ export const getAttemptIntegrity = createServerFn({ method: "GET" })
         data.attemptId,
       );
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });

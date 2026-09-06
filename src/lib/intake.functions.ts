@@ -10,7 +10,7 @@ import {
   ListIntakeInput,
 } from "@/lib/intake.schemas";
 
-function mapError(error: unknown): never {
+function mapError(error: unknown, context?: unknown): never {
   const message = error instanceof Error ? error.message : "";
   if (message === "forbidden") deny(ErrorCode.FORBIDDEN, context);
   if (message === "not_found") throw new Error(ErrorCode.NOT_FOUND);
@@ -47,7 +47,7 @@ export const submitInstructorApplication = createServerFn({ method: "POST" })
           data,
         );
       } catch (error) {
-        mapError(error);
+        mapError(error, context);
       }
     },
   );
@@ -62,7 +62,7 @@ export const getMyInstructorApplication = createServerFn({ method: "GET" })
         userId: context.userId,
       });
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -78,7 +78,7 @@ export const listInstructorApplications = createServerFn({ method: "GET" })
           data,
         );
       } catch (error) {
-        mapError(error);
+        mapError(error, context);
       }
     },
   );
@@ -95,7 +95,7 @@ export const getInstructorApplication = createServerFn({ method: "GET" })
           data,
         );
       } catch (error) {
-        mapError(error);
+        mapError(error, context);
       }
     },
   );
@@ -112,7 +112,7 @@ export const decideInstructorApplication = createServerFn({ method: "POST" })
           data,
         );
       } catch (error) {
-        mapError(error);
+        mapError(error, context);
       }
     },
   );

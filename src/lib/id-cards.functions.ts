@@ -11,7 +11,7 @@ import {
   RevokeCardInput,
 } from "@/lib/id-cards.schemas";
 
-function mapError(error: unknown): never {
+function mapError(error: unknown, context?: unknown): never {
   const message = error instanceof Error ? error.message : "";
   if (message === "forbidden") deny(ErrorCode.FORBIDDEN, context);
   if (message === "not_found") throw new Error(ErrorCode.NOT_FOUND);
@@ -36,7 +36,7 @@ export const listStudentIdCards = createServerFn({ method: "GET" })
     try {
       return await mod.listCards({ supabase: context.supabase, userId: context.userId }, data);
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -47,7 +47,7 @@ export const getMyIdCard = createServerFn({ method: "GET" })
     try {
       return await mod.myCard({ supabase: context.supabase, userId: context.userId });
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -59,7 +59,7 @@ export const issueStudentIdCard = createServerFn({ method: "POST" })
     try {
       return await mod.issueCard({ supabase: context.supabase, userId: context.userId }, data);
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -71,7 +71,7 @@ export const revokeStudentIdCard = createServerFn({ method: "POST" })
     try {
       return await mod.revokeCard({ supabase: context.supabase, userId: context.userId }, data);
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -83,7 +83,7 @@ export const studentIdCardPdf = createServerFn({ method: "POST" })
     try {
       return await mod.cardPdf({ supabase: context.supabase, userId: context.userId }, data);
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -95,7 +95,7 @@ export const bulkStudentIdCardsPdf = createServerFn({ method: "POST" })
     try {
       return await mod.bulkCardsPdf({ supabase: context.supabase, userId: context.userId }, data);
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -106,6 +106,6 @@ export const listIdCardPrintJobs = createServerFn({ method: "GET" })
     try {
       return await mod.listPrintJobs({ supabase: context.supabase, userId: context.userId });
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });

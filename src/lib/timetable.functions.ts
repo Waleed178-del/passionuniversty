@@ -14,7 +14,7 @@ import {
   UpsertScheduleInput,
 } from "@/lib/timetable.schemas";
 
-function mapError(error: unknown): never {
+function mapError(error: unknown, context?: unknown): never {
   const message = error instanceof Error ? error.message : "";
   if (message === "forbidden") deny(ErrorCode.FORBIDDEN, context);
   if (message === "not_found") throw new Error(ErrorCode.NOT_FOUND);
@@ -42,7 +42,7 @@ export const listBuildings = createServerFn({ method: "GET" })
     try {
       return await mod.listBuildings({ supabase: context.supabase, userId: context.userId });
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -54,7 +54,7 @@ export const saveBuilding = createServerFn({ method: "POST" })
     try {
       return await mod.upsertBuilding({ supabase: context.supabase, userId: context.userId }, data);
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -73,7 +73,7 @@ export const listRooms = createServerFn({ method: "GET" })
         data?.buildingId ?? null,
       );
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -85,7 +85,7 @@ export const saveRoom = createServerFn({ method: "POST" })
     try {
       return await mod.upsertRoom({ supabase: context.supabase, userId: context.userId }, data);
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -100,7 +100,7 @@ export const removeRoom = createServerFn({ method: "POST" })
         data.roomId,
       );
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -115,7 +115,7 @@ export const getTermOfferings = createServerFn({ method: "GET" })
         data.termId,
       );
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -134,7 +134,7 @@ export const getTimetable = createServerFn({ method: "GET" })
         },
       );
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -149,7 +149,7 @@ export const getMyTimetable = createServerFn({ method: "GET" })
         data.termId,
       );
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -164,7 +164,7 @@ export const previewScheduleSlot = createServerFn({ method: "POST" })
         data,
       );
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -176,7 +176,7 @@ export const saveSchedule = createServerFn({ method: "POST" })
     try {
       return await mod.upsertSchedule({ supabase: context.supabase, userId: context.userId }, data);
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -191,7 +191,7 @@ export const removeSchedule = createServerFn({ method: "POST" })
         data.scheduleId,
       );
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -206,6 +206,6 @@ export const getRoomUsage = createServerFn({ method: "GET" })
         data.termId,
       );
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });

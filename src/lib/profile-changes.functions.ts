@@ -10,7 +10,7 @@ import {
   ListChangeRequestsInput,
 } from "@/lib/profile-changes.schemas";
 
-function mapError(error: unknown): never {
+function mapError(error: unknown, context?: unknown): never {
   const message = error instanceof Error ? error.message : "";
   if (message === "forbidden") deny(ErrorCode.FORBIDDEN, context);
   if (message === "not_found") throw new Error(ErrorCode.NOT_FOUND);
@@ -38,7 +38,7 @@ export const listProfileChangeRequests = createServerFn({ method: "GET" })
     try {
       return await mod.listRequests({ supabase: context.supabase, userId: context.userId }, data);
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -50,7 +50,7 @@ export const createProfileChangeRequest = createServerFn({ method: "POST" })
     try {
       return await mod.createRequest({ supabase: context.supabase, userId: context.userId }, data);
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -65,7 +65,7 @@ export const cancelProfileChangeRequest = createServerFn({ method: "POST" })
         data.requestId,
       );
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
 
@@ -77,6 +77,6 @@ export const decideProfileChangeRequest = createServerFn({ method: "POST" })
     try {
       return await mod.decideRequest({ supabase: context.supabase, userId: context.userId }, data);
     } catch (error) {
-      mapError(error);
+      mapError(error, context);
     }
   });
