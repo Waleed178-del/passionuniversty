@@ -10,9 +10,11 @@
  * one mandatory `leave_schedule_tasks` row per affected session; the leave is
  * only "fully processed" once no task is pending, so classes cannot hang.
  *
- * PHASE 2 (future): a substitute-eligibility model — a competency-to-course
- * mapping that does not exist in the data model yet — could propose or pick the
- * substitute automatically. Nothing here assumes it.
+ * PHASE 2 (implemented): a substitute-eligibility model backs the choice —
+ * `course_competencies` × `instructor_competencies`, minus anyone on leave or
+ * already teaching at that hour (`src/lib/competencies.server.ts`). A reassign
+ * to someone the model does not endorse is refused unless the scheduler records
+ * a written override reason, which is audited.
  *
  * Cancellation ALWAYS notifies the enrolled students. That wiring lives in
  * `cancelSession` below and must not be dropped.
@@ -215,6 +217,14 @@ export async function resolveLeaveScheduleTask(ctx: Ctx, input: ResolveLeaveTask
   let notified = 0;
 
   if (input.action === "reassign") {
+    // PHASE 2: the substitute must be endorsed by the eligibility model, or the
+    // scheduler must record why they are overriding it.
+    const { candidatesForSession } = await import("@/lib/competencies.server");
+    const eligible = await candidatesForSession(admin, task!.session_id);
+    const match = eligible.find((c) => c.userId === input.substituteInstructorId);
+    if (!match && !input.overrideReason) {
+      fail(ErrorCode.INVALID_INPUT, "substitute_not_eligible");
+    }
     const { error } = await admin
       .from("class_sessions")
       .update({ instructor_id: input.substituteInstructorId! })
@@ -247,7 +257,12 @@ export async function resolveLeaveScheduleTask(ctx: Ctx, input: ResolveLeaveTask
     .update({
       status: input.action === "reassign" ? "reassigned" : "cancelled",
       substitute_instructor_id: input.action === "reassign" ? input.substituteInstructorId! : null,
-      note: input.note ?? null,
+      note:
+        input.action === "reassign" && input.overrideReason
+          ? [input.note, `Eligibility override: ${input.overrideReason}`]
+              .filter(Boolean)
+              .join(" — ")
+          : (input.note ?? null),
       resolved_by: ctx.userId,
       resolved_at: new Date().toISOString(),
     })
@@ -288,7 +303,17 @@ export async function resolveLeaveScheduleTask(ctx: Ctx, input: ResolveLeaveTask
     ctx.userId,
     `leave.session_${input.action}`,
     input.taskId,
-    { requestId: task!.request_id, sessionId: task!.session_id, studentsNotified: notified },
+    {
+      requestId: task!.request_id,
+      sessionId: task!.session_id,
+      studentsNotified: notified,
+      ...(input.action === "reassign"
+        ? {
+            eligibility: input.overrideReason ? "override" : "endorsed",
+            ...(input.overrideReason ? { override_reason: input.overrideReason } : {}),
+          }
+        : {}),
+    },
     ctx.correlationId,
   );
 
