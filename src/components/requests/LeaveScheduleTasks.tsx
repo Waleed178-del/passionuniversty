@@ -15,23 +15,11 @@ import { CalendarX2, UserCheck } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import {
   listLeaveScheduleTasks,
   resolveLeaveScheduleTask,
 } from "@/lib/leave-schedule.functions";
-
-interface Candidate {
-  id: string;
-  label: string;
-}
+import { SubstitutePicker, type Candidate } from "@/components/requests/SubstitutePicker";
 
 export function LeaveScheduleTasks({
   requestId,
@@ -47,6 +35,7 @@ export function LeaveScheduleTasks({
   const listTasks = useServerFn(listLeaveScheduleTasks);
   const resolveTask = useServerFn(resolveLeaveScheduleTask);
   const [substitute, setSubstitute] = useState<Record<string, string>>({});
+  const [override, setOverride] = useState<Record<string, string>>({});
 
   const { data: tasks = [] } = useQuery({
     queryKey: ["leave-schedule-tasks", requestId],
@@ -61,6 +50,8 @@ export function LeaveScheduleTasks({
           action: input.action,
           substituteInstructorId:
             input.action === "reassign" ? substitute[input.taskId] : undefined,
+          overrideReason:
+            input.action === "reassign" ? override[input.taskId] || undefined : undefined,
         },
       }),
     onSuccess: (result) => {
@@ -117,24 +108,14 @@ export function LeaveScheduleTasks({
 
               {task.status === "pending" && canResolve && (
                 <div className="mt-2 flex flex-wrap items-end gap-2">
-                  <div className="min-w-52 flex-1">
-                    <Label className="text-xs">{t("requests.leaveTasks.substitute")}</Label>
-                    <Select
-                      value={substitute[task.id] ?? ""}
-                      onValueChange={(v) => setSubstitute((s) => ({ ...s, [task.id]: v }))}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder={t("requests.leaveTasks.choose")} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {candidates.map((c) => (
-                          <SelectItem key={c.id} value={c.id}>
-                            {c.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
+                  <SubstitutePicker
+                    taskId={task.id}
+                    fallbackCandidates={candidates}
+                    value={substitute[task.id] ?? ""}
+                    onChange={(v) => setSubstitute((sel) => ({ ...sel, [task.id]: v }))}
+                    overrideReason={override[task.id] ?? ""}
+                    onOverrideReasonChange={(v) => setOverride((o) => ({ ...o, [task.id]: v }))}
+                  />
                   <Button
                     size="sm"
                     variant="secondary"
