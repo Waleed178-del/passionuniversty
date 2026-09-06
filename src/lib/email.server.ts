@@ -142,8 +142,9 @@ export async function dispatchEmail(
       rendered.html,
       rendered.text,
       to.email,
-      args.attachments,
+      args.idempotencyKey,
     );
+
     const status = result.ok ? "sent" : result.error === "no_sender_domain" ? "skipped" : "failed";
 
     await admin.from("email_outbox").insert({
