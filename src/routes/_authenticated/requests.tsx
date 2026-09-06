@@ -905,7 +905,15 @@ function RequestDetailsDialog({ request }: { request: RequestRow }) {
             {course.code} — {pick(course)}
           </div>
         )}
+        {request.type === "leave" && leave?.leave_start && leave?.leave_end && (
+          <div className="text-sm">
+            <span className="font-medium">{t("requests.leavePeriod")}: </span>
+            {formatDate(leave.leave_start)} — {formatDate(leave.leave_end)}
+            <p className="mt-1 text-xs text-muted-foreground">{t("requests.leaveNotice")}</p>
+          </div>
+        )}
         {attachment && <FileLink value={attachment}>{t("requests.attachmentUrl")}</FileLink>}
+
 
         <StageTimeline
           chain={chain}
