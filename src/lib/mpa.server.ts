@@ -258,18 +258,41 @@ export async function cancelAction(userId: string, requestId: string): Promise<v
   await audit(userId, "mpa.cancelled", requestId, {});
 }
 
+/**
+ * The approval queue. Approvers see every request for the actions they may sign
+ * off; a proposer who may NOT approve (a teacher requesting a broadcast) still
+ * sees their own requests, so they can follow or cancel them without gaining
+ * sight of anybody else's.
+ */
 export async function listActionable(userId: string): Promise<ApprovalRequestRow[]> {
   const db = await admin();
   const roles = await rolesOf(userId);
-  const keys = (Object.keys(ACTIONS) as MpaActionKey[]).filter((key) =>
-    ACTIONS[key].roles.some((role) => roles.includes(role)),
+  const all = Object.keys(ACTIONS) as MpaActionKey[];
+  const approvable = all.filter((key) => ACTIONS[key].roles.some((role) => roles.includes(role)));
+  const proposable = all.filter(
+    (key) =>
+      !approvable.includes(key) &&
+      (ACTIONS[key].proposerRoles ?? []).some((role) => roles.includes(role)),
   );
-  if (keys.length === 0) return [];
-  const { data } = await db
+  if (approvable.length === 0 && proposable.length === 0) return [];
+
+  const query = db
     .from("approval_requests")
     .select("*")
-    .in("action_key", keys)
     .order("created_at", { ascending: false })
     .limit(100);
+
+  const { data } = approvable.length
+    ? await query.or(
+        [
+          `action_key.in.(${approvable.join(",")})`,
+          ...(proposable.length
+            ? [`and(initiator_id.eq.${userId},action_key.in.(${proposable.join(",")}))`]
+            : []),
+        ].join(","),
+      )
+    : await query.eq("initiator_id", userId).in("action_key", proposable);
+
   return (data ?? []) as unknown as ApprovalRequestRow[];
 }
+
