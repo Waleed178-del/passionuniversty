@@ -18,6 +18,7 @@ import { EmptyState } from "@/components/common/EmptyState";
 import { ListSkeleton } from "@/components/common/DataState";
 import { FileUpload, FileLink } from "@/components/common/FileUpload";
 import { DOCS_BUCKET } from "@/lib/storage";
+import { LeaveScheduleTasks } from "@/components/requests/LeaveScheduleTasks";
 import { StageTimeline } from "@/components/requests/StageTimeline";
 import { useRealtimeRefresh } from "@/hooks/useRealtimeRefresh";
 import {
@@ -911,6 +912,21 @@ function RequestDetailsDialog({ request }: { request: RequestRow }) {
             {formatDate(leave.leave_start)} — {formatDate(leave.leave_end)}
             <p className="mt-1 text-xs text-muted-foreground">{t("requests.leaveNotice")}</p>
           </div>
+        )}
+        {request.type === "leave" && (
+          <LeaveScheduleTasks
+            requestId={request.id}
+            canResolve={["registrar", "super_admin", "admin", "staff", "department_head", "dean"].some(
+              (r) => roles.includes(r),
+            )}
+            candidates={assignees
+              .filter((a) => a.roles.some((r) => r === "teacher" || r === "trainer"))
+              .map((a) => ({
+                id: a.id,
+                label:
+                  (a.profile ? pick(a.profile) : "") || a.profile?.email || a.id.slice(0, 8),
+              }))}
+          />
         )}
         {attachment && <FileLink value={attachment}>{t("requests.attachmentUrl")}</FileLink>}
 
