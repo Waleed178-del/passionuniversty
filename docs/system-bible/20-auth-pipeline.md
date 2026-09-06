@@ -118,6 +118,13 @@ department_head, dean, student_affairs, exam_board, finance_staff`.
 - `anon` and `PUBLIC` have `EXECUTE` revoked on these helpers; `authenticated`
   needs it wherever a policy calls the helper — a missing grant shows up as
   *"permission denied for function …"* and silently empties pages.
+- `trainer` is a **permission alias for** `teacher` until the training-centre
+  phase exists: `TEACHING_ROLES` / `isTeachingRole` in `src/lib/roles.ts`, and
+  every role list that names `teacher` must name `trainer` beside it. The alias
+  fails *closed*, so a forgotten `trainer` denies access without erroring —
+  `src/lib/trainer-alias.test.ts` scans the source and fails the build instead.
+  Ownership checks (`teacher_id = auth.uid()`) never name the role and are fine.
+
 
 ### Authorization matrix (verify each row yourself in Week 2)
 
