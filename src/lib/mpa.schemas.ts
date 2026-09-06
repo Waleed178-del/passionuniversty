@@ -11,11 +11,28 @@ export const MPA_ACTIONS = [
   "role.bulk_grant",
   "grades.release_final",
   "invoice.cancel",
+  "announcement.broadcast_all",
 ] as const;
 
 export type MpaActionKey = (typeof MPA_ACTIONS)[number];
 
 export const MpaActionKeySchema = z.enum(MPA_ACTIONS);
+
+/**
+ * A campus-wide broadcast is drafted by a teacher but written by the approval,
+ * so the whole draft travels in the payload. The author is NOT part of the
+ * payload on purpose: the executor uses the request's own `initiator_id`, so a
+ * proposer cannot attribute a broadcast to somebody else.
+ */
+export const BroadcastAllPayload = z.object({
+  titleAr: z.string().trim().min(2).max(200),
+  titleEn: z.string().trim().min(2).max(200),
+  bodyAr: z.string().trim().min(2).max(8_000),
+  bodyEn: z.string().trim().min(2).max(8_000),
+  replyAllowed: z.boolean().default(false),
+  publishAt: z.string().datetime().optional(),
+  expiresAt: z.string().datetime().nullable().optional(),
+});
 
 export const MpaPayloads = {
   "role.bulk_grant": z.object({
@@ -29,7 +46,9 @@ export const MpaPayloads = {
   "invoice.cancel": z.object({
     invoiceId: z.string().uuid(),
   }),
+  "announcement.broadcast_all": BroadcastAllPayload,
 } as const satisfies Record<MpaActionKey, z.ZodTypeAny>;
+
 
 export const ProposeInput = z.object({
   actionKey: MpaActionKeySchema,
