@@ -299,12 +299,16 @@ function AnnouncementsPage() {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="course">{t("announce.audienceCourse")}</SelectItem>
-                      {courses.data?.isAdmin && (
-                        <SelectItem value="all_students">{t("announce.allStudents")}</SelectItem>
-                      )}
+                      <SelectItem value="all_students">{t("announce.allStudents")}</SelectItem>
                     </SelectContent>
                   </Select>
+                  {draft.audience === "all_students" && !courses.data?.isAdmin && (
+                    <p className="mt-2 text-xs text-muted-foreground">
+                      {t("announce.broadcastNeedsApproval")}
+                    </p>
+                  )}
                 </div>
+
                 {draft.audience === "course" && (
                   <div>
                     <Label>{t("announce.course")}</Label>
