@@ -229,7 +229,7 @@ export async function saveAnnouncement(ctx: Ctx, input: SaveAnnouncementValue) {
     notified = await fanOutAnnouncement(row);
   }
 
-  return { announcement: row, notified };
+  return { announcement: row, notified, pending: false as const, requestId: null };
 }
 
 export async function deleteAnnouncement(ctx: Ctx, id: string) {
