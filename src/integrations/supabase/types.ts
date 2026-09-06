@@ -286,7 +286,10 @@ export type Database = {
       }
       alert_state: {
         Row: {
+          acknowledged_at: string | null
+          acknowledged_by: string | null
           alert_key: string
+          escalated_at: string | null
           hits: number
           last_fired_at: string | null
           last_value: number | null
@@ -294,7 +297,10 @@ export type Database = {
           window_started_at: string
         }
         Insert: {
+          acknowledged_at?: string | null
+          acknowledged_by?: string | null
           alert_key: string
+          escalated_at?: string | null
           hits?: number
           last_fired_at?: string | null
           last_value?: number | null
@@ -302,7 +308,10 @@ export type Database = {
           window_started_at?: string
         }
         Update: {
+          acknowledged_at?: string | null
+          acknowledged_by?: string | null
           alert_key?: string
+          escalated_at?: string | null
           hits?: number
           last_fired_at?: string | null
           last_value?: number | null
@@ -2859,6 +2868,122 @@ export type Database = {
           id?: string
           tags?: string[] | null
           topic?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      leave_schedule_tasks: {
+        Row: {
+          course_id: string | null
+          created_at: string
+          id: string
+          instructor_id: string
+          note: string | null
+          offering_id: string | null
+          request_id: string
+          resolved_at: string | null
+          resolved_by: string | null
+          session_id: string
+          status: string
+          substitute_instructor_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          course_id?: string | null
+          created_at?: string
+          id?: string
+          instructor_id: string
+          note?: string | null
+          offering_id?: string | null
+          request_id: string
+          resolved_at?: string | null
+          resolved_by?: string | null
+          session_id: string
+          status?: string
+          substitute_instructor_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          course_id?: string | null
+          created_at?: string
+          id?: string
+          instructor_id?: string
+          note?: string | null
+          offering_id?: string | null
+          request_id?: string
+          resolved_at?: string | null
+          resolved_by?: string | null
+          session_id?: string
+          status?: string
+          substitute_instructor_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "leave_schedule_tasks_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leave_schedule_tasks_offering_id_fkey"
+            columns: ["offering_id"]
+            isOneToOne: false
+            referencedRelation: "course_offerings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leave_schedule_tasks_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leave_schedule_tasks_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "class_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      legal_holds: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          placed_by: string | null
+          reason: string
+          reference: string | null
+          released_at: string | null
+          released_by: string | null
+          subject_user_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          placed_by?: string | null
+          reason: string
+          reference?: string | null
+          released_at?: string | null
+          released_by?: string | null
+          subject_user_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          placed_by?: string | null
+          reason?: string
+          reference?: string | null
+          released_at?: string | null
+          released_by?: string | null
+          subject_user_id?: string
           updated_at?: string
         }
         Relationships: []

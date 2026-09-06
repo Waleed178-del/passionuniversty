@@ -578,7 +578,22 @@
     "leaveStart": "First day of leave",
     "leaveEnd": "Last day of leave",
     "leavePeriod": "Leave period",
-    "leaveNotice": "Approved leave is recorded only — it does not cancel or reassign scheduled sessions. Arrange cover with your department separately."
+    "leaveNotice": "Approved leave now drives the timetable: each affected class is either handed to a substitute or cancelled, and cancellations notify the enrolled students.",
+    "leaveTasks": {
+      "title": "Timetable impact",
+      "rule": "Each affected class must get a substitute or be cancelled. Cancelling notifies the enrolled students automatically.",
+      "pending": "{{count}} class(es) awaiting a decision",
+      "done": "All classes resolved",
+      "statusPending": "Awaiting decision",
+      "status_reassigned": "Substitute assigned",
+      "status_cancelled": "Cancelled",
+      "substitute": "Substitute",
+      "choose": "Choose a substitute",
+      "reassign": "Assign substitute",
+      "cancel": "Cancel class",
+      "reassigned": "Substitute assigned.",
+      "cancelled": "Class cancelled; {{count}} student(s) notified."
+    }
   },
   "requestType": {
     "document": "Document request",
@@ -2976,7 +2991,13 @@
       "empty": "No alerts raised.",
       "key": "Alert",
       "hits": "Hits",
-      "lastFired": "Last notified"
+      "lastFired": "Last notified",
+      "state": "State",
+      "action": "",
+      "acknowledge": "Acknowledge",
+      "acknowledged": "Acknowledged",
+      "unacknowledged": "Not acknowledged",
+      "escalated": "Escalated"
     },
     "jobs": {
       "title": "Scheduled job runs",

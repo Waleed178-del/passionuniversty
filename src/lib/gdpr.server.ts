@@ -18,8 +18,11 @@ import {
 } from "@/lib/gdpr";
 import {
   RETENTION_MATRIX,
+  TRANSCRIPT_REFUSAL,
   classifySubject,
   decideIdentifierErasure,
+  refusalMessage,
+  type ActiveHold,
   type ErasureDecision,
 } from "@/lib/gdpr-retention";
 import { createRequest, rolesOf } from "@/lib/requests-workflow.server";
@@ -216,6 +219,24 @@ export async function executeErasure(ctx: Ctx, requestId: string) {
     basis: RETENTION_MATRIX.no_record.basis,
   };
 
+  // Holds outrank the clock: an open legal hold, audit, complaint, litigation,
+  // regulatory investigation, or an accreditation / statutory reporting need
+  // refuses erasure on its own.
+  const { data: holdRows } = await admin
+    .from("legal_holds")
+    .select("kind,reason")
+    .eq("subject_user_id", target)
+    .is("released_at", null);
+  const holds = (holdRows ?? []) as ActiveHold[];
+
+  if (holds.length > 0 && !student?.id) {
+    identifierDecision = decideIdentifierErasure({
+      state: "no_record",
+      referenceDate: new Date().toISOString(),
+      holds,
+    });
+  }
+
   if (student?.id) {
     const { count: enrollmentCount } = await admin
       .from("enrollments")
@@ -227,11 +248,29 @@ export async function executeErasure(ctx: Ctx, requestId: string) {
       graduated:
         String((student as Record<string, unknown>)["academic_stage"] ?? "").toLowerCase() ===
         "graduated",
+      dismissed:
+        String((student as Record<string, unknown>)["academic_stage"] ?? "").toLowerCase() ===
+        "dismissed",
       hasEnrollments: (enrollmentCount ?? 0) > 0,
     });
+    // Reference date = "last activity", read from the columns named in
+    // LAST_ACTIVITY_COLUMNS: the newest enrolment activity, else the student row.
+    const { data: lastEnrollment } = await admin
+      .from("enrollments")
+      .select("computed_at,created_at")
+      .eq("student_id", student.id)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    const lastActivity =
+      (lastEnrollment?.computed_at as string | null) ??
+      (lastEnrollment?.created_at as string | null) ??
+      (student.updated_at as string) ??
+      (student.created_at as string);
     identifierDecision = decideIdentifierErasure({
       state,
-      referenceDate: (student.updated_at as string) ?? (student.created_at as string),
+      referenceDate: lastActivity,
+      holds,
     });
 
     if (identifierDecision.identifier === "erase") {
@@ -321,15 +360,18 @@ export async function executeErasure(ctx: Ctx, requestId: string) {
     ctx.correlationId,
   );
 
+  // The refusal is quoted verbatim, so the subject is told the date or event and
+  // where to write. Transcripts carry their own permanent-retention sentence.
   const retentionNote =
     identifierDecision.identifier === "retain"
-      ? ` Your national ID is retained until ${identifierDecision.retainedUntil} (${identifierDecision.basis}).`
+      ? ` ${identifierDecision.message ?? refusalMessage(identifierDecision.retainedUntil ?? "the end of the retention period")}`
       : "";
+  const transcriptNote = identifierDecision.transcriptPermanent ? ` ${TRANSCRIPT_REFUSAL}` : "";
   await admin.from("notifications").insert({
     user_id: target,
     source_system: "system",
     title: "Account erased",
-    message: `Your personal data was erased following the approved request.${retentionNote}`,
+    message: `Your personal data was erased following the approved request.${retentionNote}${transcriptNote}`,
     link: "/settings",
   });
 

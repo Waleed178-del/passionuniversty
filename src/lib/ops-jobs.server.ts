@@ -21,6 +21,12 @@ import {
   type SecurityAnomaly,
   type SecurityDenialKind,
 } from "@/lib/security-alerts";
+import {
+  ALERT_ACK_DEADLINE_MS,
+  ALERT_SETTING_KEYS,
+  resolveAlertRouting,
+  shouldEscalate,
+} from "@/lib/ops-alert-routing";
 import { SECURITY_ALERT_ACTION, SECURITY_ANOMALY_ACTION } from "@/lib/security-events.server";
 
 type Db = Awaited<ReturnType<typeof admin>>;
@@ -93,6 +99,9 @@ export async function raiseAlert(
     hits: (state?.hits ?? 0) + 1,
     last_value: value ?? null,
     last_fired_at: suppressed ? (state?.last_fired_at ?? null) : now.toISOString(),
+    // A fresh fire needs a fresh acknowledgement; the 4h escalation clock
+    // restarts with it.
+    ...(suppressed ? {} : { acknowledged_at: null, acknowledged_by: null }),
     updated_at: now.toISOString(),
     window_started_at: state ? undefined : now.toISOString(),
   } as never);
@@ -104,19 +113,91 @@ export async function raiseAlert(
   });
   if (suppressed) return false;
 
-  const recipients = await opsSetting<string[]>("alert_recipients", []);
-  if (recipients.length === 0) return false;
-  const { dispatchEmail } = await import("@/lib/email.server");
-  for (const email of recipients) {
-    await dispatchEmail(db, {
-      to: { email },
-      template: "ops_alert",
-      vars: { alert: alertKey, detail, observedAt: now.toISOString() },
-      link: "/ops",
+  // One dedicated group address, gated on a confirmed membership of two.
+  const routing = resolveAlertRouting({
+    groupAddress: await opsSetting<string | null>(ALERT_SETTING_KEYS.groupAddress, null),
+    groupMembers: await opsSetting<string[]>(ALERT_SETTING_KEYS.groupMembers, []),
+    escalationAddress: await opsSetting<string | null>(ALERT_SETTING_KEYS.escalationAddress, null),
+  });
+  if (!routing.deliver) {
+    log({
+      event: "ops.alert_unrouted",
+      level: "warn",
+      detail: { alertKey, reason: routing.reason, why: routing.detail },
     });
+    return false;
   }
+
+  const { dispatchEmail } = await import("@/lib/email.server");
+  await dispatchEmail(db, {
+    to: { email: routing.to },
+    template: "ops_alert",
+    vars: { alert: alertKey, detail, observedAt: now.toISOString() },
+    link: "/ops",
+  });
   return true;
 }
+
+/**
+ * Escalation watch: an alert nobody acknowledged inside the deadline is a silent
+ * failure, so it goes to the single designated individual. Escalation is
+ * recorded on the row, so each fire escalates at most once.
+ */
+async function escalateUnacknowledgedAlerts(): Promise<number> {
+  const db = await admin();
+  const escalationAddress = await opsSetting<string | null>(
+    ALERT_SETTING_KEYS.escalationAddress,
+    null,
+  );
+  const cutoff = new Date(Date.now() - ALERT_ACK_DEADLINE_MS).toISOString();
+  const { data, error } = await db
+    .from("alert_state")
+    .select("alert_key,last_fired_at,last_value,acknowledged_at,escalated_at")
+    .lte("last_fired_at", cutoff)
+    .is("acknowledged_at", null)
+    .limit(50);
+  if (error) throw error;
+
+  const due = (data ?? []).filter((row: any) =>
+    shouldEscalate({
+      firedAt: row.last_fired_at,
+      acknowledgedAt: row.acknowledged_at,
+      escalatedAt: row.escalated_at,
+    }),
+  );
+  if (due.length === 0) return 0;
+
+  if (!escalationAddress) {
+    log({
+      event: "ops.alert_escalation_unrouted",
+      level: "error",
+      detail: {
+        pending: due.length,
+        why: `ops_settings.${ALERT_SETTING_KEYS.escalationAddress} is not set`,
+      },
+    });
+    return 0;
+  }
+
+  const { dispatchEmail } = await import("@/lib/email.server");
+  const now = new Date().toISOString();
+  for (const row of due) {
+    await dispatchEmail(db, {
+      to: { email: escalationAddress },
+      template: "ops_alert",
+      vars: {
+        alert: `ESCALATED: ${row.alert_key}`,
+        detail: `No acknowledgement within ${Math.round(ALERT_ACK_DEADLINE_MS / 3_600_000)} hours of ${row.last_fired_at}.`,
+        observedAt: now,
+      },
+      link: "/ops",
+    });
+    await db.from("alert_state").update({ escalated_at: now } as never).eq("alert_key", row.alert_key);
+    log({ event: "ops.alert_escalated", level: "error", detail: { alertKey: row.alert_key } });
+  }
+  return due.length;
+}
+
 
 /* ---------------------------------------------------------------- job body */
 
@@ -525,6 +606,7 @@ export const OPS_JOBS = {
   office_hours_materialize: materialiseOfficeHourSlots,
   national_id_key_rotation: rotateNationalIdKeysJob,
   heartbeat_watch: checkJobHeartbeats,
+  alert_escalation_watch: escalateUnacknowledgedAlerts,
   retention_prune: pruneRetention,
   metrics_prune: pruneMetrics,
 } as const;
@@ -538,6 +620,7 @@ export const FREQUENT_JOBS: OpsJobName[] = [
   "read_path_watch",
   "security_denial_watch",
   "announcement_fanout",
+  "alert_escalation_watch",
 ];
 export const DAILY_JOBS: OpsJobName[] = [
   "audit_coverage",
