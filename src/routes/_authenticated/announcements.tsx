@@ -16,6 +16,7 @@ import { MessageSquare, Pencil, Plus, Send, Trash2 } from "lucide-react";
 
 import { PageHeader } from "@/components/common/PageHeader";
 import { EmptyState } from "@/components/common/EmptyState";
+import { ApprovalQueue } from "@/components/admin/ApprovalQueue";
 import { ListSkeleton } from "@/components/common/DataState";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 import { Badge } from "@/components/ui/badge";
@@ -196,6 +197,17 @@ function AnnouncementsPage() {
             <TabsTrigger value="inbox">{t("announce.tabs.inbox")}</TabsTrigger>
           </TabsList>
         </Tabs>
+      )}
+
+      {scope === "mine" && (
+        <div className="mb-4">
+          <ApprovalQueue
+            actionKeys={["announcement.broadcast_all"]}
+            titleKey="announce.awaitingApproval"
+            compact
+            hideWhenEmpty
+          />
+        </div>
       )}
 
       {list.isPending ? (
