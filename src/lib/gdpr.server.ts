@@ -259,8 +259,12 @@ export async function ownRetentionOutcome(ctx: Ctx) {
     .eq("metadata->>kind", ERASURE_KIND)
     .order("created_at", { ascending: false })
     .limit(5);
-  const requests = (openRequests ?? []) as ErasureRequestLike[] &
-    { id: string; status: string; created_at: string }[];
+  const requests = (openRequests ?? []) as unknown as (ErasureRequestLike & {
+    id: string;
+    status: string;
+    created_at: string;
+  })[];
+
 
   return {
     state: decision.state,
