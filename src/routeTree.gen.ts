@@ -43,6 +43,7 @@ import { Route as AuthenticatedOpsRouteImport } from './routes/_authenticated/op
 import { Route as AuthenticatedOfficeHoursRouteImport } from './routes/_authenticated/office-hours'
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as AuthenticatedMessagingRouteImport } from './routes/_authenticated/messaging'
+import { Route as AuthenticatedLibraryRouteImport } from './routes/_authenticated/library'
 import { Route as AuthenticatedLearningRouteImport } from './routes/_authenticated/learning'
 import { Route as AuthenticatedKnowledgeBaseRouteImport } from './routes/_authenticated/knowledge-base'
 import { Route as AuthenticatedIdCardsRouteImport } from './routes/_authenticated/id-cards'
@@ -252,6 +253,11 @@ const AuthenticatedNotificationsRoute =
 const AuthenticatedMessagingRoute = AuthenticatedMessagingRouteImport.update({
   id: '/messaging',
   path: '/messaging',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedLibraryRoute = AuthenticatedLibraryRouteImport.update({
+  id: '/library',
+  path: '/library',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedLearningRoute = AuthenticatedLearningRouteImport.update({
@@ -503,6 +509,7 @@ export interface FileRoutesByFullPath {
   '/id-cards': typeof AuthenticatedIdCardsRoute
   '/knowledge-base': typeof AuthenticatedKnowledgeBaseRoute
   '/learning': typeof AuthenticatedLearningRoute
+  '/library': typeof AuthenticatedLibraryRoute
   '/messaging': typeof AuthenticatedMessagingRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/office-hours': typeof AuthenticatedOfficeHoursRoute
@@ -574,6 +581,7 @@ export interface FileRoutesByTo {
   '/id-cards': typeof AuthenticatedIdCardsRoute
   '/knowledge-base': typeof AuthenticatedKnowledgeBaseRoute
   '/learning': typeof AuthenticatedLearningRoute
+  '/library': typeof AuthenticatedLibraryRoute
   '/messaging': typeof AuthenticatedMessagingRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/office-hours': typeof AuthenticatedOfficeHoursRoute
@@ -648,6 +656,7 @@ export interface FileRoutesById {
   '/_authenticated/id-cards': typeof AuthenticatedIdCardsRoute
   '/_authenticated/knowledge-base': typeof AuthenticatedKnowledgeBaseRoute
   '/_authenticated/learning': typeof AuthenticatedLearningRoute
+  '/_authenticated/library': typeof AuthenticatedLibraryRoute
   '/_authenticated/messaging': typeof AuthenticatedMessagingRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/_authenticated/office-hours': typeof AuthenticatedOfficeHoursRoute
@@ -723,6 +732,7 @@ export interface FileRouteTypes {
     | '/id-cards'
     | '/knowledge-base'
     | '/learning'
+    | '/library'
     | '/messaging'
     | '/notifications'
     | '/office-hours'
@@ -794,6 +804,7 @@ export interface FileRouteTypes {
     | '/id-cards'
     | '/knowledge-base'
     | '/learning'
+    | '/library'
     | '/messaging'
     | '/notifications'
     | '/office-hours'
@@ -867,6 +878,7 @@ export interface FileRouteTypes {
     | '/_authenticated/id-cards'
     | '/_authenticated/knowledge-base'
     | '/_authenticated/learning'
+    | '/_authenticated/library'
     | '/_authenticated/messaging'
     | '/_authenticated/notifications'
     | '/_authenticated/office-hours'
@@ -1162,6 +1174,13 @@ declare module '@tanstack/react-router' {
       path: '/messaging'
       fullPath: '/messaging'
       preLoaderRoute: typeof AuthenticatedMessagingRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/library': {
+      id: '/_authenticated/library'
+      path: '/library'
+      fullPath: '/library'
+      preLoaderRoute: typeof AuthenticatedLibraryRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/learning': {
@@ -1488,6 +1507,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedIdCardsRoute: typeof AuthenticatedIdCardsRoute
   AuthenticatedKnowledgeBaseRoute: typeof AuthenticatedKnowledgeBaseRoute
   AuthenticatedLearningRoute: typeof AuthenticatedLearningRoute
+  AuthenticatedLibraryRoute: typeof AuthenticatedLibraryRoute
   AuthenticatedMessagingRoute: typeof AuthenticatedMessagingRoute
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
   AuthenticatedOfficeHoursRoute: typeof AuthenticatedOfficeHoursRoute
@@ -1535,6 +1555,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedIdCardsRoute: AuthenticatedIdCardsRoute,
   AuthenticatedKnowledgeBaseRoute: AuthenticatedKnowledgeBaseRoute,
   AuthenticatedLearningRoute: AuthenticatedLearningRoute,
+  AuthenticatedLibraryRoute: AuthenticatedLibraryRoute,
   AuthenticatedMessagingRoute: AuthenticatedMessagingRoute,
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
   AuthenticatedOfficeHoursRoute: AuthenticatedOfficeHoursRoute,

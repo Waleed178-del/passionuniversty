@@ -320,6 +320,220 @@ export type Database = {
         }
         Relationships: []
       }
+      alumni: {
+        Row: {
+          city: string | null
+          consent_updated_at: string | null
+          contact_consent: boolean
+          contact_email: string | null
+          contact_phone: string | null
+          country: string | null
+          created_at: string
+          graduation_year: number
+          id: string
+          linkedin_url: string | null
+          notes: string | null
+          program_id: string | null
+          student_id: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          city?: string | null
+          consent_updated_at?: string | null
+          contact_consent?: boolean
+          contact_email?: string | null
+          contact_phone?: string | null
+          country?: string | null
+          created_at?: string
+          graduation_year: number
+          id?: string
+          linkedin_url?: string | null
+          notes?: string | null
+          program_id?: string | null
+          student_id: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          city?: string | null
+          consent_updated_at?: string | null
+          contact_consent?: boolean
+          contact_email?: string | null
+          contact_phone?: string | null
+          country?: string | null
+          created_at?: string
+          graduation_year?: number
+          id?: string
+          linkedin_url?: string | null
+          notes?: string | null
+          program_id?: string | null
+          student_id?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alumni_program_id_fkey"
+            columns: ["program_id"]
+            isOneToOne: false
+            referencedRelation: "programs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "alumni_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: true
+            referencedRelation: "content_visibility"
+            referencedColumns: ["student_id"]
+          },
+          {
+            foreignKeyName: "alumni_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: true
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      alumni_employment: {
+        Row: {
+          alumni_id: string
+          country: string | null
+          created_at: string
+          employer: string
+          ended_on: string | null
+          id: string
+          job_title: string
+          related_to_study: boolean
+          sector: string | null
+          started_on: string
+          updated_at: string
+        }
+        Insert: {
+          alumni_id: string
+          country?: string | null
+          created_at?: string
+          employer: string
+          ended_on?: string | null
+          id?: string
+          job_title: string
+          related_to_study?: boolean
+          sector?: string | null
+          started_on: string
+          updated_at?: string
+        }
+        Update: {
+          alumni_id?: string
+          country?: string | null
+          created_at?: string
+          employer?: string
+          ended_on?: string | null
+          id?: string
+          job_title?: string
+          related_to_study?: boolean
+          sector?: string | null
+          started_on?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alumni_employment_alumni_id_fkey"
+            columns: ["alumni_id"]
+            isOneToOne: false
+            referencedRelation: "alumni"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      alumni_further_study: {
+        Row: {
+          alumni_id: string
+          created_at: string
+          ended_on: string | null
+          field: string | null
+          id: string
+          institution: string
+          qualification: string
+          started_on: string
+          updated_at: string
+        }
+        Insert: {
+          alumni_id: string
+          created_at?: string
+          ended_on?: string | null
+          field?: string | null
+          id?: string
+          institution: string
+          qualification: string
+          started_on: string
+          updated_at?: string
+        }
+        Update: {
+          alumni_id?: string
+          created_at?: string
+          ended_on?: string | null
+          field?: string | null
+          id?: string
+          institution?: string
+          qualification?: string
+          started_on?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alumni_further_study_alumni_id_fkey"
+            columns: ["alumni_id"]
+            isOneToOne: false
+            referencedRelation: "alumni"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      alumni_outreach: {
+        Row: {
+          alumni_id: string
+          channel: Database["public"]["Enums"]["alumni_contact_channel"]
+          contacted_at: string
+          contacted_by: string | null
+          created_at: string
+          id: string
+          response: string | null
+          summary: string
+          updated_at: string
+        }
+        Insert: {
+          alumni_id: string
+          channel: Database["public"]["Enums"]["alumni_contact_channel"]
+          contacted_at?: string
+          contacted_by?: string | null
+          created_at?: string
+          id?: string
+          response?: string | null
+          summary: string
+          updated_at?: string
+        }
+        Update: {
+          alumni_id?: string
+          channel?: Database["public"]["Enums"]["alumni_contact_channel"]
+          contacted_at?: string
+          contacted_by?: string | null
+          created_at?: string
+          id?: string
+          response?: string | null
+          summary?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alumni_outreach_alumni_id_fkey"
+            columns: ["alumni_id"]
+            isOneToOne: false
+            referencedRelation: "alumni"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       announcement_threads: {
         Row: {
           announcement_id: string
@@ -3111,6 +3325,227 @@ export type Database = {
           },
         ]
       }
+      library_copies: {
+        Row: {
+          acquired_on: string | null
+          barcode: string
+          condition: Database["public"]["Enums"]["library_copy_condition"]
+          condition_checked_at: string | null
+          created_at: string
+          id: string
+          title_id: string
+          updated_at: string
+        }
+        Insert: {
+          acquired_on?: string | null
+          barcode: string
+          condition?: Database["public"]["Enums"]["library_copy_condition"]
+          condition_checked_at?: string | null
+          created_at?: string
+          id?: string
+          title_id: string
+          updated_at?: string
+        }
+        Update: {
+          acquired_on?: string | null
+          barcode?: string
+          condition?: Database["public"]["Enums"]["library_copy_condition"]
+          condition_checked_at?: string | null
+          created_at?: string
+          id?: string
+          title_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "library_copies_title_id_fkey"
+            columns: ["title_id"]
+            isOneToOne: false
+            referencedRelation: "library_titles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      library_incidents: {
+        Row: {
+          borrower_id: string | null
+          charge_applied: boolean
+          copy_id: string
+          created_at: string
+          description: string | null
+          id: string
+          incident_type: Database["public"]["Enums"]["library_incident_type"]
+          reported_by: string | null
+          updated_at: string
+        }
+        Insert: {
+          borrower_id?: string | null
+          charge_applied?: boolean
+          copy_id: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          incident_type: Database["public"]["Enums"]["library_incident_type"]
+          reported_by?: string | null
+          updated_at?: string
+        }
+        Update: {
+          borrower_id?: string | null
+          charge_applied?: boolean
+          copy_id?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          incident_type?: Database["public"]["Enums"]["library_incident_type"]
+          reported_by?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "library_incidents_copy_id_fkey"
+            columns: ["copy_id"]
+            isOneToOne: false
+            referencedRelation: "library_copies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      library_loans: {
+        Row: {
+          borrowed_on: string
+          borrower_id: string
+          copy_id: string
+          created_at: string
+          due_on: string
+          id: string
+          issued_by: string | null
+          last_renewed_at: string | null
+          renewals: number
+          returned_at: string | null
+          status: Database["public"]["Enums"]["library_loan_status"]
+          updated_at: string
+        }
+        Insert: {
+          borrowed_on?: string
+          borrower_id: string
+          copy_id: string
+          created_at?: string
+          due_on: string
+          id?: string
+          issued_by?: string | null
+          last_renewed_at?: string | null
+          renewals?: number
+          returned_at?: string | null
+          status?: Database["public"]["Enums"]["library_loan_status"]
+          updated_at?: string
+        }
+        Update: {
+          borrowed_on?: string
+          borrower_id?: string
+          copy_id?: string
+          created_at?: string
+          due_on?: string
+          id?: string
+          issued_by?: string | null
+          last_renewed_at?: string | null
+          renewals?: number
+          returned_at?: string | null
+          status?: Database["public"]["Enums"]["library_loan_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "library_loans_copy_id_fkey"
+            columns: ["copy_id"]
+            isOneToOne: false
+            referencedRelation: "library_copies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      library_reservations: {
+        Row: {
+          borrower_id: string
+          cancelled_reason: string | null
+          created_at: string
+          hold_expires_at: string | null
+          id: string
+          ready_at: string | null
+          status: Database["public"]["Enums"]["library_reservation_status"]
+          title_id: string
+          updated_at: string
+        }
+        Insert: {
+          borrower_id: string
+          cancelled_reason?: string | null
+          created_at?: string
+          hold_expires_at?: string | null
+          id?: string
+          ready_at?: string | null
+          status?: Database["public"]["Enums"]["library_reservation_status"]
+          title_id: string
+          updated_at?: string
+        }
+        Update: {
+          borrower_id?: string
+          cancelled_reason?: string | null
+          created_at?: string
+          hold_expires_at?: string | null
+          id?: string
+          ready_at?: string | null
+          status?: Database["public"]["Enums"]["library_reservation_status"]
+          title_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "library_reservations_title_id_fkey"
+            columns: ["title_id"]
+            isOneToOne: false
+            referencedRelation: "library_titles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      library_titles: {
+        Row: {
+          author: string | null
+          created_at: string
+          id: string
+          isbn: string | null
+          language: string
+          shelf_location: string | null
+          subject: string | null
+          title_ar: string
+          title_en: string
+          updated_at: string
+        }
+        Insert: {
+          author?: string | null
+          created_at?: string
+          id?: string
+          isbn?: string | null
+          language?: string
+          shelf_location?: string | null
+          subject?: string | null
+          title_ar: string
+          title_en: string
+          updated_at?: string
+        }
+        Update: {
+          author?: string | null
+          created_at?: string
+          id?: string
+          isbn?: string | null
+          language?: string
+          shelf_location?: string | null
+          subject?: string | null
+          title_ar?: string
+          title_en?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       media_assets: {
         Row: {
           alt_ar: string
@@ -4732,6 +5167,196 @@ export type Database = {
           },
         ]
       }
+      scholarship_appeals: {
+        Row: {
+          award_id: string
+          contact: string | null
+          created_at: string
+          decided_at: string | null
+          id: string
+          outcome_reason: string | null
+          reviewer_id: string | null
+          reviewer_notes: string | null
+          statement: string
+          status: Database["public"]["Enums"]["scholarship_appeal_status"]
+          submitted_by: string | null
+          updated_at: string
+        }
+        Insert: {
+          award_id: string
+          contact?: string | null
+          created_at?: string
+          decided_at?: string | null
+          id?: string
+          outcome_reason?: string | null
+          reviewer_id?: string | null
+          reviewer_notes?: string | null
+          statement: string
+          status?: Database["public"]["Enums"]["scholarship_appeal_status"]
+          submitted_by?: string | null
+          updated_at?: string
+        }
+        Update: {
+          award_id?: string
+          contact?: string | null
+          created_at?: string
+          decided_at?: string | null
+          id?: string
+          outcome_reason?: string | null
+          reviewer_id?: string | null
+          reviewer_notes?: string | null
+          statement?: string
+          status?: Database["public"]["Enums"]["scholarship_appeal_status"]
+          submitted_by?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "scholarship_appeals_award_id_fkey"
+            columns: ["award_id"]
+            isOneToOne: false
+            referencedRelation: "scholarship_awards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      scholarship_awards: {
+        Row: {
+          appeal_deadline: string | null
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          decision_reason: string | null
+          final_amount: number | null
+          id: string
+          invoice_line_id: string | null
+          overlap_reason: string | null
+          programme_id: string
+          proposed_amount: number
+          proposed_by: string | null
+          status: Database["public"]["Enums"]["scholarship_award_status"]
+          student_id: string
+          term_id: string
+          updated_at: string
+        }
+        Insert: {
+          appeal_deadline?: string | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_reason?: string | null
+          final_amount?: number | null
+          id?: string
+          invoice_line_id?: string | null
+          overlap_reason?: string | null
+          programme_id: string
+          proposed_amount?: number
+          proposed_by?: string | null
+          status?: Database["public"]["Enums"]["scholarship_award_status"]
+          student_id: string
+          term_id: string
+          updated_at?: string
+        }
+        Update: {
+          appeal_deadline?: string | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_reason?: string | null
+          final_amount?: number | null
+          id?: string
+          invoice_line_id?: string | null
+          overlap_reason?: string | null
+          programme_id?: string
+          proposed_amount?: number
+          proposed_by?: string | null
+          status?: Database["public"]["Enums"]["scholarship_award_status"]
+          student_id?: string
+          term_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "scholarship_awards_programme_id_fkey"
+            columns: ["programme_id"]
+            isOneToOne: false
+            referencedRelation: "scholarship_programmes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "scholarship_awards_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "content_visibility"
+            referencedColumns: ["student_id"]
+          },
+          {
+            foreignKeyName: "scholarship_awards_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "scholarship_awards_term_id_fkey"
+            columns: ["term_id"]
+            isOneToOne: false
+            referencedRelation: "academic_terms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      scholarship_programmes: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          display_order: number
+          ends_on: string | null
+          funder: string | null
+          id: string
+          is_active: boolean
+          kind: Database["public"]["Enums"]["scholarship_kind"]
+          name_ar: string
+          name_en: string
+          seats_per_term: number
+          starts_on: string | null
+          updated_at: string
+          value: number
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          display_order?: number
+          ends_on?: string | null
+          funder?: string | null
+          id?: string
+          is_active?: boolean
+          kind?: Database["public"]["Enums"]["scholarship_kind"]
+          name_ar: string
+          name_en: string
+          seats_per_term?: number
+          starts_on?: string | null
+          updated_at?: string
+          value?: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          display_order?: number
+          ends_on?: string | null
+          funder?: string | null
+          id?: string
+          is_active?: boolean
+          kind?: Database["public"]["Enums"]["scholarship_kind"]
+          name_ar?: string
+          name_en?: string
+          seats_per_term?: number
+          starts_on?: string | null
+          updated_at?: string
+          value?: number
+        }
+        Relationships: []
+      }
       session_fingerprints: {
         Row: {
           created_at: string
@@ -5423,6 +6048,10 @@ export type Database = {
           user_id: string
         }[]
       }
+      term_tuition_total: {
+        Args: { _student_id: string; _term_id: string }
+        Returns: number
+      }
       unmet_prerequisites: {
         Args: { _course_id: string; _student_id: string }
         Returns: string[]
@@ -5439,6 +6068,7 @@ export type Database = {
         | "rejected"
         | "draft"
         | "deferred"
+      alumni_contact_channel: "email" | "phone" | "event" | "survey" | "other"
       app_role:
         | "student"
         | "teacher"
@@ -5494,6 +6124,19 @@ export type Database = {
         | "paid"
         | "overdue"
         | "cancelled"
+      library_copy_condition:
+        | "good"
+        | "worn"
+        | "damaged"
+        | "missing"
+        | "withdrawn"
+      library_incident_type: "lost" | "damaged" | "write_off"
+      library_loan_status: "active" | "returned"
+      library_reservation_status:
+        | "waiting"
+        | "ready_for_pickup"
+        | "cancelled"
+        | "fulfilled"
       notification_source:
         | "sis"
         | "lms"
@@ -5570,6 +6213,15 @@ export type Database = {
         | "studio"
         | "office"
         | "online"
+      scholarship_appeal_status: "submitted" | "reviewed" | "upheld" | "denied"
+      scholarship_award_status:
+        | "proposed"
+        | "approved"
+        | "active"
+        | "ended"
+        | "revoked"
+        | "rejected"
+      scholarship_kind: "percentage" | "fixed" | "full_waiver"
       session_type: "lecture" | "lab" | "seminar" | "tutorial" | "exam"
       staff_department:
         | "student_affairs"
@@ -5728,6 +6380,7 @@ export const Constants = {
         "draft",
         "deferred",
       ],
+      alumni_contact_channel: ["email", "phone", "event", "survey", "other"],
       app_role: [
         "student",
         "teacher",
@@ -5787,6 +6440,21 @@ export const Constants = {
         "paid",
         "overdue",
         "cancelled",
+      ],
+      library_copy_condition: [
+        "good",
+        "worn",
+        "damaged",
+        "missing",
+        "withdrawn",
+      ],
+      library_incident_type: ["lost", "damaged", "write_off"],
+      library_loan_status: ["active", "returned"],
+      library_reservation_status: [
+        "waiting",
+        "ready_for_pickup",
+        "cancelled",
+        "fulfilled",
       ],
       notification_source: [
         "sis",
@@ -5875,6 +6543,16 @@ export const Constants = {
         "office",
         "online",
       ],
+      scholarship_appeal_status: ["submitted", "reviewed", "upheld", "denied"],
+      scholarship_award_status: [
+        "proposed",
+        "approved",
+        "active",
+        "ended",
+        "revoked",
+        "rejected",
+      ],
+      scholarship_kind: ["percentage", "fixed", "full_waiver"],
       session_type: ["lecture", "lab", "seminar", "tutorial", "exam"],
       staff_department: [
         "student_affairs",

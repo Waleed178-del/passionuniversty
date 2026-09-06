@@ -43,6 +43,7 @@ import {
   type FeeDocRef,
 } from "@/components/fees/FeeDocumentActions";
 import { FeeFilterPresets, type FeeFilterValue } from "@/components/fees/FeeFilterPresets";
+import { MyScholarships } from "@/components/fees/MyScholarships";
 import { downloadCsv, feesCsv, type FeesCsvRow } from "@/lib/fees-csv";
 import { Checkbox } from "@/components/ui/checkbox";
 import { PayInvoiceDialog, PaymentAttempts } from "@/components/fees/OnlinePayment";
@@ -1150,6 +1151,8 @@ export function MyFeesView({ studentId: forced }: { studentId?: string } = {}) {
 
   return (
     <div className="mt-4 space-y-4">
+      <MyScholarships />
+
       <div className="grid gap-4 sm:grid-cols-3">
         <BalanceCard label={t("fees.billed")} value={money(balance.billed, balance.currency)} />
         <BalanceCard label={t("fees.paid")} value={money(balance.paid, balance.currency)} />
