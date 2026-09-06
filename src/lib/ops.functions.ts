@@ -12,6 +12,12 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { correlationIdOf } from "@/lib/correlation";
 import { ErrorCode, fail } from "@/lib/server-errors";
+import {
+  ALERT_ACK_DEADLINE_MS,
+  ALERT_SETTING_KEYS,
+  MIN_GROUP_MEMBERS,
+  resolveAlertRouting,
+} from "@/lib/ops-alert-routing";
 
 const WATCHED_METRICS = [
   "server_fn.calls",
@@ -138,4 +144,112 @@ export const acknowledgeAlert = createServerFn({ method: "POST" })
       .eq("alert_key", data.alertKey);
     if (error) fail(ErrorCode.INTERNAL, error);
     return { ok: true, alertKey: data.alertKey };
+  });
+
+/* ------------------------------------------------------------ alert routing */
+
+const ALERT_ROUTING_INPUT = z.object({
+  groupAddress: z.string().trim().toLowerCase().email(),
+  /** At least two named individuals: a one-person group has no fallback. */
+  members: z.array(z.string().trim().toLowerCase().email()).min(MIN_GROUP_MEMBERS).max(20),
+  escalationAddress: z.string().trim().toLowerCase().email(),
+});
+
+/** Current alert routing configuration plus why it does or does not deliver. */
+export const alertRouting = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    // RLS on `ops_settings` restricts SELECT to operators, so the read is the
+    // authorisation.
+    const { data, error } = await context.supabase
+      .from("ops_settings")
+      .select("key,value,updated_at")
+      .in("key", Object.values(ALERT_SETTING_KEYS));
+    if (error) fail(ErrorCode.FORBIDDEN, error.message);
+
+    const byKey = new Map((data ?? []).map((row) => [row.key, row]));
+    const raw = (key: string) => byKey.get(key)?.value;
+    const config = {
+      groupAddress: (raw(ALERT_SETTING_KEYS.groupAddress) as string | null) ?? null,
+      groupMembers: (raw(ALERT_SETTING_KEYS.groupMembers) as string[] | null) ?? [],
+      escalationAddress: (raw(ALERT_SETTING_KEYS.escalationAddress) as string | null) ?? null,
+    };
+
+    // Escalations and suppressed alerts are the audit trail operators need:
+    // "did the 4-hour rule fire, and to whom".
+    const { data: events } = await context.supabase
+      .from("app_events")
+      .select("id,created_at,level,event,detail")
+      .in("event", ["ops.alert_escalated", "ops.alert_escalation_unrouted", "ops.alert_unrouted"])
+      .order("created_at", { ascending: false })
+      .limit(25);
+
+    return {
+      config,
+      routing: resolveAlertRouting(config),
+      minMembers: MIN_GROUP_MEMBERS,
+      ackDeadlineHours: Math.round(ALERT_ACK_DEADLINE_MS / 3_600_000),
+      updatedAt: byKey.get(ALERT_SETTING_KEYS.groupAddress)?.updated_at ?? null,
+      escalationLog: events ?? [],
+    };
+  });
+
+/**
+ * Records the group mailbox, its confirmed members and the escalation address.
+ * Nothing is sent until this exists with at least two members, so this screen
+ * is the switch that unblocks operations alerts.
+ */
+export const saveAlertRouting = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => {
+    const parsed = ALERT_ROUTING_INPUT.safeParse(input);
+    if (!parsed.success) throw new Error(ErrorCode.INVALID_INPUT);
+    return parsed.data;
+  })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ data, context }) => {
+    const { data: roles } = await context.supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", context.userId);
+    const isOperator = (roles ?? []).some((r) => r.role === "super_admin" || r.role === "admin");
+    if (!isOperator) fail(ErrorCode.FORBIDDEN, "not_operator");
+
+    const members = [...new Set(data.members)];
+    if (members.length < MIN_GROUP_MEMBERS) fail(ErrorCode.INVALID_INPUT, "group_too_small");
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const now = new Date().toISOString();
+    const { error } = await supabaseAdmin.from("ops_settings").upsert(
+      [
+        { key: ALERT_SETTING_KEYS.groupAddress, value: data.groupAddress, updated_at: now },
+        { key: ALERT_SETTING_KEYS.groupMembers, value: members, updated_at: now },
+        {
+          key: ALERT_SETTING_KEYS.escalationAddress,
+          value: data.escalationAddress,
+          updated_at: now,
+        },
+      ] as never,
+      { onConflict: "key" },
+    );
+    if (error) fail(ErrorCode.INTERNAL, error);
+
+    await supabaseAdmin.from("audit_log").insert({
+      actor_id: context.userId,
+      action: "ops.alert_routing.updated",
+      entity: "ops_settings",
+      entity_id: ALERT_SETTING_KEYS.groupAddress,
+      metadata: {
+        group: data.groupAddress,
+        member_count: members.length,
+        escalation: data.escalationAddress,
+        correlation_id: correlationIdOf(context),
+      },
+    } as never);
+
+    const routing = resolveAlertRouting({
+      groupAddress: data.groupAddress,
+      groupMembers: members,
+      escalationAddress: data.escalationAddress,
+    });
+    return { ok: true, routing };
   });

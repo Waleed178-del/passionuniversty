@@ -59,3 +59,19 @@ export const executeErasureRequest = createServerFn({ method: "POST" })
       data.requestId,
     );
   });
+
+/**
+ * Read-only: what the caller would be told if they asked for deletion today.
+ * Shown on the Data Protection Office screen so the answer (including the
+ * verbatim refusal wording) is visible before anything is filed.
+ */
+export const myRetentionOutcome = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<any> => {
+    const { ownRetentionOutcome } = await import("@/lib/gdpr.server");
+    return ownRetentionOutcome({
+      supabase: context.supabase,
+      userId: context.userId,
+      correlationId: correlationIdOf(context),
+    });
+  });

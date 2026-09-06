@@ -87,7 +87,8 @@
     "portal": "Student portal",
     "library": "Library",
     "alumni": "Alumni",
-    "surveys": "Questionnaires"
+    "surveys": "Questionnaires",
+    "dataProtection": "Data protection"
   },
   "auth": {
     "title": "Sign in to your account",
@@ -3021,6 +3022,28 @@
       "title": "Recent errors and warnings",
       "empty": "Nothing logged.",
       "correlationId": "Correlation ID"
+    },
+    "routing": {
+      "title": "Alert mailbox and escalation",
+      "active": "Alerts are being sent",
+      "activeDetail": "Alerts go to {{address}} ({{count}} confirmed members). Anything not acknowledged within {{hours}} hours escalates to the designated individual.",
+      "blocked": "Alerts are not being sent",
+      "blockedUnknown": "The alert mailbox is not configured yet.",
+      "groupAddress": "Group mailbox",
+      "groupHint": "One shared address. Never an individual, never a job title.",
+      "escalationAddress": "Escalation address",
+      "escalationHint": "One named individual, contacted when nobody acknowledges within {{hours}} hours.",
+      "members": "Confirmed members (at least {{min}})",
+      "membersHint": "One address per line. At least {{min}} named people must be reachable, so a single absence never silences alerts.",
+      "save": "Save",
+      "saved": "Alert routing saved.",
+      "saveFailed": "Could not save alert routing.",
+      "invalid": "Enter a valid group mailbox, an escalation address, and at least two member addresses.",
+      "updatedAt": "Last updated {{when}}",
+      "escalationLog": "Escalation log",
+      "escalationLogEmpty": "No escalations or blocked alerts recorded.",
+      "eventEscalated": "Escalated",
+      "eventUnrouted": "Not sent"
     }
   },
   "announce": {
@@ -3413,5 +3436,32 @@
     "forget": "Remove saved copy",
     "offlineTitle": "You are offline",
     "offlineBody": "Only saved lessons are shown below. Files, videos and grades need a connection."
+  },
+  "dpo": {
+    "title": "Data Protection Office",
+    "subtitle": "Get a copy of your data, or ask for your record to be deleted. You are told the answer before you ask.",
+    "outcomeTitle": "What applies to your record today",
+    "retained": "Must be kept",
+    "erasable": "Can be deleted",
+    "until": "Held until {{date}}",
+    "holdReason": "Reason on file: {{reason}}",
+    "contact": "Questions, corrections or restriction requests:",
+    "requestTitle": "Ask for deletion",
+    "requestHint": "Your request goes to the Data Protection Office for review. Anything the University must keep by law stays, and you are told for how long.",
+    "noteLabel": "Anything you want us to know (optional)",
+    "notePlaceholder": "For example, which information concerns you most.",
+    "submit": "Submit deletion request",
+    "alreadyOpen": "Request already open",
+    "confirm": "Your request will be reviewed by the Data Protection Office. Records the University must keep by law will not be deleted.",
+    "historyTitle": "Your earlier requests",
+    "states": {
+      "no_record": "No academic record held",
+      "applicant_pending": "Application not yet decided",
+      "applicant_rejected": "Application declined",
+      "applicant_withdrawn": "Application withdrawn",
+      "enrolled": "Currently enrolled",
+      "graduated": "Graduate",
+      "dismissed": "Dismissed"
+    }
   }
 }

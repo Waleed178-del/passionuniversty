@@ -36,6 +36,8 @@ import {
   ListOrdered,
   IdCard,
   Megaphone,
+  ShieldCheck,
+
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
@@ -195,6 +197,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
       },
       { to: "/surveys", labelKey: "nav.surveys", icon: ClipboardList },
       { to: "/documents", labelKey: "nav.documents", icon: FileText },
+      { to: "/data-protection", labelKey: "nav.dataProtection", icon: ShieldCheck },
       { to: "/notifications", labelKey: "nav.notifications", icon: Bell },
       { to: "/portal", labelKey: "nav.portal", icon: GraduationCap, roles: ["student"] },
       { to: "/announcements", labelKey: "nav.announcements", icon: Megaphone },
