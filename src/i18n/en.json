@@ -1478,7 +1478,6 @@
       }
     },
     "routeTitle": "Something went wrong",
-
     "routeBody": "This section couldn't be loaded. The rest of the app is still available.",
     "reference": "Reference: {{id}}",
     "retry": "Try again",
@@ -1768,7 +1767,7 @@
   },
   "validation": {
     "nationalId": "Invalid identifier",
-    "nationalIdShort": "Identifier is too short",
+    "nationalIdShort": "Identifier must be at least 6 characters",
     "competencyRequired": "Select at least one competency",
     "required": "This field is required",
     "email": "Enter a valid email address",
