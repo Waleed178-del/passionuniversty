@@ -157,7 +157,7 @@ export async function proposeAction(
   payload: unknown,
   reason: string,
 ): Promise<ApprovalRequestRow> {
-  await assertActionRole(userId, actionKey);
+  await assertActionRole(userId, actionKey, "propose");
   // Validate the payload at proposal time so an approver never signs off on
   // something that cannot execute.
   const parsed = MpaPayloads[actionKey].safeParse(payload);
