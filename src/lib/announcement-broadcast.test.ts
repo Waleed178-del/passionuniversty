@@ -98,3 +98,23 @@ describe("the teacher-facing save path", () => {
     expect(announcements).toContain("pending: false as const");
   });
 });
+
+describe("a proposer can follow their own pending broadcast", () => {
+  const queue = readFileSync("src/components/admin/ApprovalQueue.tsx", "utf8");
+  const page = readFileSync("src/routes/_authenticated/announcements.tsx", "utf8");
+
+  it("embeds the queue on the announcements page, scoped to broadcasts", () => {
+    expect(page).toContain('actionKeys={["announcement.broadcast_all"]}');
+    expect(page).toContain("hideWhenEmpty");
+  });
+
+  it("keeps the queue filterable rather than duplicated", () => {
+    expect(queue).toContain("actionKeys?: readonly string[]");
+    expect(queue).toMatch(/actionKeys\s*\?\s*all\.filter/);
+  });
+
+  it("lets the proposer withdraw but never decide their own row", () => {
+    expect(queue).toContain("cancel.mutate(row.id)");
+    expect(queue).toContain('const mine = row.initiator_id === user?.id');
+  });
+});

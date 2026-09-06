@@ -3016,7 +3016,8 @@
     "replyCount": "{{count}} reply thread(s)",
     "aStudent": "A student",
     "broadcastNeedsApproval": "Campus-wide notices are reviewed before sending. Your draft goes to the approvals queue and a registrar or student-affairs officer releases it.",
-    "broadcastRequested": "Sent for approval. Students receive it once a reviewer releases it."
+    "broadcastRequested": "Sent for approval. Students receive it once a reviewer releases it.",
+    "awaitingApproval": "Awaiting approval"
   },
   "office": {
     "title": "Office hours",

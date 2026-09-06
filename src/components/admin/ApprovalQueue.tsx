@@ -21,8 +21,34 @@ const STATUS_VARIANT: Record<string, "default" | "secondary" | "destructive" | "
   expired: "outline",
 };
 
-/** Two-person approval queue for high-risk actions. */
-export function ApprovalQueue() {
+/** Best-effort human headline for a pending payload, for non-admin readers. */
+function payloadHeadline(payload: unknown): string {
+  if (!payload || typeof payload !== "object") return "";
+  const record = payload as Record<string, unknown>;
+  return [record["titleEn"], record["titleAr"]].filter((v) => typeof v === "string").join(" — ");
+}
+
+/**
+ * Two-person approval queue for high-risk actions.
+ *
+ * The same list serves two very different readers, so it takes a filter rather
+ * than being duplicated: administrators see every request they may sign, while
+ * a proposer (e.g. a teacher awaiting a campus-wide broadcast) embeds it scoped
+ * to one action so they can track or withdraw their own request without being
+ * shown anyone else's. `compact` swaps the raw payload dump — useful to an
+ * administrator auditing a role grant — for the announcement's own headline.
+ */
+export function ApprovalQueue({
+  actionKeys,
+  titleKey = "mpa.queue",
+  compact = false,
+  hideWhenEmpty = false,
+}: {
+  actionKeys?: readonly string[];
+  titleKey?: string;
+  compact?: boolean;
+  hideWhenEmpty?: boolean;
+} = {}) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const { user } = useAuth();
@@ -63,13 +89,16 @@ export function ApprovalQueue() {
     onError,
   });
 
-  const rows = (data ?? []) as ApprovalRequestRow[];
+  const all = (data ?? []) as ApprovalRequestRow[];
+  const rows = actionKeys ? all.filter((row) => actionKeys.includes(row.action_key)) : all;
   const busy = decide.isPending || cancel.isPending;
+
+  if (hideWhenEmpty && !isLoading && !error && rows.length === 0) return null;
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t("mpa.queue")}</CardTitle>
+        <CardTitle>{t(titleKey)}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         {isLoading && <ListSkeleton rows={3} />}
@@ -95,9 +124,15 @@ export function ApprovalQueue() {
               </div>
 
               {row.reason && <p className="mt-2 text-sm">{row.reason}</p>}
-              <pre className="mt-2 max-h-40 overflow-auto rounded bg-muted p-2 text-xs">
-                {JSON.stringify(row.mutation_payload, null, 2)}
-              </pre>
+              {compact ? (
+                <p className="mt-2 text-sm text-muted-foreground">
+                  {payloadHeadline(row.mutation_payload)}
+                </p>
+              ) : (
+                <pre className="mt-2 max-h-40 overflow-auto rounded bg-muted p-2 text-xs">
+                  {JSON.stringify(row.mutation_payload, null, 2)}
+                </pre>
+              )}
 
               {actionable && (
                 <div className="mt-3 flex flex-wrap items-center gap-2">
