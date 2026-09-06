@@ -150,9 +150,21 @@ function columnsOf(input: SaveAnnouncementValue, authorId: string) {
  * Creates or updates an announcement through the caller's own client, so an
  * unauthorised course is refused by RLS rather than by a role list here.
  * Editing an already-notified announcement does NOT re-notify.
+ *
+ * One exception to "RLS decides": a campus-wide broadcast is not writable by a
+ * teacher, so instead of surfacing RLS's opaque refusal the draft is turned into
+ * an approval request. The announcement row is created by the approval, not
+ * here, and is attributed to the teacher who asked for it.
  */
 export async function saveAnnouncement(ctx: Ctx, input: SaveAnnouncementValue) {
+  if (input.audience === "all_students" && !input.id) {
+    const { isAdmin } = await authorableCourses(ctx);
+    if (!isAdmin) return requestBroadcastApproval(ctx, input);
+  }
+
   const columns = columnsOf(input, ctx.userId);
+
+
 
   const { data, error } = input.id
     ? await ctx.supabase
