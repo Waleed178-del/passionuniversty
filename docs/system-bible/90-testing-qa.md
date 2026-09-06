@@ -138,3 +138,31 @@ release blocker.
 - one Playwright path if a user-visible flow changed;
 - an audit row for every new consequential mutation;
 - chapter update in this pack when behaviour documented here changes.
+
+## 6. Access-rule regression guards (no database required)
+
+Two suites exist because policy regressions are the cause of the "empty page"
+failure mode, and the behavioural suite cannot run unattended.
+
+**`src/lib/db-authz.live.test.ts` — behavioural, opt-in.** Talks to real
+Postgres over PostgREST as `anon` and as a seeded student. Enable with
+`RUN_DB_AUTHZ=1`, `DB_AUTHZ_STUDENT_EMAIL`, `DB_AUTHZ_STUDENT_PASSWORD`.
+Without those it reports skipped, so ordinary runs are unaffected. This suite
+is the source of truth for what the database actually allows.
+
+**`src/lib/rls-policies.test.ts` — structural, always on.** Reads the whole
+migration history and asserts, for every table ever created in `public` and not
+later dropped:
+
+1. `enable row level security` is present;
+2. at least one `create policy` targets it, unless it is listed in
+   `SERVICE_ROLE_ONLY` (RLS on with zero policies denies every row to `anon` and
+   `authenticated` — the intended posture for ops-internal tables such as
+   `app_metric_increments` and `job_leases`);
+3. an explicit `grant` exists, because Postgres default privileges never reach
+   the PostgREST roles and a missing grant surfaces as a permission error rather
+   than an empty list.
+
+A new table that omits any of the three fails CI. When a table is genuinely
+meant to be unreachable through the Data API, add it to `SERVICE_ROLE_ONLY` in
+that file with a one-line reason — never weaken the assertions.
