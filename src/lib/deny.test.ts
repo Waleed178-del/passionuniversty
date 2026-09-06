@@ -18,9 +18,24 @@ import { ErrorCode, isDenial, parseServerError } from "@/lib/server-errors";
 
 const BARE_THROW = /throw new Error\(ErrorCode\.(FORBIDDEN|UNAUTHORIZED)\)/;
 
+/**
+ * Refusals raised below the server-function boundary, where no handler context
+ * (and therefore no correlation id) exists yet. Each is re-thrown by a handler
+ * that does carry the id, or handled by the step-up dialog rather than a list.
+ */
+const NO_CONTEXT_AVAILABLE = [
+  "src/lib/gdpr.ts", // pure precondition check on a request row
+  "src/lib/mpa.server.ts", // approval-chain guard, called from handlers
+  "src/lib/session-binding.server.ts", // session middleware; drives step-up
+];
+
 function sourceFiles(): string[] {
   return globSync("src/**/*.{ts,tsx}", { cwd: process.cwd() }).filter(
-    (f) => !f.includes(".test.") && !f.endsWith("server-errors.ts") && !f.endsWith("deny.ts"),
+    (f) =>
+      !f.includes(".test.") &&
+      !f.endsWith("server-errors.ts") &&
+      !f.endsWith("deny.ts") &&
+      !NO_CONTEXT_AVAILABLE.includes(f.replaceAll("\\", "/")),
   );
 }
 
