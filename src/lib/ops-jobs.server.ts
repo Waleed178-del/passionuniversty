@@ -566,7 +566,9 @@ export async function runJob(
   name: OpsJobName,
   correlationId: string,
 ): Promise<{ job: string; status: "ok" | "failed" | "skipped"; rows: number; error?: string }> {
+  currentJobCorrelationId = correlationId;
   const db = await admin();
+
   const { data: claimed, error: leaseError } = await db.rpc("ops_claim_job_lease", {
     _job: name,
     _ttl_seconds: JOB_LEASE_SECONDS,
