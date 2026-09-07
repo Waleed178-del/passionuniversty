@@ -303,18 +303,13 @@ function SecurityAuditPage() {
             <CardTitle className="text-base">{t("securityAudit.chartTitle")}</CardTitle>
           </CardHeader>
           <CardContent className="min-w-0">
-            <ChartContainer config={chartConfig} className="h-[240px] w-full">
-              <BarChart data={summary?.series ?? []}>
-                <CartesianGrid vertical={false} />
-                <XAxis dataKey="day" tickLine={false} axisLine={false} tickMargin={8} />
-                <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={28} />
-                <ChartTooltip content={<ChartTooltipContent />} />
-                <Bar dataKey="media" stackId="a" fill="var(--color-media)" radius={[0, 0, 2, 2]} />
-                <Bar dataKey="realtime" stackId="a" fill="var(--color-realtime)" />
-                <Bar dataKey="alert" stackId="a" fill="var(--color-alert)" radius={[2, 2, 0, 0]} />
-              </BarChart>
-            </ChartContainer>
+            <Suspense
+              fallback={<div className="h-[240px] w-full animate-pulse rounded-md bg-muted" aria-busy="true" />}
+            >
+              <AuditActivityChart series={summary?.series ?? []} />
+            </Suspense>
           </CardContent>
+
         </Card>
 
         <Card>
