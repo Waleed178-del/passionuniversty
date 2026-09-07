@@ -141,13 +141,13 @@ const COPY: Record<EmailTemplateKey, Copy> = {
     body: {
       ar: [
         "عزيزنا {{name}}،",
-        "نرفق نسخة PDF من الفاتورة {{invoiceNumber}} بمبلغ {{amount}} {{currency}}.",
-        "الحالة الحالية: {{status}}.",
+        "أُصدرت الفاتورة {{invoiceNumber}} بمبلغ {{amount}} {{currency}}.",
+        "يمكنك تنزيل نسخة PDF من صفحة الرسوم في حسابك. الحالة الحالية: {{status}}.",
       ],
       en: [
         "Dear {{name}},",
-        "Attached is a PDF copy of invoice {{invoiceNumber}} for {{amount}} {{currency}}.",
-        "Current status: {{status}}.",
+        "Invoice {{invoiceNumber}} for {{amount}} {{currency}} has been issued.",
+        "You can download the PDF copy from the fees page in your account. Current status: {{status}}.",
       ],
     },
     cta: { ar: "عرض الفواتير", en: "View invoices" },
@@ -158,12 +158,12 @@ const COPY: Record<EmailTemplateKey, Copy> = {
     body: {
       ar: [
         "عزيزنا {{name}}،",
-        "تم تأكيد دفعة بمبلغ {{amount}} {{currency}}، ونرفق الإيصال {{receiptNumber}} بصيغة PDF.",
+        "تم تأكيد دفعة بمبلغ {{amount}} {{currency}}. الإيصال {{receiptNumber}} متاح بصيغة PDF من صفحة الرسوم في حسابك.",
         "الرصيد بعد الدفع: {{balance}} {{currency}}.",
       ],
       en: [
         "Dear {{name}},",
-        "A payment of {{amount}} {{currency}} was confirmed. Receipt {{receiptNumber}} is attached as a PDF.",
+        "A payment of {{amount}} {{currency}} was confirmed. Receipt {{receiptNumber}} is available as a PDF from the fees page in your account.",
         "Balance after payment: {{balance}} {{currency}}.",
       ],
     },
