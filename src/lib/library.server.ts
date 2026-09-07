@@ -61,7 +61,7 @@ export async function searchCatalogue(
   const from = (input.page - 1) * input.pageSize;
   let query = ctx.supabase
     .from("library_titles")
-    .select("*, library_copies(id, barcode, condition)", { count: "exact" })
+    .select("*", { count: "exact" })
     .order("title_en")
     .range(from, from + input.pageSize - 1);
 
@@ -76,20 +76,37 @@ export async function searchCatalogue(
   const { data, error, count } = await query;
   if (error) fail(ErrorCode.INTERNAL, error);
 
-  const copyIds = (data ?? []).flatMap((t: any) => (t.library_copies ?? []).map((c: any) => c.id));
+  // Copy-level rows (barcode, condition) are library-staff data: read them with
+  // the privileged client and expose only the availability counts.
+  const titleIds = (data ?? []).map((t: any) => t.id as string);
+  const db = await admin();
+  const copiesByTitle = new Map<string, { id: string; condition: string }[]>();
   const onLoan = new Set<string>();
-  if (copyIds.length) {
-    const { data: loans } = await ctx.supabase
-      .from("library_loans")
-      .select("copy_id")
-      .eq("status", "active")
-      .in("copy_id", copyIds);
-    for (const l of loans ?? []) onLoan.add(l.copy_id as string);
+  if (titleIds.length) {
+    const { data: copies } = await db
+      .from("library_copies")
+      .select("id,title_id,condition")
+      .in("title_id", titleIds);
+    for (const c of (copies ?? []) as any[]) {
+      copiesByTitle.set(c.title_id, [
+        ...(copiesByTitle.get(c.title_id) ?? []),
+        { id: c.id, condition: c.condition },
+      ]);
+    }
+    const copyIds = ((copies ?? []) as any[]).map((c) => c.id as string);
+    if (copyIds.length) {
+      const { data: loans } = await db
+        .from("library_loans")
+        .select("copy_id")
+        .eq("status", "active")
+        .in("copy_id", copyIds);
+      for (const l of (loans ?? []) as any[]) onLoan.add(l.copy_id as string);
+    }
   }
 
   const rows = (data ?? []).map((t: any) => {
-    const copies = (t.library_copies ?? []) as any[];
-    const lendable = copies.filter((c) => LENDABLE_CONDITIONS.includes(c.condition));
+    const copies = copiesByTitle.get(t.id) ?? [];
+    const lendable = copies.filter((c) => LENDABLE_CONDITIONS.includes(c.condition as never));
     const available = lendable.filter((c) => !onLoan.has(c.id));
     return {
       ...t,
@@ -97,6 +114,7 @@ export async function searchCatalogue(
       copies_available: available.length,
     };
   });
+
 
   const filtered = input.availableOnly ? rows.filter((r: any) => r.copies_available > 0) : rows;
   return { rows: filtered, total: count ?? filtered.length };
