@@ -68,6 +68,7 @@ function AlumniPage() {
   const { t, i18n } = useTranslation();
   const { hasRole } = useAuth();
   const isOfficer = ALUMNI_OFFICER_ROLE_NAMES.some((r) => hasRole(r as AppRole));
+  const isApprover = OUTREACH_APPROVER_ROLE_NAMES.some((r) => hasRole(r as AppRole));
   const ar = i18n.language.startsWith("ar");
 
   return (
@@ -76,6 +77,7 @@ function AlumniPage() {
       <Tabs defaultValue={isOfficer ? "register" : "mine"}>
         <TabsList>
           {isOfficer && <TabsTrigger value="register">{t("alumni.register")}</TabsTrigger>}
+          {isApprover && <TabsTrigger value="approvals">{t("alumni.approvals")}</TabsTrigger>}
           <TabsTrigger value="mine">{t("alumni.mine")}</TabsTrigger>
         </TabsList>
         {isOfficer && (
@@ -83,11 +85,107 @@ function AlumniPage() {
             <Register ar={ar} />
           </TabsContent>
         )}
+        {isApprover && (
+          <TabsContent value="approvals" className="mt-4">
+            <OutreachApprovals ar={ar} />
+          </TabsContent>
+        )}
         <TabsContent value="mine" className="mt-4">
           <MyRecord />
         </TabsContent>
       </Tabs>
     </div>
+  );
+}
+
+/* --------------------------- outreach approvals --------------------------- */
+
+/**
+ * The supervisory queue. An officer's outreach request sits here until someone
+ * else approves it; the database refuses self-approval and re-checks consent at
+ * the moment of the decision, so this screen cannot be the weak link.
+ */
+function OutreachApprovals({ ar }: { ar: boolean }) {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const formatDate = useFormatDate();
+  const load = useServerFn(pendingOutreach);
+  const decide = useServerFn(decideOutreach);
+  const [notes, setNotes] = useState<Record<string, string>>({});
+
+  const query = useQuery({ queryKey: ["alumni-outreach-pending"], queryFn: () => load() });
+
+  const mutation = useMutation({
+    mutationFn: (input: { id: string; approve: boolean }) =>
+      decide({ data: { ...input, note: notes[input.id]?.trim() || undefined } } as never),
+    onSuccess: () => {
+      toast.success(t("alumni.decisionSaved"));
+      void qc.invalidateQueries({ queryKey: ["alumni-outreach-pending"] });
+      void qc.invalidateQueries({ queryKey: ["alumni-register"] });
+    },
+    onError: () => toast.error(t("alumni.decisionFailed")),
+  });
+
+  const rows = (query.data ?? []) as any[];
+
+  return (
+    <Card>
+      <CardContent className="space-y-4 pt-6">
+        <p className="text-sm text-muted-foreground">{t("alumni.approvalsIntro")}</p>
+        {query.isPending ? (
+          <ListSkeleton />
+        ) : rows.length === 0 ? (
+          <EmptyState title={t("alumni.approvalsEmpty")} />
+        ) : (
+          <div className="space-y-3">
+            {rows.map((row) => {
+              const p = row.alumni?.students?.profiles ?? {};
+              const name =
+                (ar ? p.full_name_ar : p.full_name_en) || p.full_name_en || p.full_name_ar || "—";
+              return (
+                <div key={row.id} className="space-y-2 rounded-md border p-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-medium">{name}</span>
+                    <Badge variant="secondary">{t(`alumni.channels.${row.channel}`)}</Badge>
+                    <Badge variant="outline">{t("alumni.pending")}</Badge>
+                    {row.alumni?.contact_consent ? null : (
+                      <Badge variant="destructive">{t("alumni.consentNo")}</Badge>
+                    )}
+                    <span className="text-xs text-muted-foreground">
+                      {t("alumni.requestedBy")}: {formatDate(row.created_at)}
+                    </span>
+                  </div>
+                  <p className="text-sm">{row.summary}</p>
+                  <Textarea
+                    rows={2}
+                    value={notes[row.id] ?? ""}
+                    placeholder={t("alumni.decisionNote")}
+                    onChange={(e) => setNotes({ ...notes, [row.id]: e.target.value })}
+                  />
+                  <div className="flex gap-2">
+                    <Button
+                      size="sm"
+                      disabled={mutation.isPending || row.alumni?.contact_consent !== true}
+                      onClick={() => mutation.mutate({ id: row.id, approve: true })}
+                    >
+                      {t("alumni.approve")}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={mutation.isPending}
+                      onClick={() => mutation.mutate({ id: row.id, approve: false })}
+                    >
+                      {t("alumni.reject")}
+                    </Button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 
