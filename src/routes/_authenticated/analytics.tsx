@@ -449,21 +449,3 @@ function Kpi({ icon, label, value }: { icon: ReactNode; label: string; value: nu
     </div>
   );
 }
-
-function ChartCard({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <div className="rounded-lg border border-border bg-card p-4">
-      <h3 className="mb-3 text-sm font-semibold text-foreground">{title}</h3>
-      {children}
-    </div>
-  );
-}
-
-function NoData() {
-  const { t } = useTranslation();
-  return (
-    <div className="flex h-[260px] items-center justify-center text-sm text-muted-foreground">
-      {t("analytics.noData")}
-    </div>
-  );
-}
