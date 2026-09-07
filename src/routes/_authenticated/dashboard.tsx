@@ -18,6 +18,14 @@ import { useLocaleName } from "@/lib/sis";
 import type { DashboardPayload } from "@/lib/dashboard.server";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
+  // Perf: warm the default-role payload while the page chunk is still loading,
+  // so the widgets paint with data instead of skeletons on first render.
+  loader: ({ context }) => {
+    context.queryClient.prefetchQuery({
+      queryKey: ["dashboard", null],
+      queryFn: () => getDashboard({ data: {} }) as Promise<DashboardPayload>,
+    });
+  },
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
   component: Dashboard,
