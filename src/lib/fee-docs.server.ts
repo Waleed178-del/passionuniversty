@@ -79,7 +79,6 @@ async function mailReceipt(ctx: Ctx, receiptId: string): Promise<EmailFeeDocumen
   const userId = await studentUserId(ctx, receipt.student_id);
   if (!userId) return { status: "skipped", reason: "no_address" };
 
-  const pdf = await receiptPdf(ctx, { receiptId });
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const result = await dispatchEmail(supabaseAdmin as never, {
     to: { userId },
@@ -91,7 +90,6 @@ async function mailReceipt(ctx: Ctx, receiptId: string): Promise<EmailFeeDocumen
       balance: money(receipt.balance_after),
     },
     link: "/fees",
-    attachments: [{ filename: pdf.filename, base64: pdf.base64 }],
   });
 
   await supabaseAdmin.from("notifications").insert({
