@@ -99,3 +99,21 @@ export const UpdateOwnAlumniProfileInput = z.object({
   linkedinUrl: z.string().trim().url().max(300).optional(),
   contactConsent: z.boolean(),
 });
+
+export const OUTREACH_STATUSES = ["pending", "approved", "rejected"] as const;
+export type OutreachStatus = (typeof OUTREACH_STATUSES)[number];
+
+/** A decision needs an approver who is not the requester. */
+export function canDecideOutreach(input: {
+  requestedBy?: string | null;
+  approverId: string;
+  status?: string | null;
+}): boolean {
+  return input.status === "pending" && input.requestedBy !== input.approverId;
+}
+
+export const DecideOutreachInput = z.object({
+  id: uuid,
+  approve: z.boolean(),
+  note: z.string().trim().max(1_000).optional(),
+});

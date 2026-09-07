@@ -188,6 +188,10 @@ export async function saveFurtherStudy(ctx: Ctx, input: any) {
 
 /* ------------------------------- outreach ------------------------------- */
 
+/**
+ * Requests outreach. Nothing counts as contact until a supervisor approves it,
+ * so this only records the intent — the database keeps it `pending`.
+ */
 export async function logOutreach(ctx: Ctx, input: any) {
   await assertOfficer(ctx, "not alumni office");
   const db = await admin();
@@ -199,12 +203,14 @@ export async function logOutreach(ctx: Ctx, input: any) {
       summary: input.summary,
       response: input.response ?? null,
       contacted_by: ctx.userId,
+      requested_by: ctx.userId,
+      status: "pending",
     })
     .select()
     .single();
   // The consent trigger refuses this insert when the graduate has opted out.
   if (error) fail(ErrorCode.INVALID_INPUT, error);
-  await audit("alumni.outreach.logged", ctx, data.id, { channel: input.channel });
+  await audit("alumni.outreach.requested", ctx, data.id, { channel: input.channel });
   return data;
 }
 
@@ -215,10 +221,72 @@ export async function outreachFor(ctx: Ctx, input: { alumniId: string }) {
     .from("alumni_outreach")
     .select("*")
     .eq("alumni_id", input.alumniId)
-    .order("contacted_at", { ascending: false })
+    .order("created_at", { ascending: false })
     .limit(50);
   if (error) fail(ErrorCode.INTERNAL, error);
   return (data ?? []) as any[];
+}
+
+async function assertApprover(ctx: Ctx) {
+  const { OUTREACH_APPROVER_ROLE_NAMES } = await import("@/lib/alumni-client");
+  const roles = await rolesOf(ctx);
+  if (!roles.some((r) => (OUTREACH_APPROVER_ROLE_NAMES as readonly string[]).includes(r))) {
+    const { denyForbidden } = await import("@/lib/deny");
+    denyForbidden(ctx, "not an outreach approver");
+  }
+}
+
+/** Every outreach request still awaiting a decision, newest first. */
+export async function pendingOutreach(ctx: Ctx) {
+  await assertApprover(ctx);
+  const db = await admin();
+  const { data, error } = await db
+    .from("alumni_outreach")
+    .select("*, alumni(id, contact_consent, students(profiles(full_name_en, full_name_ar)))")
+    .eq("status", "pending")
+    .order("created_at", { ascending: false })
+    .limit(100);
+  if (error) fail(ErrorCode.INTERNAL, error);
+  return (data ?? []) as any[];
+}
+
+/**
+ * Approves or refuses one outreach request. The database re-checks consent at
+ * this moment and refuses self-approval, so a lapsed opt-in cannot slip through.
+ */
+export async function decideOutreach(
+  ctx: Ctx,
+  input: { id: string; approve: boolean; note?: string },
+) {
+  await assertApprover(ctx);
+  const db = await admin();
+  const { data: row, error: readError } = await db
+    .from("alumni_outreach")
+    .select("id, status, requested_by")
+    .eq("id", input.id)
+    .maybeSingle();
+  if (readError) fail(ErrorCode.INTERNAL, readError);
+  if (!row) fail(ErrorCode.NOT_FOUND, "outreach_not_found");
+  if (row.status !== "pending") fail(ErrorCode.INVALID_INPUT, "already_decided");
+  if (row.requested_by === ctx.userId) fail(ErrorCode.FORBIDDEN, "self_approval");
+
+  const { data, error } = await db
+    .from("alumni_outreach")
+    .update({
+      status: input.approve ? "approved" : "rejected",
+      decided_by: ctx.userId,
+      decided_at: new Date().toISOString(),
+      decision_note: input.note ?? null,
+      ...(input.approve ? { contacted_at: new Date().toISOString() } : {}),
+    })
+    .eq("id", input.id)
+    .select()
+    .single();
+  if (error) fail(ErrorCode.INVALID_INPUT, error);
+  await audit(input.approve ? "alumni.outreach.approved" : "alumni.outreach.rejected", ctx, data.id, {
+    alumni_id: data.alumni_id,
+  });
+  return data;
 }
 
 /* ------------------------------ own record ------------------------------ */
