@@ -11,13 +11,13 @@ import { RichText } from "@/components/common/RichText";
 import { CmsBlocks } from "@/components/cms/CmsBlocks";
 import { useCmsPage } from "@/lib/cms";
 import piusadLogoHero from "@/assets/piusad-logo-hero.png.asset.json";
-import heroBuilding from "@/assets/hero-building.jpg";
-import researchImg from "@/assets/research.jpg";
-import patternCommunity from "@/assets/pattern-community.jpg";
-import patternCampus from "@/assets/pattern-campus.jpg";
-import patternLeadership from "@/assets/pattern-leadership.jpg";
-import patternResearch from "@/assets/pattern-research.jpg";
-import businessImg from "@/assets/business.jpg";
+import heroBuilding from "@/assets/hero-building.jpg?format=webp&w=1600&quality=72&as=url";
+import researchImg from "@/assets/research.jpg?format=webp&w=900&quality=70&as=url";
+import patternCommunity from "@/assets/pattern-community.jpg?format=webp&w=1200&quality=70&as=url";
+import patternCampus from "@/assets/pattern-campus.jpg?format=webp&w=400&quality=70&as=url";
+import patternLeadership from "@/assets/pattern-leadership.jpg?format=webp&w=400&quality=70&as=url";
+import patternResearch from "@/assets/pattern-research.jpg?format=webp&w=400&quality=70&as=url";
+import businessImg from "@/assets/business.jpg?format=webp&w=900&quality=70&as=url";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 import type { CollegeSlug, ProgramLevel } from "@/lib/program-filters";
 
@@ -129,6 +129,7 @@ function Landing() {
         </div>
 
         {/* Right image */}
+        {/* Perf: the only above-the-fold photo — every other image on the page is lazy. */}
         <div className="relative order-1 aspect-[16/10] w-full overflow-hidden sm:aspect-[16/8] lg:order-2 lg:aspect-auto lg:h-full">
           <img
             src={heroBuilding}
@@ -136,6 +137,8 @@ function Landing() {
             aria-hidden="true"
             width={1280}
             height={1600}
+            loading="eager"
+            fetchPriority="high"
             className="absolute inset-0 h-full w-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-navy/70 via-navy/10 to-transparent lg:bg-gradient-to-l lg:from-transparent lg:via-transparent lg:to-navy/60" />

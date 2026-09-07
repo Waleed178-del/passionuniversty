@@ -14,6 +14,9 @@ export function useAccessibleCourses() {
   return useQuery({
     queryKey: ["accessible-courses", user?.id, isPrivileged, isTeacher, isStudent],
     enabled: !!user,
+    // Perf: course membership changes at enrolment time, not while browsing —
+    // holding it for 15 minutes removes a query from almost every LMS screen.
+    staleTime: 15 * 60 * 1000,
     queryFn: async (): Promise<CourseLite[]> => {
       if (isPrivileged) {
         const { data, error } = await supabase
@@ -63,6 +66,8 @@ export function useStudentId() {
   return useQuery({
     queryKey: ["my-student-id", user?.id],
     enabled: !!user && hasRole("student"),
+    // Perf: a person's student row id never changes during a session.
+    staleTime: 30 * 60 * 1000,
     queryFn: async () => {
       const { data } = await supabase
         .from("students")

@@ -1,8 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
 import { PageHeader } from "@/components/common/PageHeader";
 import { EmptyState } from "@/components/common/EmptyState";
@@ -28,12 +27,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-  type ChartConfig,
-} from "@/components/ui/chart";
 import { Pagination } from "@/components/common/Pagination";
 import { paginationMeta, usePagination } from "@/hooks/usePagination";
 import {
@@ -53,6 +46,13 @@ import {
   listSecurityAudit,
   securityAuditSummary,
 } from "@/lib/security-audit.functions";
+
+// Perf: the charting library loads only when this page is opened.
+const AuditActivityChart = lazy(() =>
+  import("@/components/security/AuditActivityChart").then((m) => ({
+    default: m.AuditActivityChart,
+  })),
+);
 
 export const Route = createFileRoute("/_authenticated/security-audit")({
   errorComponent: RouteError,
@@ -272,12 +272,6 @@ function SecurityAuditPage() {
   const rows: any[] = data?.rows ?? [];
   const total: number = data?.total ?? 0;
 
-  const chartConfig: ChartConfig = {
-    media: { label: t("securityAudit.categories.media"), color: "hsl(var(--chart-1))" },
-    realtime: { label: t("securityAudit.categories.realtime"), color: "hsl(var(--chart-2))" },
-    alert: { label: t("securityAudit.categories.alert"), color: "hsl(var(--destructive))" },
-  };
-
   function applyFilters() {
     setApplied({ user, reason, from, to });
     reset();
@@ -303,18 +297,13 @@ function SecurityAuditPage() {
             <CardTitle className="text-base">{t("securityAudit.chartTitle")}</CardTitle>
           </CardHeader>
           <CardContent className="min-w-0">
-            <ChartContainer config={chartConfig} className="h-[240px] w-full">
-              <BarChart data={summary?.series ?? []}>
-                <CartesianGrid vertical={false} />
-                <XAxis dataKey="day" tickLine={false} axisLine={false} tickMargin={8} />
-                <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={28} />
-                <ChartTooltip content={<ChartTooltipContent />} />
-                <Bar dataKey="media" stackId="a" fill="var(--color-media)" radius={[0, 0, 2, 2]} />
-                <Bar dataKey="realtime" stackId="a" fill="var(--color-realtime)" />
-                <Bar dataKey="alert" stackId="a" fill="var(--color-alert)" radius={[2, 2, 0, 0]} />
-              </BarChart>
-            </ChartContainer>
+            <Suspense
+              fallback={<div className="h-[240px] w-full animate-pulse rounded-md bg-muted" aria-busy="true" />}
+            >
+              <AuditActivityChart series={summary?.series ?? []} />
+            </Suspense>
           </CardContent>
+
         </Card>
 
         <Card>

@@ -6,21 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { PageHeader } from "@/components/common/PageHeader";
 import { EmptyState } from "@/components/common/EmptyState";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-  LineChart,
-  Line,
-  CartesianGrid,
-  Legend,
-} from "recharts";
+import { lazy, Suspense } from "react";
 import {
   GraduationCap,
   BookOpen,
@@ -41,15 +27,13 @@ export const Route = createFileRoute("/_authenticated/analytics")({
   component: AnalyticsPage,
 });
 
-const COLORS = [
-  "hsl(var(--primary))",
-  "hsl(var(--destructive))",
-  "#f59e0b",
-  "#10b981",
-  "#8b5cf6",
-  "#0ea5e9",
-  "#ec4899",
-];
+// Perf: the chart drawings (and the ~200 KB charting library behind them) load
+// only once this page is open, so the KPI figures above paint first.
+const AnalyticsCharts = lazy(() =>
+  import("@/components/analytics/AnalyticsCharts").then((m) => ({ default: m.AnalyticsCharts })),
+);
+
+
 
 async function countRows(table: string, filter?: (q: ReturnType<typeof supabase.from>) => unknown) {
   let q = supabase.from(table as never).select("*", { count: "exact", head: true });
@@ -299,155 +283,15 @@ function AnalyticsPage() {
         />
       </div>
 
-      <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <ChartCard title={t("analytics.charts.submissionsOverTime")}>
-          {data.submissionsSeries.every((d) => d.count === 0) ? (
-            <NoData />
-          ) : (
-            <ResponsiveContainer width="100%" height={260}>
-              <LineChart data={data.submissionsSeries}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                <XAxis dataKey="date" fontSize={11} />
-                <YAxis fontSize={11} allowDecimals={false} />
-                <Tooltip
-                  contentStyle={{
-                    background: "hsl(var(--card))",
-                    border: "1px solid hsl(var(--border))",
-                  }}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="count"
-                  stroke="hsl(var(--primary))"
-                  strokeWidth={2}
-                  dot={false}
-                />
-              </LineChart>
-            </ResponsiveContainer>
-          )}
-        </ChartCard>
-
-        <ChartCard title={t("analytics.charts.enrollmentsByFaculty")}>
-          {data.facultiesChart.length === 0 ? (
-            <NoData />
-          ) : (
-            <ResponsiveContainer width="100%" height={260}>
-              <BarChart data={data.facultiesChart}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                <XAxis dataKey="name" fontSize={11} />
-                <YAxis fontSize={11} allowDecimals={false} />
-                <Tooltip
-                  contentStyle={{
-                    background: "hsl(var(--card))",
-                    border: "1px solid hsl(var(--border))",
-                  }}
-                />
-                <Bar dataKey="count" fill="hsl(var(--primary))" radius={[6, 6, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          )}
-        </ChartCard>
-
-        <ChartCard title={t("analytics.charts.admissionsByStatus")}>
-          {data.admissionsChart.length === 0 ? (
-            <NoData />
-          ) : (
-            <ResponsiveContainer width="100%" height={260}>
-              <PieChart>
-                <Pie
-                  data={data.admissionsChart}
-                  dataKey="value"
-                  nameKey="name"
-                  outerRadius={90}
-                  label
-                >
-                  {data.admissionsChart.map((_, i) => (
-                    <Cell key={i} fill={COLORS[i % COLORS.length]} />
-                  ))}
-                </Pie>
-                <Legend />
-                <Tooltip
-                  contentStyle={{
-                    background: "hsl(var(--card))",
-                    border: "1px solid hsl(var(--border))",
-                  }}
-                />
-              </PieChart>
-            </ResponsiveContainer>
-          )}
-        </ChartCard>
-
-        <ChartCard title={t("analytics.charts.requestsByType")}>
-          {data.requestsChart.length === 0 ? (
-            <NoData />
-          ) : (
-            <ResponsiveContainer width="100%" height={260}>
-              <PieChart>
-                <Pie
-                  data={data.requestsChart}
-                  dataKey="value"
-                  nameKey="name"
-                  outerRadius={90}
-                  label
-                >
-                  {data.requestsChart.map((_, i) => (
-                    <Cell key={i} fill={COLORS[i % COLORS.length]} />
-                  ))}
-                </Pie>
-                <Legend />
-                <Tooltip
-                  contentStyle={{
-                    background: "hsl(var(--card))",
-                    border: "1px solid hsl(var(--border))",
-                  }}
-                />
-              </PieChart>
-            </ResponsiveContainer>
-          )}
-        </ChartCard>
-
-        <ChartCard title={t("analytics.charts.examScoreDistribution")}>
-          {data.scoreChart.every((d) => d.count === 0) ? (
-            <NoData />
-          ) : (
-            <ResponsiveContainer width="100%" height={260}>
-              <BarChart data={data.scoreChart}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                <XAxis dataKey="range" fontSize={11} />
-                <YAxis fontSize={11} allowDecimals={false} />
-                <Tooltip
-                  contentStyle={{
-                    background: "hsl(var(--card))",
-                    border: "1px solid hsl(var(--border))",
-                  }}
-                />
-                <Bar dataKey="count" fill="hsl(var(--destructive))" radius={[6, 6, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          )}
-        </ChartCard>
-
-        <ChartCard title={t("analytics.charts.usersByRole")}>
-          {data.rolesChart.length === 0 ? (
-            <NoData />
-          ) : (
-            <ResponsiveContainer width="100%" height={260}>
-              <BarChart data={data.rolesChart} layout="vertical">
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                <XAxis type="number" fontSize={11} allowDecimals={false} />
-                <YAxis type="category" dataKey="name" fontSize={11} width={90} />
-                <Tooltip
-                  contentStyle={{
-                    background: "hsl(var(--card))",
-                    border: "1px solid hsl(var(--border))",
-                  }}
-                />
-                <Bar dataKey="value" fill="hsl(var(--primary))" radius={[0, 6, 6, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          )}
-        </ChartCard>
-      </div>
+      <Suspense
+        fallback={
+          <div className="mt-6" aria-busy="true" aria-label={t("analytics.title")}>
+            <CardSkeleton count={4} />
+          </div>
+        }
+      >
+        <AnalyticsCharts data={data} />
+      </Suspense>
     </>
   );
 }
@@ -460,24 +304,6 @@ function Kpi({ icon, label, value }: { icon: ReactNode; label: string; value: nu
         {label}
       </div>
       <div className="mt-2 text-2xl font-bold text-foreground">{value}</div>
-    </div>
-  );
-}
-
-function ChartCard({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <div className="rounded-lg border border-border bg-card p-4">
-      <h3 className="mb-3 text-sm font-semibold text-foreground">{title}</h3>
-      {children}
-    </div>
-  );
-}
-
-function NoData() {
-  const { t } = useTranslation();
-  return (
-    <div className="flex h-[260px] items-center justify-center text-sm text-muted-foreground">
-      {t("analytics.noData")}
     </div>
   );
 }
