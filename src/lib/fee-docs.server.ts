@@ -1,13 +1,12 @@
 /**
  * Emailing billing documents.
  *
- * Renders the invoice or receipt PDF with the caller's own Supabase client (so
- * RLS decides what may be rendered), then hands the bytes to the transactional
- * email seam as an attachment. Sending is best effort: a provider failure is
- * reported back to the caller, never thrown as a business failure.
+ * Managed email delivery carries no attachments, so the email tells the
+ * student the document was issued and points them to the fees page, where the
+ * PDF is rendered on demand under RLS. Sending is best effort: a provider
+ * failure is reported back to the caller, never thrown as a business failure.
  */
 import { dispatchEmail } from "@/lib/email.server";
-import { invoicePdf, receiptPdf } from "@/lib/pdf-docs.server";
 
 type Ctx = { supabase: any; userId: string };
 
@@ -43,7 +42,6 @@ async function mailInvoice(ctx: Ctx, invoiceId: string): Promise<EmailFeeDocumen
   const userId = await studentUserId(ctx, invoice.student_id);
   if (!userId) return { status: "skipped", reason: "no_address" };
 
-  const pdf = await invoicePdf(ctx, { invoiceId });
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const result = await dispatchEmail(supabaseAdmin as never, {
     to: { userId },
@@ -55,7 +53,6 @@ async function mailInvoice(ctx: Ctx, invoiceId: string): Promise<EmailFeeDocumen
       status: String(invoice.status ?? ""),
     },
     link: "/fees",
-    attachments: [{ filename: pdf.filename, base64: pdf.base64 }],
   });
 
   await supabaseAdmin.from("notifications").insert({
