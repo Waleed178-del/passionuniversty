@@ -35,7 +35,7 @@ import {
   RagApiError,
   type RagSource,
 } from "@/services/ragApi";
-import piusadLogo from "@/assets/piusad-logo.png?format=webp&w=128&quality=85";
+import piusadLogo from "@/assets/piusad-logo.png?format=webp&w=128&quality=85&as=url";
 
 type Turn = {
   role: "user" | "assistant";

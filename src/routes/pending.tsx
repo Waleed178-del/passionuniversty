@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { LanguageToggle } from "@/components/layout/LanguageToggle";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
-import piusadLogo from "@/assets/piusad-logo.png?format=webp&w=128&quality=85";
+import piusadLogo from "@/assets/piusad-logo.png?format=webp&w=128&quality=85&as=url";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/pending")({

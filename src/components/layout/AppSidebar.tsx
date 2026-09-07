@@ -55,7 +55,7 @@ import {
 } from "@/components/ui/sidebar";
 import { useAuth, type AppRole } from "@/contexts/AuthContext";
 import { departmentOwns } from "@/lib/roles";
-import piusadLogo from "@/assets/piusad-logo.png?format=webp&w=128&quality=85";
+import piusadLogo from "@/assets/piusad-logo.png?format=webp&w=128&quality=85&as=url";
 
 type NavItem = {
   to: string;
