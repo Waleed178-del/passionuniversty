@@ -129,6 +129,7 @@ function Landing() {
         </div>
 
         {/* Right image */}
+        {/* Perf: the only above-the-fold photo — every other image on the page is lazy. */}
         <div className="relative order-1 aspect-[16/10] w-full overflow-hidden sm:aspect-[16/8] lg:order-2 lg:aspect-auto lg:h-full">
           <img
             src={heroBuilding}
@@ -137,7 +138,6 @@ function Landing() {
             width={1280}
             height={1600}
             loading="eager"
-            // Perf: the only above-the-fold photo on the page — everything else is lazy.
             fetchPriority="high"
             className="absolute inset-0 h-full w-full object-cover"
           />
