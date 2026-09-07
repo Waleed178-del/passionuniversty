@@ -1,0 +1,1 @@
+REVOKE ALL ON FUNCTION public.enforce_alumni_outreach_approval() FROM PUBLIC, anon, authenticated;
