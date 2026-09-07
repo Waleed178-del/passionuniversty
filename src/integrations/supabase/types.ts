@@ -497,8 +497,13 @@ export type Database = {
           contacted_at: string
           contacted_by: string | null
           created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          decision_note: string | null
           id: string
+          requested_by: string | null
           response: string | null
+          status: Database["public"]["Enums"]["alumni_outreach_status"]
           summary: string
           updated_at: string
         }
@@ -508,8 +513,13 @@ export type Database = {
           contacted_at?: string
           contacted_by?: string | null
           created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
           id?: string
+          requested_by?: string | null
           response?: string | null
+          status?: Database["public"]["Enums"]["alumni_outreach_status"]
           summary: string
           updated_at?: string
         }
@@ -519,8 +529,13 @@ export type Database = {
           contacted_at?: string
           contacted_by?: string | null
           created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
           id?: string
+          requested_by?: string | null
           response?: string | null
+          status?: Database["public"]["Enums"]["alumni_outreach_status"]
           summary?: string
           updated_at?: string
         }
@@ -6298,6 +6313,7 @@ export type Database = {
         | "draft"
         | "deferred"
       alumni_contact_channel: "email" | "phone" | "event" | "survey" | "other"
+      alumni_outreach_status: "pending" | "approved" | "rejected"
       app_role:
         | "student"
         | "teacher"
@@ -6612,6 +6628,7 @@ export const Constants = {
         "deferred",
       ],
       alumni_contact_channel: ["email", "phone", "event", "survey", "other"],
+      alumni_outreach_status: ["pending", "approved", "rejected"],
       app_role: [
         "student",
         "teacher",
