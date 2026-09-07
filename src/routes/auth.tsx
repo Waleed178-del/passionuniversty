@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { LanguageToggle } from "@/components/layout/LanguageToggle";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
-import piusadLogo from "@/assets/piusad-logo.png";
+import piusadLogo from "@/assets/piusad-logo.png?format=webp&w=128&quality=85";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 import { emailOnlySchema, signInSchema, signUpSchema } from "@/schemas/auth";
 import { postAuthDestination, safeRedirectPath } from "@/lib/auth-redirect";

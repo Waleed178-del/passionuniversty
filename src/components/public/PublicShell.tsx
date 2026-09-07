@@ -25,7 +25,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import piusadLogo from "@/assets/piusad-logo.png";
+import piusadLogo from "@/assets/piusad-logo.png?format=webp&w=128&quality=85";
 
 
 export function PublicShell({ children }: { children: ReactNode }) {

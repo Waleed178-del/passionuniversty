@@ -18,7 +18,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LanguageToggle } from "@/components/layout/LanguageToggle";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
-import piusadLogo from "@/assets/piusad-logo.png";
+import piusadLogo from "@/assets/piusad-logo.png?format=webp&w=128&quality=85";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 import { signUpWithRoleSchema, type SignUpWithRoleValues } from "@/schemas/auth";
 import { STAFF_DEPARTMENTS } from "@/lib/roles";
