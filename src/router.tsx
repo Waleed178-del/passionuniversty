@@ -36,6 +36,12 @@ export const getRouter = () => {
     routeTree,
     context: { queryClient },
     scrollRestoration: true,
+    // Perf: fetch the next page's code as soon as a link is hovered or focused
+    // (keyboard users get the same head start), so the click itself is instant.
+    // The short delay keeps a mouse sweeping across the menu from fetching
+    // every page. Data freshness stays with React Query.
+    defaultPreload: "intent",
+    defaultPreloadDelay: 80,
     defaultPreloadStaleTime: 0,
   });
 
