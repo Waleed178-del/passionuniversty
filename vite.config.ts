@@ -7,11 +7,15 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { imagetools } from "vite-imagetools";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
 
 export default defineConfig({
+  // Perf: build-time AVIF/WebP variants for the bundled photography, so the
+  // marketing pages ship a fraction of the original JPEG weight.
+  plugins: [imagetools()],
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
