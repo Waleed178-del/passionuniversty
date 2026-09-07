@@ -27,15 +27,13 @@ export const Route = createFileRoute("/_authenticated/analytics")({
   component: AnalyticsPage,
 });
 
-const COLORS = [
-  "hsl(var(--primary))",
-  "hsl(var(--destructive))",
-  "#f59e0b",
-  "#10b981",
-  "#8b5cf6",
-  "#0ea5e9",
-  "#ec4899",
-];
+// Perf: the chart drawings (and the ~200 KB charting library behind them) load
+// only once this page is open, so the KPI figures above paint first.
+const AnalyticsCharts = lazy(() =>
+  import("@/components/analytics/AnalyticsCharts").then((m) => ({ default: m.AnalyticsCharts })),
+);
+
+
 
 async function countRows(table: string, filter?: (q: ReturnType<typeof supabase.from>) => unknown) {
   let q = supabase.from(table as never).select("*", { count: "exact", head: true });
