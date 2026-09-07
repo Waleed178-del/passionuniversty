@@ -3355,9 +3355,9 @@
     "institution": "Institution",
     "qualification": "Qualification",
     "addOutreach": "Log outreach",
-    "logOutreach": "Log",
+    "logOutreach": "Request approval",
     "outreachPlaceholder": "Summary of what was discussed",
-    "outreachLogged": "Outreach logged",
+    "outreachLogged": "Outreach sent for approval",
     "outreachRefused": "Refused — check the graduate's consent",
     "consentBlocked": "This graduate has not consented to contact, so no outreach can be logged.",
     "contactEmail": "Contact email",
@@ -3371,7 +3371,19 @@
       "event": "Event",
       "survey": "Survey",
       "other": "Other"
-    }
+    },
+    "approvals": "Outreach approvals",
+    "approvalsIntro": "Contact is only counted as made once a supervisor approves it. You cannot approve your own request.",
+    "approvalsEmpty": "No outreach is waiting for approval.",
+    "approve": "Approve",
+    "reject": "Reject",
+    "decisionNote": "Decision note (optional)",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "pending": "Awaiting approval",
+    "requestedBy": "Requested",
+    "decisionSaved": "Decision recorded",
+    "decisionFailed": "Decision refused — consent may have been withdrawn, or the request is your own"
   },
   "surveys": {
     "title": "Questionnaires",
