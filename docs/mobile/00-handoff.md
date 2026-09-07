@@ -1,0 +1,135 @@
+# Mobile App Handoff — PIU Platform
+
+Audience: the engineer(s) building the iOS/Android client. This file is the entry
+point; the two companion documents in this folder carry the detail.
+
+| Document | What it covers |
+| --- | --- |
+| `01-mobile-backend-integration.md` | Backend surfaces, auth, endpoints, error envelope, realtime, storage, offline |
+| `02-mobile-design-reference.md` | Colour tokens, typography, spacing, component behaviour, RTL rules |
+| `assets/` | Logos, icons and photography copied out of the web app for reuse |
+
+No change to the web app is required to ship the mobile client. The backend is
+already live and multi-client.
+
+---
+
+## 1. What the mobile app is (and is not)
+
+The platform is a full university system: admissions, enrolment, courses and
+lessons, assignments, exams with proctoring, attendance, grading, fees and
+payments, requests and leave workflows, library, scholarships, alumni, surveys,
+messaging, notifications, an AI assistant, and an operations/audit layer.
+
+The mobile client is a **rendering and input layer only**. Every business rule
+lives in the database (row-level security across ~91 tables, ~217 policies and
+~85 triggers) and in server functions. Do not reimplement eligibility,
+prerequisite, capacity, consent, or approval logic in the app — if a call is
+refused, that is the system working correctly, and the app should show the
+returned message.
+
+Recommended first release scope (student role):
+
+1. Sign in / sign up, forgot password, MFA challenge, pending-approval screen
+2. Dashboard (next class, unread announcements, balance, upcoming deadlines)
+3. Timetable and attendance
+4. Courses → lessons → content, with offline reading of downloaded lessons
+5. Assignments: view, submit, see grade and feedback
+6. Grades and transcript view
+7. Fees: invoices, receipts, on-site payment status, download links
+8. Requests (documents, objections, leave) with status timeline
+9. Notifications and messaging
+10. Profile, ID card, language switch (Arabic/English)
+
+Teacher/trainer role is a fast follow: teaching timetable, attendance taking,
+gradebook entry, office hours, substitute requests. Admin and finance work stays
+on the web.
+
+---
+
+## 2. Technical starting points
+
+- **Stack**: React Native (Expo) or Flutter are both fine. Use the official
+  Supabase SDK for the platform — it handles refresh-token rotation, which you
+  should not write yourself.
+- **Config** (build-time, never hardcoded in screens):
+  ```
+  PIU_API_BASE_URL=https://passionuniversty.lovable.app
+  PIU_SUPABASE_URL=https://aywpcufkkzyoicgzgguv.supabase.co
+  PIU_SUPABASE_PUBLISHABLE_KEY=<anon / publishable key — see 01-…§1>
+  ```
+  The publishable key is safe in the binary because RLS protects the data. The
+  service-role key and any `*_SECRET` value must never reach a mobile build.
+- **Preview host** for QA: `https://project--52f418b1-6eab-4300-af2f-22e87812493a-dev.lovable.app`.
+  Preview and production share one database — treat preview writes as real.
+- **Three callable surfaces**: the Data API (tables/storage/realtime, RLS
+  enforced), server functions for all business logic, and public HTTP routes for
+  webhooks and the AI assistant stream. Full table in `01-…§1`.
+
+---
+
+## 3. Non-negotiables
+
+1. **Bilingual, RTL-first.** Arabic and English are equal citizens. Use logical
+   layout (start/end, not left/right), mirror icons and navigation transitions,
+   and never hardcode a text direction. Date, number and currency formatting
+   follows the active locale.
+2. **Sensitive data.** National ID is encrypted and access is logged; the app may
+   only display it where the web app does, and every reveal is recorded. Never
+   cache it on device. Health and disability data must not be stored at all —
+   the backend blocks it by design.
+3. **Tokens in secure storage** (Keychain / Keystore, `expo-secure-store`), never
+   `AsyncStorage` in production, never in logs or crash reports.
+4. **Offline** is read-only: downloaded lesson text and cached lists. Never queue
+   writes for exams, grades, payments or attendance.
+5. **Exams**: the proctoring rules (focus loss, violations) are enforced
+   server-side. If you ship exams to mobile, replicate the violation reporting
+   calls exactly as documented; otherwise hide exams and send students to the web.
+6. **Errors**: server functions return a stable code plus a reference id. Show the
+   message and the reference id — support staff search by that id.
+
+---
+
+## 4. Brand assets in this folder
+
+Copied from the live web app, ready to drop into the mobile project.
+
+| File | Use |
+| --- | --- |
+| `assets/piusad-logo.png` | Primary university logo (full colour, transparent) |
+| `assets/piusad-logo-hero.png.asset.json` | Pointer to the large hero logo on the CDN; the `url` field is a public URL you can fetch directly |
+| `assets/favicon.png`, `assets/apple-touch-icon.png` | Source art for the app icon; regenerate at required densities |
+| `assets/hero-building.jpg` | Splash / onboarding background |
+| `assets/campus-life.jpg`, `graduation.jpg`, `community.jpg`, `leadership.jpg`, `research.jpg`, `business.jpg` | Section and empty-state photography |
+| `assets/pattern-campus.jpg`, `pattern-community.jpg`, `pattern-leadership.jpg`, `pattern-research.jpg` | Muted background textures behind headers and cards |
+
+Photography is used at low opacity behind navy overlays on the web; keep that
+treatment so the two products look like one brand.
+
+### Core colours (full token set in `02-…`)
+
+| Token | Value | Use |
+| --- | --- | --- |
+| Deep Royal Blue | `#003366` | Primary actions, headers, links |
+| Deep navy | `#0B1226` / `#070D1C` | Public-facing surfaces, splash |
+| Gold | `#C9A84C` | Accent lines, honours, highlights |
+| Cream | `#F6F4EF` | Light section background |
+| Academic Red | `#CC0000` | Destructive actions, overdue, violations |
+
+Typography: **Cairo** for Arabic and display, **Roboto** for Latin body. Corner
+radius baseline 10 px.
+
+---
+
+## 5. Suggested delivery order
+
+1. Config + Supabase client + auth flow (including MFA and pending approval)
+2. Design system: colours, fonts, RTL scaffolding, base components
+3. Dashboard + notifications (proves auth, server functions, realtime)
+4. Courses and lessons + offline reading
+5. Assignments, grades, timetable, attendance
+6. Fees and requests
+7. Teacher role
+
+Each slice should be tested against the preview host with a real student account
+before it is called done.
