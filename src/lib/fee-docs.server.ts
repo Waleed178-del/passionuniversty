@@ -62,7 +62,7 @@ async function mailInvoice(ctx: Ctx, invoiceId: string): Promise<EmailFeeDocumen
     user_id: userId,
     source_system: "sis",
     title: `Invoice ${invoice.invoice_number}`,
-    message: `A PDF copy of invoice ${invoice.invoice_number} was sent to your email address.`,
+    message: `A copy of invoice ${invoice.invoice_number} was emailed to you; the PDF is available for download from your fees page.`,
     link: "/fees",
   });
 
@@ -101,7 +101,7 @@ async function mailReceipt(ctx: Ctx, receiptId: string): Promise<EmailFeeDocumen
     user_id: userId,
     source_system: "sis",
     title: `Receipt ${receipt.receipt_number}`,
-    message: `Receipt ${receipt.receipt_number} was sent to your email address.`,
+    message: `Receipt ${receipt.receipt_number} was emailed to you; the PDF is available for download from your fees page.`,
     link: "/fees",
   });
 
