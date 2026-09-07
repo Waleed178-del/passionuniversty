@@ -5,6 +5,7 @@ import { correlationIdOf } from "@/lib/correlation";
 import { ErrorCode } from "@/lib/server-errors";
 import {
   AlumniQueryInput,
+  DecideOutreachInput,
   LogOutreachInput,
   SaveAlumnusInput,
   SaveEmploymentInput,
@@ -103,3 +104,18 @@ export const updateOwnAlumniProfile = createServerFn({ method: "POST" })
       return mod.updateOwnAlumniProfile(ctxOf(context), data as any);
     },
   );
+
+export const pendingOutreach = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<Awaited<ReturnType<Mod["pendingOutreach"]>>> => {
+    const mod = await import("@/lib/alumni.server");
+    return mod.pendingOutreach(ctxOf(context));
+  });
+
+export const decideOutreach = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(validator(DecideOutreachInput))
+  .handler(async ({ context, data }): Promise<Awaited<ReturnType<Mod["decideOutreach"]>>> => {
+    const mod = await import("@/lib/alumni.server");
+    return mod.decideOutreach(ctxOf(context), data as any);
+  });
