@@ -30,16 +30,18 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   alumniRegister,
+  decideOutreach,
   graduationCandidates,
   logOutreach,
   myAlumniRecord,
+  pendingOutreach,
   saveAlumnus,
   saveEmployment,
   saveFurtherStudy,
   updateOwnAlumniProfile,
 } from "@/lib/alumni.functions";
 import { OUTREACH_CHANNELS, outcomeRate } from "@/lib/alumni.schemas";
-import { ALUMNI_OFFICER_ROLE_NAMES } from "@/lib/alumni-client";
+import { ALUMNI_OFFICER_ROLE_NAMES, OUTREACH_APPROVER_ROLE_NAMES } from "@/lib/alumni-client";
 
 export const Route = createFileRoute("/_authenticated/alumni")({
   head: () => ({
