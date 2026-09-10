@@ -5,6 +5,7 @@ import { ArrowUpRight, Clock3, Layers3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DualToneIcon } from "@/components/public/DualToneIcon";
 import type { ProgramLevel } from "@/lib/program-filters";
+import { useDirection } from "@/hooks/useDirection";
 import { cn } from "@/lib/utils";
 
 type MatrixRow = { name: string; credits: string; duration: string; note: string };
@@ -25,6 +26,7 @@ const TABS: { id: "diploma" | "bachelor" | "master" | "doctorate"; rows: number[
 export function PathwayNavigator() {
   const { t } = useTranslation();
   const matrix = t("piu.programs.matrix", { returnObjects: true }) as MatrixRow[];
+  const { rtl } = useDirection();
   const [active, setActive] = useState<(typeof TABS)[number]["id"]>("bachelor");
   const tab = TABS.find((x) => x.id === active) ?? TABS[1];
 
@@ -57,7 +59,7 @@ export function PathwayNavigator() {
                 const i = TABS.findIndex((y) => y.id === active);
                 if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
                   e.preventDefault();
-                  const dir = (e.key === "ArrowRight") === (document.dir !== "rtl") ? 1 : -1;
+                  const dir = (e.key === "ArrowRight") === !rtl ? 1 : -1;
                   const next = TABS[(i + dir + TABS.length) % TABS.length];
                   setActive(next.id);
                   document.getElementById(`pathway-tab-${next.id}`)?.focus();
@@ -123,7 +125,7 @@ export function PathwayNavigator() {
               {t("navigator.meterLabel")}
             </div>
             <div className="mt-3 text-3xl font-extrabold tabular-nums text-brand">
-              {new Intl.NumberFormat(document?.dir === "rtl" ? "ar-SY" : "en-US").format(tab.meter)}
+              {new Intl.NumberFormat(rtl ? "ar-SY" : "en-US").format(tab.meter)}
               <span className="ms-2 text-sm font-semibold text-ink">
                 {t("navigator.creditHours")}
               </span>
