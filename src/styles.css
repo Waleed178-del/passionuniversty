@@ -116,6 +116,8 @@
   --comp-1: oklch(0.68 0.19 50); /* #FF6600 */
   --comp-2: oklch(0.62 0.22 25); /* #FF3333 */
   --live: oklch(0.7 0.16 160); /* emerald beacon */
+  --paper: oklch(1 0 0); /* public page/card surface */
+  --brand-ink: var(--brand); /* institutional blue for text + icons */
 
   --navy: var(--brand);
   --navy-deep: var(--brand-deep);
