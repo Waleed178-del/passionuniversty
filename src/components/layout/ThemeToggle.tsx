@@ -1,13 +1,19 @@
 import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
-const STORAGE_KEY = "piu.theme";
+export const THEME_STORAGE_KEY = "piu.theme";
 
-export function ThemeToggle() {
+/**
+ * Single light/dark switch shared by the public site and the signed-in app, so
+ * both surfaces flip the same `.dark` token set. The initial value is applied
+ * pre-paint by the inline script in __root; this component only mirrors it.
+ */
+export function ThemeToggle({ className }: { className?: string }) {
   const [theme, setTheme] = useState<"light" | "dark">("light");
   useEffect(() => {
-    const saved = (typeof window !== "undefined" && localStorage.getItem(STORAGE_KEY)) as
+    const saved = (typeof window !== "undefined" && localStorage.getItem(THEME_STORAGE_KEY)) as
       | "light"
       | "dark"
       | null;
@@ -23,12 +29,18 @@ export function ThemeToggle() {
   function toggle() {
     const next = theme === "light" ? "dark" : "light";
     setTheme(next);
-    localStorage.setItem(STORAGE_KEY, next);
+    localStorage.setItem(THEME_STORAGE_KEY, next);
     document.documentElement.classList.toggle("dark", next === "dark");
   }
 
   return (
-    <Button variant="ghost" size="icon" onClick={toggle} aria-label="Toggle theme">
+    <Button
+      variant="ghost"
+      size="icon"
+      onClick={toggle}
+      aria-label="Toggle theme"
+      className={cn(className)}
+    >
       {theme === "light" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
     </Button>
   );

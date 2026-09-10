@@ -54,8 +54,8 @@ export function HeroSection({ title, subtitle }: { title: string; subtitle: stri
           <p className="mt-1 text-xs text-ink/80">{t("hero.examNote")}</p>
         </div>
 
-        <div className="relative min-w-0">
-          <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-surface shadow-[var(--shadow-brand-lg)] sm:aspect-[16/11] lg:aspect-[4/5]">
+        <div className="min-w-0">
+          <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-surface shadow-[var(--shadow-brand-lg)] sm:aspect-[16/11] lg:aspect-[4/3]">
             {/* Perf: the only eager image on the page — everything else is lazy. */}
             <img
               src={heroImg}
@@ -73,7 +73,9 @@ export function HeroSection({ title, subtitle }: { title: string; subtitle: stri
             />
           </div>
 
-          <div className="relative -mt-12 ms-4 me-4 rounded-xl border border-line bg-paper p-5 shadow-[var(--shadow-brand-md)] sm:ms-8 sm:me-8 lg:absolute lg:bottom-6 lg:start-auto lg:-end-6 lg:m-0 lg:w-72">
+          {/* Admissions card sits below the image in normal flow — it no longer
+              overlaps the photo, so nothing is cropped at any width. */}
+          <div className="mt-5 rounded-xl border border-line bg-paper p-5 shadow-[var(--shadow-brand-md)]">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-crimson">
               <span
                 aria-hidden
