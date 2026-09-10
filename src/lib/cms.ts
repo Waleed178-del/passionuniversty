@@ -55,7 +55,9 @@ export function useCmsPage(slug: string) {
     isLoading: query.isLoading,
     /** Localised title with fallback to the other language. */
     title: page ? (isAr ? page.title_ar || page.title_en : page.title_en || page.title_ar) : null,
-    body: page ? (isAr ? page.body_ar || page.body_en : page.body_en || page.body_ar) : null,
+    body: page
+      ? meaningful(isAr ? page.body_ar : page.body_en) ?? meaningful(isAr ? page.body_en : page.body_ar)
+      : null,
     excerpt: page
       ? isAr
         ? page.excerpt_ar || page.excerpt_en
