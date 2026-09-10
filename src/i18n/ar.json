@@ -3512,7 +3512,11 @@
     "cardOpenTitle": "التسجيل مفتوح حتى {{date}}"
   },
   "metrics": {
-    "heading": "أرقام الجامعة"
+    "heading": "أرقام الجامعة",
+    "unavailable": "العدد المباشر غير متاح حاليًا",
+    "blendedValue": "مدمج",
+    "blendedLabel": "نموذج التعلم",
+    "blendedBody": "دراسة حضورية وإلكترونية معًا"
   },
   "accreditationClaims": {
     "viewDocument": "عرض وثيقة {{body}}",

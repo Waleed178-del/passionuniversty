@@ -41,13 +41,13 @@ export function AssistantLauncher() {
           aria-label={t("assistant.title")}
           className="fixed bottom-20 end-5 z-40 flex h-[70vh] max-h-[640px] min-h-[320px] w-[min(24rem,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-xl border border-border bg-card shadow-2xl shadow-brand/30 sm:bottom-24 sm:end-6"
         >
-          <div className="flex items-center justify-between gap-2 border-b border-border bg-navy px-4 py-3 text-primary-foreground">
+          <div className="flex items-center justify-between gap-2 border-b border-border bg-brand px-4 py-3 text-white">
             <span className="text-sm font-semibold">{t("assistant.title")}</span>
             <button
               type="button"
               onClick={() => setOpen(false)}
               aria-label={t("assistant.close")}
-              className="rounded-md p-1 transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+              className="rounded-md p-1 transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
             >
               <X className="h-4 w-4" aria-hidden />
             </button>

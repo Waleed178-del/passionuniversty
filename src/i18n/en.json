@@ -3513,7 +3513,11 @@
     "cardOpenTitle": "Registration open until {{date}}"
   },
   "metrics": {
-    "heading": "University at a glance"
+    "heading": "University at a glance",
+    "unavailable": "Live count unavailable right now",
+    "blendedValue": "Blended",
+    "blendedLabel": "Learning model",
+    "blendedBody": "In-person and online study combined"
   },
   "accreditationClaims": {
     "viewDocument": "View {{body}} document",

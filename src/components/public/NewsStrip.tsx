@@ -125,7 +125,7 @@ export function NewsStrip() {
                   <DualToneIcon icon={Newspaper} />
                   <div className="min-w-0">
                     {post.published_at ? (
-                      <time className="text-xs text-ink/70" dateTime={post.published_at}>
+                      <time className="text-xs text-ink/80" dateTime={post.published_at}>
                         {formatDate(post.published_at)}
                       </time>
                     ) : null}

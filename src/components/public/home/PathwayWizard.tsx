@@ -56,13 +56,13 @@ export function PathwayWizard() {
                       "flex h-7 w-7 items-center justify-center rounded-full border tabular-nums",
                       step >= n
                         ? "border-brand bg-brand text-white"
-                        : "border-line bg-white text-ink/60",
+                        : "border-line bg-white text-ink/80",
                     )}
                     aria-current={step === n ? "step" : undefined}
                   >
                     {n}
                   </span>
-                  <span className={step >= n ? "text-brand" : "text-ink/60"}>
+                  <span className={step >= n ? "text-brand" : "text-ink/80"}>
                     {t(`wizard.steps.${n}`)}
                   </span>
                 </li>
@@ -131,11 +131,11 @@ export function PathwayWizard() {
                 <p className="mt-3 text-sm leading-7 text-ink">{t(`wizard.results.${result.key}`)}</p>
                 <dl className="mt-5 grid grid-cols-2 gap-4 rounded-xl bg-surface p-4 text-sm">
                   <div>
-                    <dt className="text-xs text-ink/70">{t("navigator.credits")}</dt>
+                    <dt className="text-xs text-ink/80">{t("navigator.credits")}</dt>
                     <dd className="font-semibold text-ink">{row.credits}</dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-ink/70">{t("navigator.duration")}</dt>
+                    <dt className="text-xs text-ink/80">{t("navigator.duration")}</dt>
                     <dd className="font-semibold text-ink">{row.duration}</dd>
                   </div>
                 </dl>

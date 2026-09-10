@@ -67,7 +67,7 @@ export function PathwayNavigator() {
               }}
               className={cn(
                 "relative shrink-0 px-4 py-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 md:text-base",
-                active === x.id ? "text-brand" : "text-ink/70 hover:text-brand",
+                active === x.id ? "text-brand" : "text-ink/80 hover:text-brand",
               )}
             >
               {t(`navigator.tabs.${x.id}`)}
@@ -102,14 +102,14 @@ export function PathwayNavigator() {
                     <div className="flex items-start gap-3">
                       <DualToneIcon icon={Layers3} size="sm" />
                       <div>
-                        <dt className="text-xs text-ink/70">{t("navigator.credits")}</dt>
+                        <dt className="text-xs text-ink/80">{t("navigator.credits")}</dt>
                         <dd className="font-semibold text-ink">{row.credits}</dd>
                       </div>
                     </div>
                     <div className="flex items-start gap-3">
                       <DualToneIcon icon={Clock3} size="sm" />
                       <div>
-                        <dt className="text-xs text-ink/70">{t("navigator.duration")}</dt>
+                        <dt className="text-xs text-ink/80">{t("navigator.duration")}</dt>
                         <dd className="font-semibold text-ink">{row.duration}</dd>
                       </div>
                     </div>
