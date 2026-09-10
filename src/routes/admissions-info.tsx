@@ -100,15 +100,25 @@ function AdmissionsPage() {
               </div>
 
               <div className="space-y-6">
+                {/* Cycle state is derived from ADMISSIONS_CYCLE (gate G4), never a hardcoded year. */}
                 <div className="rounded-2xl bg-brand p-8 text-white">
                   <h3 className="text-xl font-bold text-white">
                     {t("piu.admissions.cycleTitle")}
                   </h3>
-                  <p className="mt-3 text-white/80">{t("piu.admissions.cycleBody")}</p>
+                  <p className="mt-3 text-white/90">
+                    {cycleOpen
+                      ? t("piu.admissions.cycleOpenBody")
+                      : t("piu.admissions.cycleClosedBody")}
+                  </p>
                 </div>
+                {/* Scholarship percentages render only once policy gate G2 is approved. */}
                 <div className="rounded-2xl border-s-4 border-crimson bg-white p-8 text-brand ring-1 ring-line">
                   <h3 className="text-xl font-bold">{t("piu.admissions.scholarshipTitle")}</h3>
-                  <p className="mt-3 text-ink">{t("piu.admissions.scholarshipBody")}</p>
+                  <p className="mt-3 text-ink">
+                    {SCHOLARSHIP_POLICY.approved
+                      ? t("piu.admissions.scholarshipBody")
+                      : t("piu.admissions.scholarshipNeutralBody")}
+                  </p>
                 </div>
               </div>
             </div>
