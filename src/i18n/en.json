@@ -1047,7 +1047,10 @@
       "cycleTitle": "Admission cycles",
       "cycleBody": "Bachelor cycle FA25 and PostGraduate cycle FAL25 are open for 2025. Registration officially opened on February 17, 2025.",
       "scholarshipTitle": "Scholarships",
-      "scholarshipBody": "Full 100% scholarship for averages of 95%+, and a 50% partial scholarship for Syrian students. Admission is based on an entrance exam regardless of grade average or certificate date."
+      "scholarshipBody": "Full 100% scholarship for averages of 95%+, and a 50% partial scholarship for Syrian students. Admission is based on an entrance exam regardless of grade average or certificate date.",
+      "cycleOpenBody": "Registration for the current admission cycle is open — start your application online.",
+      "cycleClosedBody": "Registration for the next admission cycle opens soon. You can still submit your details now and the admissions team will be in touch.",
+      "scholarshipNeutralBody": "Merit and partial scholarships are available under the university's published regulations; the scholarship committee decides eligibility after reviewing each file — ask admissions for the current criteria. Admission is based on an entrance exam regardless of grade average or certificate date."
     },
     "faqs": {
       "title": "Frequently asked questions",
