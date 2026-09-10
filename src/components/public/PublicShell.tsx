@@ -228,7 +228,7 @@ export function PublicTopBar() {
             <span className="block truncate text-sm font-bold text-brand xl:text-base">
               {t("app.shortName")}
             </span>
-            <span className="hidden truncate text-[11px] text-ink/70 sm:block">
+            <span className="hidden truncate text-[11px] text-ink/80 sm:block">
               {t("siteHeader.tagline")}
             </span>
           </span>
@@ -340,7 +340,7 @@ export function PublicHero({
       <div className="site-container py-16 md:py-24">
         {current && (
           <nav aria-label={t("publicFooter.breadcrumb")} className="mb-5">
-            <ol className="flex flex-wrap items-center gap-1 text-sm text-ink/70">
+            <ol className="flex flex-wrap items-center gap-1 text-sm text-ink/80">
               <li>
                 <Link to="/" className="hover:text-brand">
                   {t("publicNav.home")}

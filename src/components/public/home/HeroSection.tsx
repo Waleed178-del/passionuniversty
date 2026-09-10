@@ -51,7 +51,7 @@ export function HeroSection({ title, subtitle }: { title: string; subtitle: stri
             {t("hero.examCta")}
             <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
           </Link>
-          <p className="mt-1 text-xs text-ink/70">{t("hero.examNote")}</p>
+          <p className="mt-1 text-xs text-ink/80">{t("hero.examNote")}</p>
         </div>
 
         <div className="relative min-w-0">

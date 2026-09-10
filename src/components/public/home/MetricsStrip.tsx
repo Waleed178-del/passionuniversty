@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { approvedAccreditations } from "@/lib/public-links";
+import { approvedAccreditations, SCHOLARSHIP_POLICY } from "@/lib/public-links";
 
 /**
  * Live counts of public catalogue entities. Both tables carry an anon-readable
@@ -62,24 +62,41 @@ function useCountUp(target: number, durationMs = 900) {
   return { ref, value };
 }
 
+/**
+ * One metric tile. `numeric` renders a live count; `value` renders a static,
+ * non-numeric statement. When neither is available (count still loading or
+ * the query failed) a neutral dash is shown — never a bundled fallback number.
+ */
 function Metric({
   value,
   label,
   body,
   numeric,
+  loading,
 }: {
-  value: string | number;
+  value?: string;
   label: string;
   body: string;
   numeric?: { target: number; suffix?: string };
+  loading?: boolean;
 }) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const fmt = new Intl.NumberFormat(i18n.language.startsWith("ar") ? "ar-SY" : "en-US");
   const counter = useCountUp(numeric?.target ?? 0);
+  const unavailable = !numeric && !value;
   return (
-    <div ref={counter.ref} className="min-w-0 px-2 py-6 md:px-6">
+    <div ref={counter.ref} className="min-w-0 px-2 py-6 md:px-6" aria-busy={loading || undefined}>
       <div className="text-4xl font-extrabold tabular-nums text-brand md:text-5xl">
-        {numeric ? `${fmt.format(counter.value)}${numeric.suffix ?? ""}` : value}
+        {numeric ? (
+          `${fmt.format(counter.value)}${numeric.suffix ?? ""}`
+        ) : unavailable ? (
+          <>
+            <span aria-hidden="true">—</span>
+            <span className="sr-only">{t("metrics.unavailable")}</span>
+          </>
+        ) : (
+          value
+        )}
       </div>
       <div className="mt-2 text-base font-semibold text-brand">{label}</div>
       <p className="mt-1 text-sm leading-6 text-ink">{body}</p>
@@ -92,6 +109,9 @@ export function MetricsStrip() {
   const stats = useCatalogStats();
   const asic = approvedAccreditations().find((c) => c.id === "asic");
   const cols = asic ? "lg:grid-cols-4" : "lg:grid-cols-3";
+  // Scholarship ranges are a gated claim (G2); until approved the third tile
+  // carries a neutral, non-regulated statement instead.
+  const scholarshipApproved = SCHOLARSHIP_POLICY.approved;
 
   return (
     <section aria-labelledby="metrics-heading" className="border-y border-line bg-surface">
@@ -102,22 +122,30 @@ export function MetricsStrip() {
         className={`site-container grid grid-cols-1 divide-y divide-line sm:grid-cols-2 sm:divide-y-0 sm:divide-x rtl:sm:divide-x-reverse ${cols}`}
       >
         <Metric
-          value={t("landing.stat1Value")}
           numeric={stats.data ? { target: stats.data.colleges } : undefined}
+          loading={stats.isPending}
           label={t("landing.stat1Label")}
           body={t("landing.stat1Body")}
         />
         <Metric
-          value={t("landing.stat2Value")}
           numeric={stats.data ? { target: stats.data.programs, suffix: "+" } : undefined}
+          loading={stats.isPending}
           label={t("landing.stat2Label")}
           body={t("landing.stat2Body")}
         />
-        <Metric
-          value={t("landing.stat3Value")}
-          label={t("landing.stat3Label")}
-          body={t("landing.stat3Body")}
-        />
+        {scholarshipApproved ? (
+          <Metric
+            value={t("landing.stat3Value")}
+            label={t("landing.stat3Label")}
+            body={t("landing.stat3Body")}
+          />
+        ) : (
+          <Metric
+            value={t("metrics.blendedValue")}
+            label={t("metrics.blendedLabel")}
+            body={t("metrics.blendedBody")}
+          />
+        )}
         {asic && (
           <Metric
             value={t("accreditationClaims.asic.metricValue")}

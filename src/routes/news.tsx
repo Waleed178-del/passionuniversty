@@ -55,14 +55,14 @@ function NewsPage() {
         subtitle={t("piu.news.sub")}
       />
 
-      <section className="bg-white py-20 text-navy md:py-28">
+      <section className="bg-white py-20 text-brand md:py-28">
         <div className="mx-auto max-w-4xl space-y-6 px-6">
           {isLoading && <CardSkeleton count={3} />}
           {!isLoading && data && data.length === 0 && (
-            <p className="text-center text-navy/60">—</p>
+            <p className="text-center text-ink/80">—</p>
           )}
           {data?.map((post) => (
-            <article key={post.id} className="rounded-2xl bg-cream p-8 ring-1 ring-black/5">
+            <article key={post.id} className="rounded-2xl bg-surface p-8 ring-1 ring-black/5">
               <div className="mb-4 flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand text-white">
                   <Newspaper className="h-5 w-5" />
@@ -72,7 +72,7 @@ function NewsPage() {
                 {isAr ? post.title_ar : post.title_en}
               </h2>
               <RichText
-                className="mt-4 leading-relaxed text-navy/80"
+                className="mt-4 leading-relaxed text-ink"
                 value={isAr ? post.body_ar : post.body_en}
               />
             </article>

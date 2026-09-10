@@ -37,7 +37,7 @@ function MediaImage({
         className="w-full rounded-2xl object-cover"
       />
       {asset.caption_ar || asset.caption_en ? (
-        <figcaption className="mt-2 text-sm text-navy/60">
+        <figcaption className="mt-2 text-sm text-ink/80">
           {pick(asset.caption_ar, asset.caption_en, isAr)}
         </figcaption>
       ) : null}
@@ -66,7 +66,7 @@ function Block({
                   {pick(block.eyebrow_ar, block.eyebrow_en, isAr)}
                 </p>
               ) : null}
-              <h2 className="mt-3 text-3xl font-bold md:text-4xl">
+              <h2 className="mt-3 site-h2">
                 {pick(block.title_ar, block.title_en, isAr)}
               </h2>
               {block.subtitle_ar || block.subtitle_en ? (
@@ -82,7 +82,7 @@ function Block({
     }
     case "rich_text":
       return (
-        <section className="bg-white py-14 text-navy">
+        <section className="bg-white py-14 text-brand">
           <div className="mx-auto max-w-4xl px-6">
             {block.heading_ar || block.heading_en ? (
               <h2 className="mb-4 text-2xl font-bold">
@@ -90,7 +90,7 @@ function Block({
               </h2>
             ) : null}
             <RichText
-              className="text-base leading-relaxed text-navy/85"
+              className="text-base leading-relaxed text-ink"
               value={pick(block.body_ar, block.body_en, isAr)}
             />
           </div>
@@ -108,7 +108,7 @@ function Block({
     }
     case "list":
       return (
-        <section className="bg-cream py-14 text-navy">
+        <section className="bg-surface py-14 text-brand">
           <div className="mx-auto max-w-4xl px-6">
             {block.heading_ar || block.heading_en ? (
               <h2 className="mb-4 text-2xl font-bold">
@@ -117,8 +117,8 @@ function Block({
             ) : null}
             <ul className="space-y-2">
               {block.items.map((item, i) => (
-                <li key={i} className="flex items-start gap-3 text-sm text-navy/80">
-                  <span className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-gold" />
+                <li key={i} className="flex items-start gap-3 text-sm text-ink">
+                  <span className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-crimson" />
                   <span>{pick(item.text_ar, item.text_en, isAr)}</span>
                 </li>
               ))}
@@ -130,13 +130,13 @@ function Block({
       const label = pick(block.label_ar, block.label_en, isAr);
       const isInternal = block.href.startsWith("/");
       return (
-        <section className="bg-navy py-14 text-white">
+        <section className="border-y border-line bg-surface py-14 text-brand">
           <div className="mx-auto flex max-w-4xl flex-col items-center gap-5 px-6 text-center">
             <h2 className="text-2xl font-bold">{pick(block.title_ar, block.title_en, isAr)}</h2>
             {isInternal ? (
               <Link
                 to={block.href}
-                className="rounded-lg bg-gold px-6 py-3 text-sm font-semibold text-navy transition hover:bg-gold-bright"
+                className="rounded-lg bg-brand px-6 py-3 text-sm font-semibold text-white shadow-[var(--shadow-brand-sm)] transition hover:bg-brand-deep"
               >
                 {label}
               </Link>
@@ -145,7 +145,7 @@ function Block({
                 href={block.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-lg bg-gold px-6 py-3 text-sm font-semibold text-navy transition hover:bg-gold-bright"
+                className="rounded-lg bg-brand px-6 py-3 text-sm font-semibold text-white shadow-[var(--shadow-brand-sm)] transition hover:bg-brand-deep"
               >
                 {label}
               </a>

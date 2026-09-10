@@ -29,6 +29,16 @@ export type CmsPage = {
 const COLUMNS =
   "id,slug,title_ar,title_en,body_ar,body_en,excerpt_ar,excerpt_en,featured_image_url,published_at,sort_order,blocks";
 
+/**
+ * A CMS body counts as authored only when it contains at least one letter or
+ * digit. Placeholder bodies such as "..." must not replace the bundled copy.
+ */
+function meaningful(value: string | null | undefined): string | null {
+  if (!value) return null;
+  return /[\p{L}\p{N}]/u.test(value) ? value : null;
+}
+
+
 /** One published page by slug (null when unpublished or absent). */
 export function useCmsPage(slug: string) {
   const { i18n } = useTranslation();
@@ -55,7 +65,9 @@ export function useCmsPage(slug: string) {
     isLoading: query.isLoading,
     /** Localised title with fallback to the other language. */
     title: page ? (isAr ? page.title_ar || page.title_en : page.title_en || page.title_ar) : null,
-    body: page ? (isAr ? page.body_ar || page.body_en : page.body_en || page.body_ar) : null,
+    body: page
+      ? meaningful(isAr ? page.body_ar : page.body_en) ?? meaningful(isAr ? page.body_en : page.body_ar)
+      : null,
     excerpt: page
       ? isAr
         ? page.excerpt_ar || page.excerpt_en

@@ -871,7 +871,7 @@
           "name": "Bachelor's",
           "credits": "120 credit hours",
           "duration": "2–4 years (age-based)",
-          "note": "High-school Baccalaureate, or 2-year institute (60 transferable credits)"
+          "note": "High-school Baccalaureate, or a 2-year institute diploma (prior study is assessed by the registry)"
         },
         {
           "name": "Master of Engineering",
@@ -1047,7 +1047,10 @@
       "cycleTitle": "Admission cycles",
       "cycleBody": "Bachelor cycle FA25 and PostGraduate cycle FAL25 are open for 2025. Registration officially opened on February 17, 2025.",
       "scholarshipTitle": "Scholarships",
-      "scholarshipBody": "Full 100% scholarship for averages of 95%+, and a 50% partial scholarship for Syrian students. Admission is based on an entrance exam regardless of grade average or certificate date."
+      "scholarshipBody": "Full 100% scholarship for averages of 95%+, and a 50% partial scholarship for Syrian students. Admission is based on an entrance exam regardless of grade average or certificate date.",
+      "cycleOpenBody": "Registration for the current admission cycle is open — start your application online.",
+      "cycleClosedBody": "Registration for the next admission cycle opens soon. You can still submit your details now and the admissions team will be in touch.",
+      "scholarshipNeutralBody": "Merit and partial scholarships are available under the university's published regulations; the scholarship committee decides eligibility after reviewing each file — ask admissions for the current criteria. Admission is based on an entrance exam regardless of grade average or certificate date."
     },
     "faqs": {
       "title": "Frequently asked questions",
@@ -3513,7 +3516,11 @@
     "cardOpenTitle": "Registration open until {{date}}"
   },
   "metrics": {
-    "heading": "University at a glance"
+    "heading": "University at a glance",
+    "unavailable": "Live count unavailable right now",
+    "blendedValue": "Blended",
+    "blendedLabel": "Learning model",
+    "blendedBody": "In-person and online study combined"
   },
   "accreditationClaims": {
     "viewDocument": "View {{body}} document",

@@ -1,5 +1,7 @@
+import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+import { isAdmissionsOpen, SCHOLARSHIP_POLICY } from "@/lib/public-links";
 import { ArrowUpRight } from "lucide-react";
 import { PublicShell, PublicHero } from "@/components/public/PublicShell";
 import { Button } from "@/components/ui/button";
@@ -18,7 +20,7 @@ export const Route = createFileRoute("/admissions-info")({
       {
         name: "description",
         content:
-          "Three-step admission, age-based Bachelor tracks, FA25/FAL25 cycles, and scholarships at PIU Syria & Gulf.",
+          "Three-step admission, age-based Bachelor tracks, admission cycles, and scholarship information at PIU Syria & Gulf.",
       },
       { property: "og:title", content: "Admissions at PIU Syria & Gulf" },
       {
@@ -34,6 +36,11 @@ type Track = { age: string; duration: string };
 
 function AdmissionsPage() {
   const { t } = useTranslation();
+  // Evaluated after mount so SSR and client agree regardless of clock skew.
+  const [cycleOpen, setCycleOpen] = useState(false);
+  useEffect(() => {
+    setCycleOpen(isAdmissionsOpen());
+  }, []);
   // CMS wins when an editor has published the "admissions" page; the bundled
   // copy is the fallback so an unauthored CMS never leaves a blank page.
   const cms = useCmsPage("admissions");
@@ -51,37 +58,37 @@ function AdmissionsPage() {
       <CmsBlocks value={cms.blocks} />
 
       {cms.body ? (
-        <section className="bg-white py-20 text-navy md:py-28">
+        <section className="bg-white py-20 text-brand md:py-28">
           <div className="mx-auto max-w-4xl px-6">
-            <RichText className="text-base leading-relaxed text-navy/85" value={cms.body} />
+            <RichText className="text-base leading-relaxed text-ink" value={cms.body} />
           </div>
         </section>
       ) : (
         <>
-          <section className="bg-white py-20 text-navy md:py-28">
+          <section className="bg-white py-20 text-brand md:py-28">
             <div className="mx-auto max-w-6xl px-6">
               <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
                 {steps.map((s, i) => (
-                  <div key={s.title} className="rounded-2xl bg-cream p-6 ring-1 ring-black/5">
+                  <div key={s.title} className="rounded-2xl bg-surface p-6 ring-1 ring-black/5">
                     <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-brand font-bold text-white">
                       {i + 1}
                     </div>
                     <h3 className="text-lg font-bold">{s.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-navy/70">{s.body}</p>
+                    <p className="mt-2 text-sm leading-relaxed text-ink">{s.body}</p>
                   </div>
                 ))}
               </div>
             </div>
           </section>
 
-          <section className="bg-cream py-20 text-navy md:py-28">
+          <section className="bg-surface py-20 text-brand md:py-28">
             <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-6 lg:grid-cols-2">
               <div>
-                <h2 className="text-3xl font-bold md:text-4xl">{t("piu.admissions.tracksTitle")}</h2>
-                <p className="mt-3 text-navy/70">{t("piu.admissions.tracksIntro")}</p>
+                <h2 className="site-h2">{t("piu.admissions.tracksTitle")}</h2>
+                <p className="mt-3 text-ink">{t("piu.admissions.tracksIntro")}</p>
                 <div className="mt-6 overflow-hidden rounded-xl bg-white ring-1 ring-black/5">
                   <table className="w-full text-sm">
-                    <thead className="bg-navy text-white">
+                    <thead className="bg-brand text-white">
                       <tr>
                         <th className="px-4 py-3 text-start">{t("admissionsInfo.colAge")}</th>
                         <th className="px-4 py-3 text-start">{t("admissionsInfo.colDuration")}</th>
@@ -89,9 +96,9 @@ function AdmissionsPage() {
                     </thead>
                     <tbody>
                       {tracks.map((r, i) => (
-                        <tr key={`${r.age}-${i}`} className={i % 2 ? "bg-cream" : ""}>
+                        <tr key={`${r.age}-${i}`} className={i % 2 ? "bg-surface" : ""}>
                           <td className="px-4 py-3 font-medium">{r.age}</td>
-                          <td className="px-4 py-3 text-navy/75">{r.duration}</td>
+                          <td className="px-4 py-3 text-ink">{r.duration}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -100,15 +107,25 @@ function AdmissionsPage() {
               </div>
 
               <div className="space-y-6">
-                <div className="rounded-2xl bg-navy p-8 text-white">
-                  <h3 className="text-xl font-bold text-gold">
+                {/* Cycle state is derived from ADMISSIONS_CYCLE (gate G4), never a hardcoded year. */}
+                <div className="rounded-2xl bg-brand p-8 text-white">
+                  <h3 className="text-xl font-bold text-white">
                     {t("piu.admissions.cycleTitle")}
                   </h3>
-                  <p className="mt-3 text-white/80">{t("piu.admissions.cycleBody")}</p>
+                  <p className="mt-3 text-white/90">
+                    {cycleOpen
+                      ? t("piu.admissions.cycleOpenBody")
+                      : t("piu.admissions.cycleClosedBody")}
+                  </p>
                 </div>
-                <div className="rounded-2xl bg-gold p-8 text-navy">
+                {/* Scholarship percentages render only once policy gate G2 is approved. */}
+                <div className="rounded-2xl border-s-4 border-crimson bg-white p-8 text-brand ring-1 ring-line">
                   <h3 className="text-xl font-bold">{t("piu.admissions.scholarshipTitle")}</h3>
-                  <p className="mt-3 text-navy/80">{t("piu.admissions.scholarshipBody")}</p>
+                  <p className="mt-3 text-ink">
+                    {SCHOLARSHIP_POLICY.approved
+                      ? t("piu.admissions.scholarshipBody")
+                      : t("piu.admissions.scholarshipNeutralBody")}
+                  </p>
                 </div>
               </div>
             </div>
@@ -117,13 +134,9 @@ function AdmissionsPage() {
       )}
 
       {/* Apply CTA stays visible whether the copy is bundled or CMS-authored. */}
-      <section className="bg-navy py-14">
+      <section className="border-t border-line bg-surface py-14">
         <div className="mx-auto flex max-w-5xl justify-center px-6">
-          <Button
-            asChild
-            size="lg"
-            className="rounded-lg bg-gold px-8 text-navy hover:bg-gold-bright"
-          >
+          <Button asChild size="lg" variant="brand" className="px-8">
             <Link to="/apply">
               {t("admissionsInfo.startApp")} <ArrowUpRight className="ms-1 h-4 w-4" />
             </Link>
