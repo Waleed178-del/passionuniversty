@@ -1,5 +1,7 @@
+import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+import { isAdmissionsOpen, SCHOLARSHIP_POLICY } from "@/lib/public-links";
 import { ArrowUpRight } from "lucide-react";
 import { PublicShell, PublicHero } from "@/components/public/PublicShell";
 import { Button } from "@/components/ui/button";
