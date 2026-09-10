@@ -135,6 +135,12 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang={locale} dir={isRtl(locale) ? "rtl" : "ltr"}>
       <head>
         <HeadContent />
+        {/* Apply the saved light/dark choice before first paint (no flash). */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem("piu.theme")||(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");if(t==="dark")document.documentElement.classList.add("dark")}catch(e){}`,
+          }}
+        />
       </head>
       <body>
         {children}
