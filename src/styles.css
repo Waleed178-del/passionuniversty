@@ -173,6 +173,22 @@
 }
 
 .dark {
+  /* Public-site palette, dark variant. Same institutional blue / academic red
+     identity, re-anchored on dark surfaces so bg-brand still carries white
+     text while text-brand-ink lifts to a legible light blue. */
+  --paper: oklch(0.21 0.03 260);
+  --surface: oklch(0.17 0.025 260);
+  --ink: oklch(0.9 0.008 250);
+  --line: oklch(0.4 0.02 260);
+  --brand: oklch(0.42 0.115 255);
+  --brand-deep: oklch(0.36 0.1 255);
+  --brand-pressed: oklch(0.3 0.09 254);
+  --brand-ink: oklch(0.8 0.09 250);
+  --crimson: oklch(0.68 0.19 27);
+  --crimson-deep: oklch(0.6 0.2 27);
+  --crimson-soft: oklch(0.78 0.14 22);
+  --navy-panel: oklch(0.26 0.05 258);
+
   --background: oklch(0.15 0.02 260);
   --foreground: oklch(0.97 0.005 240);
   --card: oklch(0.2 0.03 260);
