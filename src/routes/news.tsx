@@ -55,7 +55,7 @@ function NewsPage() {
         subtitle={t("piu.news.sub")}
       />
 
-      <section className="bg-white py-20 text-brand md:py-28">
+      <section className="bg-paper py-20 text-brand-ink md:py-28">
         <div className="mx-auto max-w-4xl space-y-6 px-6">
           {isLoading && <CardSkeleton count={3} />}
           {!isLoading && data && data.length === 0 && (

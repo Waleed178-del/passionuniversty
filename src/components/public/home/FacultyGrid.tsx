@@ -98,14 +98,14 @@ export function FacultyGrid() {
       <div className="site-container py-20 md:py-28">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-3xl">
-            <h2 id="faculties-heading" className="site-h2 text-brand">
+            <h2 id="faculties-heading" className="site-h2 text-brand-ink">
               {t("piu.programs.title")}
             </h2>
             <p className="site-body-lg mt-4 text-ink">{t("piu.programs.sub")}</p>
           </div>
           <Link
             to="/programs-info"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-brand underline-offset-4 hover:underline"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-brand-ink underline-offset-4 hover:underline"
           >
             {t("faculties.viewAll")}
             <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
@@ -123,10 +123,10 @@ export function FacultyGrid() {
                   type="button"
                   onClick={() => setOpenSlug(slug)}
                   aria-haspopup="dialog"
-                  className="card-lift flex h-full w-full flex-col items-start rounded-xl border border-line bg-white p-6 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                  className="card-lift flex h-full w-full flex-col items-start rounded-xl border border-line bg-paper p-6 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
                 >
                   <DualToneIcon icon={Icon} size="lg" />
-                  <h3 className="site-h3 mt-5 text-brand">{copy.name}</h3>
+                  <h3 className="site-h3 mt-5 text-brand-ink">{copy.name}</h3>
                   <p className="mt-2 text-sm text-ink">
                     {fmt.format(copy.count)} {t("piu.programs.specializationsLabel")}
                   </p>
@@ -144,14 +144,14 @@ export function FacultyGrid() {
       <Sheet open={!!openSlug} onOpenChange={(o) => !o && setOpenSlug(null)}>
         <SheetContent
           side={rtl ? "left" : "right"}
-          className="flex w-full flex-col gap-0 overflow-y-auto border-line bg-white p-0 text-ink sm:max-w-lg"
+          className="flex w-full flex-col gap-0 overflow-y-auto border-line bg-paper p-0 text-ink sm:max-w-lg"
         >
           {openSlug && detail && (
             <>
               <SheetHeader className="border-b border-line p-6 text-start">
                 <div className="flex items-center gap-3">
                   <DualToneIcon icon={ICONS[openSlug]} />
-                  <SheetTitle className="text-start text-xl text-brand">
+                  <SheetTitle className="text-start text-xl text-brand-ink">
                     {colleges[COLLEGE_SLUGS.indexOf(openSlug)]?.name}
                   </SheetTitle>
                 </div>
@@ -162,7 +162,7 @@ export function FacultyGrid() {
 
               <div className="flex-1 space-y-8 p-6">
                 <section aria-labelledby="drawer-programs">
-                  <h3 id="drawer-programs" className="text-sm font-bold text-brand">
+                  <h3 id="drawer-programs" className="text-sm font-bold text-brand-ink">
                     {t("faculties.drawer.programs")}
                   </h3>
                   {programs.isPending ? (
@@ -202,7 +202,7 @@ export function FacultyGrid() {
                 </section>
 
                 <section aria-labelledby="drawer-highlights">
-                  <h3 id="drawer-highlights" className="text-sm font-bold text-brand">
+                  <h3 id="drawer-highlights" className="text-sm font-bold text-brand-ink">
                     {t("faculties.drawer.highlights")}
                   </h3>
                   <ul className="mt-3 space-y-1.5 text-sm text-ink">
@@ -216,14 +216,14 @@ export function FacultyGrid() {
                 </section>
 
                 <section aria-labelledby="drawer-careers">
-                  <h3 id="drawer-careers" className="text-sm font-bold text-brand">
+                  <h3 id="drawer-careers" className="text-sm font-bold text-brand-ink">
                     {t("faculties.drawer.careers")}
                   </h3>
                   <p className="mt-3 text-sm leading-7 text-ink">{detail.careers}</p>
                 </section>
               </div>
 
-              <div className="sticky bottom-0 flex flex-col gap-2 border-t border-line bg-white p-4 sm:flex-row">
+              <div className="sticky bottom-0 flex flex-col gap-2 border-t border-line bg-paper p-4 sm:flex-row">
                 <Button asChild variant="brand" className="flex-1">
                   <Link to="/programs-info/$programId" params={{ programId: openSlug }}>
                     {t("landing.viewSchool")}

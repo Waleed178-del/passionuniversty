@@ -47,7 +47,7 @@ export function AssistantLauncher() {
               type="button"
               onClick={() => setOpen(false)}
               aria-label={t("assistant.close")}
-              className="rounded-md p-1 transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+              className="rounded-md p-1 transition-colors hover:bg-paper/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
             >
               <X className="h-4 w-4" aria-hidden />
             </button>

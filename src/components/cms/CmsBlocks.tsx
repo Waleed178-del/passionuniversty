@@ -82,7 +82,7 @@ function Block({
     }
     case "rich_text":
       return (
-        <section className="bg-white py-14 text-brand">
+        <section className="bg-paper py-14 text-brand-ink">
           <div className="mx-auto max-w-4xl px-6">
             {block.heading_ar || block.heading_en ? (
               <h2 className="mb-4 text-2xl font-bold">
@@ -99,7 +99,7 @@ function Block({
     case "image": {
       const asset = media[block.media_id];
       return (
-        <section className="bg-white py-10">
+        <section className="bg-paper py-10">
           <div className={cn("mx-auto px-6", block.layout === "full" ? "max-w-6xl" : "max-w-3xl")}>
             <MediaImage asset={asset} isAr={isAr} />
           </div>
@@ -108,7 +108,7 @@ function Block({
     }
     case "list":
       return (
-        <section className="bg-surface py-14 text-brand">
+        <section className="bg-surface py-14 text-brand-ink">
           <div className="mx-auto max-w-4xl px-6">
             {block.heading_ar || block.heading_en ? (
               <h2 className="mb-4 text-2xl font-bold">
@@ -130,7 +130,7 @@ function Block({
       const label = pick(block.label_ar, block.label_en, isAr);
       const isInternal = block.href.startsWith("/");
       return (
-        <section className="border-y border-line bg-surface py-14 text-brand">
+        <section className="border-y border-line bg-surface py-14 text-brand-ink">
           <div className="mx-auto flex max-w-4xl flex-col items-center gap-5 px-6 text-center">
             <h2 className="text-2xl font-bold">{pick(block.title_ar, block.title_en, isAr)}</h2>
             {isInternal ? (

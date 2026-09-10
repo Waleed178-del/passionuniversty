@@ -88,14 +88,14 @@ function AboutPage() {
       <CmsBlocks value={cms.blocks} />
 
       {cms.body ? (
-        <section className="bg-white py-20 text-brand md:py-28">
+        <section className="bg-paper py-20 text-brand-ink md:py-28">
           <div className="mx-auto max-w-4xl px-6">
             <RichText className="text-base leading-relaxed text-ink" value={cms.body} />
           </div>
         </section>
       ) : (
         <>
-          <section className="bg-white py-20 text-brand md:py-28">
+          <section className="bg-paper py-20 text-brand-ink md:py-28">
             <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-6 lg:grid-cols-2">
               <div className="rounded-2xl bg-surface p-8 ring-1 ring-black/5">
                 <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-lg bg-brand text-white">
@@ -115,7 +115,7 @@ function AboutPage() {
                 <ul className="mt-4 space-y-2">
                   {missionList.map((m) => (
                     <li key={m} className="flex items-start gap-3 text-sm text-ink">
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-brand" />
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-brand-ink" />
                       <span>{m}</span>
                     </li>
                   ))}
@@ -124,14 +124,14 @@ function AboutPage() {
             </div>
           </section>
 
-          <section className="bg-surface py-20 text-brand md:py-28">
+          <section className="bg-surface py-20 text-brand-ink md:py-28">
             <div className="mx-auto max-w-6xl px-6">
               <h2 className="site-h2">{t("piu.about.goalsTitle")}</h2>
               <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
                 {goalsList.map((g, i) => (
                   <div
                     key={g}
-                    className="flex items-start gap-4 rounded-xl bg-white p-5 ring-1 ring-black/5"
+                    className="flex items-start gap-4 rounded-xl bg-paper p-5 ring-1 ring-black/5"
                   >
                     <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-brand font-bold text-white">
                       {i + 1}
@@ -146,10 +146,10 @@ function AboutPage() {
       )}
 
       {/* Merged from the retired /accreditations page (redirects here). */}
-      <section id="accreditations" className="scroll-mt-8 bg-white py-20 text-brand md:py-28">
+      <section id="accreditations" className="scroll-mt-8 bg-paper py-20 text-brand-ink md:py-28">
         <div className="mx-auto max-w-6xl px-6">
           <div className="mb-4 inline-flex items-center gap-3">
-            <span className="text-xs font-semibold uppercase tracking-[0.3em] text-brand">
+            <span className="text-xs font-semibold uppercase tracking-[0.3em] text-brand-ink">
               {t("piu.nav.accreditations")}
             </span>
             <span className="h-px w-10 bg-crimson" />
@@ -184,10 +184,10 @@ function AboutPage() {
       </section>
 
       {/* Merged from the retired /faqs page (redirects here). */}
-      <section id="faqs" className="scroll-mt-8 bg-surface py-20 text-brand md:py-28">
+      <section id="faqs" className="scroll-mt-8 bg-surface py-20 text-brand-ink md:py-28">
         <div className="mx-auto max-w-4xl px-6">
           <div className="mb-4 inline-flex items-center gap-3">
-            <span className="text-xs font-semibold uppercase tracking-[0.3em] text-brand">
+            <span className="text-xs font-semibold uppercase tracking-[0.3em] text-brand-ink">
               {t("piu.nav.faqs")}
             </span>
             <span className="h-px w-10 bg-crimson" />
@@ -197,7 +197,7 @@ function AboutPage() {
 
           {faqGroups.map((g) => (
             <div key={g.category} className="mt-10">
-              <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-brand">
+              <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-ink">
                 {t(`piu.faqs.categories.${g.category}`)}
               </h3>
               <Accordion type="single" collapsible className="mt-3">
@@ -207,7 +207,7 @@ function AboutPage() {
                     value={i.q}
                     className="border-b border-black/10 last:border-b-0"
                   >
-                    <AccordionTrigger className="min-h-[44px] text-start text-base font-semibold text-brand hover:no-underline">
+                    <AccordionTrigger className="min-h-[44px] text-start text-base font-semibold text-brand-ink hover:no-underline">
                       {i.q}
                     </AccordionTrigger>
                     <AccordionContent className="text-sm leading-relaxed text-ink">
@@ -223,13 +223,13 @@ function AboutPage() {
             <h3 className="text-xl font-bold md:text-2xl">{t("piu.faqs.stillNeedHelpTitle")}</h3>
             <p className="mt-3 text-white/75">{t("piu.faqs.stillNeedHelpBody")}</p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-              <Button asChild className="min-h-[44px] bg-white text-brand hover:bg-white/90">
+              <Button asChild className="min-h-[44px] bg-paper text-brand-ink hover:bg-paper/90">
                 <Link to="/apply">{t("piu.faqs.applyCta")}</Link>
               </Button>
               <Button
                 asChild
                 variant="outline"
-                className="min-h-[44px] border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white"
+                className="min-h-[44px] border-white/30 bg-transparent text-white hover:bg-paper/10 hover:text-white"
               >
                 <Link to="/contact">{t("piu.faqs.contactCta")}</Link>
               </Button>

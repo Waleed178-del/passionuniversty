@@ -31,10 +31,10 @@ export function PathwayNavigator() {
   const tab = TABS.find((x) => x.id === active) ?? TABS[1];
 
   return (
-    <section aria-labelledby="pathway-heading" className="bg-white">
+    <section aria-labelledby="pathway-heading" className="bg-paper">
       <div className="site-container py-20 md:py-28">
         <div className="max-w-3xl">
-          <h2 id="pathway-heading" className="site-h2 text-brand">
+          <h2 id="pathway-heading" className="site-h2 text-brand-ink">
             {t("landing.pathsTitle")}
           </h2>
           <p className="site-body-lg mt-4 text-ink">{t("landing.pathsSub")}</p>
@@ -67,7 +67,7 @@ export function PathwayNavigator() {
               }}
               className={cn(
                 "relative shrink-0 px-4 py-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 md:text-base",
-                active === x.id ? "text-brand" : "text-ink/80 hover:text-brand",
+                active === x.id ? "text-brand-ink" : "text-ink/80 hover:text-brand-ink",
               )}
             >
               {t(`navigator.tabs.${x.id}`)}
@@ -95,9 +95,9 @@ export function PathwayNavigator() {
               return (
                 <article
                   key={i}
-                  className="rounded-xl border border-line bg-white p-6 shadow-[var(--shadow-brand-sm)]"
+                  className="rounded-xl border border-line bg-paper p-6 shadow-[var(--shadow-brand-sm)]"
                 >
-                  <h3 className="site-h3 text-brand">{row.name}</h3>
+                  <h3 className="site-h3 text-brand-ink">{row.name}</h3>
                   <dl className="mt-4 space-y-3 text-sm">
                     <div className="flex items-start gap-3">
                       <DualToneIcon icon={Layers3} size="sm" />
@@ -124,7 +124,7 @@ export function PathwayNavigator() {
             <div className="text-xs font-semibold uppercase tracking-[0.2em] text-crimson">
               {t("navigator.meterLabel")}
             </div>
-            <div className="mt-3 text-3xl font-extrabold tabular-nums text-brand">
+            <div className="mt-3 text-3xl font-extrabold tabular-nums text-brand-ink">
               {new Intl.NumberFormat(rtl ? "ar-SY" : "en-US").format(tab.meter)}
               <span className="ms-2 text-sm font-semibold text-ink">
                 {t("navigator.creditHours")}

@@ -20,19 +20,19 @@ export function ScholarshipExplainer() {
   const factors = t("scholarship.factors", { returnObjects: true }) as string[];
 
   return (
-    <section aria-labelledby="scholarship-heading" className="bg-white">
+    <section aria-labelledby="scholarship-heading" className="bg-paper">
       <div className="site-container py-20 md:py-28">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[2fr_3fr] lg:gap-16">
           <div>
             <DualToneIcon icon={BadgePercent} size="lg" accent />
-            <h2 id="scholarship-heading" className="site-h2 mt-5 text-brand">
+            <h2 id="scholarship-heading" className="site-h2 mt-5 text-brand-ink">
               {t("scholarship.title")}
             </h2>
             <p className="site-body-lg mt-4 text-ink">{t("scholarship.sub")}</p>
             <ul className="mt-6 space-y-2 text-sm text-ink">
               {factors.map((f) => (
                 <li key={f} className="flex items-start gap-2">
-                  <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-brand" strokeWidth={1.5} aria-hidden />
+                  <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-brand-ink" strokeWidth={1.5} aria-hidden />
                   <span>{f}</span>
                 </li>
               ))}
@@ -54,7 +54,7 @@ export function ScholarshipExplainer() {
                   <div className="text-xs font-semibold uppercase tracking-[0.2em] text-crimson">
                     {tier.name}
                   </div>
-                  <div className="mt-2 text-3xl font-extrabold tabular-nums text-brand">
+                  <div className="mt-2 text-3xl font-extrabold tabular-nums text-brand-ink">
                     {tier.range}
                   </div>
                   <p className="mt-2 text-sm leading-6 text-ink">{tier.body}</p>

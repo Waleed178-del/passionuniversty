@@ -177,7 +177,7 @@ function ApplyPage() {
           <img
             src={piusadLogo}
             alt="PIUSAD"
-            className="h-9 w-9 rounded-md bg-white object-contain"
+            className="h-9 w-9 rounded-md bg-paper object-contain"
           />
           <span className="text-sm font-semibold">{t("app.shortName")}</span>
         </Link>

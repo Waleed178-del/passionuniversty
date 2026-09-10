@@ -24,16 +24,16 @@ export function HeroSection({ title, subtitle }: { title: string; subtitle: stri
   const open = isAdmissionsOpen();
 
   return (
-    <section className="relative overflow-hidden bg-white">
+    <section className="relative overflow-hidden bg-paper">
       <div className="site-container grid grid-cols-1 items-center gap-10 py-14 md:py-20 lg:grid-cols-[3fr_2fr] lg:gap-14 lg:py-24">
         <div className="min-w-0">
           {claims.length > 0 && (
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-brand/15 bg-surface px-3 py-1.5 text-xs font-semibold text-brand">
+            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-brand/15 bg-surface px-3 py-1.5 text-xs font-semibold text-brand-ink">
               <ShieldCheck className="h-4 w-4 text-crimson" strokeWidth={1.5} aria-hidden />
               {claims.map((c) => t(`accreditationClaims.${c.id}.pill`)).join(" · ")}
             </div>
           )}
-          <h1 className="site-h1 text-brand">{title}</h1>
+          <h1 className="site-h1 text-brand-ink">{title}</h1>
           <p className="site-body-lg mt-6 max-w-2xl text-ink">{subtitle}</p>
           <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             <Button asChild variant="brand" size="cta" className="w-full sm:w-auto">
@@ -73,7 +73,7 @@ export function HeroSection({ title, subtitle }: { title: string; subtitle: stri
             />
           </div>
 
-          <div className="relative -mt-12 ms-4 me-4 rounded-xl border border-line bg-white p-5 shadow-[var(--shadow-brand-md)] sm:ms-8 sm:me-8 lg:absolute lg:bottom-6 lg:start-auto lg:-end-6 lg:m-0 lg:w-72">
+          <div className="relative -mt-12 ms-4 me-4 rounded-xl border border-line bg-paper p-5 shadow-[var(--shadow-brand-md)] sm:ms-8 sm:me-8 lg:absolute lg:bottom-6 lg:start-auto lg:-end-6 lg:m-0 lg:w-72">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-crimson">
               <span
                 aria-hidden
@@ -81,7 +81,7 @@ export function HeroSection({ title, subtitle }: { title: string; subtitle: stri
               />
               {open ? t("hero.cardOpenEyebrow") : t("hero.cardClosedEyebrow")}
             </div>
-            <div className="mt-2 text-base font-bold text-brand">
+            <div className="mt-2 text-base font-bold text-brand-ink">
               {open
                 ? t("hero.cardOpenTitle", {
                     date: formatDate(ADMISSIONS_CYCLE.openUntil),
@@ -91,7 +91,7 @@ export function HeroSection({ title, subtitle }: { title: string; subtitle: stri
             <p className="mt-1 text-sm text-ink">{t("landing.campusBody")}</p>
             <Link
               to="/admissions-info"
-              className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline"
+              className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-brand-ink hover:underline"
             >
               {t("landing.campusCta")}
               <ArrowUpRight className="h-3.5 w-3.5 rtl:-scale-x-100" aria-hidden />

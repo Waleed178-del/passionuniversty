@@ -105,7 +105,7 @@ function ProgramsPage() {
       <CmsBlocks value={cms.blocks} />
 
       {/* Filter bar: always visible so visitors can narrow the catalog. */}
-      <section className="border-b border-line bg-white px-6 py-4">
+      <section className="border-b border-line bg-paper px-6 py-4">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3">
           <span className="text-xs font-semibold uppercase tracking-[0.2em] text-ink/80">
             {t("programsInfo.filtersLabel")}
@@ -116,7 +116,7 @@ function ProgramsPage() {
               setFilter({ college: v === "all" ? undefined : (v as CollegeSlug), level })
             }
           >
-            <SelectTrigger className="w-56 border-line bg-white text-foreground">
+            <SelectTrigger className="w-56 border-line bg-paper text-foreground">
               <SelectValue placeholder={t("programsInfo.allColleges")} />
             </SelectTrigger>
             <SelectContent>
@@ -134,7 +134,7 @@ function ProgramsPage() {
               setFilter({ level: v === "all" ? undefined : (v as ProgramLevel), college })
             }
           >
-            <SelectTrigger className="w-56 border-line bg-white text-foreground">
+            <SelectTrigger className="w-56 border-line bg-paper text-foreground">
               <SelectValue placeholder={t("programsInfo.allLevels")} />
             </SelectTrigger>
             <SelectContent>
@@ -150,7 +150,7 @@ function ProgramsPage() {
       </section>
 
       {cms.body ? (
-        <section className="bg-white py-16 text-brand md:py-20">
+        <section className="bg-paper py-16 text-brand-ink md:py-20">
           <div className="mx-auto max-w-4xl px-6">
             <RichText className="text-base leading-relaxed text-ink" value={cms.body} />
           </div>
@@ -158,7 +158,7 @@ function ProgramsPage() {
       ) : null}
 
       {(level || college) && (
-        <section className="border-b border-line bg-white px-6 py-4">
+        <section className="border-b border-line bg-paper px-6 py-4">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3">
             <span className="text-xs font-semibold uppercase tracking-[0.2em] text-ink/80">
               {t("programsInfo.filtersLabel")}
@@ -180,7 +180,7 @@ function ProgramsPage() {
             <Link
               to="/programs-info"
               search={{}}
-              className="ms-auto text-xs font-semibold text-brand hover:underline"
+              className="ms-auto text-xs font-semibold text-brand-ink hover:underline"
             >
               {t("programsInfo.clearAll")}
             </Link>
@@ -188,7 +188,7 @@ function ProgramsPage() {
         </section>
       )}
 
-      <section className="bg-white py-20 text-brand md:py-28">
+      <section className="bg-paper py-20 text-brand-ink md:py-28">
         <div className="mx-auto max-w-6xl px-6">
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
             {visibleColleges.map((c) => (
@@ -203,7 +203,7 @@ function ProgramsPage() {
                 </div>
                 <h3 className="text-lg font-bold leading-tight">{c.name}</h3>
                 <p className="mt-3 text-sm text-ink">
-                  <span className="font-semibold text-brand">{c.count}</span>{" "}
+                  <span className="font-semibold text-brand-ink">{c.count}</span>{" "}
                   {t("piu.programs.specializationsLabel")}
                 </p>
               </Link>
@@ -212,13 +212,13 @@ function ProgramsPage() {
         </div>
       </section>
 
-      <section className="bg-surface py-20 text-brand md:py-28">
+      <section className="bg-surface py-20 text-brand-ink md:py-28">
         <div className="mx-auto max-w-6xl px-6">
           <h2 className="site-h2">{t("piu.programs.degreeMatrixTitle")}</h2>
           {/* Mobile: stacked cards (a 4-column table overflows narrow screens). */}
           <ul className="mt-8 space-y-3 md:hidden">
             {visibleMatrix.map((r) => (
-              <li key={r.name} className="rounded-2xl bg-white p-4 ring-1 ring-black/5">
+              <li key={r.name} className="rounded-2xl bg-paper p-4 ring-1 ring-black/5">
                 <p className="font-semibold">{r.name}</p>
                 <dl className="mt-3 space-y-1.5 text-sm">
                   <div className="flex gap-2">
@@ -238,7 +238,7 @@ function ProgramsPage() {
             ))}
           </ul>
 
-          <div className="mt-8 hidden overflow-hidden rounded-2xl bg-white ring-1 ring-black/5 md:block">
+          <div className="mt-8 hidden overflow-hidden rounded-2xl bg-paper ring-1 ring-black/5 md:block">
             <table className="w-full text-sm">
               <thead className="bg-brand text-white">
                 <tr className="text-start">
@@ -265,7 +265,7 @@ function ProgramsPage() {
 
       <section className="border-t border-line bg-surface py-16 md:py-20">
         <div className="mx-auto flex max-w-5xl flex-col items-center gap-6 px-6 text-center">
-          <h2 className="site-h2 text-brand">{t("programsInfo.ctaTitle")}</h2>
+          <h2 className="site-h2 text-brand-ink">{t("programsInfo.ctaTitle")}</h2>
           <p className="site-body max-w-2xl text-ink">{t("programsInfo.ctaBody")}</p>
           <Button asChild size="lg" variant="brand" className="px-8">
             <Link to="/apply">
@@ -288,13 +288,13 @@ function FilterChip({
   removeLabel: string;
 }) {
   return (
-    <span className="inline-flex items-center gap-2 rounded-lg bg-brand/10 px-3 py-1 text-xs font-medium text-brand">
+    <span className="inline-flex items-center gap-2 rounded-lg bg-brand/10 px-3 py-1 text-xs font-medium text-brand-ink">
       {label}
       <Link
         to="/programs-info"
         search={removeTo}
         aria-label={`${removeLabel}: ${label}`}
-        className="rounded-md p-0.5 text-brand/80 hover:bg-brand/15 hover:text-brand"
+        className="rounded-md p-0.5 text-brand-ink/80 hover:bg-brand/15 hover:text-brand-ink"
       >
         <X className="h-3 w-3" />
       </Link>

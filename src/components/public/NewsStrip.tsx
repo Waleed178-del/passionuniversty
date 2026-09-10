@@ -67,21 +67,21 @@ export function NewsStrip() {
   const f = localize(featured);
 
   return (
-    <section aria-labelledby="home-news-heading" className="bg-white">
+    <section aria-labelledby="home-news-heading" className="bg-paper">
       <div className="site-container py-20 md:py-28">
         <div className="mb-12 flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-2xl">
             <div className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-crimson">
               {t("landing.newsEyebrow")}
             </div>
-            <h2 id="home-news-heading" className="site-h2 text-brand">
+            <h2 id="home-news-heading" className="site-h2 text-brand-ink">
               {t("landing.newsTitle")}
             </h2>
             <p className="site-body-lg mt-3 text-ink">{t("landing.newsSub")}</p>
           </div>
           <Link
             to="/news"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-brand underline-offset-4 hover:underline"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-brand-ink underline-offset-4 hover:underline"
           >
             {t("landing.newsAll")}
             <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
@@ -120,7 +120,7 @@ export function NewsStrip() {
                 <Link
                   key={post.id}
                   to="/news"
-                  className="card-lift group flex flex-1 items-start gap-4 rounded-2xl border border-line bg-white p-6"
+                  className="card-lift group flex flex-1 items-start gap-4 rounded-2xl border border-line bg-paper p-6"
                 >
                   <DualToneIcon icon={Newspaper} />
                   <div className="min-w-0">
@@ -129,7 +129,7 @@ export function NewsStrip() {
                         {formatDate(post.published_at)}
                       </time>
                     ) : null}
-                    <h3 className="mt-1 text-lg font-bold leading-snug text-brand">{p.title}</h3>
+                    <h3 className="mt-1 text-lg font-bold leading-snug text-brand-ink">{p.title}</h3>
                     {p.excerpt ? (
                       <p className="mt-2 line-clamp-3 text-sm leading-6 text-ink">{p.excerpt}</p>
                     ) : null}

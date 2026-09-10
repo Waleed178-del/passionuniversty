@@ -55,7 +55,7 @@ function Landing() {
       <CmsBlocks value={cms.blocks} />
 
       {cms.body ? (
-        <section className="bg-white py-16 md:py-20">
+        <section className="bg-paper py-16 md:py-20">
           <div className="mx-auto max-w-4xl px-6">
             <RichText className="site-body text-ink" value={cms.body} />
           </div>
@@ -63,9 +63,9 @@ function Landing() {
       ) : null}
 
       {/* The PIU difference — four dual-tone pillars */}
-      <section aria-labelledby="difference-heading" className="bg-white">
+      <section aria-labelledby="difference-heading" className="bg-paper">
         <div className="site-container py-20 md:py-28">
-          <h2 id="difference-heading" className="site-h2 text-center text-brand">
+          <h2 id="difference-heading" className="site-h2 text-center text-brand-ink">
             {t("landing.diffTitle")}
           </h2>
           <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
@@ -134,10 +134,10 @@ function Pillar({
     <Link
       to={to}
       search={search as never}
-      className="card-lift group flex h-full flex-col rounded-xl border border-line bg-white p-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+      className="card-lift group flex h-full flex-col rounded-xl border border-line bg-paper p-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
     >
       <DualToneIcon icon={icon} size="lg" />
-      <h3 className="site-h3 mt-5 text-brand">{title}</h3>
+      <h3 className="site-h3 mt-5 text-brand-ink">{title}</h3>
       <p className="mt-2 flex-1 text-sm leading-7 text-ink">{body}</p>
       <span className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-crimson group-hover:underline">
         {cta}
