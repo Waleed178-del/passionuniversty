@@ -85,14 +85,14 @@ function ContactPage() {
       <CmsBlocks value={cms.blocks} />
 
       {cms.body ? (
-        <section className="bg-white py-16 text-brand md:py-20">
+        <section className="bg-paper py-16 text-brand-ink md:py-20">
           <div className="mx-auto max-w-4xl px-6">
             <RichText className="text-base leading-relaxed text-ink" value={cms.body} />
           </div>
         </section>
       ) : null}
 
-      <section className="bg-white py-20 text-brand md:py-28">
+      <section className="bg-paper py-20 text-brand-ink md:py-28">
         <div className="mx-auto max-w-6xl px-6">
           <h2 className="site-h2">{t("piu.contact.departmentsTitle")}</h2>
           <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -101,7 +101,7 @@ function ContactPage() {
                 <div className="text-sm font-bold">{d.name}</div>
                 <a
                   href={`mailto:${d.email}`}
-                  className="mt-3 flex items-center gap-2 text-sm text-brand hover:underline"
+                  className="mt-3 flex items-center gap-2 text-sm text-brand-ink hover:underline"
                 >
                   <Mail className="h-4 w-4" /> {d.email}
                 </a>
@@ -150,20 +150,20 @@ function ContactPage() {
         </div>
       </section>
 
-      <section className="bg-surface py-20 text-brand md:py-24">
+      <section className="bg-surface py-20 text-brand-ink md:py-24">
         <div className="mx-auto max-w-6xl px-6">
           <h2 className="site-h2">{t("piu.contact.agentsTitle")}</h2>
           <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
             {agents.map((a, i) => (
               <div
                 key={`${a.city}-${i}`}
-                className="rounded-xl bg-white p-4 text-center ring-1 ring-black/5"
+                className="rounded-xl bg-paper p-4 text-center ring-1 ring-black/5"
               >
                 <div className="text-sm font-bold">{a.city}</div>
                 <a
                   href={`tel:${a.phone}`}
                   dir="ltr"
-                  className="mt-1 block text-xs text-brand hover:underline"
+                  className="mt-1 block text-xs text-brand-ink hover:underline"
                 >
                   {a.phone}
                 </a>
@@ -173,7 +173,7 @@ function ContactPage() {
         </div>
       </section>
 
-      <section className="bg-white py-20 text-brand md:py-28">
+      <section className="bg-paper py-20 text-brand-ink md:py-28">
         <div className="mx-auto max-w-3xl px-6">
           <form
             onSubmit={onSubmit}

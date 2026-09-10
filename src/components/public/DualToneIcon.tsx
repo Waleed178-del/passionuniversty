@@ -22,7 +22,7 @@ export function DualToneIcon({
     <span
       aria-hidden="true"
       className={cn(
-        "relative inline-flex shrink-0 items-center justify-center rounded-xl bg-brand/8 text-brand",
+        "relative inline-flex shrink-0 items-center justify-center rounded-xl bg-brand/8 text-brand-ink",
         box,
         className,
       )}

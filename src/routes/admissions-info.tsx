@@ -58,14 +58,14 @@ function AdmissionsPage() {
       <CmsBlocks value={cms.blocks} />
 
       {cms.body ? (
-        <section className="bg-white py-20 text-brand md:py-28">
+        <section className="bg-paper py-20 text-brand-ink md:py-28">
           <div className="mx-auto max-w-4xl px-6">
             <RichText className="text-base leading-relaxed text-ink" value={cms.body} />
           </div>
         </section>
       ) : (
         <>
-          <section className="bg-white py-20 text-brand md:py-28">
+          <section className="bg-paper py-20 text-brand-ink md:py-28">
             <div className="mx-auto max-w-6xl px-6">
               <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
                 {steps.map((s, i) => (
@@ -81,12 +81,12 @@ function AdmissionsPage() {
             </div>
           </section>
 
-          <section className="bg-surface py-20 text-brand md:py-28">
+          <section className="bg-surface py-20 text-brand-ink md:py-28">
             <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-6 lg:grid-cols-2">
               <div>
                 <h2 className="site-h2">{t("piu.admissions.tracksTitle")}</h2>
                 <p className="mt-3 text-ink">{t("piu.admissions.tracksIntro")}</p>
-                <div className="mt-6 overflow-hidden rounded-xl bg-white ring-1 ring-black/5">
+                <div className="mt-6 overflow-hidden rounded-xl bg-paper ring-1 ring-black/5">
                   <table className="w-full text-sm">
                     <thead className="bg-brand text-white">
                       <tr>
@@ -119,7 +119,7 @@ function AdmissionsPage() {
                   </p>
                 </div>
                 {/* Scholarship percentages render only once policy gate G2 is approved. */}
-                <div className="rounded-2xl border-s-4 border-crimson bg-white p-8 text-brand ring-1 ring-line">
+                <div className="rounded-2xl border-s-4 border-crimson bg-paper p-8 text-brand-ink ring-1 ring-line">
                   <h3 className="text-xl font-bold">{t("piu.admissions.scholarshipTitle")}</h3>
                   <p className="mt-3 text-ink">
                     {SCHOLARSHIP_POLICY.approved

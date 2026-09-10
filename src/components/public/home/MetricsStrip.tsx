@@ -86,7 +86,7 @@ function Metric({
   const unavailable = !numeric && !value;
   return (
     <div ref={counter.ref} className="min-w-0 px-2 py-6 md:px-6" aria-busy={loading || undefined}>
-      <div className="text-4xl font-extrabold tabular-nums text-brand md:text-5xl">
+      <div className="text-4xl font-extrabold tabular-nums text-brand-ink md:text-5xl">
         {numeric ? (
           `${fmt.format(counter.value)}${numeric.suffix ?? ""}`
         ) : unavailable ? (
@@ -98,7 +98,7 @@ function Metric({
           value
         )}
       </div>
-      <div className="mt-2 text-base font-semibold text-brand">{label}</div>
+      <div className="mt-2 text-base font-semibold text-brand-ink">{label}</div>
       <p className="mt-1 text-sm leading-6 text-ink">{body}</p>
     </div>
   );

@@ -44,7 +44,7 @@ export function PathwayWizard() {
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[2fr_3fr] lg:gap-16">
           <div>
             <DualToneIcon icon={Compass} size="lg" accent />
-            <h2 id="wizard-heading" className="site-h2 mt-5 text-brand">
+            <h2 id="wizard-heading" className="site-h2 mt-5 text-brand-ink">
               {t("wizard.title")}
             </h2>
             <p className="site-body-lg mt-4 text-ink">{t("wizard.sub")}</p>
@@ -56,13 +56,13 @@ export function PathwayWizard() {
                       "flex h-7 w-7 items-center justify-center rounded-full border tabular-nums",
                       step >= n
                         ? "border-brand bg-brand text-white"
-                        : "border-line bg-white text-ink/80",
+                        : "border-line bg-paper text-ink/80",
                     )}
                     aria-current={step === n ? "step" : undefined}
                   >
                     {n}
                   </span>
-                  <span className={step >= n ? "text-brand" : "text-ink/80"}>
+                  <span className={step >= n ? "text-brand-ink" : "text-ink/80"}>
                     {t(`wizard.steps.${n}`)}
                   </span>
                 </li>
@@ -71,19 +71,19 @@ export function PathwayWizard() {
           </div>
 
           <div
-            className="rounded-2xl border border-line bg-white p-6 shadow-[var(--shadow-brand-md)] md:p-8"
+            className="rounded-2xl border border-line bg-paper p-6 shadow-[var(--shadow-brand-md)] md:p-8"
             aria-live="polite"
           >
             {step === 1 && (
               <fieldset>
-                <legend className="site-h3 text-brand">{t("wizard.q1")}</legend>
+                <legend className="site-h3 text-brand-ink">{t("wizard.q1")}</legend>
                 <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {QUALIFICATIONS.map((q) => (
                     <button
                       key={q}
                       type="button"
                       onClick={() => setQualification(q)}
-                      className="rounded-xl border border-line bg-white px-4 py-4 text-start text-sm font-semibold text-ink transition-colors hover:border-brand hover:bg-brand/5 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                      className="rounded-xl border border-line bg-paper px-4 py-4 text-start text-sm font-semibold text-ink transition-colors hover:border-brand hover:bg-brand/5 hover:text-brand-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
                     >
                       {t(`wizard.qualifications.${q}`)}
                     </button>
@@ -94,16 +94,16 @@ export function PathwayWizard() {
 
             {step === 2 && (
               <fieldset>
-                <legend className="site-h3 text-brand">{t("wizard.q2")}</legend>
+                <legend className="site-h3 text-brand-ink">{t("wizard.q2")}</legend>
                 <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {GOALS.map((g) => (
                     <button
                       key={g}
                       type="button"
                       onClick={() => setGoal(g)}
-                      className="rounded-xl border border-line bg-white px-4 py-4 text-start transition-colors hover:border-brand hover:bg-brand/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                      className="rounded-xl border border-line bg-paper px-4 py-4 text-start transition-colors hover:border-brand hover:bg-brand/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
                     >
-                      <span className="block text-sm font-semibold text-brand">
+                      <span className="block text-sm font-semibold text-brand-ink">
                         {t(`wizard.goals.${g}.label`)}
                       </span>
                       <span className="mt-1 block text-xs leading-5 text-ink">
@@ -115,7 +115,7 @@ export function PathwayWizard() {
                 <button
                   type="button"
                   onClick={() => setQualification(null)}
-                  className="mt-5 text-sm font-semibold text-brand hover:underline"
+                  className="mt-5 text-sm font-semibold text-brand-ink hover:underline"
                 >
                   {t("wizard.back")}
                 </button>
@@ -127,7 +127,7 @@ export function PathwayWizard() {
                 <div className="text-xs font-semibold uppercase tracking-[0.2em] text-crimson">
                   {t("wizard.resultEyebrow")}
                 </div>
-                <h3 className="site-h3 mt-2 text-brand">{row.name}</h3>
+                <h3 className="site-h3 mt-2 text-brand-ink">{row.name}</h3>
                 <p className="mt-3 text-sm leading-7 text-ink">{t(`wizard.results.${result.key}`)}</p>
                 <dl className="mt-5 grid grid-cols-2 gap-4 rounded-xl bg-surface p-4 text-sm">
                   <div>
@@ -154,7 +154,7 @@ export function PathwayWizard() {
                       {t("landing.applyNow")}
                     </Link>
                   </Button>
-                  <Button type="button" variant="ghost" onClick={reset} className="text-brand">
+                  <Button type="button" variant="ghost" onClick={reset} className="text-brand-ink">
                     <RotateCcw className="h-4 w-4" aria-hidden />
                     {t("wizard.restart")}
                   </Button>

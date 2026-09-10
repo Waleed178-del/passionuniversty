@@ -69,6 +69,10 @@
   --color-crimson-deep: var(--crimson-deep);
   --color-crimson-soft: var(--crimson-soft);
   --color-ink: var(--ink);
+  /* Public-site page surface + blue used for text/icons. Both flip in dark
+     mode so the whole public site shares the app's light/dark switch. */
+  --color-paper: var(--paper);
+  --color-brand-ink: var(--brand-ink);
   --color-line: var(--line);
   --color-surface: var(--surface);
   --color-data-1: var(--data-1);
@@ -112,6 +116,8 @@
   --comp-1: oklch(0.68 0.19 50); /* #FF6600 */
   --comp-2: oklch(0.62 0.22 25); /* #FF3333 */
   --live: oklch(0.7 0.16 160); /* emerald beacon */
+  --paper: oklch(1 0 0); /* public page/card surface */
+  --brand-ink: var(--brand); /* institutional blue for text + icons */
 
   --navy: var(--brand);
   --navy-deep: var(--brand-deep);
@@ -167,6 +173,22 @@
 }
 
 .dark {
+  /* Public-site palette, dark variant. Same institutional blue / academic red
+     identity, re-anchored on dark surfaces so bg-brand still carries white
+     text while text-brand-ink lifts to a legible light blue. */
+  --paper: oklch(0.21 0.03 260);
+  --surface: oklch(0.17 0.025 260);
+  --ink: oklch(0.9 0.008 250);
+  --line: oklch(0.4 0.02 260);
+  --brand: oklch(0.42 0.115 255);
+  --brand-deep: oklch(0.36 0.1 255);
+  --brand-pressed: oklch(0.3 0.09 254);
+  --brand-ink: oklch(0.8 0.09 250);
+  --crimson: oklch(0.68 0.19 27);
+  --crimson-deep: oklch(0.6 0.2 27);
+  --crimson-soft: oklch(0.78 0.14 22);
+  --navy-panel: oklch(0.26 0.05 258);
+
   --background: oklch(0.15 0.02 260);
   --foreground: oklch(0.97 0.005 240);
   --card: oklch(0.2 0.03 260);

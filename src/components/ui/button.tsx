@@ -25,7 +25,7 @@ const buttonVariants = cva(
         brandRed:
           "rounded-lg bg-crimson text-white shadow-[var(--shadow-brand-sm)] hover:bg-crimson-deep focus-visible:ring-2 focus-visible:ring-crimson/40 focus-visible:ring-offset-2",
         brandOutline:
-          "rounded-lg border-2 border-brand bg-transparent text-brand hover:bg-brand hover:text-white focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-offset-2",
+          "rounded-lg border-2 border-brand-ink bg-transparent text-brand-ink hover:bg-brand hover:text-white focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-offset-2",
         brandInverse:
           "rounded-lg border-2 border-white/80 bg-transparent text-white hover:bg-white hover:text-brand focus-visible:ring-2 focus-visible:ring-white/60",
       },

@@ -41,7 +41,7 @@ export function StickyApplyBar() {
     <div
       aria-hidden={!visible}
       className={cn(
-        "fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 backdrop-blur transition-[transform,opacity] duration-300 print:hidden",
+        "fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/95 backdrop-blur transition-[transform,opacity] duration-300 print:hidden",
         "sm:inset-x-auto sm:start-6 sm:bottom-6 sm:rounded-full sm:border sm:shadow-[var(--shadow-brand-lg)]",
         visible
           ? "translate-y-0 opacity-100"

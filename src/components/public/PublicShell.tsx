@@ -16,6 +16,7 @@ import {
   Youtube,
 } from "lucide-react";
 import { LanguageToggle } from "@/components/layout/LanguageToggle";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { AccountMenu } from "@/components/layout/AccountMenu";
 import { SiteSearchButton } from "@/components/public/SiteSearchDialog";
 import { AssistantLauncher } from "@/components/public/AssistantLauncher";
@@ -37,7 +38,7 @@ import piusadLogo from "@/assets/piusad-logo.png?format=webp&w=128&quality=85&as
 export function PublicShell({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   return (
-    <div className="min-h-dvh bg-white text-ink">
+    <div className="min-h-dvh bg-paper text-ink">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-brand focus:px-4 focus:py-2 focus:text-white"
@@ -213,7 +214,7 @@ export function PublicTopBar() {
   const { rtl } = useDirection();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-white/95 shadow-[var(--shadow-brand-sm)] backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-line bg-paper/95 shadow-[var(--shadow-brand-sm)] backdrop-blur">
       <div className="site-container flex h-16 items-center justify-between gap-4 xl:h-[72px]">
         <Link to="/" className="flex min-w-0 items-center gap-3" aria-label={t("app.name")}>
           <img
@@ -225,7 +226,7 @@ export function PublicTopBar() {
             className="h-10 w-10 shrink-0 rounded-full object-contain xl:h-11 xl:w-11"
           />
           <span className="min-w-0 leading-tight">
-            <span className="block truncate text-sm font-bold text-brand xl:text-base">
+            <span className="block truncate text-sm font-bold text-brand-ink xl:text-base">
               {t("app.shortName")}
             </span>
             <span className="hidden truncate text-[11px] text-ink/80 sm:block">
@@ -243,8 +244,8 @@ export function PublicTopBar() {
               key={`${l.to}#${l.hash ?? ""}`}
               to={l.to}
               hash={l.hash}
-              className="nav-underline transition-colors hover:text-brand"
-              activeProps={{ className: "text-brand font-semibold" }}
+              className="nav-underline transition-colors hover:text-brand-ink"
+              activeProps={{ className: "text-brand-ink font-semibold" }}
               activeOptions={{ exact: l.to === "/", includeHash: true }}
             >
               {t(l.labelKey)}
@@ -254,6 +255,9 @@ export function PublicTopBar() {
 
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <SiteSearchButton compact />
+          {/* Light/dark switch — same control as the signed-in header so both
+              sides of the product share one visual identity. */}
+          <ThemeToggle className="text-brand-ink hover:bg-brand/5 hover:text-brand-ink" />
           <div className="hidden xl:block">
             <LanguageToggle />
           </div>
@@ -270,17 +274,17 @@ export function PublicTopBar() {
                 variant="ghost"
                 size="icon"
                 aria-label={t("common.menu")}
-                className="min-h-11 min-w-11 text-brand hover:bg-brand/5 hover:text-brand xl:hidden"
+                className="min-h-11 min-w-11 text-brand-ink hover:bg-brand/5 hover:text-brand-ink xl:hidden"
               >
                 <Menu className="h-6 w-6" />
               </Button>
             </SheetTrigger>
             <SheetContent
               side={rtl ? "left" : "right"}
-              className="flex w-[86vw] max-w-sm flex-col gap-0 border-line bg-white p-0 text-ink"
+              className="flex w-[86vw] max-w-sm flex-col gap-0 border-line bg-paper p-0 text-ink"
             >
               <SheetHeader className="border-b border-line p-4 text-start">
-                <SheetTitle className="text-start text-base text-brand">
+                <SheetTitle className="text-start text-base text-brand-ink">
                   {t("common.menu")}
                 </SheetTitle>
               </SheetHeader>
@@ -290,9 +294,9 @@ export function PublicTopBar() {
                     <Link
                       to={l.to}
                       hash={l.hash}
-                      className="block rounded-lg px-4 py-3 text-base text-ink hover:bg-surface hover:text-brand"
+                      className="block rounded-lg px-4 py-3 text-base text-ink hover:bg-surface hover:text-brand-ink"
                       activeProps={{
-                        className: "bg-brand/5 text-brand font-semibold",
+                        className: "bg-brand/5 text-brand-ink font-semibold",
                       }}
                       activeOptions={{ exact: l.to === "/", includeHash: true }}
                     >
@@ -342,14 +346,14 @@ export function PublicHero({
           <nav aria-label={t("publicFooter.breadcrumb")} className="mb-5">
             <ol className="flex flex-wrap items-center gap-1 text-sm text-ink/80">
               <li>
-                <Link to="/" className="hover:text-brand">
+                <Link to="/" className="hover:text-brand-ink">
                   {t("publicNav.home")}
                 </Link>
               </li>
               <li aria-hidden="true">
                 <Chevron className="h-3.5 w-3.5" />
               </li>
-              <li aria-current="page" className="text-brand">
+              <li aria-current="page" className="text-brand-ink">
                 {t(current.labelKey)}
               </li>
             </ol>
@@ -364,7 +368,7 @@ export function PublicHero({
           </div>
         )}
 
-        <h1 className="site-h1 text-brand">{title}</h1>
+        <h1 className="site-h1 text-brand-ink">{title}</h1>
         {subtitle && <p className="site-body-lg mt-6 max-w-3xl text-ink">{subtitle}</p>}
       </div>
     </section>
