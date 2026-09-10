@@ -16,6 +16,7 @@ import {
   Youtube,
 } from "lucide-react";
 import { LanguageToggle } from "@/components/layout/LanguageToggle";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { AccountMenu } from "@/components/layout/AccountMenu";
 import { SiteSearchButton } from "@/components/public/SiteSearchDialog";
 import { AssistantLauncher } from "@/components/public/AssistantLauncher";
@@ -254,6 +255,9 @@ export function PublicTopBar() {
 
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <SiteSearchButton compact />
+          {/* Light/dark switch — same control as the signed-in header so both
+              sides of the product share one visual identity. */}
+          <ThemeToggle className="text-brand-ink hover:bg-brand/5 hover:text-brand-ink" />
           <div className="hidden xl:block">
             <LanguageToggle />
           </div>
