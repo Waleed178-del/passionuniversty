@@ -39,7 +39,7 @@ export function AssistantLauncher() {
           ref={panelRef}
           role="dialog"
           aria-label={t("assistant.title")}
-          className="fixed bottom-20 end-5 z-40 flex h-[70vh] max-h-[640px] min-h-[320px] w-[min(24rem,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-xl border border-border bg-card shadow-2xl shadow-navy/40 sm:bottom-24 sm:end-6"
+          className="fixed bottom-20 end-5 z-40 flex h-[70vh] max-h-[640px] min-h-[320px] w-[min(24rem,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-xl border border-border bg-card shadow-2xl shadow-brand/30 sm:bottom-24 sm:end-6"
         >
           <div className="flex items-center justify-between gap-2 border-b border-border bg-navy px-4 py-3 text-primary-foreground">
             <span className="text-sm font-semibold">{t("assistant.title")}</span>
@@ -65,8 +65,10 @@ export function AssistantLauncher() {
         aria-expanded={open}
         title={t("assistant.launch")}
         className={cn(
-          "group fixed bottom-5 end-5 z-40 flex items-center gap-0 overflow-hidden rounded-full bg-gold p-3.5 text-navy shadow-lg shadow-navy/40 ring-1 ring-navy/20 transition-all duration-300 hover:bg-gold-bright hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-navy sm:bottom-6 sm:end-6",
-          open && "bg-gold-bright",
+          "group fixed bottom-5 end-5 z-40 flex items-center gap-0 overflow-hidden rounded-full bg-brand p-3.5 text-white shadow-lg shadow-brand/30 ring-1 ring-brand/20 transition-all duration-300 hover:bg-brand-deep hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:ring-offset-2 sm:bottom-6 sm:end-6",
+          // Clear the sticky "apply" bar on small screens when it is showing.
+          "[html[data-sticky-bar]_&]:bottom-[4.75rem] sm:[html[data-sticky-bar]_&]:bottom-6",
+          open && "bg-brand-deep",
         )}
       >
         {open ? (

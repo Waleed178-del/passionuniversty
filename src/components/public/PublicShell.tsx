@@ -4,18 +4,25 @@ import { useTranslation } from "react-i18next";
 import {
   ChevronRight,
   ChevronLeft,
+  Facebook,
+  Instagram,
+  Linkedin,
   Mail,
   MapPin,
   Menu,
   MessageCircle,
   Phone,
+  Twitter,
+  Youtube,
 } from "lucide-react";
 import { LanguageToggle } from "@/components/layout/LanguageToggle";
 import { AccountMenu } from "@/components/layout/AccountMenu";
 import { SiteSearchButton } from "@/components/public/SiteSearchDialog";
 import { AssistantLauncher } from "@/components/public/AssistantLauncher";
+import { StickyApplyBar } from "@/components/public/StickyApplyBar";
 import { useDirection } from "@/hooks/useDirection";
 import { PUBLIC_NAV_GROUPS, PUBLIC_PRIMARY_NAV } from "@/lib/public-nav";
+import { SOCIAL_LINKS, approvedAccreditations } from "@/lib/public-links";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -27,59 +34,118 @@ import {
 } from "@/components/ui/sheet";
 import piusadLogo from "@/assets/piusad-logo.png?format=webp&w=128&quality=85&as=url";
 
-
 export function PublicShell({ children }: { children: ReactNode }) {
+  const { t } = useTranslation();
   return (
-    <div className="min-h-dvh bg-navy text-white">
+    <div className="min-h-dvh bg-white text-ink">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-brand focus:px-4 focus:py-2 focus:text-white"
+      >
+        {t("siteHeader.skip")}
+      </a>
       <PublicTopBar />
-      <main>{children}</main>
+      <main id="main" className="site-body">
+        {children}
+      </main>
       <PublicFooter />
+      <StickyApplyBar />
       <AssistantLauncher />
     </div>
   );
 }
 
+const SOCIAL_ICONS = {
+  linkedin: Linkedin,
+  facebook: Facebook,
+  x: Twitter,
+  instagram: Instagram,
+  youtube: Youtube,
+} as const;
+
 function PublicFooter() {
   const { t } = useTranslation();
   const phone = t("publicFooter.phone");
+  const socials = (Object.keys(SOCIAL_LINKS) as (keyof typeof SOCIAL_LINKS)[]).filter(
+    (k) => SOCIAL_LINKS[k],
+  );
+  const claims = approvedAccreditations();
+  const columns = 2 + PUBLIC_NAV_GROUPS.length + (socials.length ? 1 : 0);
+
   return (
-    <footer className="border-t border-white/10 bg-navy-deep text-white/70">
-      <div className="mx-auto max-w-6xl px-6 py-10">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
-          <div className="col-span-2 min-w-0 sm:col-span-3 lg:col-span-1">
+    <footer className="bg-brand text-white">
+      <div className="site-container py-14">
+        <div
+          className={
+            columns >= 4
+              ? "grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4"
+              : "grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-3"
+          }
+        >
+          <div className="min-w-0">
             <div className="flex min-w-0 items-center gap-3">
               <img
                 src={piusadLogo}
-                alt="PIUSAD"
+                alt=""
+                width={40}
+                height={40}
+                loading="lazy"
                 className="h-10 w-10 shrink-0 rounded-full bg-white object-contain p-0.5"
               />
               <div className="min-w-0 leading-tight">
-                <div className="text-sm font-bold text-white">{t("app.shortName")}</div>
-                <div className="truncate text-[10px] uppercase tracking-[0.2em] text-white/40">
-                  {t("app.name")}
-                </div>
+                <div className="text-sm font-bold">{t("app.shortName")}</div>
+                <div className="truncate text-[11px] text-white/70">{t("app.name")}</div>
               </div>
             </div>
-            <ul className="mt-4 space-y-2 text-xs text-white/50">
-              <li className="flex items-center gap-2">
-                <MapPin className="h-3.5 w-3.5 shrink-0 text-gold" />
+            <p className="mt-4 max-w-xs text-sm leading-7 text-white/80">{t("footer.about")}</p>
+            {claims.length > 0 && (
+              <p className="mt-3 text-xs leading-6 text-white/70">
+                {claims.map((c) => t(`accreditationClaims.${c.id}.statement`)).join(" · ")}
+              </p>
+            )}
+          </div>
+
+          {PUBLIC_NAV_GROUPS.map((g) => (
+            <nav key={g.id} className="min-w-0" aria-label={t(g.titleKey)}>
+              <h2 className="text-sm font-bold text-white">{t(g.titleKey)}</h2>
+              <ul className="mt-4 space-y-2.5 text-sm">
+                {g.items.map((i) => (
+                  <li key={`${i.to}#${i.hash ?? ""}`}>
+                    <Link
+                      to={i.to}
+                      hash={i.hash}
+                      className="text-white/80 transition-colors hover:text-crimson-soft"
+                    >
+                      {t(i.labelKey)}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+
+          <div className="min-w-0">
+            <h2 className="text-sm font-bold text-white">{t("footer.contact")}</h2>
+            <ul className="mt-4 space-y-2.5 text-sm text-white/80">
+              <li className="flex items-start gap-2">
+                <MapPin className="mt-1 h-4 w-4 shrink-0 text-crimson-soft" aria-hidden />
                 <span>{t("piu.contact.address")}</span>
               </li>
               <li>
                 <a
                   href={`mailto:${t("publicFooter.email")}`}
-                  className="flex items-center gap-2 hover:text-white"
+                  className="flex items-center gap-2 transition-colors hover:text-crimson-soft"
                 >
-                  <Mail className="h-3.5 w-3.5 shrink-0 text-gold" />
+                  <Mail className="h-4 w-4 shrink-0 text-crimson-soft" aria-hidden />
                   <span dir="ltr">{t("publicFooter.email")}</span>
                 </a>
               </li>
               <li>
                 <a
                   href={`tel:${phone.replace(/[^+\d]/g, "")}`}
-                  className="flex items-center gap-2 hover:text-white"
+                  className="flex items-center gap-2 transition-colors hover:text-crimson-soft"
                 >
-                  <Phone className="h-3.5 w-3.5 shrink-0 text-gold" />
+                  <Phone className="h-4 w-4 shrink-0 text-crimson-soft" aria-hidden />
                   <span dir="ltr">{phone}</span>
                 </a>
               </li>
@@ -88,44 +154,51 @@ function PublicFooter() {
                   href={`https://wa.me/${t("publicFooter.whatsapp").replace(/\D/g, "")}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 hover:text-white"
+                  className="flex items-center gap-2 transition-colors hover:text-crimson-soft"
                 >
-                  <MessageCircle className="h-3.5 w-3.5 shrink-0 text-gold" />
+                  <MessageCircle className="h-4 w-4 shrink-0 text-crimson-soft" aria-hidden />
                   <span dir="ltr">{t("publicFooter.whatsapp")}</span>
                 </a>
               </li>
             </ul>
           </div>
 
-          {PUBLIC_NAV_GROUPS.map((g) => (
-            <nav key={g.id} className="min-w-0" aria-label={t(g.titleKey)}>
-              <h2 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/40">
-                {t(g.titleKey)}
-              </h2>
-              <ul className="mt-3 space-y-2 text-sm">
-                {g.items.map((i) => (
-                  <li key={`${i.to}#${i.hash ?? ""}`}>
-                    <Link to={i.to} hash={i.hash} className="hover:text-white">
-                      {t(i.labelKey)}
-                    </Link>
-                  </li>
-                ))}
+          {socials.length > 0 && (
+            <div className="min-w-0">
+              <h2 className="text-sm font-bold text-white">{t("footer.followUs")}</h2>
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {socials.map((k) => {
+                  const Icon = SOCIAL_ICONS[k];
+                  return (
+                    <li key={k}>
+                      <a
+                        href={SOCIAL_LINKS[k]}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={t(`footer.social.${k}`)}
+                        className="flex h-11 w-11 items-center justify-center rounded-full border border-white/30 text-white transition-colors hover:border-crimson-soft hover:text-crimson-soft"
+                      >
+                        <Icon className="h-5 w-5" aria-hidden />
+                      </a>
+                    </li>
+                  );
+                })}
               </ul>
-            </nav>
-          ))}
+            </div>
+          )}
         </div>
       </div>
-      <div className="border-t border-white/10 py-5 text-xs text-white/40">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-4 gap-y-2 px-6">
+      <div className="border-t border-white/15 py-5 text-xs text-white/70">
+        <div className="site-container flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
           <span>
             © {new Date().getFullYear()} {t("app.name")} — {t("landing.footerRights")}
           </span>
           <span aria-hidden="true">·</span>
-          <Link to="/privacy" className="hover:text-white">
+          <Link to="/privacy" className="hover:text-crimson-soft">
             {t("publicFooter.privacy")}
           </Link>
           <span aria-hidden="true">·</span>
-          <Link to="/terms" className="hover:text-white">
+          <Link to="/terms" className="hover:text-crimson-soft">
             {t("publicFooter.terms")}
           </Link>
         </div>
@@ -138,105 +211,104 @@ export function PublicTopBar() {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const { rtl } = useDirection();
-  const navLinks = PUBLIC_PRIMARY_NAV.map((l) => ({ to: l.to, label: t(l.labelKey) }));
-
 
   return (
-    <>
-      <div className="hidden items-center justify-between gap-4 border-b border-white/10 bg-navy-deep px-6 py-4 xl:flex">
-        <Link to="/" className="flex min-w-0 items-center gap-3">
+    <header className="sticky top-0 z-40 border-b border-line bg-white/95 shadow-[var(--shadow-brand-sm)] backdrop-blur">
+      <div className="site-container flex h-16 items-center justify-between gap-4 xl:h-[72px]">
+        <Link to="/" className="flex min-w-0 items-center gap-3" aria-label={t("app.name")}>
           <img
             src={piusadLogo}
-            alt="PIUSAD"
-            className="h-10 w-10 shrink-0 rounded-full bg-white object-contain p-0.5"
+            alt=""
+            width={44}
+            height={44}
+            fetchPriority="high"
+            className="h-10 w-10 shrink-0 rounded-full object-contain xl:h-11 xl:w-11"
           />
-          <div className="min-w-0 leading-tight">
-            <div className="text-sm font-bold tracking-wide">{t("app.shortName")}</div>
-            <div className="truncate text-[10px] uppercase tracking-[0.2em] text-white/50">
-              {t("app.name")}
-            </div>
-          </div>
+          <span className="min-w-0 leading-tight">
+            <span className="block truncate text-sm font-bold text-brand xl:text-base">
+              {t("app.shortName")}
+            </span>
+            <span className="hidden truncate text-[11px] text-ink/70 sm:block">
+              {t("siteHeader.tagline")}
+            </span>
+          </span>
         </Link>
-        <nav className="flex min-w-0 flex-wrap items-center justify-center gap-x-5 gap-y-1 text-sm text-white/80">
-          {navLinks.map((l) => (
+
+        <nav
+          aria-label={t("siteHeader.primaryNav")}
+          className="hidden items-center gap-x-6 text-[15px] font-medium text-ink xl:flex"
+        >
+          {PUBLIC_PRIMARY_NAV.map((l) => (
             <Link
-              key={l.to}
+              key={`${l.to}#${l.hash ?? ""}`}
               to={l.to}
-              className="hover:text-white"
-              activeProps={{ className: "text-white font-semibold" }}
-              activeOptions={{ exact: l.to === "/" }}
+              hash={l.hash}
+              className="nav-underline transition-colors hover:text-brand"
+              activeProps={{ className: "text-brand font-semibold" }}
+              activeOptions={{ exact: l.to === "/", includeHash: true }}
             >
-              {l.label}
+              {t(l.labelKey)}
             </Link>
           ))}
         </nav>
-        <div className="flex shrink-0 items-center gap-2">
-          <LanguageToggle />
-          <AccountMenu />
-        </div>
-      </div>
 
-      <div className="hidden items-center justify-between gap-4 border-b border-white/10 bg-navy-panel px-6 py-3 text-sm xl:flex">
-        <div className="min-w-0 text-white/60">
-          <span className="text-[10px] uppercase tracking-[0.2em] text-white/40">
-            {t("publicNav.locations")}
-          </span>
-          <span className="ms-3 font-medium text-white/90">Syria · Gulf</span>
-        </div>
-        <div className="truncate text-xs text-white/60">{t("publicNav.visitorBanner")}</div>
-        <SiteSearchButton />
-      </div>
-
-      {/* Compact bar with drawer navigation below xl */}
-      <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-navy-deep px-4 py-3 xl:hidden">
-        <Link to="/" className="flex min-w-0 items-center gap-2">
-          <img
-            src={piusadLogo}
-            alt="PIUSAD"
-            className="h-8 w-8 shrink-0 rounded-full bg-white object-contain p-0.5"
-          />
-          <span className="truncate text-sm font-bold">{t("app.shortName")}</span>
-        </Link>
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <SiteSearchButton compact />
-          <AccountMenu compact />
+          <div className="hidden xl:block">
+            <LanguageToggle />
+          </div>
+          <div className="hidden sm:block">
+            <AccountMenu compact />
+          </div>
+          <Button asChild variant="brand" size="sm" className="hidden px-4 md:inline-flex">
+            <Link to="/apply">{t("siteHeader.apply")}</Link>
+          </Button>
+
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
               <Button
                 variant="ghost"
                 size="icon"
                 aria-label={t("common.menu")}
-                className="text-white hover:bg-white/10 hover:text-white"
+                className="min-h-11 min-w-11 text-brand hover:bg-brand/5 hover:text-brand xl:hidden"
               >
-                <Menu className="h-5 w-5" />
+                <Menu className="h-6 w-6" />
               </Button>
             </SheetTrigger>
             <SheetContent
               side={rtl ? "left" : "right"}
-              className="flex w-[86vw] max-w-sm flex-col gap-0 border-white/10 bg-navy p-0 text-white"
+              className="flex w-[86vw] max-w-sm flex-col gap-0 border-line bg-white p-0 text-ink"
             >
-              <SheetHeader className="border-b border-white/10 p-4 text-start">
-                <SheetTitle className="text-start text-base text-white">
+              <SheetHeader className="border-b border-line p-4 text-start">
+                <SheetTitle className="text-start text-base text-brand">
                   {t("common.menu")}
                 </SheetTitle>
               </SheetHeader>
-              <nav className="flex-1 overflow-y-auto p-2">
-                {navLinks.map((l) => (
-                  <SheetClose asChild key={l.to}>
+              <nav className="flex-1 overflow-y-auto p-2" aria-label={t("siteHeader.primaryNav")}>
+                {PUBLIC_PRIMARY_NAV.map((l) => (
+                  <SheetClose asChild key={`${l.to}#${l.hash ?? ""}`}>
                     <Link
                       to={l.to}
-                      className="block rounded-lg px-4 py-3 text-sm text-white/75 hover:bg-white/5 hover:text-white"
-                      activeProps={{ className: "bg-white/10 text-white font-semibold" }}
-                      activeOptions={{ exact: l.to === "/" }}
+                      hash={l.hash}
+                      className="block rounded-lg px-4 py-3 text-base text-ink hover:bg-surface hover:text-brand"
+                      activeProps={{
+                        className: "bg-brand/5 text-brand font-semibold",
+                      }}
+                      activeOptions={{ exact: l.to === "/", includeHash: true }}
                     >
-                      {l.label}
+                      {t(l.labelKey)}
                     </Link>
                   </SheetClose>
                 ))}
               </nav>
-              <div className="flex items-center justify-between gap-2 border-t border-white/10 p-4">
-                <span className="truncate text-xs text-white/50">Syria · Gulf</span>
-                <div className="flex shrink-0 items-center gap-1">
+              <div className="space-y-3 border-t border-line p-4">
+                <SheetClose asChild>
+                  <Button asChild variant="brandRed" size="cta" className="w-full">
+                    <Link to="/apply">{t("siteHeader.apply")}</Link>
+                  </Button>
+                </SheetClose>
+                <div className="flex items-center justify-between gap-2">
+                  <AccountMenu />
                   <LanguageToggle />
                 </div>
               </div>
@@ -244,10 +316,9 @@ export function PublicTopBar() {
           </Sheet>
         </div>
       </div>
-    </>
+    </header>
   );
 }
-
 
 export function PublicHero({
   eyebrow,
@@ -261,24 +332,24 @@ export function PublicHero({
   const { t } = useTranslation();
   const { rtl } = useDirection();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const current = PUBLIC_PRIMARY_NAV.find((l) => l.to !== "/" && l.to === pathname);
+  const current = PUBLIC_PRIMARY_NAV.find((l) => l.to !== "/" && !l.hash && l.to === pathname);
   const Chevron = rtl ? ChevronLeft : ChevronRight;
 
   return (
-    <section className="border-b border-white/10 bg-navy px-6 py-20 md:px-16 md:py-28">
-      <div className="mx-auto max-w-5xl">
+    <section className="border-b border-line bg-surface">
+      <div className="site-container py-16 md:py-24">
         {current && (
-          <nav aria-label={t("publicFooter.breadcrumb")} className="mb-4">
-            <ol className="flex flex-wrap items-center gap-1 text-xs text-white/50">
+          <nav aria-label={t("publicFooter.breadcrumb")} className="mb-5">
+            <ol className="flex flex-wrap items-center gap-1 text-sm text-ink/70">
               <li>
-                <Link to="/" className="hover:text-white">
+                <Link to="/" className="hover:text-brand">
                   {t("publicNav.home")}
                 </Link>
               </li>
               <li aria-hidden="true">
-                <Chevron className="h-3 w-3" />
+                <Chevron className="h-3.5 w-3.5" />
               </li>
-              <li aria-current="page" className="text-white/80">
+              <li aria-current="page" className="text-brand">
                 {t(current.labelKey)}
               </li>
             </ol>
@@ -286,15 +357,15 @@ export function PublicHero({
         )}
         {eyebrow && (
           <div className="mb-4 inline-flex items-center gap-3">
-            <span className="text-xs font-semibold uppercase tracking-[0.3em] text-gold">
+            <span className="text-xs font-semibold uppercase tracking-[0.25em] text-crimson">
               {eyebrow}
             </span>
-            <span className="h-px w-10 bg-gold" />
+            <span className="h-px w-10 bg-crimson" />
           </div>
         )}
 
-        <h1 className="text-4xl font-bold leading-tight md:text-6xl">{title}</h1>
-        {subtitle && <p className="mt-6 max-w-3xl text-lg text-white/70">{subtitle}</p>}
+        <h1 className="site-h1 text-brand">{title}</h1>
+        {subtitle && <p className="site-body-lg mt-6 max-w-3xl text-ink">{subtitle}</p>}
       </div>
     </section>
   );

@@ -45,3 +45,39 @@ export const LEVEL_MATRIX_INDICES: Record<ProgramLevel, number[]> = {
   doctorate: [4, 5],
   certificates: [6],
 };
+
+/**
+ * Live catalogue join keys. `faculties.code` and `programs.degree_level`
+ * are the only stable identifiers in the database; these maps let public
+ * components merge live rows with the localized college content.
+ */
+export const FACULTY_CODE_TO_SLUG: Record<string, CollegeSlug> = {
+  CAI: "computing-ai",
+  MCT: "media-communication",
+  DIS: "islamic-studies",
+  EPS: "education-psychology",
+  IBA: "business-administration",
+  HSS: "humanities-social",
+  THM: "tourism-hospitality",
+};
+
+export const DEGREE_LEVEL_TO_PROGRAM_LEVEL: Record<string, ProgramLevel> = {
+  preliminary_diploma: "undergraduate",
+  bachelor: "undergraduate",
+  master: "masters",
+  doctorate: "doctorate",
+};
+
+/** Parses an untrusted query value into a college slug (or undefined). */
+export function parseCollegeSlug(value: unknown): CollegeSlug | undefined {
+  return typeof value === "string" && (COLLEGE_SLUGS as readonly string[]).includes(value)
+    ? (value as CollegeSlug)
+    : undefined;
+}
+
+/** Parses an untrusted query value into a programme level (or undefined). */
+export function parseProgramLevel(value: unknown): ProgramLevel | undefined {
+  return typeof value === "string" && (PROGRAM_LEVELS as readonly string[]).includes(value)
+    ? (value as ProgramLevel)
+    : undefined;
+}
