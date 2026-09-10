@@ -15,6 +15,7 @@ import { RichText } from "@/components/common/RichText";
 import { CmsBlocks } from "@/components/cms/CmsBlocks";
 import { useCmsPage } from "@/lib/cms";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
+import { Reveal } from "@/components/common/Reveal";
 
 export const Route = createFileRoute("/")({
   errorComponent: RouteError,
@@ -50,7 +51,9 @@ function Landing() {
     <PublicShell>
       <HeroSection title={cms.title ?? t("landing.hero")} subtitle={cms.excerpt ?? t("landing.sub")} />
 
-      <MetricsStrip />
+      <Reveal>
+        <MetricsStrip />
+      </Reveal>
 
       <CmsBlocks value={cms.blocks} />
 
@@ -65,52 +68,72 @@ function Landing() {
       {/* The PIU difference — four dual-tone pillars */}
       <section aria-labelledby="difference-heading" className="bg-paper">
         <div className="site-container py-20 md:py-28">
-          <h2 id="difference-heading" className="site-h2 text-center text-brand-ink">
-            {t("landing.diffTitle")}
-          </h2>
+          <Reveal>
+            <h2 id="difference-heading" className="site-h2 text-center text-brand-ink">
+              {t("landing.diffTitle")}
+            </h2>
+          </Reveal>
           <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
-            <Pillar
-              icon={Laptop}
-              title={t("landing.communityTitle")}
-              body={t("landing.communityBody")}
-              cta={t("landing.communityCta")}
-              to="/about"
-            />
-            <Pillar
-              icon={Layers3}
-              title={t("landing.diversityTitle")}
-              body={t("landing.diversityBody")}
-              cta={t("landing.diversityCta")}
-              to="/programs-info"
-            />
-            <Pillar
-              icon={Users}
-              title={t("landing.leadershipTitle")}
-              body={t("landing.leadershipBody")}
-              cta={t("landing.leadershipCta")}
-              to="/admissions-info"
-            />
-            <Pillar
-              icon={Globe2}
-              title={t("landing.researchTitle")}
-              body={t("landing.researchBody")}
-              cta={t("landing.researchCta")}
-              to="/programs-info"
-              search={{ level: "masters" }}
-            />
+            {[
+              {
+                icon: Laptop,
+                title: t("landing.communityTitle"),
+                body: t("landing.communityBody"),
+                cta: t("landing.communityCta"),
+                to: "/about" as const,
+              },
+              {
+                icon: Layers3,
+                title: t("landing.diversityTitle"),
+                body: t("landing.diversityBody"),
+                cta: t("landing.diversityCta"),
+                to: "/programs-info" as const,
+              },
+              {
+                icon: Users,
+                title: t("landing.leadershipTitle"),
+                body: t("landing.leadershipBody"),
+                cta: t("landing.leadershipCta"),
+                to: "/admissions-info" as const,
+              },
+              {
+                icon: Globe2,
+                title: t("landing.researchTitle"),
+                body: t("landing.researchBody"),
+                cta: t("landing.researchCta"),
+                to: "/programs-info" as const,
+                search: { level: "masters" as const },
+              },
+            ].map((p, i) => (
+              <Reveal key={p.title} delay={i * 90} className="h-full">
+                <Pillar {...p} />
+              </Reveal>
+            ))}
           </div>
         </div>
       </section>
 
-      <PathwayNavigator />
-      <PathwayWizard />
-      <ScholarshipExplainer />
-      <FacultyGrid />
+      <Reveal>
+        <PathwayNavigator />
+      </Reveal>
+      <Reveal>
+        <PathwayWizard />
+      </Reveal>
+      <Reveal>
+        <ScholarshipExplainer />
+      </Reveal>
+      <Reveal>
+        <FacultyGrid />
+      </Reveal>
 
       {/* Latest news (renders nothing when no posts are published) */}
-      <NewsStrip />
+      <Reveal>
+        <NewsStrip />
+      </Reveal>
 
-      <AccreditationBand />
+      <Reveal>
+        <AccreditationBand />
+      </Reveal>
     </PublicShell>
   );
 }
