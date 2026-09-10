@@ -20,7 +20,7 @@ export const Route = createFileRoute("/admissions-info")({
       {
         name: "description",
         content:
-          "Three-step admission, age-based Bachelor tracks, FA25/FAL25 cycles, and scholarships at PIU Syria & Gulf.",
+          "Three-step admission, age-based Bachelor tracks, admission cycles, and scholarship information at PIU Syria & Gulf.",
       },
       { property: "og:title", content: "Admissions at PIU Syria & Gulf" },
       {
