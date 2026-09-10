@@ -69,6 +69,10 @@
   --color-crimson-deep: var(--crimson-deep);
   --color-crimson-soft: var(--crimson-soft);
   --color-ink: var(--ink);
+  /* Public-site page surface + blue used for text/icons. Both flip in dark
+     mode so the whole public site shares the app's light/dark switch. */
+  --color-paper: var(--paper);
+  --color-brand-ink: var(--brand-ink);
   --color-line: var(--line);
   --color-surface: var(--surface);
   --color-data-1: var(--data-1);

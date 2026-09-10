@@ -90,7 +90,7 @@ function PublicFooter() {
                 width={40}
                 height={40}
                 loading="lazy"
-                className="h-10 w-10 shrink-0 rounded-full bg-paper object-contain p-0.5"
+                className="h-10 w-10 shrink-0 rounded-full bg-white object-contain p-0.5"
               />
               <div className="min-w-0 leading-tight">
                 <div className="text-sm font-bold">{t("app.shortName")}</div>
