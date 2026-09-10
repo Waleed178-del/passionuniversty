@@ -16,11 +16,25 @@ const buttonVariants = cva(
         secondary: "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
+        /*
+         * Brand Identity Manual buttons (public site). Primary lifts 1px on
+         * hover and settles on press; motion is disabled for reduced-motion.
+         */
+        brand:
+          "rounded-lg bg-brand text-white shadow-[var(--shadow-brand-sm)] transition-[background-color,transform,box-shadow] hover:bg-brand-deep hover:shadow-[var(--shadow-brand-md)] motion-safe:hover:-translate-y-px active:translate-y-0 active:bg-brand-pressed focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-offset-2",
+        brandRed:
+          "rounded-lg bg-crimson text-white shadow-[var(--shadow-brand-sm)] hover:bg-crimson-deep focus-visible:ring-2 focus-visible:ring-crimson/40 focus-visible:ring-offset-2",
+        brandOutline:
+          "rounded-lg border-2 border-brand bg-transparent text-brand hover:bg-brand hover:text-white focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-offset-2",
+        brandInverse:
+          "rounded-lg border-2 border-white/80 bg-transparent text-white hover:bg-white hover:text-brand focus-visible:ring-2 focus-visible:ring-white/60",
       },
       size: {
         default: "h-9 px-4 py-2",
         sm: "h-8 rounded-md px-3 text-xs",
         lg: "h-10 rounded-md px-8",
+        /* Manual spec: 0.75rem 1.75rem padding, 1rem label. */
+        cta: "h-auto px-7 py-3 text-base font-semibold",
         icon: "h-9 w-9",
       },
     },

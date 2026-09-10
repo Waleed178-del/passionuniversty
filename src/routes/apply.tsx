@@ -22,8 +22,23 @@ import piusadLogo from "@/assets/piusad-logo.png?format=webp&w=128&quality=85&as
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 import { signUpWithRoleSchema, type SignUpWithRoleValues } from "@/schemas/auth";
 import { STAFF_DEPARTMENTS } from "@/lib/roles";
+import { parseCollegeSlug, parseProgramLevel } from "@/lib/program-filters";
 
 export const Route = createFileRoute("/apply")({
+  /**
+   * Public-site prefill contract: the homepage pathway navigator/wizard and
+   * faculty drawer link here with `?level=` / `?college=`. Values are
+   * validated against the canonical slugs and silently dropped otherwise, so
+   * the form can read `Route.useSearch()` without re-validating.
+   */
+  validateSearch: (search: Record<string, unknown>) => {
+    const level = parseProgramLevel(search.level);
+    const college = parseCollegeSlug(search.college);
+    return {
+      ...(level ? { level } : {}),
+      ...(college ? { college } : {}),
+    } as { level?: ReturnType<typeof parseProgramLevel>; college?: ReturnType<typeof parseCollegeSlug> };
+  },
   head: () => ({
     meta: [
       { title: "Apply — Passion International University" },

@@ -188,8 +188,8 @@
   "publicNav": {
     "home": "Home",
     "about": "About",
-    "programs": "Programs",
-    "admissions": "Admissions",
+    "programs": "Academic Programs",
+    "admissions": "Admission Requirements",
     "contact": "Contact",
     "locations": "Locations",
     "visitorBanner": "Explore programs and admissions. Apply online."
@@ -3475,5 +3475,173 @@
       "graduated": "Graduate",
       "dismissed": "Dismissed"
     }
+  },
+  "siteHeader": {
+    "skip": "Skip to content",
+    "tagline": "Syria & Gulf branch",
+    "primaryNav": "Primary navigation",
+    "portal": "Student portal",
+    "apply": "Apply now"
+  },
+  "sticky": {
+    "open": "Registration is open",
+    "closed": "Registration for the next term opens soon",
+    "apply": "Apply now"
+  },
+  "footer": {
+    "about": "Passion International University, Syria & Gulf branch: hybrid learning to international academic standards across seven colleges and four study tracks.",
+    "quickLinks": "Quick links",
+    "admissionsLink": "Registration & Admissions",
+    "newsLink": "News & Events",
+    "libraryLink": "Digital Library",
+    "contact": "Contact us",
+    "followUs": "Follow us",
+    "social": {
+      "linkedin": "LinkedIn",
+      "facebook": "Facebook",
+      "x": "X",
+      "instagram": "Instagram",
+      "youtube": "YouTube"
+    }
+  },
+  "hero": {
+    "examCta": "Book your entrance exam",
+    "examNote": "Exam slots are booked from your applicant account after you apply.",
+    "imageAlt": "Students following a hybrid lecture in person and remotely in a modern classroom",
+    "cardOpenEyebrow": "Current admissions cycle",
+    "cardClosedEyebrow": "Admissions",
+    "cardOpenTitle": "Registration open until {{date}}"
+  },
+  "metrics": {
+    "heading": "University at a glance"
+  },
+  "accreditationClaims": {
+    "viewDocument": "View {{body}} document",
+    "asic": {
+      "pill": "ASIC accredited (UK)",
+      "badge": "ASIC",
+      "meta": "United Kingdom",
+      "statement": "The university is accredited by the Accreditation Service for International Schools, Colleges and Universities (ASIC, UK).",
+      "metricValue": "ASIC",
+      "metricLabel": "UK accreditation"
+    },
+    "chea": {
+      "pill": "CHEA recognised",
+      "badge": "CHEA",
+      "meta": "United States",
+      "statement": "Recognised by the Council for Higher Education Accreditation (CHEA)."
+    },
+    "inqaahe": {
+      "pill": "INQAAHE member",
+      "badge": "INQAAHE",
+      "meta": "UNESCO partner",
+      "statement": "Member of the International Network for Quality Assurance Agencies in Higher Education (INQAAHE)."
+    },
+    "aau": {
+      "pill": "AAU member",
+      "badge": "AAU",
+      "meta": "Association of African & Asian Universities",
+      "statement": "Member of the Association of African and Asian Universities (AAU)."
+    }
+  },
+  "navigator": {
+    "tabs": {
+      "diploma": "Preliminary Diploma",
+      "bachelor": "Bachelor's",
+      "master": "Master's",
+      "doctorate": "Doctorate"
+    },
+    "credits": "Credit hours",
+    "duration": "Duration",
+    "meterLabel": "Track size",
+    "creditHours": "credit hours",
+    "meterNote": "Durations shown are the published tracks; each student's final track depends on the registry's evaluation of their file."
+  },
+  "wizard": {
+    "title": "Find your pathway in a minute",
+    "sub": "Answer two questions and we'll point you to the admission route that matches your qualifications under the published regulations.",
+    "progress": "Wizard steps",
+    "steps": {
+      "1": "Your qualification",
+      "2": "Your goal",
+      "3": "Suggested route"
+    },
+    "q1": "What is the highest qualification you hold today?",
+    "q2": "What are you looking for in your next degree?",
+    "qualifications": {
+      "none": "No equivalent secondary certificate yet",
+      "secondary": "Secondary-school certificate",
+      "institute": "Two-year technical institute",
+      "bachelor": "Bachelor's degree",
+      "master": "Master's degree"
+    },
+    "goals": {
+      "professional": {
+        "label": "Professional track",
+        "body": "Applied qualification ending with a project or applied dissertation."
+      },
+      "research": {
+        "label": "Research track",
+        "body": "Academic depth ending with a thesis or research dissertation."
+      }
+    },
+    "back": "Back",
+    "resultEyebrow": "Suggested route",
+    "results": {
+      "preparatory": "Start with the Preliminary Diploma (15 credit hours in one semester) for applicants aged 17+ without an equivalent secondary certificate, then continue to the bachelor's.",
+      "bachelor": "Your secondary certificate qualifies you to apply directly to bachelor's programmes (120 credit hours) through the entrance exam.",
+      "bachelorPriorStudy": "You can apply to bachelor's programmes (120 credit hours). Your prior institute study is evaluated by the registry when your file is reviewed.",
+      "masterEngineering": "A bachelor's degree qualifies you for the Master of Engineering: 36 credit hours plus a professionally oriented graduation project.",
+      "masterScience": "A bachelor's degree qualifies you for the Master of Science: 42 credit hours plus a research thesis.",
+      "doctorateEngineering": "A master's degree qualifies you for the Doctorate of Engineering: 36 credit hours plus an applied dissertation.",
+      "doctorateScience": "A master's degree qualifies you for the Doctorate of Science: 42 credit hours plus an original research dissertation."
+    },
+    "registryNote": "This guide grants no exemption or equivalence; the registry decides how prior study is treated after evaluating official documents.",
+    "caveat": "This is initial guidance under the published regulations; final admission depends on the entrance exam and file review.",
+    "restart": "Start over"
+  },
+  "scholarship": {
+    "title": "Scholarship tiers",
+    "sub": "See the approved support tiers and the factors the scholarship committee considers — no personal estimates.",
+    "factors": [
+      "Grade average in your latest qualification",
+      "Nationality and residence",
+      "Documented financial need",
+      "An available seat in the chosen programme"
+    ],
+    "tiers": [
+      {
+        "name": "Merit scholarship",
+        "range": "100%",
+        "body": "For applicants with a 95% average or higher in their latest qualification, per the published regulations."
+      },
+      {
+        "name": "Partial scholarship",
+        "range": "50%",
+        "body": "For Syrian students under the conditions of the published regulations."
+      }
+    ],
+    "disclaimer": "The percentages shown are general tiers from the published regulations, not an individual offer; the scholarship committee decides eligibility for each application after file review.",
+    "cta": "Scholarship & admissions details"
+  },
+  "faculties": {
+    "viewAll": "All colleges and programmes",
+    "explore": "Explore college",
+    "drawer": {
+      "programs": "Available programmes",
+      "unavailable": "The programme list could not be loaded right now. Please try again shortly.",
+      "empty": "No programmes are listed for this college in the catalogue yet.",
+      "highlights": "What you will study",
+      "careers": "Career paths",
+      "levels": {
+        "undergraduate": "Diploma & Bachelor's",
+        "masters": "Master's",
+        "doctorate": "Doctorate",
+        "certificates": "Other programmes"
+      }
+    }
+  },
+  "newsGrid": {
+    "featured": "Featured"
   }
 }
