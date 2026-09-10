@@ -34,6 +34,11 @@ type Track = { age: string; duration: string };
 
 function AdmissionsPage() {
   const { t } = useTranslation();
+  // Evaluated after mount so SSR and client agree regardless of clock skew.
+  const [cycleOpen, setCycleOpen] = useState(false);
+  useEffect(() => {
+    setCycleOpen(isAdmissionsOpen());
+  }, []);
   // CMS wins when an editor has published the "admissions" page; the bundled
   // copy is the fallback so an unauthored CMS never leaves a blank page.
   const cms = useCmsPage("admissions");
