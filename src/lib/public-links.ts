@@ -9,14 +9,18 @@
  */
 
 /** Social channels — icon renders only when the URL is non-empty. */
-export const SOCIAL_LINKS: Record<"linkedin" | "facebook" | "x" | "instagram" | "youtube", string> =
-  {
-    linkedin: "",
-    facebook: "",
-    x: "",
-    instagram: "",
-    youtube: "",
-  };
+export const SOCIAL_LINKS: Record<
+  "facebook" | "whatsapp" | "telegram" | "linkedin" | "x" | "instagram" | "youtube",
+  string
+> = {
+  facebook: "https://www.facebook.com/SWB.PIUSAD",
+  whatsapp: "https://chat.whatsapp.com/EMTC2WiYvreJbEoviQGB9w",
+  telegram: "https://t.me/PIUSADsyr",
+  linkedin: "",
+  x: "",
+  instagram: "",
+  youtube: "",
+};
 
 /**
  * Accreditation claims (gate G1). A claim is published only when `approved`

@@ -2533,7 +2533,7 @@
     "portal": "Student portal",
     "breadcrumb": "Breadcrumb",
     "email": "info@piu-syr.education",
-    "phone": "+963 952 800 018",
+    "phone": "+963 952 800 014",
     "legal": "Legal",
     "privacy": "Privacy Policy",
     "terms": "Terms of Service",
@@ -3514,6 +3514,8 @@
     "social": {
       "linkedin": "LinkedIn",
       "facebook": "Facebook",
+      "whatsapp": "WhatsApp",
+      "telegram": "Telegram",
       "x": "X",
       "instagram": "Instagram",
       "youtube": "YouTube"
