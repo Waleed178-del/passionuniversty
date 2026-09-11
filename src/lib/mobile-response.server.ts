@@ -102,7 +102,13 @@ export type MobileHandlerArgs<P> = {
 export function withMobileRoute<P = Record<string, string>>(
   handler: (args: MobileHandlerArgs<P>) => Promise<unknown>,
 ) {
-  return async ({ request, params }: { request: Request; params?: P }): Promise<Response> => {
+  return async ({
+    request,
+    params,
+  }: {
+    request: Request;
+    params?: Record<string, string>;
+  }): Promise<Response> => {
     const locale = (request.headers.get("accept-language") ?? "").toLowerCase().startsWith("en")
       ? "en"
       : "ar";
@@ -111,7 +117,7 @@ export function withMobileRoute<P = Record<string, string>>(
       const result = await handler({
         ctx,
         request,
-        params: (params ?? ({} as P)) as P,
+        params: (params ?? {}) as P,
         idempotencyKey: request.headers.get("idempotency-key"),
       });
       if (result instanceof Response) return result;
