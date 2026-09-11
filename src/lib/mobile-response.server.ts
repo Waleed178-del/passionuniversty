@@ -144,3 +144,28 @@ export function page<T>(items: T[], opts?: { page?: number; pageSize?: number; t
     total: opts?.total ?? items.length,
   };
 }
+
+/** Parse a JSON body through a Zod-like schema; invalid input answers 422. */
+export async function readJson<T>(
+  request: Request,
+  schema: { safeParse: (v: unknown) => { success: boolean; data?: T } },
+): Promise<T> {
+  let raw: unknown;
+  try {
+    raw = await request.json();
+  } catch {
+    throw new MobileError("invalid_input", "body is not valid JSON");
+  }
+  const parsed = schema.safeParse(raw);
+  if (!parsed.success || parsed.data === undefined) {
+    throw new MobileError("invalid_input", "body failed validation");
+  }
+  return parsed.data;
+}
+
+/** Numeric search param with bounds. */
+export function num(url: URL, key: string, fallback: number, min: number, max: number): number {
+  const raw = Number(url.searchParams.get(key));
+  if (!Number.isFinite(raw)) return fallback;
+  return Math.min(max, Math.max(min, Math.trunc(raw)));
+}
