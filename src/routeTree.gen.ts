@@ -16,6 +16,7 @@ import { Route as ProgramsInfoRouteImport } from './routes/programs-info'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as PendingRouteImport } from './routes/pending'
 import { Route as NewsRouteImport } from './routes/news'
+import { Route as LibraryInfoRouteImport } from './routes/library-info'
 import { Route as FaqsRouteImport } from './routes/faqs'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as AuthRouteImport } from './routes/auth'
@@ -119,6 +120,11 @@ const PendingRoute = PendingRouteImport.update({
 const NewsRoute = NewsRouteImport.update({
   id: '/news',
   path: '/news',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LibraryInfoRoute = LibraryInfoRouteImport.update({
+  id: '/library-info',
+  path: '/library-info',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FaqsRoute = FaqsRouteImport.update({
@@ -495,6 +501,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/faqs': typeof FaqsRoute
+  '/library-info': typeof LibraryInfoRoute
   '/news': typeof NewsRoute
   '/pending': typeof PendingRoute
   '/privacy': typeof PrivacyRoute
@@ -572,6 +579,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/faqs': typeof FaqsRoute
+  '/library-info': typeof LibraryInfoRoute
   '/news': typeof NewsRoute
   '/pending': typeof PendingRoute
   '/privacy': typeof PrivacyRoute
@@ -648,6 +656,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
   '/faqs': typeof FaqsRoute
+  '/library-info': typeof LibraryInfoRoute
   '/news': typeof NewsRoute
   '/pending': typeof PendingRoute
   '/privacy': typeof PrivacyRoute
@@ -727,6 +736,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/contact'
     | '/faqs'
+    | '/library-info'
     | '/news'
     | '/pending'
     | '/privacy'
@@ -804,6 +814,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/contact'
     | '/faqs'
+    | '/library-info'
     | '/news'
     | '/pending'
     | '/privacy'
@@ -879,6 +890,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/contact'
     | '/faqs'
+    | '/library-info'
     | '/news'
     | '/pending'
     | '/privacy'
@@ -958,6 +970,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ContactRoute: typeof ContactRoute
   FaqsRoute: typeof FaqsRoute
+  LibraryInfoRoute: typeof LibraryInfoRoute
   NewsRoute: typeof NewsRoute
   PendingRoute: typeof PendingRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -1022,6 +1035,13 @@ declare module '@tanstack/react-router' {
       path: '/news'
       fullPath: '/news'
       preLoaderRoute: typeof NewsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/library-info': {
+      id: '/library-info'
+      path: '/library-info'
+      fullPath: '/library-info'
+      preLoaderRoute: typeof LibraryInfoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/faqs': {
@@ -1668,6 +1688,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   ContactRoute: ContactRoute,
   FaqsRoute: FaqsRoute,
+  LibraryInfoRoute: LibraryInfoRoute,
   NewsRoute: NewsRoute,
   PendingRoute: PendingRoute,
   PrivacyRoute: PrivacyRoute,

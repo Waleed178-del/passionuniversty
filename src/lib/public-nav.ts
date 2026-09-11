@@ -26,7 +26,7 @@ export const PUBLIC_NAV_GROUPS: readonly PublicNavGroup[] = [
       { to: "/programs-info", labelKey: "publicNav.programs" },
       { to: "/admissions-info", labelKey: "footer.admissionsLink" },
       { to: "/news", labelKey: "footer.newsLink" },
-      { to: "/library", labelKey: "footer.libraryLink" },
+      { to: "/library-info", labelKey: "footer.libraryLink" },
     ],
   },
 ] as const;
