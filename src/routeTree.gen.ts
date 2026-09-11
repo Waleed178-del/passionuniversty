@@ -86,6 +86,27 @@ import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/em
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as ApiPublicPaymentsShamcashRouteImport } from './routes/api/public/payments/shamcash'
 import { Route as ApiPublicOpsCronRouteImport } from './routes/api/public/ops/cron'
+import { Route as ApiMobileV1TimetableRouteImport } from './routes/api/mobile/v1/timetable'
+import { Route as ApiMobileV1RequestsRouteImport } from './routes/api/mobile/v1/requests'
+import { Route as ApiMobileV1ProfileChangesRouteImport } from './routes/api/mobile/v1/profile-changes'
+import { Route as ApiMobileV1NotificationsRouteImport } from './routes/api/mobile/v1/notifications'
+import { Route as ApiMobileV1MeRouteImport } from './routes/api/mobile/v1/me'
+import { Route as ApiMobileV1IdCardRouteImport } from './routes/api/mobile/v1/id-card'
+import { Route as ApiMobileV1GradesRouteImport } from './routes/api/mobile/v1/grades'
+import { Route as ApiMobileV1FeesRouteImport } from './routes/api/mobile/v1/fees'
+import { Route as ApiMobileV1DashboardRouteImport } from './routes/api/mobile/v1/dashboard'
+import { Route as ApiMobileV1CoursesRouteImport } from './routes/api/mobile/v1/courses'
+import { Route as ApiMobileV1AttendanceRouteImport } from './routes/api/mobile/v1/attendance'
+import { Route as ApiMobileV1SupportTicketsRouteImport } from './routes/api/mobile/v1/support.tickets'
+import { Route as ApiMobileV1ProfileChangesRequestIdRouteImport } from './routes/api/mobile/v1/profile-changes.$requestId'
+import { Route as ApiMobileV1PaymentsOnsiteRouteImport } from './routes/api/mobile/v1/payments.onsite'
+import { Route as ApiMobileV1DocumentsTranscriptRouteImport } from './routes/api/mobile/v1/documents.transcript'
+import { Route as ApiMobileV1CoursesCourseIdRouteImport } from './routes/api/mobile/v1/courses.$courseId'
+import { Route as ApiMobileV1SupportTicketsTicketIdRouteImport } from './routes/api/mobile/v1/support.tickets.$ticketId'
+import { Route as ApiMobileV1FeesInvoicesInvoiceIdRouteImport } from './routes/api/mobile/v1/fees.invoices.$invoiceId'
+import { Route as ApiMobileV1DocumentsReceiptsReceiptIdRouteImport } from './routes/api/mobile/v1/documents.receipts.$receiptId'
+import { Route as ApiMobileV1DocumentsInvoicesInvoiceIdRouteImport } from './routes/api/mobile/v1/documents.invoices.$invoiceId'
+import { Route as ApiMobileV1AssignmentsAssignmentIdSubmissionsRouteImport } from './routes/api/mobile/v1/assignments.$assignmentId.submissions'
 
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
@@ -491,6 +512,123 @@ const ApiPublicOpsCronRoute = ApiPublicOpsCronRouteImport.update({
   path: '/api/public/ops/cron',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiMobileV1TimetableRoute = ApiMobileV1TimetableRouteImport.update({
+  id: '/api/mobile/v1/timetable',
+  path: '/api/mobile/v1/timetable',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMobileV1RequestsRoute = ApiMobileV1RequestsRouteImport.update({
+  id: '/api/mobile/v1/requests',
+  path: '/api/mobile/v1/requests',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMobileV1ProfileChangesRoute =
+  ApiMobileV1ProfileChangesRouteImport.update({
+    id: '/api/mobile/v1/profile-changes',
+    path: '/api/mobile/v1/profile-changes',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiMobileV1NotificationsRoute =
+  ApiMobileV1NotificationsRouteImport.update({
+    id: '/api/mobile/v1/notifications',
+    path: '/api/mobile/v1/notifications',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiMobileV1MeRoute = ApiMobileV1MeRouteImport.update({
+  id: '/api/mobile/v1/me',
+  path: '/api/mobile/v1/me',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMobileV1IdCardRoute = ApiMobileV1IdCardRouteImport.update({
+  id: '/api/mobile/v1/id-card',
+  path: '/api/mobile/v1/id-card',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMobileV1GradesRoute = ApiMobileV1GradesRouteImport.update({
+  id: '/api/mobile/v1/grades',
+  path: '/api/mobile/v1/grades',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMobileV1FeesRoute = ApiMobileV1FeesRouteImport.update({
+  id: '/api/mobile/v1/fees',
+  path: '/api/mobile/v1/fees',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMobileV1DashboardRoute = ApiMobileV1DashboardRouteImport.update({
+  id: '/api/mobile/v1/dashboard',
+  path: '/api/mobile/v1/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMobileV1CoursesRoute = ApiMobileV1CoursesRouteImport.update({
+  id: '/api/mobile/v1/courses',
+  path: '/api/mobile/v1/courses',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMobileV1AttendanceRoute = ApiMobileV1AttendanceRouteImport.update({
+  id: '/api/mobile/v1/attendance',
+  path: '/api/mobile/v1/attendance',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMobileV1SupportTicketsRoute =
+  ApiMobileV1SupportTicketsRouteImport.update({
+    id: '/api/mobile/v1/support/tickets',
+    path: '/api/mobile/v1/support/tickets',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiMobileV1ProfileChangesRequestIdRoute =
+  ApiMobileV1ProfileChangesRequestIdRouteImport.update({
+    id: '/$requestId',
+    path: '/$requestId',
+    getParentRoute: () => ApiMobileV1ProfileChangesRoute,
+  } as any)
+const ApiMobileV1PaymentsOnsiteRoute =
+  ApiMobileV1PaymentsOnsiteRouteImport.update({
+    id: '/api/mobile/v1/payments/onsite',
+    path: '/api/mobile/v1/payments/onsite',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiMobileV1DocumentsTranscriptRoute =
+  ApiMobileV1DocumentsTranscriptRouteImport.update({
+    id: '/api/mobile/v1/documents/transcript',
+    path: '/api/mobile/v1/documents/transcript',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiMobileV1CoursesCourseIdRoute =
+  ApiMobileV1CoursesCourseIdRouteImport.update({
+    id: '/$courseId',
+    path: '/$courseId',
+    getParentRoute: () => ApiMobileV1CoursesRoute,
+  } as any)
+const ApiMobileV1SupportTicketsTicketIdRoute =
+  ApiMobileV1SupportTicketsTicketIdRouteImport.update({
+    id: '/$ticketId',
+    path: '/$ticketId',
+    getParentRoute: () => ApiMobileV1SupportTicketsRoute,
+  } as any)
+const ApiMobileV1FeesInvoicesInvoiceIdRoute =
+  ApiMobileV1FeesInvoicesInvoiceIdRouteImport.update({
+    id: '/invoices/$invoiceId',
+    path: '/invoices/$invoiceId',
+    getParentRoute: () => ApiMobileV1FeesRoute,
+  } as any)
+const ApiMobileV1DocumentsReceiptsReceiptIdRoute =
+  ApiMobileV1DocumentsReceiptsReceiptIdRouteImport.update({
+    id: '/api/mobile/v1/documents/receipts/$receiptId',
+    path: '/api/mobile/v1/documents/receipts/$receiptId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiMobileV1DocumentsInvoicesInvoiceIdRoute =
+  ApiMobileV1DocumentsInvoicesInvoiceIdRouteImport.update({
+    id: '/api/mobile/v1/documents/invoices/$invoiceId',
+    path: '/api/mobile/v1/documents/invoices/$invoiceId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiMobileV1AssignmentsAssignmentIdSubmissionsRoute =
+  ApiMobileV1AssignmentsAssignmentIdSubmissionsRouteImport.update({
+    id: '/api/mobile/v1/assignments/$assignmentId/submissions',
+    path: '/api/mobile/v1/assignments/$assignmentId/submissions',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -564,11 +702,32 @@ export interface FileRoutesByFullPath {
   '/assistant/': typeof AuthenticatedAssistantIndexRoute
   '/courses/': typeof AuthenticatedCoursesIndexRoute
   '/students/': typeof AuthenticatedStudentsIndexRoute
+  '/api/mobile/v1/attendance': typeof ApiMobileV1AttendanceRoute
+  '/api/mobile/v1/courses': typeof ApiMobileV1CoursesRouteWithChildren
+  '/api/mobile/v1/dashboard': typeof ApiMobileV1DashboardRoute
+  '/api/mobile/v1/fees': typeof ApiMobileV1FeesRouteWithChildren
+  '/api/mobile/v1/grades': typeof ApiMobileV1GradesRoute
+  '/api/mobile/v1/id-card': typeof ApiMobileV1IdCardRoute
+  '/api/mobile/v1/me': typeof ApiMobileV1MeRoute
+  '/api/mobile/v1/notifications': typeof ApiMobileV1NotificationsRoute
+  '/api/mobile/v1/profile-changes': typeof ApiMobileV1ProfileChangesRouteWithChildren
+  '/api/mobile/v1/requests': typeof ApiMobileV1RequestsRoute
+  '/api/mobile/v1/timetable': typeof ApiMobileV1TimetableRoute
   '/api/public/ops/cron': typeof ApiPublicOpsCronRoute
   '/api/public/payments/shamcash': typeof ApiPublicPaymentsShamcashRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
+  '/api/mobile/v1/courses/$courseId': typeof ApiMobileV1CoursesCourseIdRoute
+  '/api/mobile/v1/documents/transcript': typeof ApiMobileV1DocumentsTranscriptRoute
+  '/api/mobile/v1/payments/onsite': typeof ApiMobileV1PaymentsOnsiteRoute
+  '/api/mobile/v1/profile-changes/$requestId': typeof ApiMobileV1ProfileChangesRequestIdRoute
+  '/api/mobile/v1/support/tickets': typeof ApiMobileV1SupportTicketsRouteWithChildren
+  '/api/mobile/v1/assignments/$assignmentId/submissions': typeof ApiMobileV1AssignmentsAssignmentIdSubmissionsRoute
+  '/api/mobile/v1/documents/invoices/$invoiceId': typeof ApiMobileV1DocumentsInvoicesInvoiceIdRoute
+  '/api/mobile/v1/documents/receipts/$receiptId': typeof ApiMobileV1DocumentsReceiptsReceiptIdRoute
+  '/api/mobile/v1/fees/invoices/$invoiceId': typeof ApiMobileV1FeesInvoicesInvoiceIdRoute
+  '/api/mobile/v1/support/tickets/$ticketId': typeof ApiMobileV1SupportTicketsTicketIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -639,11 +798,32 @@ export interface FileRoutesByTo {
   '/assistant': typeof AuthenticatedAssistantIndexRoute
   '/courses': typeof AuthenticatedCoursesIndexRoute
   '/students': typeof AuthenticatedStudentsIndexRoute
+  '/api/mobile/v1/attendance': typeof ApiMobileV1AttendanceRoute
+  '/api/mobile/v1/courses': typeof ApiMobileV1CoursesRouteWithChildren
+  '/api/mobile/v1/dashboard': typeof ApiMobileV1DashboardRoute
+  '/api/mobile/v1/fees': typeof ApiMobileV1FeesRouteWithChildren
+  '/api/mobile/v1/grades': typeof ApiMobileV1GradesRoute
+  '/api/mobile/v1/id-card': typeof ApiMobileV1IdCardRoute
+  '/api/mobile/v1/me': typeof ApiMobileV1MeRoute
+  '/api/mobile/v1/notifications': typeof ApiMobileV1NotificationsRoute
+  '/api/mobile/v1/profile-changes': typeof ApiMobileV1ProfileChangesRouteWithChildren
+  '/api/mobile/v1/requests': typeof ApiMobileV1RequestsRoute
+  '/api/mobile/v1/timetable': typeof ApiMobileV1TimetableRoute
   '/api/public/ops/cron': typeof ApiPublicOpsCronRoute
   '/api/public/payments/shamcash': typeof ApiPublicPaymentsShamcashRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
+  '/api/mobile/v1/courses/$courseId': typeof ApiMobileV1CoursesCourseIdRoute
+  '/api/mobile/v1/documents/transcript': typeof ApiMobileV1DocumentsTranscriptRoute
+  '/api/mobile/v1/payments/onsite': typeof ApiMobileV1PaymentsOnsiteRoute
+  '/api/mobile/v1/profile-changes/$requestId': typeof ApiMobileV1ProfileChangesRequestIdRoute
+  '/api/mobile/v1/support/tickets': typeof ApiMobileV1SupportTicketsRouteWithChildren
+  '/api/mobile/v1/assignments/$assignmentId/submissions': typeof ApiMobileV1AssignmentsAssignmentIdSubmissionsRoute
+  '/api/mobile/v1/documents/invoices/$invoiceId': typeof ApiMobileV1DocumentsInvoicesInvoiceIdRoute
+  '/api/mobile/v1/documents/receipts/$receiptId': typeof ApiMobileV1DocumentsReceiptsReceiptIdRoute
+  '/api/mobile/v1/fees/invoices/$invoiceId': typeof ApiMobileV1FeesInvoicesInvoiceIdRoute
+  '/api/mobile/v1/support/tickets/$ticketId': typeof ApiMobileV1SupportTicketsTicketIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -719,11 +899,32 @@ export interface FileRoutesById {
   '/_authenticated/assistant/': typeof AuthenticatedAssistantIndexRoute
   '/_authenticated/courses/': typeof AuthenticatedCoursesIndexRoute
   '/_authenticated/students/': typeof AuthenticatedStudentsIndexRoute
+  '/api/mobile/v1/attendance': typeof ApiMobileV1AttendanceRoute
+  '/api/mobile/v1/courses': typeof ApiMobileV1CoursesRouteWithChildren
+  '/api/mobile/v1/dashboard': typeof ApiMobileV1DashboardRoute
+  '/api/mobile/v1/fees': typeof ApiMobileV1FeesRouteWithChildren
+  '/api/mobile/v1/grades': typeof ApiMobileV1GradesRoute
+  '/api/mobile/v1/id-card': typeof ApiMobileV1IdCardRoute
+  '/api/mobile/v1/me': typeof ApiMobileV1MeRoute
+  '/api/mobile/v1/notifications': typeof ApiMobileV1NotificationsRoute
+  '/api/mobile/v1/profile-changes': typeof ApiMobileV1ProfileChangesRouteWithChildren
+  '/api/mobile/v1/requests': typeof ApiMobileV1RequestsRoute
+  '/api/mobile/v1/timetable': typeof ApiMobileV1TimetableRoute
   '/api/public/ops/cron': typeof ApiPublicOpsCronRoute
   '/api/public/payments/shamcash': typeof ApiPublicPaymentsShamcashRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
+  '/api/mobile/v1/courses/$courseId': typeof ApiMobileV1CoursesCourseIdRoute
+  '/api/mobile/v1/documents/transcript': typeof ApiMobileV1DocumentsTranscriptRoute
+  '/api/mobile/v1/payments/onsite': typeof ApiMobileV1PaymentsOnsiteRoute
+  '/api/mobile/v1/profile-changes/$requestId': typeof ApiMobileV1ProfileChangesRequestIdRoute
+  '/api/mobile/v1/support/tickets': typeof ApiMobileV1SupportTicketsRouteWithChildren
+  '/api/mobile/v1/assignments/$assignmentId/submissions': typeof ApiMobileV1AssignmentsAssignmentIdSubmissionsRoute
+  '/api/mobile/v1/documents/invoices/$invoiceId': typeof ApiMobileV1DocumentsInvoicesInvoiceIdRoute
+  '/api/mobile/v1/documents/receipts/$receiptId': typeof ApiMobileV1DocumentsReceiptsReceiptIdRoute
+  '/api/mobile/v1/fees/invoices/$invoiceId': typeof ApiMobileV1FeesInvoicesInvoiceIdRoute
+  '/api/mobile/v1/support/tickets/$ticketId': typeof ApiMobileV1SupportTicketsTicketIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -799,11 +1000,32 @@ export interface FileRouteTypes {
     | '/assistant/'
     | '/courses/'
     | '/students/'
+    | '/api/mobile/v1/attendance'
+    | '/api/mobile/v1/courses'
+    | '/api/mobile/v1/dashboard'
+    | '/api/mobile/v1/fees'
+    | '/api/mobile/v1/grades'
+    | '/api/mobile/v1/id-card'
+    | '/api/mobile/v1/me'
+    | '/api/mobile/v1/notifications'
+    | '/api/mobile/v1/profile-changes'
+    | '/api/mobile/v1/requests'
+    | '/api/mobile/v1/timetable'
     | '/api/public/ops/cron'
     | '/api/public/payments/shamcash'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/transactional/preview'
+    | '/api/mobile/v1/courses/$courseId'
+    | '/api/mobile/v1/documents/transcript'
+    | '/api/mobile/v1/payments/onsite'
+    | '/api/mobile/v1/profile-changes/$requestId'
+    | '/api/mobile/v1/support/tickets'
+    | '/api/mobile/v1/assignments/$assignmentId/submissions'
+    | '/api/mobile/v1/documents/invoices/$invoiceId'
+    | '/api/mobile/v1/documents/receipts/$receiptId'
+    | '/api/mobile/v1/fees/invoices/$invoiceId'
+    | '/api/mobile/v1/support/tickets/$ticketId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -874,11 +1096,32 @@ export interface FileRouteTypes {
     | '/assistant'
     | '/courses'
     | '/students'
+    | '/api/mobile/v1/attendance'
+    | '/api/mobile/v1/courses'
+    | '/api/mobile/v1/dashboard'
+    | '/api/mobile/v1/fees'
+    | '/api/mobile/v1/grades'
+    | '/api/mobile/v1/id-card'
+    | '/api/mobile/v1/me'
+    | '/api/mobile/v1/notifications'
+    | '/api/mobile/v1/profile-changes'
+    | '/api/mobile/v1/requests'
+    | '/api/mobile/v1/timetable'
     | '/api/public/ops/cron'
     | '/api/public/payments/shamcash'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/transactional/preview'
+    | '/api/mobile/v1/courses/$courseId'
+    | '/api/mobile/v1/documents/transcript'
+    | '/api/mobile/v1/payments/onsite'
+    | '/api/mobile/v1/profile-changes/$requestId'
+    | '/api/mobile/v1/support/tickets'
+    | '/api/mobile/v1/assignments/$assignmentId/submissions'
+    | '/api/mobile/v1/documents/invoices/$invoiceId'
+    | '/api/mobile/v1/documents/receipts/$receiptId'
+    | '/api/mobile/v1/fees/invoices/$invoiceId'
+    | '/api/mobile/v1/support/tickets/$ticketId'
   id:
     | '__root__'
     | '/'
@@ -953,11 +1196,32 @@ export interface FileRouteTypes {
     | '/_authenticated/assistant/'
     | '/_authenticated/courses/'
     | '/_authenticated/students/'
+    | '/api/mobile/v1/attendance'
+    | '/api/mobile/v1/courses'
+    | '/api/mobile/v1/dashboard'
+    | '/api/mobile/v1/fees'
+    | '/api/mobile/v1/grades'
+    | '/api/mobile/v1/id-card'
+    | '/api/mobile/v1/me'
+    | '/api/mobile/v1/notifications'
+    | '/api/mobile/v1/profile-changes'
+    | '/api/mobile/v1/requests'
+    | '/api/mobile/v1/timetable'
     | '/api/public/ops/cron'
     | '/api/public/payments/shamcash'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/transactional/preview'
+    | '/api/mobile/v1/courses/$courseId'
+    | '/api/mobile/v1/documents/transcript'
+    | '/api/mobile/v1/payments/onsite'
+    | '/api/mobile/v1/profile-changes/$requestId'
+    | '/api/mobile/v1/support/tickets'
+    | '/api/mobile/v1/assignments/$assignmentId/submissions'
+    | '/api/mobile/v1/documents/invoices/$invoiceId'
+    | '/api/mobile/v1/documents/receipts/$receiptId'
+    | '/api/mobile/v1/fees/invoices/$invoiceId'
+    | '/api/mobile/v1/support/tickets/$ticketId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -979,11 +1243,28 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
   ApiRagSplatRoute: typeof ApiRagSplatRoute
+  ApiMobileV1AttendanceRoute: typeof ApiMobileV1AttendanceRoute
+  ApiMobileV1CoursesRoute: typeof ApiMobileV1CoursesRouteWithChildren
+  ApiMobileV1DashboardRoute: typeof ApiMobileV1DashboardRoute
+  ApiMobileV1FeesRoute: typeof ApiMobileV1FeesRouteWithChildren
+  ApiMobileV1GradesRoute: typeof ApiMobileV1GradesRoute
+  ApiMobileV1IdCardRoute: typeof ApiMobileV1IdCardRoute
+  ApiMobileV1MeRoute: typeof ApiMobileV1MeRoute
+  ApiMobileV1NotificationsRoute: typeof ApiMobileV1NotificationsRoute
+  ApiMobileV1ProfileChangesRoute: typeof ApiMobileV1ProfileChangesRouteWithChildren
+  ApiMobileV1RequestsRoute: typeof ApiMobileV1RequestsRoute
+  ApiMobileV1TimetableRoute: typeof ApiMobileV1TimetableRoute
   ApiPublicOpsCronRoute: typeof ApiPublicOpsCronRoute
   ApiPublicPaymentsShamcashRoute: typeof ApiPublicPaymentsShamcashRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
+  ApiMobileV1DocumentsTranscriptRoute: typeof ApiMobileV1DocumentsTranscriptRoute
+  ApiMobileV1PaymentsOnsiteRoute: typeof ApiMobileV1PaymentsOnsiteRoute
+  ApiMobileV1SupportTicketsRoute: typeof ApiMobileV1SupportTicketsRouteWithChildren
+  ApiMobileV1AssignmentsAssignmentIdSubmissionsRoute: typeof ApiMobileV1AssignmentsAssignmentIdSubmissionsRoute
+  ApiMobileV1DocumentsInvoicesInvoiceIdRoute: typeof ApiMobileV1DocumentsInvoicesInvoiceIdRoute
+  ApiMobileV1DocumentsReceiptsReceiptIdRoute: typeof ApiMobileV1DocumentsReceiptsReceiptIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1527,6 +1808,153 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicOpsCronRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/mobile/v1/timetable': {
+      id: '/api/mobile/v1/timetable'
+      path: '/api/mobile/v1/timetable'
+      fullPath: '/api/mobile/v1/timetable'
+      preLoaderRoute: typeof ApiMobileV1TimetableRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mobile/v1/requests': {
+      id: '/api/mobile/v1/requests'
+      path: '/api/mobile/v1/requests'
+      fullPath: '/api/mobile/v1/requests'
+      preLoaderRoute: typeof ApiMobileV1RequestsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mobile/v1/profile-changes': {
+      id: '/api/mobile/v1/profile-changes'
+      path: '/api/mobile/v1/profile-changes'
+      fullPath: '/api/mobile/v1/profile-changes'
+      preLoaderRoute: typeof ApiMobileV1ProfileChangesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mobile/v1/notifications': {
+      id: '/api/mobile/v1/notifications'
+      path: '/api/mobile/v1/notifications'
+      fullPath: '/api/mobile/v1/notifications'
+      preLoaderRoute: typeof ApiMobileV1NotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mobile/v1/me': {
+      id: '/api/mobile/v1/me'
+      path: '/api/mobile/v1/me'
+      fullPath: '/api/mobile/v1/me'
+      preLoaderRoute: typeof ApiMobileV1MeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mobile/v1/id-card': {
+      id: '/api/mobile/v1/id-card'
+      path: '/api/mobile/v1/id-card'
+      fullPath: '/api/mobile/v1/id-card'
+      preLoaderRoute: typeof ApiMobileV1IdCardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mobile/v1/grades': {
+      id: '/api/mobile/v1/grades'
+      path: '/api/mobile/v1/grades'
+      fullPath: '/api/mobile/v1/grades'
+      preLoaderRoute: typeof ApiMobileV1GradesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mobile/v1/fees': {
+      id: '/api/mobile/v1/fees'
+      path: '/api/mobile/v1/fees'
+      fullPath: '/api/mobile/v1/fees'
+      preLoaderRoute: typeof ApiMobileV1FeesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mobile/v1/dashboard': {
+      id: '/api/mobile/v1/dashboard'
+      path: '/api/mobile/v1/dashboard'
+      fullPath: '/api/mobile/v1/dashboard'
+      preLoaderRoute: typeof ApiMobileV1DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mobile/v1/courses': {
+      id: '/api/mobile/v1/courses'
+      path: '/api/mobile/v1/courses'
+      fullPath: '/api/mobile/v1/courses'
+      preLoaderRoute: typeof ApiMobileV1CoursesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mobile/v1/attendance': {
+      id: '/api/mobile/v1/attendance'
+      path: '/api/mobile/v1/attendance'
+      fullPath: '/api/mobile/v1/attendance'
+      preLoaderRoute: typeof ApiMobileV1AttendanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mobile/v1/support/tickets': {
+      id: '/api/mobile/v1/support/tickets'
+      path: '/api/mobile/v1/support/tickets'
+      fullPath: '/api/mobile/v1/support/tickets'
+      preLoaderRoute: typeof ApiMobileV1SupportTicketsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mobile/v1/profile-changes/$requestId': {
+      id: '/api/mobile/v1/profile-changes/$requestId'
+      path: '/$requestId'
+      fullPath: '/api/mobile/v1/profile-changes/$requestId'
+      preLoaderRoute: typeof ApiMobileV1ProfileChangesRequestIdRouteImport
+      parentRoute: typeof ApiMobileV1ProfileChangesRoute
+    }
+    '/api/mobile/v1/payments/onsite': {
+      id: '/api/mobile/v1/payments/onsite'
+      path: '/api/mobile/v1/payments/onsite'
+      fullPath: '/api/mobile/v1/payments/onsite'
+      preLoaderRoute: typeof ApiMobileV1PaymentsOnsiteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mobile/v1/documents/transcript': {
+      id: '/api/mobile/v1/documents/transcript'
+      path: '/api/mobile/v1/documents/transcript'
+      fullPath: '/api/mobile/v1/documents/transcript'
+      preLoaderRoute: typeof ApiMobileV1DocumentsTranscriptRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mobile/v1/courses/$courseId': {
+      id: '/api/mobile/v1/courses/$courseId'
+      path: '/$courseId'
+      fullPath: '/api/mobile/v1/courses/$courseId'
+      preLoaderRoute: typeof ApiMobileV1CoursesCourseIdRouteImport
+      parentRoute: typeof ApiMobileV1CoursesRoute
+    }
+    '/api/mobile/v1/support/tickets/$ticketId': {
+      id: '/api/mobile/v1/support/tickets/$ticketId'
+      path: '/$ticketId'
+      fullPath: '/api/mobile/v1/support/tickets/$ticketId'
+      preLoaderRoute: typeof ApiMobileV1SupportTicketsTicketIdRouteImport
+      parentRoute: typeof ApiMobileV1SupportTicketsRoute
+    }
+    '/api/mobile/v1/fees/invoices/$invoiceId': {
+      id: '/api/mobile/v1/fees/invoices/$invoiceId'
+      path: '/invoices/$invoiceId'
+      fullPath: '/api/mobile/v1/fees/invoices/$invoiceId'
+      preLoaderRoute: typeof ApiMobileV1FeesInvoicesInvoiceIdRouteImport
+      parentRoute: typeof ApiMobileV1FeesRoute
+    }
+    '/api/mobile/v1/documents/receipts/$receiptId': {
+      id: '/api/mobile/v1/documents/receipts/$receiptId'
+      path: '/api/mobile/v1/documents/receipts/$receiptId'
+      fullPath: '/api/mobile/v1/documents/receipts/$receiptId'
+      preLoaderRoute: typeof ApiMobileV1DocumentsReceiptsReceiptIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mobile/v1/documents/invoices/$invoiceId': {
+      id: '/api/mobile/v1/documents/invoices/$invoiceId'
+      path: '/api/mobile/v1/documents/invoices/$invoiceId'
+      fullPath: '/api/mobile/v1/documents/invoices/$invoiceId'
+      preLoaderRoute: typeof ApiMobileV1DocumentsInvoicesInvoiceIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mobile/v1/assignments/$assignmentId/submissions': {
+      id: '/api/mobile/v1/assignments/$assignmentId/submissions'
+      path: '/api/mobile/v1/assignments/$assignmentId/submissions'
+      fullPath: '/api/mobile/v1/assignments/$assignmentId/submissions'
+      preLoaderRoute: typeof ApiMobileV1AssignmentsAssignmentIdSubmissionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1678,6 +2106,59 @@ const ProgramsInfoRouteWithChildren = ProgramsInfoRoute._addFileChildren(
   ProgramsInfoRouteChildren,
 )
 
+interface ApiMobileV1CoursesRouteChildren {
+  ApiMobileV1CoursesCourseIdRoute: typeof ApiMobileV1CoursesCourseIdRoute
+}
+
+const ApiMobileV1CoursesRouteChildren: ApiMobileV1CoursesRouteChildren = {
+  ApiMobileV1CoursesCourseIdRoute: ApiMobileV1CoursesCourseIdRoute,
+}
+
+const ApiMobileV1CoursesRouteWithChildren =
+  ApiMobileV1CoursesRoute._addFileChildren(ApiMobileV1CoursesRouteChildren)
+
+interface ApiMobileV1FeesRouteChildren {
+  ApiMobileV1FeesInvoicesInvoiceIdRoute: typeof ApiMobileV1FeesInvoicesInvoiceIdRoute
+}
+
+const ApiMobileV1FeesRouteChildren: ApiMobileV1FeesRouteChildren = {
+  ApiMobileV1FeesInvoicesInvoiceIdRoute: ApiMobileV1FeesInvoicesInvoiceIdRoute,
+}
+
+const ApiMobileV1FeesRouteWithChildren = ApiMobileV1FeesRoute._addFileChildren(
+  ApiMobileV1FeesRouteChildren,
+)
+
+interface ApiMobileV1ProfileChangesRouteChildren {
+  ApiMobileV1ProfileChangesRequestIdRoute: typeof ApiMobileV1ProfileChangesRequestIdRoute
+}
+
+const ApiMobileV1ProfileChangesRouteChildren: ApiMobileV1ProfileChangesRouteChildren =
+  {
+    ApiMobileV1ProfileChangesRequestIdRoute:
+      ApiMobileV1ProfileChangesRequestIdRoute,
+  }
+
+const ApiMobileV1ProfileChangesRouteWithChildren =
+  ApiMobileV1ProfileChangesRoute._addFileChildren(
+    ApiMobileV1ProfileChangesRouteChildren,
+  )
+
+interface ApiMobileV1SupportTicketsRouteChildren {
+  ApiMobileV1SupportTicketsTicketIdRoute: typeof ApiMobileV1SupportTicketsTicketIdRoute
+}
+
+const ApiMobileV1SupportTicketsRouteChildren: ApiMobileV1SupportTicketsRouteChildren =
+  {
+    ApiMobileV1SupportTicketsTicketIdRoute:
+      ApiMobileV1SupportTicketsTicketIdRoute,
+  }
+
+const ApiMobileV1SupportTicketsRouteWithChildren =
+  ApiMobileV1SupportTicketsRoute._addFileChildren(
+    ApiMobileV1SupportTicketsRouteChildren,
+  )
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
@@ -1697,11 +2178,31 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
   ApiRagSplatRoute: ApiRagSplatRoute,
+  ApiMobileV1AttendanceRoute: ApiMobileV1AttendanceRoute,
+  ApiMobileV1CoursesRoute: ApiMobileV1CoursesRouteWithChildren,
+  ApiMobileV1DashboardRoute: ApiMobileV1DashboardRoute,
+  ApiMobileV1FeesRoute: ApiMobileV1FeesRouteWithChildren,
+  ApiMobileV1GradesRoute: ApiMobileV1GradesRoute,
+  ApiMobileV1IdCardRoute: ApiMobileV1IdCardRoute,
+  ApiMobileV1MeRoute: ApiMobileV1MeRoute,
+  ApiMobileV1NotificationsRoute: ApiMobileV1NotificationsRoute,
+  ApiMobileV1ProfileChangesRoute: ApiMobileV1ProfileChangesRouteWithChildren,
+  ApiMobileV1RequestsRoute: ApiMobileV1RequestsRoute,
+  ApiMobileV1TimetableRoute: ApiMobileV1TimetableRoute,
   ApiPublicOpsCronRoute: ApiPublicOpsCronRoute,
   ApiPublicPaymentsShamcashRoute: ApiPublicPaymentsShamcashRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
+  ApiMobileV1DocumentsTranscriptRoute: ApiMobileV1DocumentsTranscriptRoute,
+  ApiMobileV1PaymentsOnsiteRoute: ApiMobileV1PaymentsOnsiteRoute,
+  ApiMobileV1SupportTicketsRoute: ApiMobileV1SupportTicketsRouteWithChildren,
+  ApiMobileV1AssignmentsAssignmentIdSubmissionsRoute:
+    ApiMobileV1AssignmentsAssignmentIdSubmissionsRoute,
+  ApiMobileV1DocumentsInvoicesInvoiceIdRoute:
+    ApiMobileV1DocumentsInvoicesInvoiceIdRoute,
+  ApiMobileV1DocumentsReceiptsReceiptIdRoute:
+    ApiMobileV1DocumentsReceiptsReceiptIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
