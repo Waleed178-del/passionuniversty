@@ -3329,6 +3329,18 @@
     "onLoan": "Currently on loan",
     "overdueCount": "{{count}} overdue"
   },
+  "publicLibrary": {
+    "title": "The Digital Library",
+    "subtitle": "A growing catalogue serving every college — search titles, reserve copies online, and track your loans in one place.",
+    "f1Title": "Search the catalogue",
+    "f1Body": "Look up any title by name, author, or ISBN and see live availability across copies before you visit the desk.",
+    "f2Title": "Reserve online",
+    "f2Body": "Place a reservation in seconds and collect your item when it is ready — you will see exactly how long it is held for you.",
+    "f3Title": "Track your loans",
+    "f3Body": "See due dates, renew eligible items, and follow your reservation queue from your library account.",
+    "ctaBody": "The full catalogue is available to enrolled students and university staff. Sign in to search, reserve, and borrow.",
+    "ctaSignIn": "Sign in to the library"
+  },
   "alumni": {
     "title": "Alumni",
     "intro": "Graduate records, employment and further-study outcomes, and the outreach log.",
