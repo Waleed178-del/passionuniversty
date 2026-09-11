@@ -86,6 +86,7 @@ import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/em
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as ApiPublicPaymentsShamcashRouteImport } from './routes/api/public/payments/shamcash'
 import { Route as ApiPublicOpsCronRouteImport } from './routes/api/public/ops/cron'
+import { Route as ApiMobileV1MeRouteImport } from './routes/api/mobile/v1/me'
 
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
@@ -491,6 +492,11 @@ const ApiPublicOpsCronRoute = ApiPublicOpsCronRouteImport.update({
   path: '/api/public/ops/cron',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiMobileV1MeRoute = ApiMobileV1MeRouteImport.update({
+  id: '/api/mobile/v1/me',
+  path: '/api/mobile/v1/me',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -564,6 +570,7 @@ export interface FileRoutesByFullPath {
   '/assistant/': typeof AuthenticatedAssistantIndexRoute
   '/courses/': typeof AuthenticatedCoursesIndexRoute
   '/students/': typeof AuthenticatedStudentsIndexRoute
+  '/api/mobile/v1/me': typeof ApiMobileV1MeRoute
   '/api/public/ops/cron': typeof ApiPublicOpsCronRoute
   '/api/public/payments/shamcash': typeof ApiPublicPaymentsShamcashRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -639,6 +646,7 @@ export interface FileRoutesByTo {
   '/assistant': typeof AuthenticatedAssistantIndexRoute
   '/courses': typeof AuthenticatedCoursesIndexRoute
   '/students': typeof AuthenticatedStudentsIndexRoute
+  '/api/mobile/v1/me': typeof ApiMobileV1MeRoute
   '/api/public/ops/cron': typeof ApiPublicOpsCronRoute
   '/api/public/payments/shamcash': typeof ApiPublicPaymentsShamcashRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -719,6 +727,7 @@ export interface FileRoutesById {
   '/_authenticated/assistant/': typeof AuthenticatedAssistantIndexRoute
   '/_authenticated/courses/': typeof AuthenticatedCoursesIndexRoute
   '/_authenticated/students/': typeof AuthenticatedStudentsIndexRoute
+  '/api/mobile/v1/me': typeof ApiMobileV1MeRoute
   '/api/public/ops/cron': typeof ApiPublicOpsCronRoute
   '/api/public/payments/shamcash': typeof ApiPublicPaymentsShamcashRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -799,6 +808,7 @@ export interface FileRouteTypes {
     | '/assistant/'
     | '/courses/'
     | '/students/'
+    | '/api/mobile/v1/me'
     | '/api/public/ops/cron'
     | '/api/public/payments/shamcash'
     | '/lovable/email/auth/preview'
@@ -874,6 +884,7 @@ export interface FileRouteTypes {
     | '/assistant'
     | '/courses'
     | '/students'
+    | '/api/mobile/v1/me'
     | '/api/public/ops/cron'
     | '/api/public/payments/shamcash'
     | '/lovable/email/auth/preview'
@@ -953,6 +964,7 @@ export interface FileRouteTypes {
     | '/_authenticated/assistant/'
     | '/_authenticated/courses/'
     | '/_authenticated/students/'
+    | '/api/mobile/v1/me'
     | '/api/public/ops/cron'
     | '/api/public/payments/shamcash'
     | '/lovable/email/auth/preview'
@@ -979,6 +991,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
   ApiRagSplatRoute: typeof ApiRagSplatRoute
+  ApiMobileV1MeRoute: typeof ApiMobileV1MeRoute
   ApiPublicOpsCronRoute: typeof ApiPublicOpsCronRoute
   ApiPublicPaymentsShamcashRoute: typeof ApiPublicPaymentsShamcashRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
@@ -1527,6 +1540,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicOpsCronRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/mobile/v1/me': {
+      id: '/api/mobile/v1/me'
+      path: '/api/mobile/v1/me'
+      fullPath: '/api/mobile/v1/me'
+      preLoaderRoute: typeof ApiMobileV1MeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1697,6 +1717,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
   ApiRagSplatRoute: ApiRagSplatRoute,
+  ApiMobileV1MeRoute: ApiMobileV1MeRoute,
   ApiPublicOpsCronRoute: ApiPublicOpsCronRoute,
   ApiPublicPaymentsShamcashRoute: ApiPublicPaymentsShamcashRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
