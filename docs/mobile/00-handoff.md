@@ -108,9 +108,12 @@ Copied from the live web app, ready to drop into the mobile project.
 | File | Use |
 | --- | --- |
 | `assets/piusad-logo.png` | Primary university logo (full colour, transparent) |
-| `assets/piusad-logo-hero.png.asset.json` | Pointer to the large hero logo on the CDN; the `url` field is a public URL you can fetch directly |
+| `assets/piusad-logo-hero.png` | Full-size logo for splash and headers |
+| `assets/piusad-logo-hero.png.asset.json` | Pointer to the same logo on the CDN; the `url` field is a public URL you can fetch directly |
 | `assets/favicon.png`, `assets/apple-touch-icon.png` | Source art for the app icon; regenerate at required densities |
-| `assets/hero-building.jpg` | Splash / onboarding background |
+| `assets/hero-hybrid-learning.jpg` | Current homepage hero — preferred splash / onboarding background |
+| `assets/hero-building.jpg` | Alternate campus background |
+
 | `assets/campus-life.jpg`, `graduation.jpg`, `community.jpg`, `leadership.jpg`, `research.jpg`, `business.jpg` | Section and empty-state photography |
 | `assets/pattern-campus.jpg`, `pattern-community.jpg`, `pattern-leadership.jpg`, `pattern-research.jpg` | Muted background textures behind headers and cards |
 
