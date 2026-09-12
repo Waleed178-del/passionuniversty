@@ -10,8 +10,9 @@
  * names fall back to the Latin field; any remaining non-Latin characters are
  * transliterated away rather than crashing the document.
  */
-import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import { letterForGrade, pointsForLetter } from "@/lib/grading";
+import { ID_CARD_LOGO_JPEG_BASE64 } from "@/lib/id-card-logo";
 
 type Ctx = { supabase: any; userId: string };
 
@@ -19,6 +20,9 @@ const BRAND_COLOR = rgb(0.486, 0.114, 0.18);
 const INK = rgb(0.11, 0.098, 0.09);
 const MUTED = rgb(0.45, 0.44, 0.42);
 const RULE = rgb(0.85, 0.84, 0.82);
+const PIU_BLUE = rgb(0, 0.2, 0.4);
+const PIU_RED = rgb(0.8, 0, 0);
+const PIU_PALE = rgb(0.965, 0.975, 0.985);
 
 /** Standard fonts are WinAnsi-only; drop anything they cannot encode. */
 function latin(value: unknown): string {
@@ -36,6 +40,44 @@ function day(value: unknown): string {
   if (!value) return "-";
   const d = new Date(String(value));
   return Number.isNaN(d.getTime()) ? "-" : d.toISOString().slice(0, 10);
+}
+
+function decodeBase64(value: string): Uint8Array {
+  const binary = atob(value);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+function bytesToBase64(raw: Uint8Array): string {
+  let binary = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < raw.length; i += chunk) {
+    binary += String.fromCharCode(...raw.subarray(i, i + chunk));
+  }
+  return btoa(binary);
+}
+
+function fitText(value: unknown, font: PDFFont, maxWidth: number, size: number): string {
+  const safe = latin(value) || "-";
+  if (font.widthOfTextAtSize(safe, size) <= maxWidth) return safe;
+  let clipped = safe;
+  while (clipped.length > 1 && font.widthOfTextAtSize(`${clipped}...`, size) > maxWidth) {
+    clipped = clipped.slice(0, -1);
+  }
+  return `${clipped}...`;
+}
+
+function drawRightText(
+  page: PDFPage,
+  value: string,
+  right: number,
+  y: number,
+  font: PDFFont,
+  size: number,
+  color = INK,
+) {
+  page.drawText(value, { x: right - font.widthOfTextAtSize(value, size), y, font, size, color });
 }
 
 type Doc = Awaited<ReturnType<typeof newDoc>>;
@@ -335,68 +377,150 @@ export async function invoicePdf(
     .eq("invoice_id", invoice.id)
     .order("payment_date", { ascending: false });
 
-  const doc = await newDoc(`Invoice ${invoice.invoice_number}`);
-  doc.header("Student billing", `Invoice ${invoice.invoice_number}`);
-  keyValues(doc, [
-    [
-      "Student",
-      latin(profile?.full_name_en || profile?.full_name_ar) || (student?.student_number ?? "-"),
-    ],
-    ["Student number", student?.student_number ?? "-"],
-    ["Status", String(invoice.status)],
-    ["Issued", day(invoice.issued_at)],
-    ["Due", day(invoice.due_at)],
-  ]);
-  doc.rule();
+  const pdf = await PDFDocument.create();
+  pdf.setTitle(`Invoice ${invoice.invoice_number}`);
+  pdf.setProducer("Passion International University");
+  const regular = await pdf.embedFont(StandardFonts.Helvetica);
+  const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+  const crest = await pdf.embedJpg(decodeBase64(ID_CARD_LOGO_JPEG_BASE64));
+  const currency = latin(invoice.currency) || "SYP";
+  const studentName =
+    latin(profile?.full_name_en || profile?.full_name_ar) || student?.student_number || "-";
+  const lines = invoice.invoice_lines ?? [];
+  let page = pdf.addPage([595, 842]);
+  let y = 0;
 
-  doc.row(
-    [
-      { text: "Description", x: 50, bold: true },
-      { text: "Qty", x: 350, bold: true },
-      { text: "Unit", x: 400, bold: true },
-      { text: "Total", x: 480, bold: true },
-    ],
-    18,
-  );
-  for (const line of invoice.invoice_lines ?? []) {
-    doc.row([
-      { text: (latin(line.description) || "-").slice(0, 52), x: 50 },
-      { text: String(line.quantity), x: 350 },
-      { text: money(line.unit_amount), x: 400 },
-      { text: money(line.line_total), x: 480 },
-    ]);
-  }
-  doc.rule();
-  keyValues(doc, [
-    ["Subtotal", `${money(invoice.subtotal_amount)} ${invoice.currency}`],
-    ["Discount", `${money(invoice.discount_amount)} ${invoice.currency}`],
-    ["Total", `${money(invoice.total_amount)} ${invoice.currency}`],
-    ["Paid", `${money(invoice.paid_amount)} ${invoice.currency}`],
-    [
-      "Outstanding",
-      `${money(Number(invoice.total_amount ?? 0) - Number(invoice.paid_amount ?? 0))} ${invoice.currency}`,
-    ],
-  ]);
+  const drawHeader = () => {
+    page.drawRectangle({ x: 0, y: 724, width: 595, height: 118, color: PIU_PALE });
+    page.drawRectangle({ x: 0, y: 834, width: 595, height: 8, color: PIU_BLUE });
+    page.drawRectangle({ x: 0, y: 830, width: 595, height: 4, color: PIU_RED });
+    page.drawImage(crest, { x: 50, y: 752, width: 58, height: 58 });
+    page.drawText("PASSION INTERNATIONAL UNIVERSITY", {
+      x: 122,
+      y: 786,
+      size: 13,
+      font: bold,
+      color: PIU_BLUE,
+    });
+    page.drawText("Student Finance Office", { x: 122, y: 767, size: 9, font: regular, color: MUTED });
+    drawRightText(page, "INVOICE", 545, 786, bold, 22, PIU_BLUE);
+    drawRightText(page, latin(invoice.invoice_number) || "-", 545, 764, bold, 11, INK);
+    page.drawLine({ start: { x: 50, y: 738 }, end: { x: 545, y: 738 }, thickness: 0.8, color: RULE });
+    y = 702;
+  };
 
-  if ((payments ?? []).length > 0) {
-    doc.rule();
-    doc.text("Payments", { size: 12, bold: true, advance: 18 });
-    for (const p of payments!) {
-      doc.row([
-        { text: day(p.payment_date), x: 50 },
-        { text: String(p.payment_method ?? "-"), x: 190 },
-        { text: String(p.status ?? "-"), x: 330 },
-        { text: money(p.amount), x: 480 },
-      ]);
+  const drawFooter = () => {
+    const pages = pdf.getPages();
+    pages.forEach((pdfPage, index) => {
+      pdfPage.drawLine({ start: { x: 50, y: 48 }, end: { x: 545, y: 48 }, thickness: 0.6, color: RULE });
+      pdfPage.drawText("Passion International University | Computer-generated invoice", {
+        x: 50,
+        y: 31,
+        size: 7.5,
+        font: regular,
+        color: MUTED,
+      });
+      drawRightText(pdfPage, `Generated ${day(new Date().toISOString())} | Page ${index + 1} of ${pages.length}`, 545, 31, regular, 7.5, MUTED);
+    });
+  };
+
+  const newInvoicePage = () => {
+    page = pdf.addPage([595, 842]);
+    drawHeader();
+  };
+
+  const ensureSpace = (needed: number) => {
+    if (y - needed < 66) newInvoicePage();
+  };
+
+  const metadata = [
+    ["ISSUED", day(invoice.issued_at)],
+    ["DUE", day(invoice.due_at)],
+    ["STATUS", latin(invoice.status).replaceAll("_", " ").toUpperCase() || "-"],
+  ] as const;
+
+  drawHeader();
+  page.drawText("BILL TO", { x: 50, y, size: 7.5, font: bold, color: PIU_RED });
+  page.drawText(fitText(studentName, bold, 260, 13), { x: 50, y: y - 20, size: 13, font: bold, color: INK });
+  page.drawText(`Student number  ${latin(student?.student_number) || "-"}`, { x: 50, y: y - 39, size: 9, font: regular, color: MUTED });
+  metadata.forEach(([label, value], index) => {
+    const rowY = y - index * 20;
+    page.drawText(label, { x: 358, y: rowY, size: 7.5, font: bold, color: MUTED });
+    drawRightText(page, value, 545, rowY, index === 2 ? bold : regular, 9, index === 2 ? PIU_BLUE : INK);
+  });
+  y -= 82;
+
+  const drawChargeHeader = () => {
+    page.drawRectangle({ x: 50, y: y - 5, width: 495, height: 26, color: PIU_BLUE });
+    page.drawText("DESCRIPTION", { x: 62, y: y + 4, size: 8, font: bold, color: rgb(1, 1, 1) });
+    drawRightText(page, "QTY", 382, y + 4, bold, 8, rgb(1, 1, 1));
+    drawRightText(page, "UNIT", 466, y + 4, bold, 8, rgb(1, 1, 1));
+    drawRightText(page, "TOTAL", 533, y + 4, bold, 8, rgb(1, 1, 1));
+    y -= 30;
+  };
+
+  drawChargeHeader();
+  if (lines.length === 0) {
+    page.drawText("No charge lines", { x: 62, y, size: 9, font: regular, color: MUTED });
+    y -= 24;
+  } else {
+    for (const line of lines) {
+      ensureSpace(32);
+      page.drawText(fitText(line.description, regular, 276, 9), { x: 62, y, size: 9, font: regular, color: INK });
+      drawRightText(page, String(line.quantity), 382, y, regular, 9);
+      drawRightText(page, money(line.unit_amount), 466, y, regular, 9);
+      drawRightText(page, money(line.line_total), 533, y, bold, 9);
+      page.drawLine({ start: { x: 50, y: y - 10 }, end: { x: 545, y: y - 10 }, thickness: 0.45, color: RULE });
+      y -= 27;
     }
   }
-  if (invoice.notes) {
-    doc.rule();
-    doc.text(`Notes: ${latin(invoice.notes).slice(0, 200)}`, { size: 9, color: MUTED });
-  }
-  doc.footer("Passion University - computer generated invoice.");
 
-  return { filename: `invoice-${invoice.invoice_number}.pdf`, base64: await doc.bytes() };
+  ensureSpace(142);
+  const outstanding = Number(invoice.total_amount ?? 0) - Number(invoice.paid_amount ?? 0);
+  const totals = [
+    ["Subtotal", money(invoice.subtotal_amount), false],
+    ["Discount", money(invoice.discount_amount), false],
+    ["Total", money(invoice.total_amount), true],
+    ["Paid", money(invoice.paid_amount), false],
+    ["Outstanding", money(outstanding), true],
+  ] as const;
+  y -= 4;
+  totals.forEach(([label, value, emphasized], index) => {
+    const rowY = y - index * 23;
+    if (label === "Outstanding") {
+      page.drawRectangle({ x: 336, y: rowY - 7, width: 209, height: 25, color: PIU_PALE });
+      page.drawRectangle({ x: 336, y: rowY - 7, width: 4, height: 25, color: PIU_RED });
+    }
+    page.drawText(label, { x: 350, y: rowY, size: emphasized ? 9.5 : 8.5, font: emphasized ? bold : regular, color: emphasized ? PIU_BLUE : MUTED });
+    drawRightText(page, `${value} ${currency}`, 533, rowY, emphasized ? bold : regular, emphasized ? 10 : 8.5, emphasized ? INK : MUTED);
+  });
+  y -= 126;
+
+  if ((payments ?? []).length > 0) {
+    ensureSpace(56 + (payments?.length ?? 0) * 20);
+    page.drawText("PAYMENT HISTORY", { x: 50, y, size: 8, font: bold, color: PIU_RED });
+    y -= 22;
+    for (const payment of payments ?? []) {
+      ensureSpace(22);
+      page.drawText(day(payment.payment_date), { x: 50, y, size: 8.5, font: regular, color: INK });
+      page.drawText(fitText(payment.payment_method, regular, 120, 8.5), { x: 160, y, size: 8.5, font: regular, color: INK });
+      page.drawText(fitText(payment.status, regular, 90, 8.5), { x: 310, y, size: 8.5, font: regular, color: MUTED });
+      drawRightText(page, `${money(payment.amount)} ${currency}`, 533, y, bold, 8.5);
+      y -= 20;
+    }
+    y -= 8;
+  }
+
+  if (invoice.notes) {
+    ensureSpace(54);
+    page.drawText("NOTES", { x: 50, y, size: 8, font: bold, color: PIU_RED });
+    y -= 18;
+    page.drawText(fitText(invoice.notes, regular, 495, 8.5), { x: 50, y, size: 8.5, font: regular, color: MUTED });
+  }
+
+  drawFooter();
+  const raw = await pdf.save();
+  return { filename: `invoice-${invoice.invoice_number}.pdf`, base64: bytesToBase64(raw) };
 }
 
 /* --------------------------------- receipt -------------------------------- */

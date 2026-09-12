@@ -34,9 +34,11 @@ const CARD_ROW =
 const CARD_W = 242.6;
 const CARD_H = 153.0;
 
-const BRAND = rgb(0.486, 0.114, 0.18);
+const BRAND = rgb(0, 0.2, 0.4);
+const ACCENT = rgb(0.8, 0, 0);
 const INK = rgb(0.11, 0.098, 0.09);
 const MUTED = rgb(0.45, 0.44, 0.42);
+const PALE = rgb(0.965, 0.975, 0.985);
 
 type CardRow = {
   id: string;
@@ -285,72 +287,68 @@ async function drawCards(items: CardListItem[]): Promise<Uint8Array> {
 
   for (const item of items) {
     const page = pdf.addPage([CARD_W, CARD_H]);
-    page.drawRectangle({ x: 0, y: CARD_H - 38, width: CARD_W, height: 38, color: BRAND });
+    page.drawRectangle({ x: 0, y: 0, width: CARD_W, height: CARD_H, color: rgb(1, 1, 1) });
+    page.drawRectangle({ x: 0, y: CARD_H - 42, width: CARD_W, height: 42, color: BRAND });
+    page.drawRectangle({ x: 0, y: CARD_H - 46, width: CARD_W, height: 4, color: ACCENT });
+    page.drawRectangle({ x: 0, y: 0, width: 8, height: CARD_H - 46, color: PALE });
 
-    // Crest sits in the brand band; the white ring keeps it legible on maroon.
-    page.drawCircle({ x: 22, y: CARD_H - 19, size: 14.5, color: rgb(1, 1, 1) });
-    page.drawImage(crest, { x: 10, y: CARD_H - 31, width: 24, height: 24 });
-
-    page.drawText("PASSION INTERNATIONAL", {
-      x: 42,
-      y: CARD_H - 16,
-      size: 7.5,
+    page.drawCircle({ x: 24, y: CARD_H - 21, size: 15.5, color: rgb(1, 1, 1) });
+    page.drawImage(crest, { x: 11, y: CARD_H - 34, width: 26, height: 26 });
+    page.drawText("PASSION INTERNATIONAL UNIVERSITY", {
+      x: 46,
+      y: CARD_H - 18,
+      size: 7.1,
       font: bold,
       color: rgb(1, 1, 1),
     });
-    page.drawText("UNIVERSITY", {
-      x: 42,
-      y: CARD_H - 26,
-      size: 7.5,
-      font: bold,
+    page.drawText("STUDENT IDENTIFICATION CARD", {
+      x: 46,
+      y: CARD_H - 30,
+      size: 5.8,
+      font: regular,
       color: rgb(1, 1, 1),
     });
 
-    page.drawText(latin(item.full_name_en) || latin(item.full_name_ar) || "Student", {
-      x: 12,
-      y: CARD_H - 56,
-      size: 10.5,
-      font: bold,
-      color: INK,
-    });
+    const displayName = latin(item.full_name_en) || latin(item.full_name_ar) || "Student";
+    let nameSize = 10.5;
+    while (nameSize > 7.5 && bold.widthOfTextAtSize(displayName, nameSize) > 155) nameSize -= 0.5;
+    page.drawText(clip(displayName, 40), { x: 16, y: CARD_H - 63, size: nameSize, font: bold, color: INK });
+    page.drawLine({ start: { x: 16, y: CARD_H - 69 }, end: { x: 171, y: CARD_H - 69 }, thickness: 0.7, color: ACCENT });
 
-    const program = clip(latin(item.program_name_en) || latin(item.program_code), 30) || "-";
+    const program = clip(latin(item.program_name_en) || latin(item.program_code), 28) || "-";
     const lines: [string, string][] = [
       ["Program", program],
       ["Student no.", latin(item.student_number)],
       ["Card no.", latin(item.card_number)],
-      ["Issued", day(item.issued_at)],
-      ["Expires", day(item.expires_at)],
     ];
-    let y = CARD_H - 74;
+    let y = CARD_H - 82;
     for (const [label, value] of lines) {
-      page.drawText(label, { x: 12, y, size: 6, font: regular, color: MUTED });
-      page.drawText(value, { x: 60, y, size: 7, font: bold, color: INK });
-      y -= 12;
+      page.drawText(label.toUpperCase(), { x: 16, y, size: 5.1, font: bold, color: MUTED });
+      page.drawText(clip(value || "-", 25), { x: 58, y, size: 6.6, font: bold, color: INK });
+      y -= 13;
     }
 
     page.drawRectangle({
-      x: CARD_W - 62,
-      y: 26,
-      width: 50,
-      height: 62,
-      borderColor: MUTED,
-      borderWidth: 0.7,
+      x: CARD_W - 61,
+      y: 31,
+      width: 48,
+      height: 59,
+      color: PALE,
+      borderColor: BRAND,
+      borderWidth: 0.8,
     });
     page.drawText("PHOTO", {
-      x: CARD_W - 51,
-      y: 54,
-      size: 6.5,
-      font: regular,
-      color: MUTED,
+      x: CARD_W - 48,
+      y: 58,
+      size: 5.8,
+      font: bold,
+      color: BRAND,
     });
-    page.drawText("This card remains university property.", {
-      x: 12,
-      y: 12,
-      size: 5.5,
-      font: regular,
-      color: MUTED,
-    });
+    page.drawText("ISSUED", { x: CARD_W - 61, y: 21, size: 4.6, font: bold, color: MUTED });
+    page.drawText(day(item.issued_at), { x: CARD_W - 39, y: 21, size: 5.2, font: regular, color: INK });
+    page.drawText("EXPIRES", { x: CARD_W - 61, y: 12, size: 4.6, font: bold, color: MUTED });
+    page.drawText(day(item.expires_at), { x: CARD_W - 36, y: 12, size: 5.2, font: bold, color: ACCENT });
+    page.drawText("University property | Return if found", { x: 16, y: 9, size: 4.8, font: regular, color: MUTED });
   }
 
   return pdf.save();
