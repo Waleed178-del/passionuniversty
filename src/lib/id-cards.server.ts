@@ -355,7 +355,7 @@ async function drawCards(items: CardListItem[]): Promise<Uint8Array> {
 }
 
 function clip(value: string, max: number): string {
-  return value.length > max ? `${value.slice(0, max - 1)}…` : value;
+  return value.length > max ? `${value.slice(0, max - 3)}...` : value;
 }
 
 function decodeBase64(value: string): Uint8Array {

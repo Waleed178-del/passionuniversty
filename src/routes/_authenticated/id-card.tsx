@@ -50,7 +50,7 @@ function MyIdCardPage() {
       ) : (
         <div className="space-y-4">
           {/* Preview mirrors the CR80 geometry and fixed print identity of the generated PDF. */}
-          <Card className="aspect-[85.6/54] w-full max-w-sm overflow-hidden border-primary/30 bg-card shadow-brand-md">
+          <Card className="aspect-[85.6/54] w-full max-w-sm overflow-hidden border-primary/30 bg-card shadow-[var(--shadow-brand-md)]">
             <div className="flex h-[27%] items-center gap-3 border-b-4 border-destructive bg-primary px-4 text-primary-foreground">
               <img
                 src={piusadLogo}
