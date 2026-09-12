@@ -117,7 +117,17 @@ function CmsPage() {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  if (!canManage) {
+    return (
+      <>
+        <PageHeader title={t("cms.pages")} />
+        <EmptyState title={t("errors.forbiddenTitle")} description={t("errors.forbiddenBody")} />
+      </>
+    );
+  }
+
   return (
+
     <>
       <PageHeader
         title={t("cms.pages")}
