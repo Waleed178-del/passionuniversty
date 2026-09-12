@@ -29,10 +29,22 @@ function Panel({
 }
 
 function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
+  // Plain counts count up when the tile scrolls into view; anything richer
+  // (money, dashes, badges) renders exactly as given.
+  const plainCount =
+    typeof value === "string" && /^[\d,\u0660-\u0669\u066b\u066c]+$/.test(value)
+      ? Number(value.replace(/[^\d]/g, ""))
+      : null;
   return (
-    <div className="rounded-lg border border-border bg-card p-4">
+    <div className="rounded-lg border border-border bg-card p-4 transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transform-none motion-reduce:transition-none">
       <div className="text-xs text-muted-foreground">{label}</div>
-      <div className="mt-1 text-2xl font-bold text-foreground">{value}</div>
+      <div className="mt-1 text-2xl font-bold text-foreground">
+        {plainCount != null && Number.isFinite(plainCount) ? (
+          <AnimatedNumber value={plainCount} />
+        ) : (
+          value
+        )}
+      </div>
       {hint ? <div className="mt-1 text-xs text-muted-foreground">{hint}</div> : null}
     </div>
   );
