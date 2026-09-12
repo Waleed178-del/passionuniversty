@@ -65,9 +65,17 @@ on the web.
   service-role key and any `*_SECRET` value must never reach a mobile build.
 - **Preview host** for QA: `https://project--52f418b1-6eab-4300-af2f-22e87812493a-dev.lovable.app`.
   Preview and production share one database — treat preview writes as real.
-- **Three callable surfaces**: the Data API (tables/storage/realtime, RLS
-  enforced), server functions for all business logic, and public HTTP routes for
-  webhooks and the AI assistant stream. Full table in `01-…§1`.
+- **Primary surface: the mobile REST facade** at `PIU_API_BASE_URL/api/mobile/v1/*`.
+  Send `Authorization: Bearer <supabase access token>` and `Accept-Language: ar|en`;
+  every reply is `{ "ok": true, "data": … }` or `{ "ok": false, "error": { code, message } }`.
+  Full contract in `04-api-reference.md`. Build against this, not against raw
+  tables, wherever an endpoint exists.
+- **Secondary**: the Data API through the Supabase SDK (auth, realtime
+  `postgres_changes`, storage uploads and signed URLs), with RLS enforced.
+  There are no broadcast or presence channels.
+- The `accountStatus` from `GET /api/mobile/v1/me` is the gate: only `approved`
+  unlocks the app (`guest` → pending screen, `rejected` → rejected screen).
+
 
 ---
 
