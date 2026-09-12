@@ -8,9 +8,9 @@
  *  - Each release uses a new cache name and the old ones are deleted on
  *    activation, so a stale page can never outlive an update.
  */
-const CACHE_VERSION = "piu-offline-v1";
+const CACHE_VERSION = "piu-offline-v2";
 const APP_SHELL = ["/"];
-/** Reads worth keeping for offline: the app shell, its assets, and data reads. */
+/** Only the app shell and its static assets are cached — never personal data. */
 const CACHEABLE_DESTINATIONS = new Set(["document", "script", "style", "font", "image"]);
 
 self.addEventListener("install", (event) => {
@@ -75,10 +75,14 @@ self.addEventListener("fetch", (event) => {
   }
 
   const url = new URL(request.url);
-  const isDataRead = url.pathname.startsWith("/rest/v1/");
-  if (!CACHEABLE_DESTINATIONS.has(request.destination) && !isDataRead) return;
+  // Personal academic data (grades, admission decisions, profile, alerts) is
+  // never written to the cache: on a shared phone a cached copy would outlive
+  // the session. Only the shell and its static assets are kept.
+  if (!CACHEABLE_DESTINATIONS.has(request.destination)) return;
   // Never cache authentication traffic.
   if (url.pathname.startsWith("/auth/v1/")) return;
+  if (url.pathname.startsWith("/rest/v1/")) return;
 
   event.respondWith(networkFirst(request));
+
 });
