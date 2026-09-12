@@ -1,5 +1,9 @@
 # Mobile REST facade — `/api/mobile/v1/*`
 
+> Quick index only. The full contract, with every request and response shape,
+> lives in `04-api-reference.md` — use that when they differ.
+
+
 All endpoints require `Authorization: Bearer <supabase access token>`.
 Optional headers: `Accept-Language: ar|en` (Arabic is the default),
 `Idempotency-Key` on writes.

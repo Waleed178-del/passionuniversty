@@ -1,13 +1,16 @@
 # Mobile App Handoff — PIU Platform
 
 Audience: the engineer(s) building the iOS/Android client. This file is the entry
-point; the two companion documents in this folder carry the detail.
+point; the companion documents in this folder carry the detail.
 
-| Document | What it covers |
-| --- | --- |
-| `01-mobile-backend-integration.md` | Backend surfaces, auth, endpoints, error envelope, realtime, storage, offline |
-| `02-mobile-design-reference.md` | Colour tokens, typography, spacing, component behaviour, RTL rules |
-| `assets/` | Logos, icons and photography copied out of the web app for reuse |
+| Document | What it covers | Status |
+| --- | --- | --- |
+| `03-mobile-screens-and-visual-spec.md` | **Start here for UI.** Every screen, its data source, layout, states, exact light/dark colour tokens, typography, spacing, icons, imagery, RTL and QA checklist | current |
+| `04-api-reference.md` | **Start here for data.** Definitive `/api/mobile/v1/*` contract: headers, envelopes, error codes, every request/response shape, route index | current |
+| `01-mobile-backend-integration.md` | Background: backend surfaces, auth, realtime, storage, offline reasoning | background |
+| `02-mobile-design-reference.md` | Background: original design reference (superseded by `03-…` where they differ) | background |
+| `assets/` | Logos, icons and photography copied out of the web app for reuse |  |
+
 
 No change to the web app is required to ship the mobile client. The backend is
 already live and multi-client.
@@ -62,9 +65,17 @@ on the web.
   service-role key and any `*_SECRET` value must never reach a mobile build.
 - **Preview host** for QA: `https://project--52f418b1-6eab-4300-af2f-22e87812493a-dev.lovable.app`.
   Preview and production share one database — treat preview writes as real.
-- **Three callable surfaces**: the Data API (tables/storage/realtime, RLS
-  enforced), server functions for all business logic, and public HTTP routes for
-  webhooks and the AI assistant stream. Full table in `01-…§1`.
+- **Primary surface: the mobile REST facade** at `PIU_API_BASE_URL/api/mobile/v1/*`.
+  Send `Authorization: Bearer <supabase access token>` and `Accept-Language: ar|en`;
+  every reply is `{ "ok": true, "data": … }` or `{ "ok": false, "error": { code, message } }`.
+  Full contract in `04-api-reference.md`. Build against this, not against raw
+  tables, wherever an endpoint exists.
+- **Secondary**: the Data API through the Supabase SDK (auth, realtime
+  `postgres_changes`, storage uploads and signed URLs), with RLS enforced.
+  There are no broadcast or presence channels.
+- The `accountStatus` from `GET /api/mobile/v1/me` is the gate: only `approved`
+  unlocks the app (`guest` → pending screen, `rejected` → rejected screen).
+
 
 ---
 
@@ -97,27 +108,38 @@ Copied from the live web app, ready to drop into the mobile project.
 | File | Use |
 | --- | --- |
 | `assets/piusad-logo.png` | Primary university logo (full colour, transparent) |
-| `assets/piusad-logo-hero.png.asset.json` | Pointer to the large hero logo on the CDN; the `url` field is a public URL you can fetch directly |
+| `assets/piusad-logo-hero.png` | Full-size logo for splash and headers |
+| `assets/piusad-logo-hero.png.asset.json` | Pointer to the same logo on the CDN; the `url` field is a public URL you can fetch directly |
 | `assets/favicon.png`, `assets/apple-touch-icon.png` | Source art for the app icon; regenerate at required densities |
-| `assets/hero-building.jpg` | Splash / onboarding background |
+| `assets/hero-hybrid-learning.jpg` | Current homepage hero — preferred splash / onboarding background |
+| `assets/hero-building.jpg` | Alternate campus background |
+
 | `assets/campus-life.jpg`, `graduation.jpg`, `community.jpg`, `leadership.jpg`, `research.jpg`, `business.jpg` | Section and empty-state photography |
 | `assets/pattern-campus.jpg`, `pattern-community.jpg`, `pattern-leadership.jpg`, `pattern-research.jpg` | Muted background textures behind headers and cards |
 
-Photography is used at low opacity behind navy overlays on the web; keep that
-treatment so the two products look like one brand.
+Photography is used at low opacity behind coloured overlays on the web; keep
+that treatment so the two products look like one brand. `hero-hybrid-learning.jpg`
+is the current homepage hero and the best splash/onboarding image;
+`piusad-logo-hero.png` is the full-size logo.
 
-### Core colours (full token set in `02-…`)
+### Core colours (full light/dark token table in `03-…`)
 
 | Token | Value | Use |
 | --- | --- | --- |
 | Deep Royal Blue | `#003366` | Primary actions, headers, links |
-| Deep navy | `#0B1226` / `#070D1C` | Public-facing surfaces, splash |
-| Gold | `#C9A84C` | Accent lines, honours, highlights |
-| Cream | `#F6F4EF` | Light section background |
+| Blue tint surface | `#F2F6FB` | Light page background behind cards |
+| Card / surface | `#FFFFFF` | Cards, sheets, list rows (light theme) |
 | Academic Red | `#CC0000` | Destructive actions, overdue, violations |
+| Dark background | `#0F1729` | Dark-theme page background |
+| Dark surface | `#18213A` | Dark-theme cards and sheets |
+
+The site is white-and-blue with a red accent for danger — the older gold and
+cream values are retired, do not use them. Both light and dark themes ship, with
+the user's choice persisted; `03-…` lists every token in both.
 
 Typography: **Cairo** for Arabic and display, **Roboto** for Latin body. Corner
 radius baseline 10 px.
+
 
 ---
 
