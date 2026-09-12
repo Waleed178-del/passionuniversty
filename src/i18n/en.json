@@ -915,7 +915,27 @@
             "Cybersecurity and information assurance",
             "Capstone project with industry mentors"
           ],
-          "careers": "Graduates work as software engineers, data analysts, AI specialists, security engineers, and systems architects across the region's growing tech sector."
+          "careers": "Graduates work as software engineers, data analysts, AI specialists, security engineers, and systems architects across the region's growing tech sector.",
+          "vision": "To be a regional reference in computing education that couples solid computer-science foundations with responsible, applied artificial intelligence.",
+          "goals": [
+            "Ground every student in programming, algorithms, and systems thinking.",
+            "Deliver hands-on lab work on real tools, datasets, and codebases.",
+            "Develop applied AI, data, and cybersecurity capability across all tracks.",
+            "Support graduation projects that solve problems for real organisations."
+          ],
+          "outcomes": [
+            "Design, build, and test software systems using current engineering practice.",
+            "Model data problems and apply machine-learning techniques appropriately.",
+            "Assess and mitigate security and privacy risk in digital systems.",
+            "Communicate technical work clearly in Arabic and English."
+          ],
+          "audiences": [
+            "Secondary-school graduates with an interest in computing and mathematics",
+            "Working professionals moving into software, data, or security roles",
+            "Graduates seeking postgraduate specialisation in computing or AI"
+          ],
+          "projects": "Final-year projects are built as working software: students scope a problem, plan the build, and defend a running system with its documentation and test evidence before an academic panel.",
+          "research": "Faculty and postgraduate research interests include applied machine learning, natural-language processing for Arabic, information security, and software engineering practice."
         },
         "media-communication": {
           "tagline": "Storytelling, production, and digital communication for a connected world.",
@@ -927,7 +947,27 @@
             "Media law and professional ethics",
             "Studio and field production practice"
           ],
-          "careers": "Graduates pursue careers in journalism, content production, public relations, broadcasting, and digital marketing."
+          "careers": "Graduates pursue careers in journalism, content production, public relations, broadcasting, and digital marketing.",
+          "vision": "To prepare media professionals who report and produce responsibly for Arabic-speaking audiences across digital platforms.",
+          "goals": [
+            "Build accurate, ethical reporting and editing practice from the first year.",
+            "Train students on studio, field, and multi-platform production workflows.",
+            "Connect communication theory with measurable campaign practice.",
+            "Anchor every track in media law and professional ethics."
+          ],
+          "outcomes": [
+            "Research, write, and edit publishable material under deadline.",
+            "Produce audio, video, and multi-platform packages to professional standards.",
+            "Plan and evaluate communication and public-relations campaigns.",
+            "Apply legal and ethical judgement to editorial decisions."
+          ],
+          "audiences": [
+            "Secondary-school graduates aiming at journalism or media production",
+            "Content creators and communication staff formalising their practice",
+            "Institutional spokespeople and public-relations practitioners"
+          ],
+          "projects": "Graduation work is a produced portfolio piece — an investigative report, documentary, or campaign — presented with its editorial rationale and audience evaluation.",
+          "research": "Research interests include Arabic digital media audiences, media literacy, communication ethics, and institutional communication practice."
         },
         "islamic-studies": {
           "tagline": "Scholarship that connects classical Islamic knowledge with contemporary development.",
@@ -939,7 +979,27 @@
             "Da'wah and community development",
             "Research methods in Islamic studies"
           ],
-          "careers": "Graduates serve as educators, researchers, imams, and advisors in Islamic finance, education, and community institutions."
+          "careers": "Graduates serve as educators, researchers, imams, and advisors in Islamic finance, education, and community institutions.",
+          "vision": "To connect authentic Islamic scholarship with the practical needs of community development, education, and ethical leadership.",
+          "goals": [
+            "Establish rigorous grounding in Quranic studies, hadith, and jurisprudence.",
+            "Relate classical texts to contemporary social and economic questions.",
+            "Develop research and reasoning skills based on primary sources.",
+            "Prepare graduates for teaching, guidance, and community service roles."
+          ],
+          "outcomes": [
+            "Read and analyse primary Islamic sources with methodological discipline.",
+            "Derive and present reasoned positions on contemporary questions.",
+            "Design and deliver educational and community development programmes.",
+            "Conduct documented academic research in Islamic studies."
+          ],
+          "audiences": [
+            "Secondary-school graduates and holders of religious-institute certificates",
+            "Teachers, imams, and community workers extending their qualifications",
+            "Graduates seeking postgraduate research in Islamic studies"
+          ],
+          "projects": "Graduation research is a documented study on a defined question, defended before an academic panel with full source referencing.",
+          "research": "Research interests include jurisprudence of contemporary transactions, Islamic economics and finance, da'wah methodology, and community development."
         },
         "education-psychology": {
           "tagline": "Preparing educators and counselors who change how people learn and thrive.",
@@ -951,7 +1011,27 @@
             "Guidance and psychological counseling",
             "Supervised teaching practicum"
           ],
-          "careers": "Graduates work as teachers, school counselors, educational administrators, and specialists in learning support."
+          "careers": "Graduates work as teachers, school counselors, educational administrators, and specialists in learning support.",
+          "vision": "To prepare educators and counsellors whose practice is evidence-based, inclusive, and grounded in supervised field experience.",
+          "goals": [
+            "Build strong foundations in developmental and educational psychology.",
+            "Train students in curriculum design, assessment, and classroom management.",
+            "Develop counselling and learning-support skills under supervision.",
+            "Embed inclusive practice for learners with additional needs."
+          ],
+          "outcomes": [
+            "Plan, teach, and evaluate lessons against clear learning objectives.",
+            "Select and interpret educational and psychological assessment tools.",
+            "Provide guidance and counselling within professional ethical limits.",
+            "Adapt teaching for inclusive and mixed-ability classrooms."
+          ],
+          "audiences": [
+            "Secondary-school graduates aiming at teaching or counselling",
+            "Serving teachers and school staff upgrading their qualifications",
+            "Graduates specialising in special education or educational leadership"
+          ],
+          "projects": "Graduation work combines a supervised field practicum with an applied study — an intervention, assessment, or curriculum unit — reported and defended academically.",
+          "research": "Research interests include learning assessment, inclusive education, counselling practice, and teacher professional development."
         },
         "business-administration": {
           "tagline": "Management, finance, and entrepreneurship with an international outlook.",
@@ -963,7 +1043,27 @@
             "International business and trade",
             "Entrepreneurship and business planning"
           ],
-          "careers": "Graduates join companies in management, finance, marketing, and operations, or launch ventures of their own."
+          "careers": "Graduates join companies in management, finance, marketing, and operations, or launch ventures of their own.",
+          "vision": "To develop managers and entrepreneurs who can plan, finance, and lead organisations in regional and international markets.",
+          "goals": [
+            "Ground students in management, accounting, and quantitative analysis.",
+            "Teach decision-making through cases drawn from regional markets.",
+            "Build practical financial, marketing, and operations capability.",
+            "Support venture planning from idea to a defensible business plan."
+          ],
+          "outcomes": [
+            "Read and interpret financial statements to support decisions.",
+            "Build and defend a marketing or operations plan with evidence.",
+            "Analyse organisational problems and propose workable interventions.",
+            "Prepare a complete business plan including financial projections."
+          ],
+          "audiences": [
+            "Secondary-school graduates entering business and management study",
+            "Employees and business owners formalising management qualifications",
+            "Graduates pursuing postgraduate study in business administration"
+          ],
+          "projects": "Graduation work is an applied study or full business plan for a real or clearly specified organisation, defended with its data and financial assumptions.",
+          "research": "Research interests include small-enterprise management, financial reporting practice, consumer behaviour, and digital commerce in regional markets."
         },
         "humanities-social": {
           "tagline": "Language, history, and society — the foundations of critical citizenship.",
@@ -975,7 +1075,27 @@
             "Research methodology and academic writing",
             "Translation and cross-cultural communication"
           ],
-          "careers": "Graduates work in education, translation, public administration, NGOs, media, and research."
+          "careers": "Graduates work in education, translation, public administration, NGOs, media, and research.",
+          "vision": "To build language, historical, and social-science capability that supports informed citizenship and professional communication.",
+          "goals": [
+            "Develop advanced Arabic and English language and writing ability.",
+            "Teach historical and social analysis from primary evidence.",
+            "Train students in research methodology and academic writing.",
+            "Build translation and cross-cultural communication skills."
+          ],
+          "outcomes": [
+            "Write extended analytical and academic texts in Arabic and English.",
+            "Evaluate historical and social evidence critically.",
+            "Design and carry out a documented research study.",
+            "Translate specialised material accurately between Arabic and English."
+          ],
+          "audiences": [
+            "Secondary-school graduates in literary and humanities streams",
+            "Translators, writers, and public-sector staff extending qualifications",
+            "Graduates seeking postgraduate research in humanities or social sciences"
+          ],
+          "projects": "Graduation research is a documented analytical study or translation project with a written commentary, defended before an academic panel.",
+          "research": "Research interests include Arabic language and literature, translation studies, social change, and civilisational history."
         },
         "tourism-hospitality": {
           "tagline": "Service excellence and destination management for a growing regional industry.",
@@ -987,7 +1107,27 @@
             "Food and beverage service management",
             "Customer experience and service quality"
           ],
-          "careers": "Graduates build careers in hotels, airlines, travel agencies, event companies, and destination authorities."
+          "careers": "Graduates build careers in hotels, airlines, travel agencies, event companies, and destination authorities.",
+          "vision": "To prepare hospitality and tourism professionals who deliver measurable service quality in a growing regional industry.",
+          "goals": [
+            "Teach hospitality and hotel operations through practical training.",
+            "Build planning capability for destinations, events, and conferences.",
+            "Develop service-quality and customer-experience management skills.",
+            "Ground operations decisions in tourism economics and costing."
+          ],
+          "outcomes": [
+            "Run front-office, housekeeping, and food-service operations to standard.",
+            "Plan and cost an event, tour programme, or destination campaign.",
+            "Measure and improve service quality using customer data.",
+            "Apply health, safety, and hospitality regulation in daily operations."
+          ],
+          "audiences": [
+            "Secondary-school graduates entering tourism and hospitality careers",
+            "Hotel, travel, and event staff formalising their qualifications",
+            "Graduates specialising in destination or hospitality management"
+          ],
+          "projects": "Graduation work is an operational or destination study — a service audit, event plan, or feasibility study — presented with its costing and evaluation.",
+          "research": "Research interests include service quality measurement, destination management, event operations, and sustainable tourism practice."
         }
       },
       "detail": {
@@ -1225,6 +1365,87 @@
         }
       ],
       "address": "Damascus, Syrian Arab Republic"
+    },
+    "faculty": {
+      "nav": {
+        "home": "Faculty home",
+        "about": "About the faculty",
+        "degrees": "Available degrees",
+        "specializations": "Specializations",
+        "highlights": "Faculty highlights",
+        "admission": "Admission conditions",
+        "staff": "Teaching staff",
+        "news": "News",
+        "faqs": "FAQs",
+        "label": "Sections on this page"
+      },
+      "about": {
+        "title": "About the faculty",
+        "vision": "Vision and goals",
+        "outcomes": "Learning outcomes",
+        "audiences": "Who this faculty is for"
+      },
+      "degrees": {
+        "title": "Available academic degrees",
+        "sub": "Degrees shown here reflect the programmes currently listed in the university catalogue.",
+        "countOne": "1 specialization",
+        "countOther": "{{count}} specializations",
+        "none": "No programmes are listed at this level yet.",
+        "unavailable": "The catalogue could not be loaded right now. Please try again shortly."
+      },
+      "specializations": {
+        "title": "Specializations",
+        "sub": "Each specialization below is listed in the university catalogue for this faculty.",
+        "courses": "Signature course areas",
+        "careers": "Professional outcomes and job opportunities",
+        "empty": "Specializations for this faculty are not published in the catalogue yet."
+      },
+      "highlights": {
+        "title": "Faculty highlights",
+        "admission": "Admission conditions",
+        "admissionBody": "Clear entry requirements, reviewed for every applicant by the admissions team.",
+        "specializations": "Specializations",
+        "projects": "Graduation projects",
+        "research": "Scientific research"
+      },
+      "admission": {
+        "title": "Admission conditions",
+        "note": "Requirements are reviewed case by case. Contact admissions if you are unsure about a document.",
+        "cta": "Apply to this faculty",
+        "contact": "Ask admissions"
+      },
+      "staff": {
+        "title": "Teaching staff",
+        "empty": "The teaching-staff list for this faculty is not published yet.",
+        "emptyHint": "Contact the faculty and we will connect you with the academic staff you need.",
+        "cta": "Contact the faculty"
+      },
+      "news": {
+        "title": "Faculty news",
+        "empty": "No news has been published for this faculty yet.",
+        "all": "All university news"
+      },
+      "faqs": {
+        "title": "Frequently asked questions",
+        "items": [
+          {
+            "q": "How do I apply to this faculty?",
+            "a": "Submit the online application and choose this faculty. The admissions team reviews your documents and contacts you about the next step."
+          },
+          {
+            "q": "Is study on campus or online?",
+            "a": "The university runs a blended model: on-campus sessions combined with online learning, depending on the programme and the term timetable."
+          },
+          {
+            "q": "Can I transfer previous study into a programme here?",
+            "a": "Previous study can be submitted for review. Any recognition of earlier coursework is decided by the registry after examining your official records, and nothing is guaranteed in advance."
+          },
+          {
+            "q": "In which languages is teaching delivered?",
+            "a": "Teaching is mainly in Arabic, with English used in specialised material and technical courses. Programme details are confirmed by the faculty."
+          }
+        ]
+      }
     }
   },
   "settings": {
