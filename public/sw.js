@@ -75,10 +75,14 @@ self.addEventListener("fetch", (event) => {
   }
 
   const url = new URL(request.url);
-  const isDataRead = url.pathname.startsWith("/rest/v1/");
-  if (!CACHEABLE_DESTINATIONS.has(request.destination) && !isDataRead) return;
+  // Personal academic data (grades, admission decisions, profile, alerts) is
+  // never written to the cache: on a shared phone a cached copy would outlive
+  // the session. Only the shell and its static assets are kept.
+  if (!CACHEABLE_DESTINATIONS.has(request.destination)) return;
   // Never cache authentication traffic.
   if (url.pathname.startsWith("/auth/v1/")) return;
+  if (url.pathname.startsWith("/rest/v1/")) return;
 
   event.respondWith(networkFirst(request));
+
 });
