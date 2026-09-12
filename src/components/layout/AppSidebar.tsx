@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import {
   Activity,
   Bot,
@@ -68,6 +70,8 @@ type NavItem = {
    * unaffected. The database still enforces the real access rules.
    */
   area?: string;
+  /** Only shown when the signed-in account has its own application record. */
+  requiresOwnApplication?: boolean;
 };
 
 const NAV: { section: string; items: NavItem[] }[] = [
@@ -86,7 +90,18 @@ const NAV: { section: string; items: NavItem[] }[] = [
         area: "admissions",
         labelKey: "nav.admissions",
         icon: FileCheck2,
-        roles: ["staff", "super_admin", "student"],
+        roles: ["staff", "super_admin"],
+      },
+      {
+        // Students reach the same route, which renders their own applicant
+        // view. Hidden when the account has no application record so the
+        // entry is never a dead link.
+        to: "/admissions",
+        area: "admissions",
+        labelKey: "nav.myApplication",
+        icon: FileCheck2,
+        roles: ["student"],
+        requiresOwnApplication: true,
       },
       {
         to: "/admissions-audit",
@@ -268,7 +283,20 @@ const NAV: { section: string; items: NavItem[] }[] = [
 
 export function AppSidebar() {
   const { t } = useTranslation();
-  const { hasAnyRole, hasRole, department } = useAuth();
+  const { hasAnyRole, hasRole, department, user } = useAuth();
+  const { data: hasOwnApplication } = useQuery({
+    queryKey: ["my-student-exists", user?.id],
+    enabled: !!user && hasRole("student"),
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("students")
+        .select("id")
+        .eq("user_id", user!.id)
+        .maybeSingle();
+      if (error) throw error;
+      return !!data;
+    },
+  });
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { isMobile, setOpenMobile } = useSidebar();
   // On mobile the full nav is overwhelming: show Overview plus the section
@@ -277,6 +305,7 @@ export function AppSidebar() {
 
   const canSee = (item: NavItem) => {
     if (item.roles && !hasAnyRole(item.roles)) return false;
+    if (item.requiresOwnApplication && !hasOwnApplication) return false;
     if (!item.area || !department) return true;
     if (hasRole("super_admin") || hasRole("admin")) return true;
     // A specific operational sub-role outranks the department filter.
@@ -327,7 +356,7 @@ export function AppSidebar() {
                   {visible.map((item) => {
                     const active = isActiveItem(item);
                     return (
-                      <SidebarMenuItem key={item.to}>
+                      <SidebarMenuItem key={item.labelKey}>
                         <SidebarMenuButton asChild isActive={active}>
                           <Link to={item.to} onClick={closeOnMobile}>
                             <item.icon />
