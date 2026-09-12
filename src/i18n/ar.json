@@ -44,6 +44,7 @@
   "nav": {
     "dashboard": "لوحة التحكم",
     "admissions": "القبول",
+    "myApplication": "طلبي",
     "students": "الطلاب",
     "teachers": "أعضاء الهيئة التدريسية",
     "courses": "المقررات",
