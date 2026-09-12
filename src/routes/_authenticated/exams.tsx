@@ -56,6 +56,11 @@ import {
 } from "lucide-react";
 import { useLocaleName } from "@/lib/sis";
 import { useAccessibleCourses, useStudentId } from "@/lib/lms";
+import {
+  CourseGateMessage,
+  CourseSelect,
+  useAutoSelectSingleCourse,
+} from "@/components/common/CourseGate";
 import { usePagination, paginationMeta } from "@/hooks/usePagination";
 import { Pagination } from "@/components/common/Pagination";
 
