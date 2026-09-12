@@ -24,6 +24,11 @@ import { toast } from "sonner";
 import { gradeExamAnswer, gradeAssignmentSubmission } from "@/lib/grading.functions";
 import { useLocaleName } from "@/lib/sis";
 import { useAccessibleCourses } from "@/lib/lms";
+import {
+  CourseGateMessage,
+  CourseSelect,
+  useAutoSelectSingleCourse,
+} from "@/components/common/CourseGate";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/_authenticated/grading")({
@@ -37,8 +42,8 @@ function GradingQueuePage() {
   const { hasAnyRole } = useAuth();
   const canGrade = hasAnyRole(["teacher", "trainer", "staff", "super_admin"]);
   const { data: courses = [], isLoading } = useAccessibleCourses();
-  const pick = useLocaleName();
   const [courseId, setCourseId] = useState("");
+  useAutoSelectSingleCourse(courses, courseId, setCourseId);
 
   if (!canGrade) {
     return (
@@ -55,23 +60,10 @@ function GradingQueuePage() {
     <>
       <PageHeader
         title={t("grading.queue")}
-        actions={
-          <Select value={courseId} onValueChange={setCourseId}>
-            <SelectTrigger className="w-64">
-              <SelectValue placeholder={t("lms.selectCourse")} />
-            </SelectTrigger>
-            <SelectContent>
-              {courses.map((c) => (
-                <SelectItem key={c.id} value={c.id}>
-                  {pick(c)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        }
+        actions={<CourseSelect courses={courses} courseId={courseId} onChange={setCourseId} />}
       />
       {!courseId ? (
-        <EmptyState title={t("lms.selectCourse")} />
+        <CourseGateMessage courses={courses} courseId={courseId} />
       ) : (
         <Tabs defaultValue="exams" className="mt-4">
           <TabsList>
