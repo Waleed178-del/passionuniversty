@@ -288,8 +288,8 @@
     "deadlinesTitle": "Application deadlines",
     "deadlinesBody": "Fall term: August 15  ·  Spring term: January 10  ·  Summer term: May 20",
     "startApp": "Start your application",
-    "colAge": "Age",
-    "colDuration": "Duration",
+    "colAge": "Stage",
+    "colDuration": "Date",
     "accountNote": "Creating an applicant account is free and takes under a minute."
   },
   "contact": {
@@ -831,35 +831,35 @@
       ]
     },
     "programs": {
-      "title": "Seven colleges, dozens of specializations",
-      "sub": "Integrated programs across three tracks: Preliminary Diploma, Bachelor's, and PostGraduate.",
+      "title": "Seven colleges — FA25 specializations",
+      "sub": "The official degree ladder: preliminary diploma, professional diploma, intermediate institute, bachelor's, master's and doctorate.",
       "colleges": [
         {
           "name": "Computing & Artificial Intelligence",
-          "count": 13
+          "count": 5
+        },
+        {
+          "name": "International Business & Administration",
+          "count": 11
+        },
+        {
+          "name": "Diplomatic & Political Relations",
+          "count": 4
         },
         {
           "name": "Media & Communication Technologies",
           "count": 4
         },
         {
-          "name": "Developmental Islamic Studies",
-          "count": 9
-        },
-        {
           "name": "Educational & Psychological Sciences",
-          "count": 8
-        },
-        {
-          "name": "International Business & Administration",
-          "count": 14
+          "count": 5
         },
         {
           "name": "Humanities & Social Sciences",
-          "count": 9
+          "count": 5
         },
         {
-          "name": "Tourism & Hospitality Management",
+          "name": "Developmental Islamic Studies",
           "count": 6
         }
       ],
@@ -868,271 +868,292 @@
       "matrix": [
         {
           "name": "Preliminary Diploma",
-          "credits": "15 credit hours",
+          "credits": "12–15 credit hours",
           "duration": "1 semester",
-          "note": "For students without a matching high-school credential (age 17+)"
+          "note": "Bridging programme for applicants without a matching secondary certificate"
+        },
+        {
+          "name": "Professional Diploma",
+          "credits": "30 credit hours",
+          "duration": "2 semesters",
+          "note": "Professional qualification after the secondary certificate"
+        },
+        {
+          "name": "Specialized Intermediate Institute",
+          "credits": "64 credit hours",
+          "duration": "2 years",
+          "note": "Intermediate technical and professional degree"
         },
         {
           "name": "Bachelor's",
-          "credits": "120 credit hours",
-          "duration": "2–4 years (age-based)",
-          "note": "High-school Baccalaureate, or a 2-year institute diploma (prior study is assessed by the registry)"
+          "credits": "120–140 credit hours",
+          "duration": "3 years (6 semesters)",
+          "note": "Graduation project, English level 3 of 6, and ICDL or the computer-skills unit"
         },
         {
-          "name": "Master of Engineering",
-          "credits": "36 hrs + graduation project",
-          "duration": "1–2 years",
-          "note": "Professional qualification"
+          "name": "Professional Master's",
+          "credits": "24–30 credit hours",
+          "duration": "1–1.5 years",
+          "note": "Professional project; English level 3 of 6"
         },
         {
-          "name": "Master of Science",
-          "credits": "42 hrs + thesis",
-          "duration": "1–2 years",
-          "note": "Academic / research"
+          "name": "Academic Master's",
+          "credits": "8–12 credit hours + thesis",
+          "duration": "1.5–2 years",
+          "note": "Research thesis; English level 5 of 6"
         },
         {
-          "name": "Doctorate of Engineering",
-          "credits": "36 hrs + applied dissertation",
-          "duration": "1–2 years",
-          "note": "Professional leadership"
+          "name": "Professional Doctorate",
+          "credits": "24–30 credit hours",
+          "duration": "2 years",
+          "note": "Applied doctoral project; two years of experience required"
         },
         {
-          "name": "Doctorate of Science",
-          "credits": "42 hrs + research thesis",
-          "duration": "1–2 years",
-          "note": "Original scientific research"
-        },
-        {
-          "name": "Honorary Doctorate (PUHD)",
-          "credits": "—",
-          "duration": "—",
-          "note": "Awarded for exceptional professional or humanitarian achievement"
+          "name": "Academic Doctorate",
+          "credits": "Coursework + dissertation",
+          "duration": "2–3 years",
+          "note": "Original dissertation; English level 5 of 6"
         }
       ],
       "details": {
         "computing-ai": {
-          "tagline": "From software engineering to machine intelligence — degrees built for the AI economy.",
-          "overview": "The College of Computing & Artificial Intelligence pairs rigorous computer-science fundamentals with hands-on labs in software engineering, data science, and applied AI. Students progress from programming and discrete mathematics into advanced tracks in machine learning, cybersecurity, and intelligent systems.",
+          "tagline": "From Data to Intelligence: Building the Digital Future",
+          "overview": "The College of Computing and Artificial Intelligence combines theoretical depth with practical application through advanced programmes and an interactive learning environment, preparing specialists able to lead digital transformation. Study follows the blended model: 75% online and 25% on campus, with lectures available live or recorded and lab work supervised by specialists.",
           "highlights": [
-            "Programming, data structures, and algorithms",
-            "Databases, operating systems, and networks",
-            "Machine learning and applied artificial intelligence",
-            "Cybersecurity and information assurance",
-            "Capstone project with industry mentors"
+            "Programming, algorithms and software engineering",
+            "Machine learning, computer vision and generative AI",
+            "Databases, business analysis and decision-support systems",
+            "Networks, system administration and cloud computing",
+            "Cryptography, risk analysis and penetration testing"
           ],
-          "careers": "Graduates work as software engineers, data analysts, AI specialists, security engineers, and systems architects across the region's growing tech sector.",
-          "vision": "To be a regional reference in computing education that couples solid computer-science foundations with responsible, applied artificial intelligence.",
+          "careers": "Graduates work in software development, artificial intelligence and data, information systems, network and system administration, and cybersecurity, in both the public and private sectors.",
+          "vision": "A leading academic centre that adopts the latest technical and scientific developments and links solid computing foundations to the needs of the labour market.",
           "goals": [
-            "Ground every student in programming, algorithms, and systems thinking.",
-            "Deliver hands-on lab work on real tools, datasets, and codebases.",
-            "Develop applied AI, data, and cybersecurity capability across all tracks.",
-            "Support graduation projects that solve problems for real organisations."
+            "Prepare specialists able to develop advanced, secure technical solutions.",
+            "Equip students with high-efficiency programming and systems design skills.",
+            "Develop the ability to use the newest industrial technologies and tools.",
+            "Strengthen problem solving, critical thinking and innovation.",
+            "Build collaboration skills within multidisciplinary teams."
           ],
           "outcomes": [
-            "Design, build, and test software systems using current engineering practice.",
-            "Model data problems and apply machine-learning techniques appropriately.",
-            "Assess and mitigate security and privacy risk in digital systems.",
-            "Communicate technical work clearly in Arabic and English."
+            "Understand the principles of computing and core computer science in depth.",
+            "Develop and deploy advanced software and technical solutions.",
+            "Design and manage complex, distributed systems.",
+            "Address the security and ethical dimensions of technical applications.",
+            "Contribute to scientific research and technical innovation."
           ],
           "audiences": [
-            "Secondary-school graduates with an interest in computing and mathematics",
-            "Working professionals moving into software, data, or security roles",
-            "Graduates seeking postgraduate specialisation in computing or AI"
+            "Students interested in technology, innovation and practical application",
+            "Applicants with strong mathematics and logical analysis skills",
+            "Those aiming to work in large and start-up technology companies",
+            "Contributors to digital transformation in the public and private sectors",
+            "Working students who need a flexible study pattern"
           ],
-          "projects": "Final-year projects are built as working software: students scope a problem, plan the build, and defend a running system with its documentation and test evidence before an academic panel.",
-          "research": "Faculty and postgraduate research interests include applied machine learning, natural-language processing for Arabic, information security, and software engineering practice."
-        },
-        "media-communication": {
-          "tagline": "Storytelling, production, and digital communication for a connected world.",
-          "overview": "The College of Media & Communication Technologies blends journalism, digital media production, and communication theory with modern tooling — from newsroom practice to multimedia storytelling and strategic communication.",
-          "highlights": [
-            "Journalism and news production",
-            "Digital media and multimedia storytelling",
-            "Public relations and strategic communication",
-            "Media law and professional ethics",
-            "Studio and field production practice"
-          ],
-          "careers": "Graduates pursue careers in journalism, content production, public relations, broadcasting, and digital marketing.",
-          "vision": "To prepare media professionals who report and produce responsibly for Arabic-speaking audiences across digital platforms.",
-          "goals": [
-            "Build accurate, ethical reporting and editing practice from the first year.",
-            "Train students on studio, field, and multi-platform production workflows.",
-            "Connect communication theory with measurable campaign practice.",
-            "Anchor every track in media law and professional ethics."
-          ],
-          "outcomes": [
-            "Research, write, and edit publishable material under deadline.",
-            "Produce audio, video, and multi-platform packages to professional standards.",
-            "Plan and evaluate communication and public-relations campaigns.",
-            "Apply legal and ethical judgement to editorial decisions."
-          ],
-          "audiences": [
-            "Secondary-school graduates aiming at journalism or media production",
-            "Content creators and communication staff formalising their practice",
-            "Institutional spokespeople and public-relations practitioners"
-          ],
-          "projects": "Graduation work is a produced portfolio piece — an investigative report, documentary, or campaign — presented with its editorial rationale and audience evaluation.",
-          "research": "Research interests include Arabic digital media audiences, media literacy, communication ethics, and institutional communication practice."
-        },
-        "islamic-studies": {
-          "tagline": "Scholarship that connects classical Islamic knowledge with contemporary development.",
-          "overview": "The College of Developmental Islamic Studies offers a rigorous grounding in Quranic studies, jurisprudence, and Islamic thought, framed around community development, education, and ethical leadership in modern societies.",
-          "highlights": [
-            "Quranic studies and sciences of the Hadith",
-            "Islamic jurisprudence (fiqh) and its foundations",
-            "Islamic economics and finance",
-            "Da'wah and community development",
-            "Research methods in Islamic studies"
-          ],
-          "careers": "Graduates serve as educators, researchers, imams, and advisors in Islamic finance, education, and community institutions.",
-          "vision": "To connect authentic Islamic scholarship with the practical needs of community development, education, and ethical leadership.",
-          "goals": [
-            "Establish rigorous grounding in Quranic studies, hadith, and jurisprudence.",
-            "Relate classical texts to contemporary social and economic questions.",
-            "Develop research and reasoning skills based on primary sources.",
-            "Prepare graduates for teaching, guidance, and community service roles."
-          ],
-          "outcomes": [
-            "Read and analyse primary Islamic sources with methodological discipline.",
-            "Derive and present reasoned positions on contemporary questions.",
-            "Design and deliver educational and community development programmes.",
-            "Conduct documented academic research in Islamic studies."
-          ],
-          "audiences": [
-            "Secondary-school graduates and holders of religious-institute certificates",
-            "Teachers, imams, and community workers extending their qualifications",
-            "Graduates seeking postgraduate research in Islamic studies"
-          ],
-          "projects": "Graduation research is a documented study on a defined question, defended before an academic panel with full source referencing.",
-          "research": "Research interests include jurisprudence of contemporary transactions, Islamic economics and finance, da'wah methodology, and community development."
-        },
-        "education-psychology": {
-          "tagline": "Preparing educators and counselors who change how people learn and thrive.",
-          "overview": "The College of Educational & Psychological Sciences trains teachers, educational leaders, and psychological counselors through evidence-based pedagogy, assessment, and supervised field practice.",
-          "highlights": [
-            "Developmental and educational psychology",
-            "Curriculum design and assessment",
-            "Special education and inclusive classrooms",
-            "Guidance and psychological counseling",
-            "Supervised teaching practicum"
-          ],
-          "careers": "Graduates work as teachers, school counselors, educational administrators, and specialists in learning support.",
-          "vision": "To prepare educators and counsellors whose practice is evidence-based, inclusive, and grounded in supervised field experience.",
-          "goals": [
-            "Build strong foundations in developmental and educational psychology.",
-            "Train students in curriculum design, assessment, and classroom management.",
-            "Develop counselling and learning-support skills under supervision.",
-            "Embed inclusive practice for learners with additional needs."
-          ],
-          "outcomes": [
-            "Plan, teach, and evaluate lessons against clear learning objectives.",
-            "Select and interpret educational and psychological assessment tools.",
-            "Provide guidance and counselling within professional ethical limits.",
-            "Adapt teaching for inclusive and mixed-ability classrooms."
-          ],
-          "audiences": [
-            "Secondary-school graduates aiming at teaching or counselling",
-            "Serving teachers and school staff upgrading their qualifications",
-            "Graduates specialising in special education or educational leadership"
-          ],
-          "projects": "Graduation work combines a supervised field practicum with an applied study — an intervention, assessment, or curriculum unit — reported and defended academically.",
-          "research": "Research interests include learning assessment, inclusive education, counselling practice, and teacher professional development."
+          "projects": "Every bachelor's student completes a graduation project applying their specialization to a real technical problem, in addition to the English language levels and the ICDL or computer-skills unit.",
+          "research": "Applied computing and artificial intelligence research, including joint projects with industry and studies on secure, intelligent systems."
         },
         "business-administration": {
-          "tagline": "Management, finance, and entrepreneurship with an international outlook.",
-          "overview": "The College of International Business & Administration develops managers and entrepreneurs through case-driven study of finance, marketing, operations, and strategy in regional and global markets.",
+          "tagline": "Preparing Future Entrepreneurs, Creating Growth Opportunities",
+          "overview": "The College of International Business and Administration prepares administrative and financial leaders for global markets, blending strategic thinking, digital transformation and governance. Study follows the blended model: 75% online and 25% on campus.",
           "highlights": [
-            "Principles of management and organizational behavior",
-            "Accounting and corporate finance",
-            "Marketing and digital commerce",
-            "International business and trade",
-            "Entrepreneurship and business planning"
+            "International business, organizations and global supply chains",
+            "Digital marketing and e-commerce platforms",
+            "International finance, banking and risk management",
+            "Accounting, financial control and IFRS",
+            "Data analytics, governance and internal control"
           ],
-          "careers": "Graduates join companies in management, finance, marketing, and operations, or launch ventures of their own.",
-          "vision": "To develop managers and entrepreneurs who can plan, finance, and lead organisations in regional and international markets.",
+          "careers": "Graduates work in international business management, marketing and e-commerce, banking and finance, accounting and auditing, quality and institutional excellence, business analytics and corporate governance.",
+          "vision": "To prepare entrepreneurs and administrative leaders able to create growth opportunities in changing local and international markets.",
           "goals": [
-            "Ground students in management, accounting, and quantitative analysis.",
-            "Teach decision-making through cases drawn from regional markets.",
-            "Build practical financial, marketing, and operations capability.",
-            "Support venture planning from idea to a defensible business plan."
+            "Prepare specialists in international business, finance and marketing.",
+            "Develop the use of modern technology in financial analysis, marketing and management.",
+            "Strengthen strategic thinking and decision making in changing work environments.",
+            "Build cross-cultural teamwork and communication skills.",
+            "Establish the concepts of governance, transparency and corporate social responsibility."
           ],
           "outcomes": [
-            "Read and interpret financial statements to support decisions.",
-            "Build and defend a marketing or operations plan with evidence.",
-            "Analyse organisational problems and propose workable interventions.",
-            "Prepare a complete business plan including financial projections."
+            "Analyse markets and build competitive international strategies.",
+            "Manage financial and accounting operations using digital systems.",
+            "Lead digital transformation projects inside organizations.",
+            "Apply governance, internal control and risk management frameworks.",
+            "Turn data into strategic decisions."
           ],
           "audiences": [
-            "Secondary-school graduates entering business and management study",
-            "Employees and business owners formalising management qualifications",
-            "Graduates pursuing postgraduate study in business administration"
+            "Secondary-school graduates aiming for business and administration careers",
+            "Employees seeking academic qualification alongside their work",
+            "Entrepreneurs and owners of small and medium enterprises",
+            "Those interested in leading digital transformation in institutions",
+            "Working students who need a flexible study pattern"
           ],
-          "projects": "Graduation work is an applied study or full business plan for a real or clearly specified organisation, defended with its data and financial assumptions.",
-          "research": "Research interests include small-enterprise management, financial reporting practice, consumer behaviour, and digital commerce in regional markets."
+          "projects": "The bachelor's degree is completed with an entrepreneurial or applied graduation project, English level 3 of 6, and the ICDL or computer-skills unit; the master's degree requires a thesis or professional project and the doctorate an original dissertation.",
+          "research": "Centre of Excellence for Artificial Intelligence in Business: AI applications in marketing, management and finance, modern data-analysis capability, joint research with industry, and studies of international markets and the knowledge economy."
+        },
+        "diplomatic-political": {
+          "tagline": "The professional diplomat builds bridges of international cooperation for the Syria of tomorrow",
+          "overview": "The College of Diplomatic and Political Relations prepares diplomats, analysts and policy specialists who combine political science, international law and negotiation practice. Study follows the blended model: 75% online and 25% on campus, with simulation workshops and negotiation exercises delivered in person.",
+          "highlights": [
+            "Diplomacy, international relations and international law",
+            "Security and strategic studies",
+            "International political economy",
+            "Governance and public policy",
+            "Negotiation, protocol and international organizations"
+          ],
+          "careers": "Graduates work in diplomatic and consular work, international organizations and NGOs, political and strategic analysis, public policy units, and political media.",
+          "vision": "To graduate a professional diplomatic and political cadre able to represent the country and serve reconstruction and international cooperation.",
+          "goals": [
+            "Provide rigorous grounding in political science, international law and diplomacy.",
+            "Develop negotiation, protocol and international representation skills.",
+            "Build analytical capability in security, strategic and economic files.",
+            "Link political knowledge to public policy and institutional practice."
+          ],
+          "outcomes": [
+            "Analyse international and regional political developments methodically.",
+            "Draft political reports, memoranda and policy papers.",
+            "Conduct negotiations and represent institutions in international settings.",
+            "Evaluate public policy and propose evidence-based alternatives."
+          ],
+          "audiences": [
+            "Secondary-school graduates aiming for diplomatic and political careers",
+            "Employees in ministries, institutions and international organizations",
+            "Researchers in think tanks and strategic studies centres",
+            "Journalists and media professionals covering international affairs"
+          ],
+          "projects": "Bachelor's students complete an applied graduation project — a policy paper or negotiation simulation study — alongside the English language levels and the ICDL or computer-skills unit.",
+          "research": "Studies in diplomacy, reconstruction, regional security and international political economy, with negotiation and international-organization simulation workshops."
+        },
+        "media-communication": {
+          "tagline": "Media that is aware, technology that is capable, influence that is responsible",
+          "overview": "The College of Media and Communication Technologies prepares media professionals who master digital production, artificial intelligence tools and strategic communication. Study follows the blended model: 75% online and 25% on campus, with studio and newsroom work delivered on campus.",
+          "highlights": [
+            "Digital media and artificial intelligence in newsrooms",
+            "Visual and audio production",
+            "Strategic communication and public relations",
+            "Journalism and newsroom management",
+            "Media ethics, verification and countering disinformation"
+          ],
+          "careers": "Graduates work as journalists and editors, content and production specialists, public-relations and communication officers, digital media analysts, and newsroom managers.",
+          "vision": "To graduate media professionals who combine professional craft, digital technology and responsibility towards society.",
+          "goals": [
+            "Prepare media professionals mastering digital production tools.",
+            "Develop the use of artificial intelligence in content creation and analysis.",
+            "Strengthen professional and ethical standards in media practice.",
+            "Build strategic communication and institutional reputation management skills."
+          ],
+          "outcomes": [
+            "Produce professional media content across text, audio and video.",
+            "Use digital and AI tools in gathering, verifying and analysing content.",
+            "Design and manage strategic communication campaigns.",
+            "Manage newsrooms and editorial workflows."
+          ],
+          "audiences": [
+            "Students interested in media, production and digital content",
+            "Practising journalists and content creators seeking qualification",
+            "Public-relations and institutional-communication staff",
+            "Working students who need a flexible study pattern"
+          ],
+          "projects": "Bachelor's students complete a produced media graduation project alongside the English language levels and the ICDL or computer-skills unit.",
+          "research": "Research on digital media, artificial intelligence in newsrooms, audience studies, and media discourse analysis."
+        },
+        "education-psychology": {
+          "tagline": "Sound education, balanced psychology, an aware generation",
+          "overview": "The College of Educational and Psychological Sciences prepares teachers, counsellors and educational leaders who combine modern pedagogy, psychological knowledge and digital learning tools. Study follows the blended model: 75% online and 25% on campus, with practicum and field application delivered in person.",
+          "highlights": [
+            "Special education and learning difficulties",
+            "Psychology and counselling",
+            "Educational technology and digital learning",
+            "Educational leadership and administration",
+            "Developmental and educational psychology"
+          ],
+          "careers": "Graduates work as teachers and educational supervisors, special-education specialists, school and family counsellors, e-learning designers, and school and institutional administrators.",
+          "vision": "To be a reference in preparing educational and psychological cadres who serve learners and their families with professional and ethical practice.",
+          "goals": [
+            "Prepare qualified educational and psychological professionals.",
+            "Develop modern teaching, assessment and digital learning skills.",
+            "Build capability in special education and psychosocial support.",
+            "Strengthen educational leadership and institutional development."
+          ],
+          "outcomes": [
+            "Design and deliver effective learning experiences.",
+            "Assess learners' needs and build individual support plans.",
+            "Apply psychological measurement and counselling methods responsibly.",
+            "Lead educational teams and institutional development projects."
+          ],
+          "audiences": [
+            "Secondary-school graduates aiming for teaching and counselling careers",
+            "Teachers and educational staff seeking academic qualification",
+            "Workers in special education and psychosocial support",
+            "School and educational-institution administrators"
+          ],
+          "projects": "Bachelor's students complete an applied graduation project in a school or educational institution alongside the English language levels and the ICDL or computer-skills unit.",
+          "research": "Research on learning difficulties, digital learning, psychological measurement, and psychosocial support in post-crisis contexts."
         },
         "humanities-social": {
-          "tagline": "Language, history, and society — the foundations of critical citizenship.",
-          "overview": "The College of Humanities & Social Sciences offers programs in languages, literature, history, and the social sciences, building research, writing, and analytical skills valued across public and private sectors.",
+          "tagline": "Understanding people, building society",
+          "overview": "The College of Humanities and Social Sciences studies people, culture and society with modern analytical methods, linking cognitive science, anthropology, social work and development studies. Study follows the blended model: 75% online and 25% on campus.",
           "highlights": [
-            "Arabic and English language and literature",
-            "History and civilizational studies",
-            "Sociology and political science",
-            "Research methodology and academic writing",
-            "Translation and cross-cultural communication"
+            "Cognitive sciences",
+            "Anthropology and cultural studies",
+            "Social work and psychosocial support",
+            "Urban and population development",
+            "Languages and translation studies"
           ],
-          "careers": "Graduates work in education, translation, public administration, NGOs, media, and research.",
-          "vision": "To build language, historical, and social-science capability that supports informed citizenship and professional communication.",
+          "careers": "Graduates work in social work and community development, humanitarian and development organizations, cultural research, urban and population planning, and translation.",
+          "vision": "To produce humanities and social-science graduates who read society scientifically and contribute to its development.",
           "goals": [
-            "Develop advanced Arabic and English language and writing ability.",
-            "Teach historical and social analysis from primary evidence.",
-            "Train students in research methodology and academic writing.",
-            "Build translation and cross-cultural communication skills."
+            "Provide rigorous grounding in humanities and social research methods.",
+            "Develop field research and social analysis skills.",
+            "Build capability in social work and community development.",
+            "Link human knowledge to development and reconstruction needs."
           ],
           "outcomes": [
-            "Write extended analytical and academic texts in Arabic and English.",
-            "Evaluate historical and social evidence critically.",
-            "Design and carry out a documented research study.",
-            "Translate specialised material accurately between Arabic and English."
+            "Design and conduct field social research.",
+            "Analyse cultural and social phenomena with recognised methods.",
+            "Provide social work and psychosocial support services professionally.",
+            "Contribute to development, urban and population planning."
           ],
           "audiences": [
-            "Secondary-school graduates in literary and humanities streams",
-            "Translators, writers, and public-sector staff extending qualifications",
-            "Graduates seeking postgraduate research in humanities or social sciences"
+            "Students interested in people, culture and society",
+            "Workers in humanitarian, development and civil-society organizations",
+            "Researchers in social and cultural studies",
+            "Translators and language specialists"
           ],
-          "projects": "Graduation research is a documented analytical study or translation project with a written commentary, defended before an academic panel.",
-          "research": "Research interests include Arabic language and literature, translation studies, social change, and civilisational history."
+          "projects": "Bachelor's students complete a field-research graduation project alongside the English language levels and the ICDL or computer-skills unit.",
+          "research": "Field studies in social development, culture and identity, population and urban issues, and psychosocial support."
         },
-        "tourism-hospitality": {
-          "tagline": "Service excellence and destination management for a growing regional industry.",
-          "overview": "The College of Tourism & Hospitality Management combines hospitality operations, tourism economics, and event management with practical training, preparing students for the Gulf and wider region's expanding tourism sector.",
+        "islamic-studies": {
+          "tagline": "Firm Knowledge.. Renewed Civilizational Impact",
+          "overview": "The College of Developmental Islamic Studies joins the authenticity of the religious text with contemporary application, presenting Islam as a way of life and a comprehensive development system. It adopts a cumulative model granting professional certificates during the academic journey, and follows the blended model: 75% online and 25% on campus, with discussion circles, manuscript workshops and Islamic banking practice delivered in person.",
           "highlights": [
-            "Hospitality and hotel operations management",
-            "Tourism planning and destination marketing",
-            "Event and conference management",
-            "Food and beverage service management",
-            "Customer experience and service quality"
+            "Quranic studies in a modern context",
+            "Unity of revelation and prophetic history",
+            "Aqeedah and comparative ideologies",
+            "Islamic civilization and heritage revival",
+            "Islamic economics, development and social structure"
           ],
-          "careers": "Graduates build careers in hotels, airlines, travel agencies, event companies, and destination authorities.",
-          "vision": "To prepare hospitality and tourism professionals who deliver measurable service quality in a growing regional industry.",
+          "careers": "Graduates work as Shariah advisors and auditors in banks, researchers and fatwa officers, religious media producers, teachers of Islamic sciences and heritage editors, and family counsellors and social workers in charitable organizations.",
+          "vision": "A distinctive academic institution presenting Islam as a comprehensive development system, combining the sciences of revelation with the human sciences.",
           "goals": [
-            "Teach hospitality and hotel operations through practical training.",
-            "Build planning capability for destinations, events, and conferences.",
-            "Develop service-quality and customer-experience management skills.",
-            "Ground operations decisions in tourism economics and costing."
+            "Offer programmes that merge the sciences of revelation with the human sciences.",
+            "Formulate Islamic solutions to contemporary economic and social problems.",
+            "Strengthen intellectual security with rigorous scholarly discourse.",
+            "Revive collective ijtihad on emerging medical and technical questions."
           ],
           "outcomes": [
-            "Run front-office, housekeeping, and food-service operations to standard.",
-            "Plan and cost an event, tour programme, or destination campaign.",
-            "Measure and improve service quality using customer data.",
-            "Apply health, safety, and hospitality regulation in daily operations."
+            "Derive rulings and apply them to contemporary reality.",
+            "Critique modern ideologies and address doubts methodically.",
+            "Design Islamic financial products and structure economic contracts.",
+            "Manage religious and civilizational dialogue competently.",
+            "Build social development plans grounded in the objectives of Shariah."
           ],
           "audiences": [
-            "Secondary-school graduates entering tourism and hospitality careers",
-            "Hotel, travel, and event staff formalising their qualifications",
-            "Graduates specialising in destination or hospitality management"
+            "Graduates of Shariah institutes and secondary schools seeking deep specialization",
+            "Staff of the financial and banking sector needing Shariah qualification",
+            "Preachers and imams seeking modern tools and foreign languages",
+            "Researchers in think tanks and strategic studies centres",
+            "Lawyers and media professionals interested in the Shariah grounding of social issues"
           ],
-          "projects": "Graduation work is an operational or destination study — a service audit, event plan, or feasibility study — presented with its costing and evaluation.",
-          "research": "Research interests include service quality measurement, destination management, event operations, and sustainable tourism practice."
+          "projects": "Bachelor's students complete a graduation project applying Shariah knowledge to a contemporary developmental question, alongside the English language levels and the ICDL or computer-skills unit.",
+          "research": "Research on contemporary financial transactions, Islamic economics and endowment, critique of modern ideologies, manuscript editing, and family and social development."
         }
       },
       "detail": {
@@ -1142,10 +1163,12 @@
         "careersTitle": "Career paths",
         "requirementsTitle": "Admission requirements",
         "requirements": [
-          "High-school certificate (Baccalaureate) or recognized equivalent",
-          "National ID or passport",
-          "Completed online application",
-          "Placement interview or assessment"
+          "Secondary certificate (or a recognized equivalent) matching the chosen college",
+          "Copy of the national ID or passport, plus personal photographs",
+          "Passing the college entrance exam with at least 60%",
+          "English placement assessment (for level placement only, not pass or fail)",
+          "ICDL certificate or the computer-skills unit before graduation",
+          "Postgraduate applicants: a recognized prior degree, plus the required experience and interview"
         ],
         "durationTitle": "Degree tracks & duration",
         "applyCta": "Apply to this college",
@@ -1153,49 +1176,57 @@
       }
     },
     "admissions": {
-      "title": "Your path to PIU",
-      "sub": "Three simple steps to join the university.",
+      "title": "Your path to PIU — FA25 admission",
+      "sub": "Choose your specialization, submit your file, sit the college entrance exam, then complete your fees.",
       "steps": [
         {
-          "title": "Choose your specialty",
-          "body": "Pick the program you want and register via the comparison link on the website."
+          "title": "Choose your specialization",
+          "body": "Pick your college and specialization. You may register up to three choices, and each choice has its own entrance exam."
         },
         {
-          "title": "Submit data & registration fee",
-          "body": "Fill and submit the data form together with a $100 USD registration fee."
+          "title": "Submit your file and application fee",
+          "body": "Complete the online application, upload your documents, and pay the $100 application and registration fee."
         },
         {
-          "title": "Pay program fees",
-          "body": "Once your file is accepted, pay the program fees to the central administration or a branch."
+          "title": "Sit the entrance exam",
+          "body": "A one-hour test of 30 multiple-choice questions in Arabic and English, pass mark 60%, at $10 per exam. English is assessed for placement only."
+        },
+        {
+          "title": "Complete your programme fees",
+          "body": "After acceptance, pay the programme fees. A 30% bank-transfer tax applies and is waived when the amount is paid in full."
         }
       ],
-      "tracksTitle": "Age-based Bachelor tracks",
-      "tracksIntro": "A flexible track system that adapts to your age and prior credentials:",
+      "tracksTitle": "FA25 admission timeline",
+      "tracksIntro": "Official dates for the FA25 admission cycle:",
       "tracks": [
         {
-          "age": "18",
-          "duration": "4 years"
+          "age": "Applications open",
+          "duration": "30 December 2025"
         },
         {
-          "age": "19",
-          "duration": "3 years"
+          "age": "Applications close",
+          "duration": "8 January 2026"
         },
         {
-          "age": "20+",
-          "duration": "2 years"
+          "age": "Entrance exams",
+          "duration": "From 12 January 2026"
         },
         {
-          "age": "20–21 (technical-institute grad)",
-          "duration": "Accelerated path"
+          "age": "Results announced",
+          "duration": "15 January 2026"
+        },
+        {
+          "age": "Classes begin",
+          "duration": "20 January 2026"
         }
       ],
-      "cycleTitle": "Admission cycles",
-      "cycleBody": "Bachelor cycle FA25 and PostGraduate cycle FAL25 are open for 2025. Registration officially opened on February 17, 2025.",
-      "scholarshipTitle": "Scholarships",
-      "scholarshipBody": "Full 100% scholarship for averages of 95%+, and a 50% partial scholarship for Syrian students. Admission is based on an entrance exam regardless of grade average or certificate date.",
-      "cycleOpenBody": "Registration for the current admission cycle is open — start your application online.",
+      "cycleTitle": "Admission cycle FA25",
+      "cycleBody": "Applications for the FA25 cycle run from 30 December 2025 to 8 January 2026; exams start 12 January 2026 and classes begin 20 January 2026.",
+      "cycleOpenBody": "Registration for the FA25 cycle is open until 8 January 2026 — start your application online.",
       "cycleClosedBody": "Registration for the next admission cycle opens soon. You can still submit your details now and the admissions team will be in touch.",
-      "scholarshipNeutralBody": "Merit and partial scholarships are available under the university's published regulations; the scholarship committee decides eligibility after reviewing each file — ask admissions for the current criteria. Admission is based on an entrance exam regardless of grade average or certificate date."
+      "scholarshipTitle": "Scholarships",
+      "scholarshipBody": "Scholarship rates are published by the scholarship committee under the university's regulations.",
+      "scholarshipNeutralBody": "Merit and partial scholarships are available under the university's published regulations; the scholarship committee decides eligibility after reviewing each file — ask admissions for the current criteria. Admission is decided by the college entrance exam, with a pass mark of 60%."
     },
     "faqs": {
       "title": "Frequently asked questions",
@@ -1392,7 +1423,7 @@
       },
       "degrees": {
         "title": "Available academic degrees",
-        "sub": "Degrees shown here reflect the programmes currently listed in the university catalogue.",
+        "sub": "The full degree ladder from preliminary diploma to doctorate is offered; the specializations below are the ones currently listed in the university catalogue.",
         "countOne": "1 specialization",
         "countOther": "{{count}} specializations",
         "none": "No programmes are listed at this level yet.",
