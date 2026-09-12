@@ -281,7 +281,20 @@ const NAV: { section: string; items: NavItem[] }[] = [
 
 export function AppSidebar() {
   const { t } = useTranslation();
-  const { hasAnyRole, hasRole, department } = useAuth();
+  const { hasAnyRole, hasRole, department, user } = useAuth();
+  const { data: hasOwnApplication } = useQuery({
+    queryKey: ["my-student-exists", user?.id],
+    enabled: !!user && hasRole("student"),
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("students")
+        .select("id")
+        .eq("user_id", user!.id)
+        .maybeSingle();
+      if (error) throw error;
+      return !!data;
+    },
+  });
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { isMobile, setOpenMobile } = useSidebar();
   // On mobile the full nav is overwhelming: show Overview plus the section
