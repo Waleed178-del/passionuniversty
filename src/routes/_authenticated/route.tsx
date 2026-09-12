@@ -4,6 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { AppHeader } from "@/components/layout/AppHeader";
+import { PageTransition } from "@/components/common/PageTransition";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 import { authGateState, authRedirectSearch } from "@/lib/auth-redirect";
 
@@ -52,8 +53,10 @@ function AuthenticatedLayout() {
         <AppSidebar />
         <SidebarInset>
           <AppHeader />
-          <main className="min-w-0 flex-1 space-y-6 overflow-x-hidden p-4 md:p-6">
-            <Outlet />
+          <main className="min-w-0 flex-1 overflow-x-hidden p-4 md:p-6">
+            <PageTransition className="space-y-6">
+              <Outlet />
+            </PageTransition>
           </main>
         </SidebarInset>
       </div>
