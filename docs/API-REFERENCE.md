@@ -89,13 +89,14 @@ account may proceed.
   "fullName": "…",
   "phone": "+963…",
   "nationalIdOnFile": true,
-  "accountStatus": "active",
+  "accountStatus": "approved",
   "roles": ["student"]
 }
 ```
 
-`accountStatus` other than `active` means the app should show the pending /
-blocked screen instead of the dashboard.
+`accountStatus` is `guest` | `approved` | `rejected`. Only `approved` unlocks the
+app; anything else means the app shows the pending / rejected screen instead of
+the dashboard.
 
 ### GET `/api/mobile/v1/dashboard`
 **Purpose:** the home screen bundle, shaped by the caller's roles.
@@ -111,7 +112,7 @@ blocked screen instead of the dashboard.
 ### GET `/api/mobile/v1/courses`
 **Purpose:** the courses the caller is enrolled in.
 **Query:** `scope=current|all` (default `current`), `termId` (optional).
-**Response `data`:** `{ "term", "items": [ { "enrollmentId", "termId", "status", "course": { "id", "code", "title", "credits" } } ] }`
+**Response `data`:** `{ "term", "items": [ { "enrollmentId", "termId", "course": { "id", "code", "title", "credits" } } ] }` (there is no `status` field on an item)
 
 ### GET `/api/mobile/v1/courses/{courseId}`
 **Purpose:** one course in full — lessons, assignments, exams, own marks.
