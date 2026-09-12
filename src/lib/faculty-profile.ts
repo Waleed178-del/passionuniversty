@@ -3,8 +3,8 @@
  *
  * The short code mirrors `faculties.code` in the catalogue, so the code shown
  * next to the faculty name on the public page is the same identifier used
- * internally. Images are bundled campus photography — one per faculty — and
- * never invented per request.
+ * internally. Each image is the matching faculty artwork supplied for the
+ * public faculty pages and served through the project asset CDN.
  */
 import {
   BookOpenText,
@@ -18,13 +18,13 @@ import {
 } from "lucide-react";
 import { COLLEGE_SLUGS, type CollegeSlug } from "@/lib/program-filters";
 
-import imgComputing from "@/assets/research.jpg?format=webp&w=1200&quality=72&as=url";
-import imgMedia from "@/assets/community.jpg?format=webp&w=1200&quality=72&as=url";
-import imgIslamic from "@/assets/hero-building.jpg?format=webp&w=1200&quality=72&as=url";
-import imgEducation from "@/assets/campus-life.jpg?format=webp&w=1200&quality=72&as=url";
-import imgBusiness from "@/assets/business.jpg?format=webp&w=1200&quality=72&as=url";
-import imgHumanities from "@/assets/leadership.jpg?format=webp&w=1200&quality=72&as=url";
-import imgTourism from "@/assets/graduation.jpg?format=webp&w=1200&quality=72&as=url";
+import imgComputing from "@/assets/faculties/faculty-computing-ai.jpeg.asset.json";
+import imgMedia from "@/assets/faculties/faculty-media-communication.jpeg.asset.json";
+import imgIslamic from "@/assets/faculties/faculty-islamic-studies.jpeg.asset.json";
+import imgEducation from "@/assets/faculties/faculty-education-psychology.jpeg.asset.json";
+import imgBusiness from "@/assets/faculties/faculty-business-administration.jpeg.asset.json";
+import imgHumanities from "@/assets/faculties/faculty-humanities-social.jpeg.asset.json";
+import imgTourism from "@/assets/faculties/faculty-tourism-hospitality.jpeg.asset.json";
 
 export type FacultyProfile = {
   /** Matches `faculties.code`; displayed beside the faculty name. */
@@ -34,13 +34,13 @@ export type FacultyProfile = {
 };
 
 export const FACULTY_PROFILES: Record<CollegeSlug, FacultyProfile> = {
-  "computing-ai": { code: "CAI", icon: Cpu, image: imgComputing },
-  "media-communication": { code: "MCT", icon: RadioTower, image: imgMedia },
-  "islamic-studies": { code: "DIS", icon: BookOpenText, image: imgIslamic },
-  "education-psychology": { code: "EPS", icon: Brain, image: imgEducation },
-  "business-administration": { code: "IBA", icon: Briefcase, image: imgBusiness },
-  "humanities-social": { code: "HSS", icon: Globe2, image: imgHumanities },
-  "tourism-hospitality": { code: "THM", icon: Plane, image: imgTourism },
+  "computing-ai": { code: "CAI", icon: Cpu, image: imgComputing.url },
+  "media-communication": { code: "MCT", icon: RadioTower, image: imgMedia.url },
+  "islamic-studies": { code: "DIS", icon: BookOpenText, image: imgIslamic.url },
+  "education-psychology": { code: "EPS", icon: Brain, image: imgEducation.url },
+  "business-administration": { code: "IBA", icon: Briefcase, image: imgBusiness.url },
+  "humanities-social": { code: "HSS", icon: Globe2, image: imgHumanities.url },
+  "tourism-hospitality": { code: "THM", icon: Plane, image: imgTourism.url },
 };
 
 /** Section anchors, in the order the faculty page renders them. */
