@@ -8,9 +8,9 @@
  *  - Each release uses a new cache name and the old ones are deleted on
  *    activation, so a stale page can never outlive an update.
  */
-const CACHE_VERSION = "piu-offline-v1";
+const CACHE_VERSION = "piu-offline-v2";
 const APP_SHELL = ["/"];
-/** Reads worth keeping for offline: the app shell, its assets, and data reads. */
+/** Only the app shell and its static assets are cached — never personal data. */
 const CACHEABLE_DESTINATIONS = new Set(["document", "script", "style", "font", "image"]);
 
 self.addEventListener("install", (event) => {
