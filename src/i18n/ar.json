@@ -401,6 +401,9 @@
   "lms": {
     "selectCourse": "اختر مقرراً",
     "noCourses": "لا توجد مقررات مسجّلة",
+    "notEnrolledTitle": "لست مسجّلاً في أي مقرر",
+    "notEnrolledBody": "عند تسجيلك في المقررات ستظهر هنا.",
+    "chooseCoursePrompt": "اختر مقرراً لعرض بياناته",
     "content": "المحتوى التعليمي",
     "addContent": "إضافة درس",
     "contentType": "نوع المحتوى",
