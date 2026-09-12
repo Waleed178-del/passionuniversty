@@ -30,6 +30,10 @@ export const Route = createFileRoute("/programs-info/$programId")({
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
   beforeLoad: ({ params }) => {
+    // Colleges retired from the FA25 catalogue keep their old links working.
+    if ((RETIRED_COLLEGE_SLUGS as readonly string[]).includes(params.programId)) {
+      throw redirect({ to: "/programs-info" });
+    }
     if (!isFacultySlug(params.programId)) throw notFound();
   },
   head: ({ params }) => {
