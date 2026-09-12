@@ -178,7 +178,7 @@ export async function myCourses(ctx: MobileCtx, termId: string | null) {
   let q = ctx.supabase
     .from("enrollments")
     .select(
-      "id,term_id,status,courses(id,code,title_ar,title_en,credits)",
+      "id,term_id,courses(id,code,title_ar,title_en,credits)",
     )
     .eq("student_id", studentId);
   if (termId) q = q.eq("term_id", termId);
@@ -187,7 +187,6 @@ export async function myCourses(ctx: MobileCtx, termId: string | null) {
   return (data ?? []).map((row: any) => ({
     enrollmentId: row.id,
     termId: row.term_id ?? null,
-    status: row.status ?? null,
     course: mapCourse(ctx.locale, row.courses),
   }));
 }
