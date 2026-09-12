@@ -149,7 +149,7 @@ export async function createRequest(
       assigned_to: assignee,
       due_at: dueDate(first.sla_days),
     })
-    .select("id,current_stage,due_at")
+    .select("id,type,title,description,status,current_stage,due_at,created_at")
     .single();
   if (error) fail(ErrorCode.INTERNAL, error);
 
