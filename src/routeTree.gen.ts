@@ -30,6 +30,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProgramsInfoIndexRouteImport } from './routes/programs-info.index'
 import { Route as MIndexRouteImport } from './routes/m/index'
 import { Route as ProgramsInfoProgramIdRouteImport } from './routes/programs-info.$programId'
+import { Route as MAdmissionRouteImport } from './routes/m/admission'
 import { Route as AuthenticatedTimetableRouteImport } from './routes/_authenticated/timetable'
 import { Route as AuthenticatedTeachingRouteImport } from './routes/_authenticated/teaching'
 import { Route as AuthenticatedTeachersRouteImport } from './routes/_authenticated/teachers'
@@ -213,6 +214,11 @@ const ProgramsInfoProgramIdRoute = ProgramsInfoProgramIdRouteImport.update({
   id: '/$programId',
   path: '/$programId',
   getParentRoute: () => ProgramsInfoRoute,
+} as any)
+const MAdmissionRoute = MAdmissionRouteImport.update({
+  id: '/admission',
+  path: '/admission',
+  getParentRoute: () => MRouteRoute,
 } as any)
 const AuthenticatedTimetableRoute = AuthenticatedTimetableRouteImport.update({
   id: '/timetable',
@@ -706,6 +712,7 @@ export interface FileRoutesByFullPath {
   '/teachers': typeof AuthenticatedTeachersRoute
   '/teaching': typeof AuthenticatedTeachingRoute
   '/timetable': typeof AuthenticatedTimetableRoute
+  '/m/admission': typeof MAdmissionRoute
   '/programs-info/$programId': typeof ProgramsInfoProgramIdRoute
   '/m/': typeof MIndexRoute
   '/programs-info/': typeof ProgramsInfoIndexRoute
@@ -803,6 +810,7 @@ export interface FileRoutesByTo {
   '/teachers': typeof AuthenticatedTeachersRoute
   '/teaching': typeof AuthenticatedTeachingRoute
   '/timetable': typeof AuthenticatedTimetableRoute
+  '/m/admission': typeof MAdmissionRoute
   '/programs-info/$programId': typeof ProgramsInfoProgramIdRoute
   '/m': typeof MIndexRoute
   '/programs-info': typeof ProgramsInfoIndexRoute
@@ -906,6 +914,7 @@ export interface FileRoutesById {
   '/_authenticated/teachers': typeof AuthenticatedTeachersRoute
   '/_authenticated/teaching': typeof AuthenticatedTeachingRoute
   '/_authenticated/timetable': typeof AuthenticatedTimetableRoute
+  '/m/admission': typeof MAdmissionRoute
   '/programs-info/$programId': typeof ProgramsInfoProgramIdRoute
   '/m/': typeof MIndexRoute
   '/programs-info/': typeof ProgramsInfoIndexRoute
@@ -1009,6 +1018,7 @@ export interface FileRouteTypes {
     | '/teachers'
     | '/teaching'
     | '/timetable'
+    | '/m/admission'
     | '/programs-info/$programId'
     | '/m/'
     | '/programs-info/'
@@ -1106,6 +1116,7 @@ export interface FileRouteTypes {
     | '/teachers'
     | '/teaching'
     | '/timetable'
+    | '/m/admission'
     | '/programs-info/$programId'
     | '/m'
     | '/programs-info'
@@ -1208,6 +1219,7 @@ export interface FileRouteTypes {
     | '/_authenticated/teachers'
     | '/_authenticated/teaching'
     | '/_authenticated/timetable'
+    | '/m/admission'
     | '/programs-info/$programId'
     | '/m/'
     | '/programs-info/'
@@ -1438,6 +1450,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/programs-info/$programId'
       preLoaderRoute: typeof ProgramsInfoProgramIdRouteImport
       parentRoute: typeof ProgramsInfoRoute
+    }
+    '/m/admission': {
+      id: '/m/admission'
+      path: '/admission'
+      fullPath: '/m/admission'
+      preLoaderRoute: typeof MAdmissionRouteImport
+      parentRoute: typeof MRouteRoute
     }
     '/_authenticated/timetable': {
       id: '/_authenticated/timetable'
@@ -2130,10 +2149,12 @@ const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
 interface MRouteRouteChildren {
+  MAdmissionRoute: typeof MAdmissionRoute
   MIndexRoute: typeof MIndexRoute
 }
 
 const MRouteRouteChildren: MRouteRouteChildren = {
+  MAdmissionRoute: MAdmissionRoute,
   MIndexRoute: MIndexRoute,
 }
 
