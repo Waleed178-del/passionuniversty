@@ -356,7 +356,7 @@ export function AppSidebar() {
                   {visible.map((item) => {
                     const active = isActiveItem(item);
                     return (
-                      <SidebarMenuItem key={item.to}>
+                      <SidebarMenuItem key={item.labelKey}>
                         <SidebarMenuButton asChild isActive={active}>
                           <Link to={item.to} onClick={closeOnMobile}>
                             <item.icon />
