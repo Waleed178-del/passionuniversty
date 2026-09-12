@@ -24,6 +24,7 @@ import { Route as ApplyRouteImport } from './routes/apply'
 import { Route as AdmissionsInfoRouteImport } from './routes/admissions-info'
 import { Route as AccreditationsRouteImport } from './routes/accreditations'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as MRouteRouteImport } from './routes/m/route'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProgramsInfoIndexRouteImport } from './routes/programs-info.index'
@@ -181,6 +182,11 @@ const AccreditationsRoute = AccreditationsRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MRouteRoute = MRouteRouteImport.update({
+  id: '/m',
+  path: '/m',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
@@ -632,6 +638,7 @@ const ApiMobileV1AssignmentsAssignmentIdSubmissionsRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/m': typeof MRouteRoute
   '/about': typeof AboutRoute
   '/accreditations': typeof AccreditationsRoute
   '/admissions-info': typeof AdmissionsInfoRoute
@@ -731,6 +738,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/m': typeof MRouteRoute
   '/about': typeof AboutRoute
   '/accreditations': typeof AccreditationsRoute
   '/admissions-info': typeof AdmissionsInfoRoute
@@ -829,6 +837,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/m': typeof MRouteRoute
   '/about': typeof AboutRoute
   '/accreditations': typeof AccreditationsRoute
   '/admissions-info': typeof AdmissionsInfoRoute
@@ -930,6 +939,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/m'
     | '/about'
     | '/accreditations'
     | '/admissions-info'
@@ -1029,6 +1039,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/m'
     | '/about'
     | '/accreditations'
     | '/admissions-info'
@@ -1126,6 +1137,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/m'
     | '/about'
     | '/accreditations'
     | '/admissions-info'
@@ -1227,6 +1239,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  MRouteRoute: typeof MRouteRoute
   AboutRoute: typeof AboutRoute
   AccreditationsRoute: typeof AccreditationsRoute
   AdmissionsInfoRoute: typeof AdmissionsInfoRoute
@@ -1372,6 +1385,13 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/m': {
+      id: '/m'
+      path: '/m'
+      fullPath: '/m'
+      preLoaderRoute: typeof MRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -2162,6 +2182,7 @@ const ApiMobileV1SupportTicketsRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  MRouteRoute: MRouteRoute,
   AboutRoute: AboutRoute,
   AccreditationsRoute: AccreditationsRoute,
   AdmissionsInfoRoute: AdmissionsInfoRoute,
