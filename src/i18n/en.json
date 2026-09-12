@@ -3919,6 +3919,76 @@
       }
     }
   },
+  "m": {
+    "appName": "Student App",
+    "tabs": {
+      "label": "Main navigation",
+      "home": "Home",
+      "courses": "Courses",
+      "grades": "Grades",
+      "notifications": "Alerts",
+      "more": "More"
+    },
+    "state": {
+      "empty": "Nothing to show yet",
+      "error": "Could not load this data. Check your connection and try again."
+    },
+    "home": {
+      "title": "My details",
+      "student": "Student",
+      "stage": "Academic stage",
+      "enrolledAt": "Enrolled on",
+      "coursesCount": "enrolled courses",
+      "unread": "unread alerts"
+    },
+    "admission": {
+      "title": "Admission status",
+      "subtitle": "Your application result and what it means",
+      "applicationNo": "Application number",
+      "decisionDate": "Decision date",
+      "conditions": "Conditions",
+      "meaning": "What this means",
+      "none": "No admission application is linked to your account yet.",
+      "acceptedBody": "You are fully accepted. You can follow your courses and grades in this app.",
+      "conditionalBody": "Your acceptance is conditional. Complete the conditions above to confirm it.",
+      "rejectedBody": "Your application was not accepted in this cycle. Contact admissions for details.",
+      "pendingBody": "Your application is still being processed. The result appears here as soon as it is issued."
+    },
+    "courses": {
+      "title": "My courses",
+      "none": "You have no courses in the current term.",
+      "notFound": "This course is unavailable or you are not allowed to view it.",
+      "instructor": "Instructor",
+      "about": "About this course",
+      "lectures": "Lectures & materials",
+      "noLectures": "No lectures have been published for this course yet.",
+      "assignments": "Assignments",
+      "noAssignments": "No assignments for this course.",
+      "submitOnWeb": "Assignment submission is on the web portal for now.",
+      "open": "Open"
+    },
+    "grades": {
+      "title": "Grades & results",
+      "subtitle": "Released marks only",
+      "none": "No grades to show yet.",
+      "pending": "Not released",
+      "otherTerm": "Other terms"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "subtitle": "Course and request alerts",
+      "none": "No notifications.",
+      "new": "New"
+    },
+    "more": {
+      "title": "More",
+      "profile": "My profile",
+      "email": "Email",
+      "preferences": "Preferences",
+      "theme": "Appearance",
+      "signOut": "Sign out"
+    }
+  },
   "newsGrid": {
     "featured": "Featured"
   }
