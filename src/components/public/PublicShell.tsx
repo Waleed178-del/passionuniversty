@@ -33,6 +33,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { PageTransition } from "@/components/common/PageTransition";
 import piusadLogo from "@/assets/piusad-logo.png?format=webp&w=128&quality=85&as=url";
 
 export function PublicShell({ children }: { children: ReactNode }) {
@@ -47,7 +48,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
       </a>
       <PublicTopBar />
       <main id="main" className="site-body">
-        {children}
+        <PageTransition>{children}</PageTransition>
       </main>
       <PublicFooter />
       <StickyApplyBar />
