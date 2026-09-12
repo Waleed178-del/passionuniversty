@@ -350,7 +350,7 @@ export type MobileNotification = {
 };
 
 /** LMS and Requests notifications only (م1 ب5). */
-export const MOBILE_NOTIFICATION_SOURCES = ["lms", "requests"];
+export const MOBILE_NOTIFICATION_SOURCES = ["lms", "requests"] as const;
 
 export function useMobileNotifications() {
   const { user } = useAuth();
