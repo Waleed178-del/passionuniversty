@@ -404,6 +404,7 @@
     "notEnrolledTitle": "لست مسجّلاً في أي مقرر",
     "notEnrolledBody": "عند تسجيلك في المقررات ستظهر هنا.",
     "chooseCoursePrompt": "اختر مقرراً لعرض بياناته",
+    "chooseCourseBody": "اختر أحد مقرراتك من القائمة أعلاه.",
     "content": "المحتوى التعليمي",
     "addContent": "إضافة درس",
     "contentType": "نوع المحتوى",

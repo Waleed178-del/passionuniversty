@@ -93,5 +93,10 @@ export function CourseGateMessage({
       />
     );
   }
-  return <EmptyState title={t("lms.chooseCoursePrompt")} />;
+  return (
+    <EmptyState
+      title={t("lms.chooseCoursePrompt")}
+      description={t("lms.chooseCourseBody")}
+    />
+  );
 }

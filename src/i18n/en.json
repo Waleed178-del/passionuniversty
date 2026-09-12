@@ -404,6 +404,7 @@
     "notEnrolledTitle": "You are not enrolled in any course",
     "notEnrolledBody": "Once you are enrolled, your courses will appear here.",
     "chooseCoursePrompt": "Choose a course to view its data",
+    "chooseCourseBody": "Pick one of your courses from the list above.",
     "content": "Course content",
     "addContent": "Add lesson",
     "contentType": "Content type",
