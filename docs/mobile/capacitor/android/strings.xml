@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- android/app/src/main/res/values/strings.xml  (default = Arabic) -->
+<resources>
+  <string name="app_name">جامعة الشغف — الطالب</string>
+  <string name="title_activity_main">جامعة الشغف — الطالب</string>
+  <string name="package_name">education.piu_syr.student</string>
+  <string name="custom_url_scheme">piustudent</string>
+</resources>

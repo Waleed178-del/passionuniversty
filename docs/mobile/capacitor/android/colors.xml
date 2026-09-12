@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- android/app/src/main/res/values/colors.xml
+     Values copied from the web design tokens so the native chrome matches. -->
+<resources>
+  <color name="colorPrimary">#053069</color>
+  <color name="colorPrimaryDark">#04244F</color>
+  <color name="colorAccent">#C8102E</color>
+  <color name="splash_background">#053069</color>
+  <color name="app_background">#FAFCFE</color>
+  <color name="ic_launcher_background">#053069</color>
+</resources>
