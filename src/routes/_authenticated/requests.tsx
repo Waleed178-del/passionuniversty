@@ -182,6 +182,14 @@ function StudentRequests() {
       : undefined;
   const [open, setOpen] = useState(!!newParam);
   const { page, limit, setPage, setLimit, from, to } = usePagination();
+  // Same label source the staff queue uses; no second mapping table.
+  const workflow = useWorkflow();
+  const stageDefs = workflow.data?.stageDefinitions ?? [];
+  const pickStage = useLocaleName();
+  const stageLabel = (type: string, stageKey: string) => {
+    const def = stageDefs.find((d) => d.request_type === type && d.stage_key === stageKey);
+    return def ? pickStage({ name_ar: def.label_ar, name_en: def.label_en }) : stageKey;
+  };
 
   const {
     data: pageData,
@@ -264,7 +272,7 @@ function StudentRequests() {
                     <TableCell className="font-medium">{r.title}</TableCell>
                     <TableCell>{t(`requestType.${r.type}`)}</TableCell>
                     <TableCell className="text-xs text-muted-foreground">
-                      {r.current_stage}
+                      {stageLabel(r.type, r.current_stage)}
                     </TableCell>
                     <TableCell>
                       <Badge variant={statusVariant(r.status)}>

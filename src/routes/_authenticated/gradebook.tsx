@@ -29,6 +29,11 @@ import {
 import { SPECIAL_GRADE_CODES } from "@/lib/grading";
 import { useLocaleName } from "@/lib/sis";
 import { useAccessibleCourses } from "@/lib/lms";
+import {
+  CourseGateMessage,
+  CourseSelect,
+  useAutoSelectSingleCourse,
+} from "@/components/common/CourseGate";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/_authenticated/gradebook")({
@@ -61,8 +66,8 @@ function GradebookPage() {
   const canManage = hasAnyRole(["teacher", "trainer", "staff", "super_admin"]);
   const isRegistrar = hasAnyRole(["staff", "super_admin"]);
   const { data: courses = [], isLoading } = useAccessibleCourses();
-  const pick = useLocaleName();
   const [courseId, setCourseId] = useState("");
+  useAutoSelectSingleCourse(courses, courseId, setCourseId);
 
   if (!canManage) {
     return (
@@ -79,23 +84,10 @@ function GradebookPage() {
     <>
       <PageHeader
         title={t("grading.gradebook")}
-        actions={
-          <Select value={courseId} onValueChange={setCourseId}>
-            <SelectTrigger className="w-64">
-              <SelectValue placeholder={t("lms.selectCourse")} />
-            </SelectTrigger>
-            <SelectContent>
-              {courses.map((c) => (
-                <SelectItem key={c.id} value={c.id}>
-                  {pick(c)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        }
+        actions={<CourseSelect courses={courses} courseId={courseId} onChange={setCourseId} />}
       />
       {!courseId ? (
-        <EmptyState title={t("lms.selectCourse")} />
+        <CourseGateMessage courses={courses} courseId={courseId} />
       ) : (
         <div className="mt-4 space-y-6">
           <CategoriesCard courseId={courseId} />

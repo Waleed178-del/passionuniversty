@@ -56,6 +56,11 @@ import {
 } from "lucide-react";
 import { useLocaleName } from "@/lib/sis";
 import { useAccessibleCourses, useStudentId } from "@/lib/lms";
+import {
+  CourseGateMessage,
+  CourseSelect,
+  useAutoSelectSingleCourse,
+} from "@/components/common/CourseGate";
 import { usePagination, paginationMeta } from "@/hooks/usePagination";
 import { Pagination } from "@/components/common/Pagination";
 
@@ -127,38 +132,18 @@ function ExamsPage() {
   const isStudent = hasRole("student");
   const [courseId, setCourseId] = useState("");
   const { data: courses = [], isLoading: cLoading } = useAccessibleCourses();
-  const pick = useLocaleName();
+  useAutoSelectSingleCourse(courses, courseId, setCourseId);
 
   if (cLoading) return <div className="p-4"><ListSkeleton /></div>;
-  if (courses.length === 0)
-    return (
-      <>
-        <PageHeader title={t("nav.exams")} />
-        <EmptyState title={t("lms.noCourses")} />
-      </>
-    );
 
   return (
     <>
       <PageHeader
         title={t("nav.exams")}
-        actions={
-          <Select value={courseId} onValueChange={setCourseId}>
-            <SelectTrigger className="w-64">
-              <SelectValue placeholder={t("lms.selectCourse")} />
-            </SelectTrigger>
-            <SelectContent>
-              {courses.map((c) => (
-                <SelectItem key={c.id} value={c.id}>
-                  {c.code} — {pick(c)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        }
+        actions={<CourseSelect courses={courses} courseId={courseId} onChange={setCourseId} />}
       />
       {!courseId ? (
-        <EmptyState title={t("lms.selectCourse")} />
+        <CourseGateMessage courses={courses} courseId={courseId} />
       ) : (
         <Tabs defaultValue={canManage ? "bank" : "exams"} className="mt-4">
           <TabsList>

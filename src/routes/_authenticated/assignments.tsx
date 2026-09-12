@@ -35,6 +35,11 @@ import { toast } from "sonner";
 import { CalendarClock, Plus, Trash2 } from "lucide-react";
 import { useLocaleName } from "@/lib/sis";
 import { useAccessibleCourses, useStudentId } from "@/lib/lms";
+import {
+  CourseGateMessage,
+  CourseSelect,
+  useAutoSelectSingleCourse,
+} from "@/components/common/CourseGate";
 import { usePagination, paginationMeta } from "@/hooks/usePagination";
 import { Pagination } from "@/components/common/Pagination";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
@@ -80,6 +85,7 @@ function AssignmentsPage() {
 
   const { data: courses = [], isLoading: cLoading } = useAccessibleCourses();
   const { data: studentId } = useStudentId();
+  useAutoSelectSingleCourse(courses, courseId, setCourseId);
 
   const { data, isLoading, isFetching } = useQuery({
     queryKey: ["assignments", courseId, page, limit],
@@ -121,13 +127,6 @@ function AssignmentsPage() {
   });
 
   if (cLoading) return <div className="p-4"><ListSkeleton /></div>;
-  if (courses.length === 0)
-    return (
-      <>
-        <PageHeader title={t("nav.assignments")} />
-        <EmptyState title={t("lms.noCourses")} />
-      </>
-    );
 
   return (
     <>
@@ -135,24 +134,14 @@ function AssignmentsPage() {
         title={t("nav.assignments")}
         actions={
           <div className="flex items-center gap-2">
-            <Select
-              value={courseId}
-              onValueChange={(v) => {
+            <CourseSelect
+              courses={courses}
+              courseId={courseId}
+              onChange={(v) => {
                 setCourseId(v);
                 reset();
               }}
-            >
-              <SelectTrigger className="w-64">
-                <SelectValue placeholder={t("lms.selectCourse")} />
-              </SelectTrigger>
-              <SelectContent>
-                {courses.map((c) => (
-                  <SelectItem key={c.id} value={c.id}>
-                    {c.code} — {pick(c)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            />
             {canManage && courseId && (
               <Dialog open={open} onOpenChange={setOpen}>
                 <DialogTrigger asChild>
@@ -173,7 +162,7 @@ function AssignmentsPage() {
       />
 
       {!courseId ? (
-        <EmptyState title={t("lms.selectCourse")} />
+        <CourseGateMessage courses={courses} courseId={courseId} />
       ) : isLoading ? (
         <div className="p-4"><ListSkeleton rows={3} /></div>
       ) : assignments.length === 0 ? (

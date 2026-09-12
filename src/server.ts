@@ -2,6 +2,7 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { guardMobileApiResponse } from "./lib/mobile-router-guard";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -117,6 +118,10 @@ export default {
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
+      // Mobile API paths must never answer the SPA shell: a non-JSON body there
+      // becomes a JSON 404/405 envelope. Non-API paths fall through unchanged.
+      const guarded = guardMobileApiResponse(request, response);
+      if (guarded) return applySecurityHeaders(guarded);
       const normalized = await normalizeCatastrophicSsrResponse(response);
       return applySecurityHeaders(applyPublicCacheHeaders(request, normalized));
     } catch (error) {
