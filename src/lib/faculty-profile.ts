@@ -12,7 +12,7 @@ import {
   Briefcase,
   Cpu,
   Globe2,
-  Plane,
+  Landmark,
   RadioTower,
   type LucideIcon,
 } from "lucide-react";
@@ -24,7 +24,7 @@ import imgIslamic from "@/assets/faculties/faculty-islamic-studies.jpeg.asset.js
 import imgEducation from "@/assets/faculties/faculty-education-psychology.jpeg.asset.json";
 import imgBusiness from "@/assets/faculties/faculty-business-administration.jpeg.asset.json";
 import imgHumanities from "@/assets/faculties/faculty-humanities-social.jpeg.asset.json";
-import imgTourism from "@/assets/faculties/faculty-tourism-hospitality.jpeg.asset.json";
+import imgDiplomatic from "@/assets/faculties/faculty-diplomatic-political.jpg?format=webp&w=1200&quality=72&as=url";
 
 export type FacultyProfile = {
   /** Matches `faculties.code`; displayed beside the faculty name. */
@@ -34,13 +34,13 @@ export type FacultyProfile = {
 };
 
 export const FACULTY_PROFILES: Record<CollegeSlug, FacultyProfile> = {
-  "computing-ai": { code: "CAI", icon: Cpu, image: imgComputing.url },
+  "computing-ai": { code: "CCA", icon: Cpu, image: imgComputing.url },
+  "business-administration": { code: "CIBA", icon: Briefcase, image: imgBusiness.url },
+  "diplomatic-political": { code: "CPSD", icon: Landmark, image: imgDiplomatic },
   "media-communication": { code: "MCT", icon: RadioTower, image: imgMedia.url },
-  "islamic-studies": { code: "DIS", icon: BookOpenText, image: imgIslamic.url },
-  "education-psychology": { code: "EPS", icon: Brain, image: imgEducation.url },
-  "business-administration": { code: "IBA", icon: Briefcase, image: imgBusiness.url },
-  "humanities-social": { code: "HSS", icon: Globe2, image: imgHumanities.url },
-  "tourism-hospitality": { code: "THM", icon: Plane, image: imgTourism.url },
+  "education-psychology": { code: "CEPS", icon: Brain, image: imgEducation.url },
+  "humanities-social": { code: "CHSS", icon: Globe2, image: imgHumanities.url },
+  "islamic-studies": { code: "CDIS", icon: BookOpenText, image: imgIslamic.url },
 };
 
 /** Section anchors, in the order the faculty page renders them. */

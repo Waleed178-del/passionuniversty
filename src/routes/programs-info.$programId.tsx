@@ -1,4 +1,4 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { ArrowUpRight } from "lucide-react";
 import { PublicShell } from "@/components/public/PublicShell";
@@ -22,7 +22,12 @@ import {
   FacultyStaff,
 } from "@/components/public/faculty/FacultyEngagement";
 import { FACULTY_PROFILES, isFacultySlug } from "@/lib/faculty-profile";
-import { COLLEGE_NAMES_EN, COLLEGE_SLUGS, type CollegeSlug } from "@/lib/program-filters";
+import {
+  COLLEGE_NAMES_EN,
+  COLLEGE_SLUGS,
+  RETIRED_COLLEGE_SLUGS,
+  type CollegeSlug,
+} from "@/lib/program-filters";
 
 type College = { name: string; count: number };
 
@@ -30,6 +35,10 @@ export const Route = createFileRoute("/programs-info/$programId")({
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
   beforeLoad: ({ params }) => {
+    // Colleges retired from the FA25 catalogue keep their old links working.
+    if ((RETIRED_COLLEGE_SLUGS as readonly string[]).includes(params.programId)) {
+      throw redirect({ to: "/programs-info" });
+    }
     if (!isFacultySlug(params.programId)) throw notFound();
   },
   head: ({ params }) => {
