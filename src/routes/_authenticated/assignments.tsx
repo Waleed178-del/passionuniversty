@@ -85,6 +85,7 @@ function AssignmentsPage() {
 
   const { data: courses = [], isLoading: cLoading } = useAccessibleCourses();
   const { data: studentId } = useStudentId();
+  useAutoSelectSingleCourse(courses, courseId, setCourseId);
 
   const { data, isLoading, isFetching } = useQuery({
     queryKey: ["assignments", courseId, page, limit],
