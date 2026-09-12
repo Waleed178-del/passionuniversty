@@ -28,6 +28,7 @@ import { Route as MRouteRouteImport } from './routes/m/route'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProgramsInfoIndexRouteImport } from './routes/programs-info.index'
+import { Route as MIndexRouteImport } from './routes/m/index'
 import { Route as ProgramsInfoProgramIdRouteImport } from './routes/programs-info.$programId'
 import { Route as AuthenticatedTimetableRouteImport } from './routes/_authenticated/timetable'
 import { Route as AuthenticatedTeachingRouteImport } from './routes/_authenticated/teaching'
@@ -202,6 +203,11 @@ const ProgramsInfoIndexRoute = ProgramsInfoIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => ProgramsInfoRoute,
+} as any)
+const MIndexRoute = MIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => MRouteRoute,
 } as any)
 const ProgramsInfoProgramIdRoute = ProgramsInfoProgramIdRouteImport.update({
   id: '/$programId',
@@ -638,7 +644,7 @@ const ApiMobileV1AssignmentsAssignmentIdSubmissionsRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/m': typeof MRouteRoute
+  '/m': typeof MRouteRouteWithChildren
   '/about': typeof AboutRoute
   '/accreditations': typeof AccreditationsRoute
   '/admissions-info': typeof AdmissionsInfoRoute
@@ -701,6 +707,7 @@ export interface FileRoutesByFullPath {
   '/teaching': typeof AuthenticatedTeachingRoute
   '/timetable': typeof AuthenticatedTimetableRoute
   '/programs-info/$programId': typeof ProgramsInfoProgramIdRoute
+  '/m/': typeof MIndexRoute
   '/programs-info/': typeof ProgramsInfoIndexRoute
   '/assistant/$conversationId': typeof AuthenticatedAssistantConversationIdRoute
   '/courses/$courseId': typeof AuthenticatedCoursesCourseIdRoute
@@ -738,7 +745,6 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/m': typeof MRouteRoute
   '/about': typeof AboutRoute
   '/accreditations': typeof AccreditationsRoute
   '/admissions-info': typeof AdmissionsInfoRoute
@@ -798,6 +804,7 @@ export interface FileRoutesByTo {
   '/teaching': typeof AuthenticatedTeachingRoute
   '/timetable': typeof AuthenticatedTimetableRoute
   '/programs-info/$programId': typeof ProgramsInfoProgramIdRoute
+  '/m': typeof MIndexRoute
   '/programs-info': typeof ProgramsInfoIndexRoute
   '/assistant/$conversationId': typeof AuthenticatedAssistantConversationIdRoute
   '/courses/$courseId': typeof AuthenticatedCoursesCourseIdRoute
@@ -837,7 +844,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
-  '/m': typeof MRouteRoute
+  '/m': typeof MRouteRouteWithChildren
   '/about': typeof AboutRoute
   '/accreditations': typeof AccreditationsRoute
   '/admissions-info': typeof AdmissionsInfoRoute
@@ -900,6 +907,7 @@ export interface FileRoutesById {
   '/_authenticated/teaching': typeof AuthenticatedTeachingRoute
   '/_authenticated/timetable': typeof AuthenticatedTimetableRoute
   '/programs-info/$programId': typeof ProgramsInfoProgramIdRoute
+  '/m/': typeof MIndexRoute
   '/programs-info/': typeof ProgramsInfoIndexRoute
   '/_authenticated/assistant/$conversationId': typeof AuthenticatedAssistantConversationIdRoute
   '/_authenticated/courses/$courseId': typeof AuthenticatedCoursesCourseIdRoute
@@ -1002,6 +1010,7 @@ export interface FileRouteTypes {
     | '/teaching'
     | '/timetable'
     | '/programs-info/$programId'
+    | '/m/'
     | '/programs-info/'
     | '/assistant/$conversationId'
     | '/courses/$courseId'
@@ -1039,7 +1048,6 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/m'
     | '/about'
     | '/accreditations'
     | '/admissions-info'
@@ -1099,6 +1107,7 @@ export interface FileRouteTypes {
     | '/teaching'
     | '/timetable'
     | '/programs-info/$programId'
+    | '/m'
     | '/programs-info'
     | '/assistant/$conversationId'
     | '/courses/$courseId'
@@ -1200,6 +1209,7 @@ export interface FileRouteTypes {
     | '/_authenticated/teaching'
     | '/_authenticated/timetable'
     | '/programs-info/$programId'
+    | '/m/'
     | '/programs-info/'
     | '/_authenticated/assistant/$conversationId'
     | '/_authenticated/courses/$courseId'
@@ -1239,7 +1249,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
-  MRouteRoute: typeof MRouteRoute
+  MRouteRoute: typeof MRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
   AccreditationsRoute: typeof AccreditationsRoute
   AdmissionsInfoRoute: typeof AdmissionsInfoRoute
@@ -1414,6 +1424,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/programs-info/'
       preLoaderRoute: typeof ProgramsInfoIndexRouteImport
       parentRoute: typeof ProgramsInfoRoute
+    }
+    '/m/': {
+      id: '/m/'
+      path: '/'
+      fullPath: '/m/'
+      preLoaderRoute: typeof MIndexRouteImport
+      parentRoute: typeof MRouteRoute
     }
     '/programs-info/$programId': {
       id: '/programs-info/$programId'
@@ -2112,6 +2129,17 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface MRouteRouteChildren {
+  MIndexRoute: typeof MIndexRoute
+}
+
+const MRouteRouteChildren: MRouteRouteChildren = {
+  MIndexRoute: MIndexRoute,
+}
+
+const MRouteRouteWithChildren =
+  MRouteRoute._addFileChildren(MRouteRouteChildren)
+
 interface ProgramsInfoRouteChildren {
   ProgramsInfoProgramIdRoute: typeof ProgramsInfoProgramIdRoute
   ProgramsInfoIndexRoute: typeof ProgramsInfoIndexRoute
@@ -2182,7 +2210,7 @@ const ApiMobileV1SupportTicketsRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
-  MRouteRoute: MRouteRoute,
+  MRouteRoute: MRouteRouteWithChildren,
   AboutRoute: AboutRoute,
   AccreditationsRoute: AccreditationsRoute,
   AdmissionsInfoRoute: AdmissionsInfoRoute,
