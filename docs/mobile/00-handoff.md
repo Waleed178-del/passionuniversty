@@ -1,13 +1,16 @@
 # Mobile App Handoff — PIU Platform
 
 Audience: the engineer(s) building the iOS/Android client. This file is the entry
-point; the two companion documents in this folder carry the detail.
+point; the companion documents in this folder carry the detail.
 
-| Document | What it covers |
-| --- | --- |
-| `01-mobile-backend-integration.md` | Backend surfaces, auth, endpoints, error envelope, realtime, storage, offline |
-| `02-mobile-design-reference.md` | Colour tokens, typography, spacing, component behaviour, RTL rules |
-| `assets/` | Logos, icons and photography copied out of the web app for reuse |
+| Document | What it covers | Status |
+| --- | --- | --- |
+| `03-mobile-screens-and-visual-spec.md` | **Start here for UI.** Every screen, its data source, layout, states, exact light/dark colour tokens, typography, spacing, icons, imagery, RTL and QA checklist | current |
+| `04-api-reference.md` | **Start here for data.** Definitive `/api/mobile/v1/*` contract: headers, envelopes, error codes, every request/response shape, route index | current |
+| `01-mobile-backend-integration.md` | Background: backend surfaces, auth, realtime, storage, offline reasoning | background |
+| `02-mobile-design-reference.md` | Background: original design reference (superseded by `03-…` where they differ) | background |
+| `assets/` | Logos, icons and photography copied out of the web app for reuse |  |
+
 
 No change to the web app is required to ship the mobile client. The backend is
 already live and multi-client.
