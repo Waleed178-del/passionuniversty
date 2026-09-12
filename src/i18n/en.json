@@ -44,6 +44,7 @@
   "nav": {
     "dashboard": "Dashboard",
     "admissions": "Admissions",
+    "myApplication": "My Application",
     "students": "Students",
     "teachers": "Teachers",
     "courses": "Courses",
