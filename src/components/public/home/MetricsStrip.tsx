@@ -3,6 +3,14 @@ import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { approvedAccreditations, SCHOLARSHIP_POLICY } from "@/lib/public-links";
+import { FACULTY_CODE_TO_SLUG } from "@/lib/program-filters";
+
+/**
+ * The official FA25 colleges only. The `faculties` table still contains the
+ * retired Tourism & Hospitality college, so counting every row would show 8
+ * instead of the correct 7.
+ */
+const PUBLIC_FACULTY_CODES = Object.keys(FACULTY_CODE_TO_SLUG);
 
 /**
  * Live counts of public catalogue entities. Both tables carry an anon-readable
@@ -14,7 +22,10 @@ export function useCatalogStats() {
     staleTime: 300_000,
     queryFn: async () => {
       const [faculties, programs] = await Promise.all([
-        supabase.from("faculties").select("id", { count: "exact", head: true }),
+        supabase
+          .from("faculties")
+          .select("id", { count: "exact", head: true })
+          .in("code", PUBLIC_FACULTY_CODES),
         supabase.from("programs").select("id", { count: "exact", head: true }),
       ]);
       if (faculties.error) throw faculties.error;
