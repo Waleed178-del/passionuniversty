@@ -30,6 +30,9 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProgramsInfoIndexRouteImport } from './routes/programs-info.index'
 import { Route as MIndexRouteImport } from './routes/m/index'
 import { Route as ProgramsInfoProgramIdRouteImport } from './routes/programs-info.$programId'
+import { Route as MNotificationsRouteImport } from './routes/m/notifications'
+import { Route as MMoreRouteImport } from './routes/m/more'
+import { Route as MGradesRouteImport } from './routes/m/grades'
 import { Route as MAdmissionRouteImport } from './routes/m/admission'
 import { Route as AuthenticatedTimetableRouteImport } from './routes/_authenticated/timetable'
 import { Route as AuthenticatedTeachingRouteImport } from './routes/_authenticated/teaching'
@@ -77,9 +80,11 @@ import { Route as AuthenticatedAlumniRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedAdmissionsAuditRouteImport } from './routes/_authenticated/admissions-audit'
 import { Route as AuthenticatedAdmissionsRouteImport } from './routes/_authenticated/admissions'
 import { Route as AuthenticatedAdministrationRouteImport } from './routes/_authenticated/administration'
+import { Route as MCoursesIndexRouteImport } from './routes/m/courses.index'
 import { Route as AuthenticatedStudentsIndexRouteImport } from './routes/_authenticated/students.index'
 import { Route as AuthenticatedCoursesIndexRouteImport } from './routes/_authenticated/courses.index'
 import { Route as AuthenticatedAssistantIndexRouteImport } from './routes/_authenticated/assistant/index'
+import { Route as MCoursesCourseIdRouteImport } from './routes/m/courses.$courseId'
 import { Route as ApiRagSplatRouteImport } from './routes/api/rag.$'
 import { Route as AuthenticatedStudentsStudentIdRouteImport } from './routes/_authenticated/students.$studentId'
 import { Route as AuthenticatedCoursesCourseIdRouteImport } from './routes/_authenticated/courses.$courseId'
@@ -214,6 +219,21 @@ const ProgramsInfoProgramIdRoute = ProgramsInfoProgramIdRouteImport.update({
   id: '/$programId',
   path: '/$programId',
   getParentRoute: () => ProgramsInfoRoute,
+} as any)
+const MNotificationsRoute = MNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => MRouteRoute,
+} as any)
+const MMoreRoute = MMoreRouteImport.update({
+  id: '/more',
+  path: '/more',
+  getParentRoute: () => MRouteRoute,
+} as any)
+const MGradesRoute = MGradesRouteImport.update({
+  id: '/grades',
+  path: '/grades',
+  getParentRoute: () => MRouteRoute,
 } as any)
 const MAdmissionRoute = MAdmissionRouteImport.update({
   id: '/admission',
@@ -462,6 +482,11 @@ const AuthenticatedAdministrationRoute =
     path: '/administration',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const MCoursesIndexRoute = MCoursesIndexRouteImport.update({
+  id: '/courses/',
+  path: '/courses/',
+  getParentRoute: () => MRouteRoute,
+} as any)
 const AuthenticatedStudentsIndexRoute =
   AuthenticatedStudentsIndexRouteImport.update({
     id: '/',
@@ -480,6 +505,11 @@ const AuthenticatedAssistantIndexRoute =
     path: '/assistant/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const MCoursesCourseIdRoute = MCoursesCourseIdRouteImport.update({
+  id: '/courses/$courseId',
+  path: '/courses/$courseId',
+  getParentRoute: () => MRouteRoute,
+} as any)
 const ApiRagSplatRoute = ApiRagSplatRouteImport.update({
   id: '/api/rag/$',
   path: '/api/rag/$',
@@ -713,6 +743,9 @@ export interface FileRoutesByFullPath {
   '/teaching': typeof AuthenticatedTeachingRoute
   '/timetable': typeof AuthenticatedTimetableRoute
   '/m/admission': typeof MAdmissionRoute
+  '/m/grades': typeof MGradesRoute
+  '/m/more': typeof MMoreRoute
+  '/m/notifications': typeof MNotificationsRoute
   '/programs-info/$programId': typeof ProgramsInfoProgramIdRoute
   '/m/': typeof MIndexRoute
   '/programs-info/': typeof ProgramsInfoIndexRoute
@@ -720,9 +753,11 @@ export interface FileRoutesByFullPath {
   '/courses/$courseId': typeof AuthenticatedCoursesCourseIdRoute
   '/students/$studentId': typeof AuthenticatedStudentsStudentIdRoute
   '/api/rag/$': typeof ApiRagSplatRoute
+  '/m/courses/$courseId': typeof MCoursesCourseIdRoute
   '/assistant/': typeof AuthenticatedAssistantIndexRoute
   '/courses/': typeof AuthenticatedCoursesIndexRoute
   '/students/': typeof AuthenticatedStudentsIndexRoute
+  '/m/courses/': typeof MCoursesIndexRoute
   '/api/mobile/v1/attendance': typeof ApiMobileV1AttendanceRoute
   '/api/mobile/v1/courses': typeof ApiMobileV1CoursesRouteWithChildren
   '/api/mobile/v1/dashboard': typeof ApiMobileV1DashboardRoute
@@ -811,6 +846,9 @@ export interface FileRoutesByTo {
   '/teaching': typeof AuthenticatedTeachingRoute
   '/timetable': typeof AuthenticatedTimetableRoute
   '/m/admission': typeof MAdmissionRoute
+  '/m/grades': typeof MGradesRoute
+  '/m/more': typeof MMoreRoute
+  '/m/notifications': typeof MNotificationsRoute
   '/programs-info/$programId': typeof ProgramsInfoProgramIdRoute
   '/m': typeof MIndexRoute
   '/programs-info': typeof ProgramsInfoIndexRoute
@@ -818,9 +856,11 @@ export interface FileRoutesByTo {
   '/courses/$courseId': typeof AuthenticatedCoursesCourseIdRoute
   '/students/$studentId': typeof AuthenticatedStudentsStudentIdRoute
   '/api/rag/$': typeof ApiRagSplatRoute
+  '/m/courses/$courseId': typeof MCoursesCourseIdRoute
   '/assistant': typeof AuthenticatedAssistantIndexRoute
   '/courses': typeof AuthenticatedCoursesIndexRoute
   '/students': typeof AuthenticatedStudentsIndexRoute
+  '/m/courses': typeof MCoursesIndexRoute
   '/api/mobile/v1/attendance': typeof ApiMobileV1AttendanceRoute
   '/api/mobile/v1/courses': typeof ApiMobileV1CoursesRouteWithChildren
   '/api/mobile/v1/dashboard': typeof ApiMobileV1DashboardRoute
@@ -915,6 +955,9 @@ export interface FileRoutesById {
   '/_authenticated/teaching': typeof AuthenticatedTeachingRoute
   '/_authenticated/timetable': typeof AuthenticatedTimetableRoute
   '/m/admission': typeof MAdmissionRoute
+  '/m/grades': typeof MGradesRoute
+  '/m/more': typeof MMoreRoute
+  '/m/notifications': typeof MNotificationsRoute
   '/programs-info/$programId': typeof ProgramsInfoProgramIdRoute
   '/m/': typeof MIndexRoute
   '/programs-info/': typeof ProgramsInfoIndexRoute
@@ -922,9 +965,11 @@ export interface FileRoutesById {
   '/_authenticated/courses/$courseId': typeof AuthenticatedCoursesCourseIdRoute
   '/_authenticated/students/$studentId': typeof AuthenticatedStudentsStudentIdRoute
   '/api/rag/$': typeof ApiRagSplatRoute
+  '/m/courses/$courseId': typeof MCoursesCourseIdRoute
   '/_authenticated/assistant/': typeof AuthenticatedAssistantIndexRoute
   '/_authenticated/courses/': typeof AuthenticatedCoursesIndexRoute
   '/_authenticated/students/': typeof AuthenticatedStudentsIndexRoute
+  '/m/courses/': typeof MCoursesIndexRoute
   '/api/mobile/v1/attendance': typeof ApiMobileV1AttendanceRoute
   '/api/mobile/v1/courses': typeof ApiMobileV1CoursesRouteWithChildren
   '/api/mobile/v1/dashboard': typeof ApiMobileV1DashboardRoute
@@ -1019,6 +1064,9 @@ export interface FileRouteTypes {
     | '/teaching'
     | '/timetable'
     | '/m/admission'
+    | '/m/grades'
+    | '/m/more'
+    | '/m/notifications'
     | '/programs-info/$programId'
     | '/m/'
     | '/programs-info/'
@@ -1026,9 +1074,11 @@ export interface FileRouteTypes {
     | '/courses/$courseId'
     | '/students/$studentId'
     | '/api/rag/$'
+    | '/m/courses/$courseId'
     | '/assistant/'
     | '/courses/'
     | '/students/'
+    | '/m/courses/'
     | '/api/mobile/v1/attendance'
     | '/api/mobile/v1/courses'
     | '/api/mobile/v1/dashboard'
@@ -1117,6 +1167,9 @@ export interface FileRouteTypes {
     | '/teaching'
     | '/timetable'
     | '/m/admission'
+    | '/m/grades'
+    | '/m/more'
+    | '/m/notifications'
     | '/programs-info/$programId'
     | '/m'
     | '/programs-info'
@@ -1124,9 +1177,11 @@ export interface FileRouteTypes {
     | '/courses/$courseId'
     | '/students/$studentId'
     | '/api/rag/$'
+    | '/m/courses/$courseId'
     | '/assistant'
     | '/courses'
     | '/students'
+    | '/m/courses'
     | '/api/mobile/v1/attendance'
     | '/api/mobile/v1/courses'
     | '/api/mobile/v1/dashboard'
@@ -1220,6 +1275,9 @@ export interface FileRouteTypes {
     | '/_authenticated/teaching'
     | '/_authenticated/timetable'
     | '/m/admission'
+    | '/m/grades'
+    | '/m/more'
+    | '/m/notifications'
     | '/programs-info/$programId'
     | '/m/'
     | '/programs-info/'
@@ -1227,9 +1285,11 @@ export interface FileRouteTypes {
     | '/_authenticated/courses/$courseId'
     | '/_authenticated/students/$studentId'
     | '/api/rag/$'
+    | '/m/courses/$courseId'
     | '/_authenticated/assistant/'
     | '/_authenticated/courses/'
     | '/_authenticated/students/'
+    | '/m/courses/'
     | '/api/mobile/v1/attendance'
     | '/api/mobile/v1/courses'
     | '/api/mobile/v1/dashboard'
@@ -1450,6 +1510,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/programs-info/$programId'
       preLoaderRoute: typeof ProgramsInfoProgramIdRouteImport
       parentRoute: typeof ProgramsInfoRoute
+    }
+    '/m/notifications': {
+      id: '/m/notifications'
+      path: '/notifications'
+      fullPath: '/m/notifications'
+      preLoaderRoute: typeof MNotificationsRouteImport
+      parentRoute: typeof MRouteRoute
+    }
+    '/m/more': {
+      id: '/m/more'
+      path: '/more'
+      fullPath: '/m/more'
+      preLoaderRoute: typeof MMoreRouteImport
+      parentRoute: typeof MRouteRoute
+    }
+    '/m/grades': {
+      id: '/m/grades'
+      path: '/grades'
+      fullPath: '/m/grades'
+      preLoaderRoute: typeof MGradesRouteImport
+      parentRoute: typeof MRouteRoute
     }
     '/m/admission': {
       id: '/m/admission'
@@ -1780,6 +1861,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdministrationRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/m/courses/': {
+      id: '/m/courses/'
+      path: '/courses'
+      fullPath: '/m/courses/'
+      preLoaderRoute: typeof MCoursesIndexRouteImport
+      parentRoute: typeof MRouteRoute
+    }
     '/_authenticated/students/': {
       id: '/_authenticated/students/'
       path: '/'
@@ -1800,6 +1888,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/assistant/'
       preLoaderRoute: typeof AuthenticatedAssistantIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/m/courses/$courseId': {
+      id: '/m/courses/$courseId'
+      path: '/courses/$courseId'
+      fullPath: '/m/courses/$courseId'
+      preLoaderRoute: typeof MCoursesCourseIdRouteImport
+      parentRoute: typeof MRouteRoute
     }
     '/api/rag/$': {
       id: '/api/rag/$'
@@ -2150,12 +2245,22 @@ const AuthenticatedRouteRouteWithChildren =
 
 interface MRouteRouteChildren {
   MAdmissionRoute: typeof MAdmissionRoute
+  MGradesRoute: typeof MGradesRoute
+  MMoreRoute: typeof MMoreRoute
+  MNotificationsRoute: typeof MNotificationsRoute
   MIndexRoute: typeof MIndexRoute
+  MCoursesCourseIdRoute: typeof MCoursesCourseIdRoute
+  MCoursesIndexRoute: typeof MCoursesIndexRoute
 }
 
 const MRouteRouteChildren: MRouteRouteChildren = {
   MAdmissionRoute: MAdmissionRoute,
+  MGradesRoute: MGradesRoute,
+  MMoreRoute: MMoreRoute,
+  MNotificationsRoute: MNotificationsRoute,
   MIndexRoute: MIndexRoute,
+  MCoursesCourseIdRoute: MCoursesCourseIdRoute,
+  MCoursesIndexRoute: MCoursesIndexRoute,
 }
 
 const MRouteRouteWithChildren =
