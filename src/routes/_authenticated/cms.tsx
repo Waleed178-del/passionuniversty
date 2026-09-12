@@ -82,6 +82,8 @@ function CmsPage() {
 
   const { data = [] } = useQuery({
     queryKey: ["cms-pages", canManage],
+    // Non-editorial roles must not reach the editor at all; skip the read too.
+    enabled: canManage,
     queryFn: async () => {
       const q = supabase.from("cms_pages").select("*").order("updated_at", { ascending: false });
       const { data, error } = await q;
@@ -89,6 +91,7 @@ function CmsPage() {
       return data as Page[];
     },
   });
+
 
   const remove = useMutation({
     mutationFn: async (id: string) => {
@@ -114,7 +117,17 @@ function CmsPage() {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  if (!canManage) {
+    return (
+      <>
+        <PageHeader title={t("cms.pages")} />
+        <EmptyState title={t("errors.forbiddenTitle")} description={t("errors.forbiddenBody")} />
+      </>
+    );
+  }
+
   return (
+
     <>
       <PageHeader
         title={t("cms.pages")}
