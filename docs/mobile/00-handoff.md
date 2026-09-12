@@ -106,21 +106,29 @@ Copied from the live web app, ready to drop into the mobile project.
 | `assets/campus-life.jpg`, `graduation.jpg`, `community.jpg`, `leadership.jpg`, `research.jpg`, `business.jpg` | Section and empty-state photography |
 | `assets/pattern-campus.jpg`, `pattern-community.jpg`, `pattern-leadership.jpg`, `pattern-research.jpg` | Muted background textures behind headers and cards |
 
-Photography is used at low opacity behind navy overlays on the web; keep that
-treatment so the two products look like one brand.
+Photography is used at low opacity behind coloured overlays on the web; keep
+that treatment so the two products look like one brand. `hero-hybrid-learning.jpg`
+is the current homepage hero and the best splash/onboarding image;
+`piusad-logo-hero.png` is the full-size logo.
 
-### Core colours (full token set in `02-…`)
+### Core colours (full light/dark token table in `03-…`)
 
 | Token | Value | Use |
 | --- | --- | --- |
 | Deep Royal Blue | `#003366` | Primary actions, headers, links |
-| Deep navy | `#0B1226` / `#070D1C` | Public-facing surfaces, splash |
-| Gold | `#C9A84C` | Accent lines, honours, highlights |
-| Cream | `#F6F4EF` | Light section background |
+| Blue tint surface | `#F2F6FB` | Light page background behind cards |
+| Card / surface | `#FFFFFF` | Cards, sheets, list rows (light theme) |
 | Academic Red | `#CC0000` | Destructive actions, overdue, violations |
+| Dark background | `#0F1729` | Dark-theme page background |
+| Dark surface | `#18213A` | Dark-theme cards and sheets |
+
+The site is white-and-blue with a red accent for danger — the older gold and
+cream values are retired, do not use them. Both light and dark themes ship, with
+the user's choice persisted; `03-…` lists every token in both.
 
 Typography: **Cairo** for Arabic and display, **Roboto** for Latin body. Corner
 radius baseline 10 px.
+
 
 ---
 
