@@ -9,7 +9,7 @@ import {
   Briefcase,
   Cpu,
   Globe2,
-  Plane,
+  Landmark,
   RadioTower,
   type LucideIcon,
 } from "lucide-react";
@@ -34,12 +34,12 @@ import {
 
 const ICONS: Record<CollegeSlug, LucideIcon> = {
   "computing-ai": Cpu,
-  "media-communication": RadioTower,
-  "islamic-studies": BookOpenText,
-  "education-psychology": Brain,
   "business-administration": Briefcase,
+  "diplomatic-political": Landmark,
+  "media-communication": RadioTower,
+  "education-psychology": Brain,
   "humanities-social": Globe2,
-  "tourism-hospitality": Plane,
+  "islamic-studies": BookOpenText,
 };
 
 type CollegeCopy = { name: string; count: number };

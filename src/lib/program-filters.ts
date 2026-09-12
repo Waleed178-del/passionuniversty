@@ -4,12 +4,12 @@
  */
 export const COLLEGE_SLUGS = [
   "computing-ai",
-  "media-communication",
-  "islamic-studies",
-  "education-psychology",
   "business-administration",
+  "diplomatic-political",
+  "media-communication",
+  "education-psychology",
   "humanities-social",
-  "tourism-hospitality",
+  "islamic-studies",
 ] as const;
 
 export type CollegeSlug = (typeof COLLEGE_SLUGS)[number];
@@ -21,12 +21,12 @@ export type CollegeSlug = (typeof COLLEGE_SLUGS)[number];
  */
 export const COLLEGE_NAMES_EN: Record<CollegeSlug, string> = {
   "computing-ai": "Computing & Artificial Intelligence",
-  "media-communication": "Media & Communication Technologies",
-  "islamic-studies": "Developmental Islamic Studies",
-  "education-psychology": "Educational & Psychological Sciences",
   "business-administration": "International Business & Administration",
+  "diplomatic-political": "Diplomatic & Political Relations",
+  "media-communication": "Media & Communication Technologies",
+  "education-psychology": "Educational & Psychological Sciences",
   "humanities-social": "Humanities & Social Sciences",
-  "tourism-hospitality": "Tourism & Hospitality Management",
+  "islamic-studies": "Developmental Islamic Studies",
 };
 
 export const PROGRAM_LEVELS = [
@@ -40,10 +40,10 @@ export type ProgramLevel = (typeof PROGRAM_LEVELS)[number];
 
 /** Indices into the localized `piu.programs.matrix` array for each level. */
 export const LEVEL_MATRIX_INDICES: Record<ProgramLevel, number[]> = {
-  undergraduate: [0, 1],
-  masters: [2, 3],
-  doctorate: [4, 5],
-  certificates: [6],
+  undergraduate: [0, 1, 2, 3],
+  masters: [4, 5],
+  doctorate: [6, 7],
+  certificates: [0, 1, 2],
 };
 
 /**
@@ -52,14 +52,20 @@ export const LEVEL_MATRIX_INDICES: Record<ProgramLevel, number[]> = {
  * components merge live rows with the localized college content.
  */
 export const FACULTY_CODE_TO_SLUG: Record<string, CollegeSlug> = {
-  CAI: "computing-ai",
+  CCA: "computing-ai",
+  CIBA: "business-administration",
+  CPSD: "diplomatic-political",
   MCT: "media-communication",
-  DIS: "islamic-studies",
-  EPS: "education-psychology",
-  IBA: "business-administration",
-  HSS: "humanities-social",
-  THM: "tourism-hospitality",
+  CEPS: "education-psychology",
+  CHSS: "humanities-social",
+  CDIS: "islamic-studies",
 };
+
+/**
+ * Colleges retired from the public FA25 catalogue. Old links keep working by
+ * redirecting to the college index instead of 404-ing.
+ */
+export const RETIRED_COLLEGE_SLUGS = ["tourism-hospitality"] as const;
 
 export const DEGREE_LEVEL_TO_PROGRAM_LEVEL: Record<string, ProgramLevel> = {
   preliminary_diploma: "undergraduate",
