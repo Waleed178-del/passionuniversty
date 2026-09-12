@@ -68,6 +68,8 @@ type NavItem = {
    * unaffected. The database still enforces the real access rules.
    */
   area?: string;
+  /** Only shown when the signed-in account has its own application record. */
+  requiresOwnApplication?: boolean;
 };
 
 const NAV: { section: string; items: NavItem[] }[] = [
