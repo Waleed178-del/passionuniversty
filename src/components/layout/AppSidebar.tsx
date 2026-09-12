@@ -86,7 +86,18 @@ const NAV: { section: string; items: NavItem[] }[] = [
         area: "admissions",
         labelKey: "nav.admissions",
         icon: FileCheck2,
-        roles: ["staff", "super_admin", "student"],
+        roles: ["staff", "super_admin"],
+      },
+      {
+        // Students reach the same route, which renders their own applicant
+        // view. Hidden when the account has no application record so the
+        // entry is never a dead link.
+        to: "/admissions",
+        area: "admissions",
+        labelKey: "nav.myApplication",
+        icon: FileCheck2,
+        roles: ["student"],
+        requiresOwnApplication: true,
       },
       {
         to: "/admissions-audit",
