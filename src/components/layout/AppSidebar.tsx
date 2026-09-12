@@ -303,6 +303,7 @@ export function AppSidebar() {
 
   const canSee = (item: NavItem) => {
     if (item.roles && !hasAnyRole(item.roles)) return false;
+    if (item.requiresOwnApplication && !hasOwnApplication) return false;
     if (!item.area || !department) return true;
     if (hasRole("super_admin") || hasRole("admin")) return true;
     // A specific operational sub-role outranks the department filter.
