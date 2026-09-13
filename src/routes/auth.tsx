@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { guardAuthAction } from "@/lib/rate-limit.functions";
 import { MfaChallenge } from "@/components/auth/MfaChallenge";
+import { AdmissionsPortalFrame } from "@/components/public/AdmissionsPortalFrame";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -30,6 +31,16 @@ export const Route = createFileRoute("/auth")({
   }),
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
+  head: () => ({
+    meta: [
+      { title: "Sign in — Passion International University" },
+      { name: "description", content: "Secure access to the Passion International University digital portal." },
+      { property: "og:title", content: "PIU secure portal sign in" },
+      { property: "og:description", content: "Sign in to the Passion International University digital portal." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: AuthPage,
 });
 
@@ -269,58 +280,58 @@ function AuthPage() {
   }
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-background p-4">
-      <div className="absolute top-4 end-4 flex gap-2">
-        <LanguageToggle />
-        <ThemeToggle />
-      </div>
-      <div className="w-full max-w-sm rounded-lg border border-border bg-card p-6 shadow-sm">
-        <Link to="/" className="mb-6 flex items-center justify-center gap-2">
-          <Logo size="lg" />
-          <div className="text-sm font-semibold">{t("app.shortName")}</div>
-        </Link>
-        <h1 className="mb-1 text-center text-xl font-semibold">{title}</h1>
-        <p className="mb-6 text-center text-xs text-muted-foreground">{t("app.tagline")}</p>
-
+    <AdmissionsPortalFrame
+      compact
+      eyebrow={t("auth.portal", { defaultValue: "Secure portal" })}
+      title={title}
+      description={t("app.tagline")}
+      steps={[
+        { label: t("auth.title"), description: t("auth.submit"), state: "current" },
+        { label: t("account.viewStatus", { defaultValue: "Account access" }), state: "upcoming" },
+        { label: t("nav.dashboard", { defaultValue: "Dashboard" }), state: "upcoming" },
+      ]}
+    >
+      <div className="mx-auto max-w-md">
         {sent ? (
-          <div className="space-y-3 text-center">
-            <p className="text-sm">
+          <div className="rounded-lg border border-border bg-muted/40 p-6 text-center">
+            <p className="text-base font-semibold text-foreground">
               {sent === "reset"
                 ? t("auth.resetSent")
                 : sent === "magic"
                   ? t("auth.magicSent")
                   : t("auth.checkEmail")}
             </p>
-            <p className="text-xs text-muted-foreground">{getValues("email")}</p>
+            <p className="mt-2 text-sm text-muted-foreground">{getValues("email")}</p>
             {sent === "verify" ? (
               <Button
                 variant="outline"
                 size="sm"
-                className="w-full"
+                className="mt-5 w-full"
                 onClick={resendVerification}
                 disabled={resending}
               >
                 {t("auth.resendVerification")}
               </Button>
             ) : null}
-            <button
+            <Button
               type="button"
-              className="w-full text-center text-xs text-muted-foreground hover:text-foreground"
+              variant="ghost"
+              className="mt-2 w-full text-muted-foreground"
               onClick={() => {
                 setSent(null);
                 switchMode("signin");
               }}
             >
               {t("auth.backToSignIn")}
-            </button>
+            </Button>
           </div>
         ) : (
           <>
             {/* method="post" prevents a pre-hydration native submit from leaking
                 credentials into the URL query string. */}
-            <form onSubmit={submit} method="post" className="space-y-3" noValidate>
+            <form onSubmit={submit} method="post" className="space-y-5" noValidate>
               {mode === "signup" && (
-                <div className="space-y-1">
+                <div className="space-y-2">
                   <Label htmlFor="fullName">{t("common.fullName")}</Label>
                   <Input id="fullName" aria-invalid={!!errors.fullName} {...register("fullName")} />
                   {errors.fullName ? (
@@ -328,11 +339,12 @@ function AuthPage() {
                   ) : null}
                 </div>
               )}
-              <div className="space-y-1">
+              <div className="space-y-2">
                 <Label htmlFor="email">{t("common.email")}</Label>
                 <Input
                   id="email"
                   type="email"
+                  className="h-11 bg-background"
                   autoComplete="email"
                   aria-invalid={!!errors.email}
                   {...register("email")}
@@ -342,11 +354,12 @@ function AuthPage() {
                 ) : null}
               </div>
               {(mode === "signin" || mode === "signup") && (
-                <div className="space-y-1">
+                <div className="space-y-2">
                   <Label htmlFor="password">{t("common.password")}</Label>
                   <Input
                     id="password"
                     type="password"
+                    className="h-11 bg-background"
                     autoComplete={mode === "signin" ? "current-password" : "new-password"}
                     aria-invalid={!!errors.password}
                     {...register("password")}
@@ -356,52 +369,56 @@ function AuthPage() {
                   ) : null}
                 </div>
               )}
-              <Button type="submit" className="w-full" disabled={isSubmitting}>
+              <Button type="submit" variant="brand" size="cta" className="mt-2 w-full" disabled={isSubmitting}>
                 {isSubmitting ? t("common.loading") : t("auth.submit")}
               </Button>
             </form>
 
-            <div className="mt-4 space-y-2 text-center text-xs text-muted-foreground">
+            <div className="mt-6 divide-y divide-border border-t border-border text-center text-sm text-muted-foreground">
               {mode === "signin" || mode === "signup" ? (
-                <button
+                <Button
                   type="button"
-                  className="w-full hover:text-foreground"
+                  variant="ghost"
+                  className="h-11 w-full rounded-none text-muted-foreground"
                   onClick={() => switchMode(mode === "signin" ? "signup" : "signin")}
                 >
                   {mode === "signin" ? t("auth.toggleToSignUp") : t("auth.toggleToSignIn")}
-                </button>
+                </Button>
               ) : null}
               {mode !== "forgot" ? (
-                <button
+                <Button
                   type="button"
-                  className="w-full hover:text-foreground"
+                  variant="ghost"
+                  className="h-11 w-full rounded-none text-muted-foreground"
                   onClick={() => switchMode("forgot")}
                 >
                   {t("auth.forgotLink")}
-                </button>
+                </Button>
               ) : null}
               {mode !== "magic" ? (
-                <button
+                <Button
                   type="button"
-                  className="w-full hover:text-foreground"
+                  variant="ghost"
+                  className="h-11 w-full rounded-none text-muted-foreground"
                   onClick={() => switchMode("magic")}
                 >
                   {t("auth.magicLink")}
-                </button>
+                </Button>
               ) : null}
               {mode === "forgot" || mode === "magic" ? (
-                <button
+                <Button
                   type="button"
-                  className="w-full hover:text-foreground"
+                  variant="ghost"
+                  className="h-11 w-full rounded-none text-muted-foreground"
                   onClick={() => switchMode("signin")}
                 >
                   {t("auth.backToSignIn")}
-                </button>
+                </Button>
               ) : null}
             </div>
           </>
         )}
       </div>
-    </div>
+    </AdmissionsPortalFrame>
   );
 }
