@@ -5,6 +5,13 @@
  *
  * The public wizard renders a subset per step via the `only` prop; the staff
  * surfaces render every field, which stays the default.
+ *
+ * Structure follows the official electronic registration form: personal
+ * identity (bilingual name parts as written in the passport), the previous
+ * academic record, and the target degree/college/specialization. Two rules from
+ * that form are enforced here:
+ *   - the preliminary-diploma degree hides college and specialization entirely;
+ *   - master/doctorate degrees offer "other" with a free-text proposal.
  */
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -20,11 +27,50 @@ import {
 } from "@/components/ui/select";
 import { useLocaleName } from "@/lib/sis";
 
+export const PRIOR_CERTIFICATE_LEVELS = [
+  "institute",
+  "diploma",
+  "bachelor",
+  "academic_master",
+  "professional_master",
+  "academic_doctorate",
+  "professional_doctorate",
+] as const;
+
+export const TARGET_DEGREE_LEVELS = [
+  "preliminary_diploma",
+  "bachelor",
+  "master_qualification",
+  "academic_master",
+  "doctorate_qualification",
+  "academic_doctorate",
+] as const;
+
+/** Degrees whose specialization list also offers a free-text "other". */
+const OPEN_SPECIALIZATION_DEGREES = new Set<string>([
+  "master_qualification",
+  "academic_master",
+  "doctorate_qualification",
+  "academic_doctorate",
+]);
+
+/** Sentinel value for the "other" specialization choice. */
+export const SPECIALIZATION_OTHER = "__other__";
+
 export type ApplicationDraft = {
   applicantFullName: string;
+  firstNameAr: string;
+  firstNameEn: string;
+  lastNameAr: string;
+  lastNameEn: string;
+  fatherNameAr: string;
+  fatherNameEn: string;
+  motherNameAr: string;
+  motherNameEn: string;
   applicantEmail: string;
   applicantPhone: string;
   applicantNationalId: string;
+  passportNo: string;
   dateOfBirth: string;
   programId: string;
   termId: string;
@@ -36,14 +82,32 @@ export type ApplicationDraft = {
   emergencyContactRelation: string;
   previousInstitution: string;
   highSchoolGpa: string;
+  priorCertificateLevel: string;
+  priorCertificateIssuer: string;
+  priorCertificateCollege: string;
+  priorCertificateSpecialization: string;
+  priorCertificateDate: string;
+  priorCertificateAverage: string;
+  targetDegreeLevel: string;
+  targetFacultyId: string;
+  targetSpecializationOther: string;
   notes: string;
 };
 
 export const emptyDraft: ApplicationDraft = {
   applicantFullName: "",
+  firstNameAr: "",
+  firstNameEn: "",
+  lastNameAr: "",
+  lastNameEn: "",
+  fatherNameAr: "",
+  fatherNameEn: "",
+  motherNameAr: "",
+  motherNameEn: "",
   applicantEmail: "",
   applicantPhone: "",
   applicantNationalId: "",
+  passportNo: "",
   dateOfBirth: "",
   programId: "",
   termId: "",
@@ -55,8 +119,36 @@ export const emptyDraft: ApplicationDraft = {
   emergencyContactRelation: "",
   previousInstitution: "",
   highSchoolGpa: "",
+  priorCertificateLevel: "",
+  priorCertificateIssuer: "",
+  priorCertificateCollege: "",
+  priorCertificateSpecialization: "",
+  priorCertificateDate: "",
+  priorCertificateAverage: "",
+  targetDegreeLevel: "",
+  targetFacultyId: "",
+  targetSpecializationOther: "",
   notes: "",
 };
+
+/** True when college/specialization must not be collected for this degree. */
+export function hidesSpecialization(draft: ApplicationDraft): boolean {
+  return draft.targetDegreeLevel === "preliminary_diploma";
+}
+
+export function allowsOtherSpecialization(draft: ApplicationDraft): boolean {
+  return OPEN_SPECIALIZATION_DEGREES.has(draft.targetDegreeLevel);
+}
+
+/** The applicant's display name: explicit value first, else the Arabic parts. */
+export function composedFullName(draft: ApplicationDraft): string {
+  const explicit = draft.applicantFullName.trim();
+  if (explicit.length > 0) return explicit;
+  return [draft.firstNameAr, draft.fatherNameAr, draft.lastNameAr]
+    .map((part) => part.trim())
+    .filter((part) => part.length > 0)
+    .join(" ");
+}
 
 /** Trims the draft into the payload the server schema expects. */
 export function draftPayload(draft: ApplicationDraft) {
@@ -64,13 +156,25 @@ export function draftPayload(draft: ApplicationDraft) {
     const trimmed = v.trim();
     return trimmed.length > 0 ? trimmed : null;
   };
+  const num = (v: string) => (v.trim() === "" ? null : Number(v));
+  const diplomaOnly = hidesSpecialization(draft);
+  const other = draft.programId === SPECIALIZATION_OTHER;
   return {
-    applicantFullName: draft.applicantFullName.trim(),
+    applicantFullName: composedFullName(draft),
+    firstNameAr: text(draft.firstNameAr),
+    firstNameEn: text(draft.firstNameEn),
+    lastNameAr: text(draft.lastNameAr),
+    lastNameEn: text(draft.lastNameEn),
+    fatherNameAr: text(draft.fatherNameAr),
+    fatherNameEn: text(draft.fatherNameEn),
+    motherNameAr: text(draft.motherNameAr),
+    motherNameEn: text(draft.motherNameEn),
     applicantEmail: draft.applicantEmail.trim(),
     applicantPhone: draft.applicantPhone.trim(),
     applicantNationalId: text(draft.applicantNationalId),
+    passportNo: text(draft.passportNo),
     dateOfBirth: text(draft.dateOfBirth),
-    programId: draft.programId || null,
+    programId: diplomaOnly || other ? null : draft.programId || null,
     termId: draft.termId || null,
     gender: draft.gender,
     nationality: text(draft.nationality),
@@ -79,7 +183,17 @@ export function draftPayload(draft: ApplicationDraft) {
     emergencyContactPhone: text(draft.emergencyContactPhone),
     emergencyContactRelation: text(draft.emergencyContactRelation),
     previousInstitution: text(draft.previousInstitution),
-    highSchoolGpa: draft.highSchoolGpa.trim() === "" ? null : Number(draft.highSchoolGpa),
+    highSchoolGpa: num(draft.highSchoolGpa),
+    priorCertificateLevel: text(draft.priorCertificateLevel),
+    priorCertificateIssuer: text(draft.priorCertificateIssuer),
+    priorCertificateCollege: text(draft.priorCertificateCollege),
+    priorCertificateSpecialization: text(draft.priorCertificateSpecialization),
+    priorCertificateDate: text(draft.priorCertificateDate),
+    priorCertificateAverage: num(draft.priorCertificateAverage),
+    targetDegreeLevel: text(draft.targetDegreeLevel),
+    targetFacultyId: diplomaOnly ? null : draft.targetFacultyId || null,
+    targetSpecializationOther:
+      !diplomaOnly && other ? text(draft.targetSpecializationOther) : null,
     notes: text(draft.notes),
   };
 }
@@ -87,25 +201,27 @@ export function draftPayload(draft: ApplicationDraft) {
 /** Minimal client-side guard; the server schema stays the real contract. */
 export function draftIsComplete(draft: ApplicationDraft): boolean {
   return (
-    draft.applicantFullName.trim().length >= 3 &&
+    composedFullName(draft).length >= 3 &&
     /.+@.+\..+/.test(draft.applicantEmail.trim()) &&
     draft.applicantPhone.trim().length >= 7
   );
 }
 
-type Named = { id: string; name_ar: string; name_en: string };
+export type Named = { id: string; name_ar: string; name_en: string; faculty_id?: string | null };
 
 export function ApplicationFields({
   value,
   onChange,
   programs,
   terms,
+  faculties = [],
   only,
 }: {
   value: ApplicationDraft;
   onChange: (next: ApplicationDraft) => void;
   programs: Named[];
   terms: Named[];
+  faculties?: Named[];
   /** Render only these fields, in this order. Defaults to all of them. */
   only?: Array<keyof ApplicationDraft>;
 }) {
@@ -125,71 +241,120 @@ export function ApplicationFields({
     </div>
   );
 
+  const textField = (
+    key: keyof ApplicationDraft,
+    label: string,
+    wide = false,
+    type?: string,
+  ) =>
+    field(
+      key,
+      label,
+      <Input
+        type={type}
+        value={value[key] as string}
+        onChange={(e) => set({ [key]: e.target.value } as Partial<ApplicationDraft>)}
+      />,
+      wide,
+    );
+
+  const diplomaOnly = hidesSpecialization(value);
+  const facultyPrograms = value.targetFacultyId
+    ? programs.filter((p) => p.faculty_id === value.targetFacultyId)
+    : programs;
+
   const fields: Record<keyof ApplicationDraft, ReactNode> = {
-    applicantFullName: field(
-      "applicantFullName",
-      t("crm.fullName"),
-      <Input
-        value={value.applicantFullName}
-        onChange={(e) => set({ applicantFullName: e.target.value })}
-      />,
-      true,
-    ),
-    applicantEmail: field(
-      "applicantEmail",
-      t("crm.email"),
-      <Input
-        type="email"
-        value={value.applicantEmail}
-        onChange={(e) => set({ applicantEmail: e.target.value })}
-      />,
-    ),
-    applicantPhone: field(
-      "applicantPhone",
-      t("crm.phone"),
-      <Input
-        value={value.applicantPhone}
-        onChange={(e) => set({ applicantPhone: e.target.value })}
-      />,
-    ),
-    applicantNationalId: field(
-      "applicantNationalId",
-      t("crm.nationalId"),
-      <Input
-        value={value.applicantNationalId}
-        onChange={(e) => set({ applicantNationalId: e.target.value })}
-      />,
-    ),
-    dateOfBirth: field(
-      "dateOfBirth",
-      t("crm.dateOfBirth"),
-      <Input
-        type="date"
-        value={value.dateOfBirth}
-        onChange={(e) => set({ dateOfBirth: e.target.value })}
-      />,
-    ),
-    nationality: field(
-      "nationality",
-      t("crm.nationality"),
-      <Input value={value.nationality} onChange={(e) => set({ nationality: e.target.value })} />,
-    ),
-    programId: field(
-      "programId",
-      t("crm.program"),
-      <Select value={value.programId} onValueChange={(v) => set({ programId: v })}>
+    applicantFullName: textField("applicantFullName", t("crm.fullName"), true),
+    firstNameAr: textField("firstNameAr", t("crm.firstNameAr")),
+    firstNameEn: textField("firstNameEn", t("crm.firstNameEn")),
+    lastNameAr: textField("lastNameAr", t("crm.lastNameAr")),
+    lastNameEn: textField("lastNameEn", t("crm.lastNameEn")),
+    fatherNameAr: textField("fatherNameAr", t("crm.fatherNameAr")),
+    fatherNameEn: textField("fatherNameEn", t("crm.fatherNameEn")),
+    motherNameAr: textField("motherNameAr", t("crm.motherNameAr")),
+    motherNameEn: textField("motherNameEn", t("crm.motherNameEn")),
+    applicantEmail: textField("applicantEmail", t("crm.email"), false, "email"),
+    applicantPhone: textField("applicantPhone", t("crm.phone")),
+    applicantNationalId: textField("applicantNationalId", t("crm.nationalId")),
+    passportNo: textField("passportNo", t("crm.passportNo")),
+    dateOfBirth: textField("dateOfBirth", t("crm.dateOfBirth"), false, "date"),
+    nationality: textField("nationality", t("crm.nationality")),
+    targetDegreeLevel: field(
+      "targetDegreeLevel",
+      t("crm.targetDegree"),
+      <Select
+        value={value.targetDegreeLevel}
+        onValueChange={(v) =>
+          set(
+            v === "preliminary_diploma"
+              ? {
+                  targetDegreeLevel: v,
+                  targetFacultyId: "",
+                  programId: "",
+                  targetSpecializationOther: "",
+                }
+              : { targetDegreeLevel: v },
+          )
+        }
+      >
         <SelectTrigger>
-          <SelectValue placeholder={t("crm.selectProgram")} />
+          <SelectValue placeholder={t("crm.selectTargetDegree")} />
         </SelectTrigger>
         <SelectContent>
-          {programs.map((p) => (
-            <SelectItem key={p.id} value={p.id}>
-              {pick({ name_en: p.name_en, name_ar: p.name_ar })}
+          {TARGET_DEGREE_LEVELS.map((level) => (
+            <SelectItem key={level} value={level}>
+              {t(`crm.targetDegree_${level}`)}
             </SelectItem>
           ))}
         </SelectContent>
       </Select>,
     ),
+    targetFacultyId: diplomaOnly
+      ? null
+      : field(
+          "targetFacultyId",
+          t("crm.faculty"),
+          <Select
+            value={value.targetFacultyId}
+            onValueChange={(v) => set({ targetFacultyId: v, programId: "" })}
+          >
+            <SelectTrigger>
+              <SelectValue placeholder={t("crm.selectFaculty")} />
+            </SelectTrigger>
+            <SelectContent>
+              {faculties.map((f) => (
+                <SelectItem key={f.id} value={f.id}>
+                  {pick({ name_en: f.name_en, name_ar: f.name_ar })}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>,
+        ),
+    programId: diplomaOnly
+      ? null
+      : field(
+          "programId",
+          t("crm.specialization"),
+          <Select value={value.programId} onValueChange={(v) => set({ programId: v })}>
+            <SelectTrigger>
+              <SelectValue placeholder={t("crm.selectSpecialization")} />
+            </SelectTrigger>
+            <SelectContent>
+              {facultyPrograms.map((p) => (
+                <SelectItem key={p.id} value={p.id}>
+                  {pick({ name_en: p.name_en, name_ar: p.name_ar })}
+                </SelectItem>
+              ))}
+              {allowsOtherSpecialization(value) ? (
+                <SelectItem value={SPECIALIZATION_OTHER}>{t("crm.specializationOther")}</SelectItem>
+              ) : null}
+            </SelectContent>
+          </Select>,
+        ),
+    targetSpecializationOther:
+      !diplomaOnly && value.programId === SPECIALIZATION_OTHER
+        ? textField("targetSpecializationOther", t("crm.specializationProposed"), true)
+        : null,
     termId: field(
       "termId",
       t("crm.term"),
@@ -225,24 +390,40 @@ export function ApplicationFields({
         </SelectContent>
       </Select>,
     ),
-    highSchoolGpa: field(
-      "highSchoolGpa",
-      t("crm.gpa"),
-      <Input
-        inputMode="decimal"
-        value={value.highSchoolGpa}
-        onChange={(e) => set({ highSchoolGpa: e.target.value })}
-      />,
+    priorCertificateLevel: field(
+      "priorCertificateLevel",
+      t("crm.priorCertificate"),
+      <Select
+        value={value.priorCertificateLevel}
+        onValueChange={(v) => set({ priorCertificateLevel: v })}
+      >
+        <SelectTrigger>
+          <SelectValue placeholder={t("crm.selectPriorCertificate")} />
+        </SelectTrigger>
+        <SelectContent>
+          {PRIOR_CERTIFICATE_LEVELS.map((level) => (
+            <SelectItem key={level} value={level}>
+              {t(`crm.priorCertificate_${level}`)}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>,
     ),
-    previousInstitution: field(
-      "previousInstitution",
-      t("crm.previousInstitution"),
-      <Input
-        value={value.previousInstitution}
-        onChange={(e) => set({ previousInstitution: e.target.value })}
-      />,
-      true,
+    priorCertificateIssuer: textField("priorCertificateIssuer", t("crm.certificateIssuer")),
+    priorCertificateCollege: textField("priorCertificateCollege", t("crm.certificateCollege")),
+    priorCertificateSpecialization: textField(
+      "priorCertificateSpecialization",
+      t("crm.certificateSpecialization"),
     ),
+    priorCertificateDate: textField(
+      "priorCertificateDate",
+      t("crm.certificateDate"),
+      false,
+      "date",
+    ),
+    priorCertificateAverage: textField("priorCertificateAverage", t("crm.certificateAverage")),
+    highSchoolGpa: textField("highSchoolGpa", t("crm.gpa")),
+    previousInstitution: textField("previousInstitution", t("crm.previousInstitution"), true),
     physicalAddress: field(
       "physicalAddress",
       t("crm.address"),
@@ -253,30 +434,9 @@ export function ApplicationFields({
       />,
       true,
     ),
-    emergencyContactName: field(
-      "emergencyContactName",
-      t("crm.emergencyName"),
-      <Input
-        value={value.emergencyContactName}
-        onChange={(e) => set({ emergencyContactName: e.target.value })}
-      />,
-    ),
-    emergencyContactPhone: field(
-      "emergencyContactPhone",
-      t("crm.emergencyPhone"),
-      <Input
-        value={value.emergencyContactPhone}
-        onChange={(e) => set({ emergencyContactPhone: e.target.value })}
-      />,
-    ),
-    emergencyContactRelation: field(
-      "emergencyContactRelation",
-      t("crm.emergencyRelation"),
-      <Input
-        value={value.emergencyContactRelation}
-        onChange={(e) => set({ emergencyContactRelation: e.target.value })}
-      />,
-    ),
+    emergencyContactName: textField("emergencyContactName", t("crm.emergencyName")),
+    emergencyContactPhone: textField("emergencyContactPhone", t("crm.emergencyPhone")),
+    emergencyContactRelation: textField("emergencyContactRelation", t("crm.emergencyRelation")),
     notes: field(
       "notes",
       t("crm.notes"),
@@ -289,17 +449,35 @@ export function ApplicationFields({
     only ??
     ([
       "applicantFullName",
+      "firstNameAr",
+      "firstNameEn",
+      "lastNameAr",
+      "lastNameEn",
+      "fatherNameAr",
+      "fatherNameEn",
+      "motherNameAr",
+      "motherNameEn",
       "applicantEmail",
       "applicantPhone",
       "applicantNationalId",
+      "passportNo",
       "dateOfBirth",
       "nationality",
-      "programId",
-      "termId",
       "gender",
-      "highSchoolGpa",
-      "previousInstitution",
       "physicalAddress",
+      "priorCertificateLevel",
+      "priorCertificateIssuer",
+      "priorCertificateCollege",
+      "priorCertificateSpecialization",
+      "priorCertificateDate",
+      "priorCertificateAverage",
+      "previousInstitution",
+      "highSchoolGpa",
+      "termId",
+      "targetDegreeLevel",
+      "targetFacultyId",
+      "programId",
+      "targetSpecializationOther",
       "emergencyContactName",
       "emergencyContactPhone",
       "emergencyContactRelation",
