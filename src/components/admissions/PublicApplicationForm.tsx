@@ -26,6 +26,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Progress } from "@/components/ui/progress";
 import { useDirection } from "@/hooks/useDirection";
 import { submitPublicApplication } from "@/lib/admissions-crm.functions";
+import { FACULTY_CODE_TO_SLUG } from "@/lib/program-filters";
 import {
   ApplicationFields,
   draftIsComplete,
@@ -34,7 +35,7 @@ import {
   type ApplicationDraft,
 } from "@/components/admissions/ApplicationFields";
 
-type Named = { id: string; name_ar: string; name_en: string };
+type Named = { id: string; name_ar: string; name_en: string; faculty_id?: string | null };
 
 const STEPS = ["personal", "record", "target", "contact", "documents"] as const;
 type Step = (typeof STEPS)[number];
@@ -169,7 +170,8 @@ export function PublicApplicationForm() {
   const Next = rtl ? ChevronLeft : ChevronRight;
   const canContinue = useMemo(() => {
     if (step === "contact") return draftIsComplete(draft);
-    if (step === "personal") return draft.applicantFullName.trim().length >= 3;
+    if (step === "personal")
+      return draft.firstNameAr.trim().length > 0 && draft.lastNameAr.trim().length > 0;
     return true;
   }, [step, draft]);
 
@@ -238,6 +240,7 @@ export function PublicApplicationForm() {
             onChange={setDraft}
             programs={programs}
             terms={terms}
+            faculties={publicFaculties}
             only={STEP_FIELDS[step]}
           />
         )}
