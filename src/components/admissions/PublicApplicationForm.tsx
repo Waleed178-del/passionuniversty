@@ -122,9 +122,21 @@ export function PublicApplicationForm() {
   const { data: programs = [] } = useQuery({
     queryKey: ["public-programs-lite"],
     queryFn: async () =>
-      ((await supabase.from("programs").select("id,name_ar,name_en").order("name_en")).data ??
-        []) as Named[],
+      ((
+        await supabase.from("programs").select("id,name_ar,name_en,faculty_id").order("name_en")
+      ).data ?? []) as Named[],
   });
+  const { data: faculties = [] } = useQuery({
+    queryKey: ["public-faculties-lite"],
+    queryFn: async () =>
+      ((await supabase.from("faculties").select("id,name_ar,name_en,code").order("name_en")).data ??
+        []) as Array<Named & { code: string }>,
+  });
+  // Only the colleges the public site publishes; retired codes stay hidden.
+  const publicFaculties = useMemo(
+    () => faculties.filter((f) => FACULTY_CODE_TO_SLUG[f.code] !== undefined),
+    [faculties],
+  );
   const { data: terms = [] } = useQuery({
     queryKey: ["public-terms-lite"],
     queryFn: async () =>
