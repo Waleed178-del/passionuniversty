@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useForm } from "react-hook-form";
@@ -14,7 +14,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { LanguageToggle } from "@/components/layout/LanguageToggle";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
-import { Logo } from "@/components/common/Logo";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 import { emailOnlySchema, signInSchema, signUpSchema } from "@/schemas/auth";
 import { postAuthDestination, safeRedirectPath } from "@/lib/auth-redirect";

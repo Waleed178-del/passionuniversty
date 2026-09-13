@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useForm } from "react-hook-form";
@@ -17,9 +17,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { LanguageToggle } from "@/components/layout/LanguageToggle";
-import { ThemeToggle } from "@/components/layout/ThemeToggle";
-import { Logo } from "@/components/common/Logo";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 import { signUpWithRoleSchema, type SignUpWithRoleValues } from "@/schemas/auth";
 import { STAFF_DEPARTMENTS } from "@/lib/roles";
