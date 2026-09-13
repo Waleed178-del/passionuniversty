@@ -36,26 +36,41 @@ import {
 
 type Named = { id: string; name_ar: string; name_en: string };
 
-const STEPS = ["personal", "academic", "contact", "documents"] as const;
+const STEPS = ["personal", "record", "target", "contact", "documents"] as const;
 type Step = (typeof STEPS)[number];
 
 /** Fields rendered per step; the shared field set stays the single source. */
 const STEP_FIELDS: Record<Exclude<Step, "documents">, Array<keyof ApplicationDraft>> = {
-  personal: ["applicantFullName", "dateOfBirth", "applicantNationalId", "gender", "nationality"],
-  academic: ["programId", "termId", "highSchoolGpa", "previousInstitution"],
-  contact: [
-    "applicantEmail",
-    "applicantPhone",
-    "physicalAddress",
-    "emergencyContactName",
-    "emergencyContactPhone",
-    "emergencyContactRelation",
+  personal: [
+    "firstNameAr",
+    "firstNameEn",
+    "lastNameAr",
+    "lastNameEn",
+    "fatherNameAr",
+    "fatherNameEn",
+    "motherNameAr",
+    "motherNameEn",
+    "dateOfBirth",
+    "gender",
+    "nationality",
+    "applicantNationalId",
+    "passportNo",
+  ],
+  record: [
+    "priorCertificateLevel",
+    "priorCertificateIssuer",
+    "priorCertificateCollege",
+    "priorCertificateSpecialization",
+    "priorCertificateDate",
+    "priorCertificateAverage",
     "notes",
   ],
+  target: ["termId", "targetDegreeLevel", "targetFacultyId", "programId", "targetSpecializationOther"],
+  contact: ["applicantPhone", "applicantEmail", "physicalAddress"],
 };
 
 /** Read-only checklist of the documents the admissions desk will ask for. */
-const DOCUMENTS = ["idCopy", "certificate", "transcript", "photo"] as const;
+const DOCUMENTS = ["idCopy", "passport", "certificate", "photo"] as const;
 
 const DRAFT_KEY = "piu.publicApplicationDraft.v1";
 
