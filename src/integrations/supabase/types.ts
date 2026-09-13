@@ -57,6 +57,7 @@ export type Database = {
           conditions: string | null
           created_at: string
           created_by: string | null
+          date_of_birth: string | null
           decision: Database["public"]["Enums"]["admission_decision"] | null
           decision_date: string | null
           decision_reason: string | null
@@ -94,6 +95,7 @@ export type Database = {
           conditions?: string | null
           created_at?: string
           created_by?: string | null
+          date_of_birth?: string | null
           decision?: Database["public"]["Enums"]["admission_decision"] | null
           decision_date?: string | null
           decision_reason?: string | null
@@ -131,6 +133,7 @@ export type Database = {
           conditions?: string | null
           created_at?: string
           created_by?: string | null
+          date_of_birth?: string | null
           decision?: Database["public"]["Enums"]["admission_decision"] | null
           decision_date?: string | null
           decision_reason?: string | null

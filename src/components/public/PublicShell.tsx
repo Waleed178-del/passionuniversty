@@ -34,7 +34,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { PageTransition } from "@/components/common/PageTransition";
-import piusadLogo from "@/assets/piusad-logo.png?format=webp&w=128&quality=85&as=url";
+import { Logo } from "@/components/common/Logo";
 
 export function PublicShell({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
@@ -101,14 +101,7 @@ function PublicFooter() {
         >
           <div className="min-w-0">
             <div className="flex min-w-0 items-center gap-3">
-              <img
-                src={piusadLogo}
-                alt=""
-                width={40}
-                height={40}
-                loading="lazy"
-                className="h-10 w-10 shrink-0 rounded-full bg-white object-contain p-0.5"
-              />
+              <Logo size="sm" theme="dark" />
               <div className="min-w-0 leading-tight">
                 <div className="text-sm font-bold">{t("app.shortName")}</div>
                 <div className="truncate text-[11px] text-white/70">{t("app.name")}</div>
@@ -233,22 +226,7 @@ export function PublicTopBar() {
     <header className="sticky top-0 z-40 border-b border-line bg-paper/95 shadow-[var(--shadow-brand-sm)] backdrop-blur">
       <div className="site-container flex h-16 items-center justify-between gap-4 xl:h-[72px]">
         <Link to="/" className="flex min-w-0 items-center gap-3" aria-label={t("app.name")}>
-          <img
-            src={piusadLogo}
-            alt=""
-            width={44}
-            height={44}
-            fetchPriority="high"
-            className="h-10 w-10 shrink-0 rounded-full object-contain xl:h-11 xl:w-11"
-          />
-          <span className="min-w-0 leading-tight">
-            <span className="block truncate text-sm font-bold text-brand-ink xl:text-base">
-              {t("app.shortName")}
-            </span>
-            <span className="hidden truncate text-[11px] text-ink/80 sm:block">
-              {t("siteHeader.tagline")}
-            </span>
-          </span>
+          <Logo variant="full" size="md" eager />
         </Link>
 
         <nav

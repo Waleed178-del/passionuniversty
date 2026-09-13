@@ -46,7 +46,7 @@ type LeadRow = {
 };
 
 export const CRM_ROW =
-  "id,application_no,applicant_full_name,applicant_email,applicant_phone," +
+  "id,application_no,applicant_full_name,applicant_email,applicant_phone,date_of_birth," +
   "applicant_national_id_last4," +
   "program_id,term_id,status,source,gender,nationality,physical_address,emergency_contact_name," +
   "emergency_contact_phone,emergency_contact_relation,previous_institution,high_school_gpa,notes," +
@@ -69,6 +69,7 @@ function draftColumns(input: Partial<ApplicationDraftValue>) {
     applicant_full_name: input.applicantFullName,
     applicant_email: input.applicantEmail?.toLowerCase(),
     applicant_phone: input.applicantPhone,
+    date_of_birth: input.dateOfBirth,
     program_id: input.programId,
     term_id: input.termId,
     gender: input.gender,
