@@ -399,7 +399,7 @@ export async function myFeedbackCourses(ctx: Ctx, input: { formId: string }) {
   const db = await admin();
   const { data: taught, error } = await db
     .from("course_instructors")
-    .select("course_id, courses(code, name_ar, name_en)")
+    .select("course_id, courses(code, name_ar:title_ar, name_en:title_en)")
     .eq("teacher_id", ctx.userId);
   if (error) fail(ErrorCode.INTERNAL, error);
   const courseIds = (taught ?? []).map((t: any) => t.course_id);
