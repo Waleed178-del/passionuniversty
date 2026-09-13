@@ -35,7 +35,7 @@ import {
   RagApiError,
   type RagSource,
 } from "@/services/ragApi";
-import piusadLogo from "@/assets/piusad-logo.png?format=webp&w=128&quality=85&as=url";
+import { Logo } from "@/components/common/Logo";
 
 type Turn = {
   role: "user" | "assistant";
@@ -228,11 +228,7 @@ export function AssistantChat({
               <p className="text-sm text-destructive">{ragErrorMessage(history.error)}</p>
             ) : turns.length === 0 ? (
               <div className="flex h-full flex-col items-center justify-center text-center">
-                <img
-                  src={piusadLogo}
-                  alt=""
-                  className="mb-4 h-14 w-14 rounded-md bg-white object-contain"
-                />
+                <Logo size="lg" className="mb-4" />
                 <p className="text-lg font-medium text-foreground">{t("assistant.empty")}</p>
                 <p className="mt-2 max-w-md text-sm text-muted-foreground">
                   {t("assistant.emptyHint")}

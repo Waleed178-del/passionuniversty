@@ -33,6 +33,14 @@ export const ApplicationDraftSchema = z.object({
   applicantEmail: z.string().trim().email().max(200),
   applicantPhone: trimmed(40).min(7).regex(/^[+()\-\s\d]+$/),
   applicantNationalId: optionalText(60),
+  // Optional, additive: pre-existing leads have no date of birth at all.
+  dateOfBirth: z
+    .string()
+    .trim()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional()
+    .nullable()
+    .transform((v) => (v && v.length > 0 ? v : null)),
   programId: z.string().uuid().optional().nullable().transform((v) => v ?? null),
   termId: z.string().uuid().optional().nullable().transform((v) => v ?? null),
   gender: z.enum(["male", "female", "other", "undisclosed"]).default("undisclosed"),

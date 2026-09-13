@@ -2,11 +2,9 @@ import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { DualToneIcon } from "@/components/public/DualToneIcon";
 import { useDirection } from "@/hooks/useDirection";
 import { FACULTY_SECTIONS, type FacultyProfile } from "@/lib/faculty-profile";
 import type { CollegeSlug } from "@/lib/program-filters";
-import piusadLogo from "@/assets/piusad-logo.png?format=webp&w=160&quality=90&as=url";
 
 /**
  * Faculty home band: campus photography carrying the university logo, the
@@ -57,17 +55,34 @@ export function FacultyHero({
           </ol>
         </nav>
 
-        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-12">
-          <div className="min-w-0">
+      </div>
+
+      {/* Full-bleed college banner: the photograph carries the copy, no
+          side-by-side small image plus empty column. */}
+      <div className="relative isolate flex min-h-[55svh] items-end overflow-hidden bg-brand md:min-h-[50vh] lg:min-h-[60vh]">
+        <img
+          src={profile.image}
+          alt={name}
+          width={1600}
+          height={900}
+          loading="eager"
+          decoding="async"
+          className="absolute inset-0 -z-10 h-full w-full object-cover object-center"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgba(0,51,102,0.62),rgba(0,51,102,0.88))] md:bg-[linear-gradient(to_right,rgba(0,51,102,0.9),rgba(0,51,102,0.72)_45%,rgba(0,51,102,0.28))] md:rtl:bg-[linear-gradient(to_left,rgba(0,51,102,0.9),rgba(0,51,102,0.72)_45%,rgba(0,51,102,0.28))]"
+        />
+        <div className="site-container py-12 md:py-16">
+          <div className="max-w-3xl">
             <div className="flex items-center gap-3">
-              <DualToneIcon icon={profile.icon} size="lg" accent />
-              <span className="rounded-lg bg-brand/10 px-2.5 py-1 text-xs font-bold tracking-[0.2em] text-brand-ink">
+              <span className="rounded-lg bg-white/15 px-2.5 py-1 text-xs font-bold tracking-[0.2em] text-white">
                 {profile.code}
               </span>
             </div>
-            <h1 className="site-h1 mt-5 text-brand-ink">{name}</h1>
-            <p className="mt-4 text-lg font-semibold leading-8 text-crimson">{tagline}</p>
-            <p className="site-body mt-4 max-w-2xl leading-8 text-ink">{intro}</p>
+            <h1 className="site-h1 mt-5 text-white">{name}</h1>
+            <p className="mt-4 text-lg font-semibold leading-8 text-white/95">{tagline}</p>
+            <p className="site-body mt-4 max-w-2xl leading-8 text-white/90">{intro}</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Button asChild variant="brand" size="lg">
                 <Link to="/apply" search={{ college: slug }}>
@@ -75,36 +90,14 @@ export function FacultyHero({
                   <ArrowUpRight className="ms-1 h-4 w-4 rtl:-scale-x-100" aria-hidden />
                 </Link>
               </Button>
-              <Button asChild variant="brandOutline" size="lg">
+              <Button
+                asChild
+                size="lg"
+                variant="outline"
+                className="border-white/70 bg-transparent text-white hover:bg-white/10 hover:text-white"
+              >
                 <a href="#specializations">{t("piu.faculty.nav.specializations")}</a>
               </Button>
-            </div>
-          </div>
-
-          <div className="relative overflow-hidden rounded-2xl border border-line bg-paper shadow-sm">
-            <img
-              src={profile.image}
-              alt={name}
-              width={1200}
-              height={800}
-              loading="eager"
-              className="h-64 w-full object-cover sm:h-80 lg:h-[22rem]"
-            />
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-brand/70 via-brand/10 to-transparent"
-            />
-            <div className="absolute bottom-4 start-4 flex items-center gap-3 rounded-xl bg-white/95 px-3 py-2 shadow-md">
-              <img
-                src={piusadLogo}
-                alt={t("app.name")}
-                width={40}
-                height={40}
-                className="h-10 w-10 shrink-0 object-contain"
-              />
-              <span className="text-xs font-bold leading-tight text-brand">
-                {t("app.shortName")}
-              </span>
             </div>
           </div>
         </div>

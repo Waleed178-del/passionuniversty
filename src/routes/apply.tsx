@@ -18,7 +18,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LanguageToggle } from "@/components/layout/LanguageToggle";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
-import piusadLogo from "@/assets/piusad-logo.png?format=webp&w=128&quality=85&as=url";
+import { Logo } from "@/components/common/Logo";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 import { signUpWithRoleSchema, type SignUpWithRoleValues } from "@/schemas/auth";
 import { STAFF_DEPARTMENTS } from "@/lib/roles";
@@ -174,11 +174,7 @@ function ApplyPage() {
     <div className="min-h-dvh bg-background">
       <header className="flex items-center justify-between border-b border-border px-4 py-3">
         <Link to="/" className="flex items-center gap-2">
-          <img
-            src={piusadLogo}
-            alt="PIUSAD"
-            className="h-9 w-9 rounded-md bg-paper object-contain"
-          />
+          <Logo size="sm" />
           <span className="text-sm font-semibold">{t("app.shortName")}</span>
         </Link>
         <div className="flex gap-2">

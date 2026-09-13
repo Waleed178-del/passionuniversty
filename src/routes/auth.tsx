@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { LanguageToggle } from "@/components/layout/LanguageToggle";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
-import piusadLogo from "@/assets/piusad-logo.png?format=webp&w=128&quality=85&as=url";
+import { Logo } from "@/components/common/Logo";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 import { emailOnlySchema, signInSchema, signUpSchema } from "@/schemas/auth";
 import { postAuthDestination, safeRedirectPath } from "@/lib/auth-redirect";
@@ -276,11 +276,7 @@ function AuthPage() {
       </div>
       <div className="w-full max-w-sm rounded-lg border border-border bg-card p-6 shadow-sm">
         <Link to="/" className="mb-6 flex items-center justify-center gap-2">
-          <img
-            src={piusadLogo}
-            alt="PIUSAD"
-            className="h-12 w-12 rounded-md object-contain bg-white"
-          />
+          <Logo size="lg" />
           <div className="text-sm font-semibold">{t("app.shortName")}</div>
         </Link>
         <h1 className="mb-1 text-center text-xl font-semibold">{title}</h1>

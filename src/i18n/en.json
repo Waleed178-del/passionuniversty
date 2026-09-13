@@ -126,10 +126,10 @@
   "landing": {
     "welcome": "Welcome to",
     "hero": "Blended global education at international academic standards",
-    "sub": "Passion International University, Syria & Gulf branch. Seven colleges and four study tracks, accredited by ASIC (UK, 2021).",
+    "sub": "Seven colleges and four study tracks, taught on campus and online to fit your circumstances.",
     "cta": "Explore our programs",
     "learnMore": "Learn more",
-    "applyNow": "Apply now",
+    "applyNow": "Submit an admission application",
     "scheduleConsult": "Talk to admissions",
     "diffTitle": "The PIU Difference",
     "communityTitle": "Blended learning model",
@@ -171,7 +171,7 @@
     "stat3Body": "75% of study online and 25% on campus, with lectures available live or recorded and practical work in person.",
     "campusEyebrow": "Admissions",
     "campusTitle": "Applications are reviewed on a rolling basis.",
-    "campusBody": "Admission is based on an entrance exam rather than grade average or certificate date. Contact the admissions office for the dates of the current cycle.",
+    "campusBody": "Admission is based on the college competency exam rather than grade average or certificate date. Contact the admissions office for the dates of the current cycle.",
     "schoolsTitle": "Featured colleges",
     "schoolBusiness": "International Business & Administration",
     "schoolBusinessBody": "Fourteen specializations preparing leaders for regional and global markets.",
@@ -1165,7 +1165,7 @@
         "requirements": [
           "Secondary certificate (or a recognized equivalent) matching the chosen college",
           "Copy of the national ID or passport, plus personal photographs",
-          "Passing the college entrance exam with at least 60%",
+          "Passing the college competency exam with at least 60%",
           "English placement assessment (for level placement only, not pass or fail)",
           "ICDL certificate or the computer-skills unit before graduation",
           "Postgraduate applicants: a recognized prior degree, plus the required experience and interview"
@@ -1177,18 +1177,18 @@
     },
     "admissions": {
       "title": "Your path to PIU — FA25 admission",
-      "sub": "Choose your specialization, submit your file, sit the college entrance exam, then complete your fees.",
+      "sub": "Choose your specialization, submit your file, sit the college competency exam, then complete your fees.",
       "steps": [
         {
           "title": "Choose your specialization",
-          "body": "Pick your college and specialization. You may register up to three choices, and each choice has its own entrance exam."
+          "body": "Pick your college and specialization. You may register up to three choices, and each choice has its own competency exam."
         },
         {
           "title": "Submit your file and application fee",
           "body": "Complete the online application, upload your documents, and pay the $100 application and registration fee."
         },
         {
-          "title": "Sit the entrance exam",
+          "title": "Sit the competency exam",
           "body": "A one-hour test of 30 multiple-choice questions in Arabic and English, pass mark 60%, at $10 per exam. English is assessed for placement only."
         },
         {
@@ -1226,7 +1226,7 @@
       "cycleClosedBody": "Registration for the next admission cycle opens soon. You can still submit your details now and the admissions team will be in touch.",
       "scholarshipTitle": "Scholarships",
       "scholarshipBody": "Scholarship rates are published by the scholarship committee under the university's regulations.",
-      "scholarshipNeutralBody": "Merit and partial scholarships are available under the university's published regulations; the scholarship committee decides eligibility after reviewing each file — ask admissions for the current criteria. Admission is decided by the college entrance exam, with a pass mark of 60%."
+      "scholarshipNeutralBody": "Merit and partial scholarships are available under the university's published regulations; the scholarship committee decides eligibility after reviewing each file — ask admissions for the current criteria. Admission is decided by the college competency exam, with a pass mark of 60%."
     },
     "faqs": {
       "title": "Frequently asked questions",
@@ -1245,7 +1245,7 @@
         {
           "category": "admissions",
           "q": "What are the general admission conditions?",
-          "a": "Admission is based on an entrance exam regardless of your grade average or the date of your certificate. You must submit a valid identity document and your most recent academic certificate for verification."
+          "a": "Admission is based on the college competency exam regardless of your grade average or the date of your certificate. You must submit a valid identity document and your most recent academic certificate for verification."
         },
         {
           "category": "admissions",
@@ -1309,7 +1309,7 @@
       "stillNeedHelpTitle": "Still need help?",
       "stillNeedHelpBody": "Our departments answer directly by email and phone.",
       "contactCta": "Contact us",
-      "applyCta": "Apply now"
+      "applyCta": "Submit an admission application"
     },
     "accreditations": {
       "title": "Accreditations & memberships",
@@ -1447,7 +1447,7 @@
       "admission": {
         "title": "Admission conditions",
         "note": "Requirements are reviewed case by case. Contact admissions if you are unsure about a document.",
-        "cta": "Apply to this faculty",
+        "cta": "Submit an admission application",
         "contact": "Ask admissions"
       },
       "staff": {
@@ -2691,7 +2691,31 @@
     "createAndContinue": "Create account & continue",
     "afterConfirm": "Confirm your email, then return here to finish the application.",
     "stepReview": "Admin review",
-    "departmentRequired": "Choose a department."
+    "departmentRequired": "Choose a department.",
+    "wizard": {
+      "stepOf": "Step {{current}} of {{total}}",
+      "back": "Back",
+      "next": "Next",
+      "steps": {
+        "personal": "Personal details",
+        "academic": "Academic choice",
+        "contact": "Contact details",
+        "documents": "Documents & review"
+      },
+      "hints": {
+        "personal": "Enter your name exactly as it appears on your official document.",
+        "academic": "Choose the college or programme and the term you are applying for.",
+        "contact": "We need your email and phone number to reach you about your application.",
+        "documents": "This list is for reference only — nothing needs to be uploaded now."
+      },
+      "documents": {
+        "idCopy": "A copy of your national ID or passport.",
+        "certificate": "Your high-school certificate or latest qualification.",
+        "transcript": "The transcript for your most recent studies.",
+        "photo": "A recent personal photograph."
+      },
+      "documentsNote": "The admissions office will request these documents after reviewing your application."
+    }
   },
   "intake": {
     "role": {
@@ -2786,7 +2810,7 @@
     "explore": "Explore",
     "study": "Study",
     "help": "Help",
-    "apply": "Apply now",
+    "apply": "Submit an admission application",
     "portal": "Student portal",
     "breadcrumb": "Breadcrumb",
     "email": "info@piu-syr.education",
@@ -3237,7 +3261,8 @@
     "publicThanksTitle": "Thank you — your application was received",
     "publicThanksBody": "Your reference number is {{no}}. Keep it for any follow-up with the admissions office.",
     "publicAnother": "Submit another application",
-    "preferAccount": "I would rather create an account and upload documents now"
+    "preferAccount": "I would rather create an account and upload documents now",
+    "dateOfBirth": "Date of birth"
   },
   "ops": {
     "title": "Operations board",
@@ -3753,12 +3778,12 @@
     "tagline": "Syria & Gulf branch",
     "primaryNav": "Primary navigation",
     "portal": "Student portal",
-    "apply": "Apply now"
+    "apply": "Submit an admission application"
   },
   "sticky": {
     "open": "Registration is open",
     "closed": "Registration for the next term opens soon",
-    "apply": "Apply now"
+    "apply": "Submit an admission application"
   },
   "footer": {
     "about": "Passion International University, Syria & Gulf branch: hybrid learning to international academic standards across seven colleges and four study tracks.",
@@ -3779,8 +3804,6 @@
     }
   },
   "hero": {
-    "examCta": "Book your entrance exam",
-    "examNote": "Exam slots are booked from your applicant account after you apply.",
     "imageAlt": "Students following a hybrid lecture in person and remotely in a modern classroom",
     "cardOpenEyebrow": "Current admissions cycle",
     "cardClosedEyebrow": "Admissions",
@@ -3867,7 +3890,7 @@
     "resultEyebrow": "Suggested route",
     "results": {
       "preparatory": "Start with the Preliminary Diploma (15 credit hours in one semester) for applicants aged 17+ without an equivalent secondary certificate, then continue to the bachelor's.",
-      "bachelor": "Your secondary certificate qualifies you to apply directly to bachelor's programmes (120 credit hours) through the entrance exam.",
+      "bachelor": "Your secondary certificate qualifies you to apply directly to bachelor's programmes (120 credit hours) through the college competency exam.",
       "bachelorPriorStudy": "You can apply to bachelor's programmes (120 credit hours). Your prior institute study is evaluated by the registry when your file is reviewed.",
       "masterEngineering": "A bachelor's degree qualifies you for the Master of Engineering: 36 credit hours plus a professionally oriented graduation project.",
       "masterScience": "A bachelor's degree qualifies you for the Master of Science: 42 credit hours plus a research thesis.",
@@ -3875,7 +3898,7 @@
       "doctorateScience": "A master's degree qualifies you for the Doctorate of Science: 42 credit hours plus an original research dissertation."
     },
     "registryNote": "This guide grants no exemption or equivalence; the registry decides how prior study is treated after evaluating official documents.",
-    "caveat": "This is initial guidance under the published regulations; final admission depends on the entrance exam and file review.",
+    "caveat": "This is initial guidance under the published regulations; final admission depends on the competency exam and file review.",
     "restart": "Start over"
   },
   "scholarship": {

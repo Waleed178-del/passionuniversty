@@ -467,3 +467,28 @@
     }
   }
 }
+
+/* Hero motion: slow Ken Burns pan on full-bleed hero photography.
+   Homepage hero only; fully disabled for reduced-motion users. */
+@keyframes hero-kenburns {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.08);
+  }
+}
+
+.hero-kenburns {
+  transform-origin: center;
+  animation: hero-kenburns 20s ease-out forwards;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-kenburns {
+    animation: none;
+    transform: none;
+    will-change: auto;
+  }
+}

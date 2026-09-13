@@ -1,0 +1,2 @@
+ALTER TABLE public.admissions ADD COLUMN IF NOT EXISTS date_of_birth DATE;
+COMMENT ON COLUMN public.admissions.date_of_birth IS 'Optional applicant date of birth captured by the admission application wizard. Nullable for all pre-existing leads.';
