@@ -203,7 +203,14 @@ export function AdmissionsCrm() {
   const { data: programs = [] } = useQuery({
     queryKey: ["programs-lite"],
     queryFn: async () =>
-      ((await supabase.from("programs").select("id,name_ar,name_en").order("name_en")).data ??
+      ((
+        await supabase.from("programs").select("id,name_ar,name_en,faculty_id").order("name_en")
+      ).data ?? []) as Named[],
+  });
+  const { data: faculties = [] } = useQuery({
+    queryKey: ["faculties-lite"],
+    queryFn: async () =>
+      ((await supabase.from("faculties").select("id,name_ar,name_en").order("name_en")).data ??
         []) as Named[],
   });
   const { data: terms = [] } = useQuery({
