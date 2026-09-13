@@ -208,7 +208,7 @@ export async function myInvitations(ctx: Ctx) {
   const { data, error } = await ctx.supabase
     .from("survey_invitations")
     .select(
-      "id, form_id, course_id, has_responded, responded_at, survey_forms(id, kind, title_ar, title_en, intro_ar, intro_en, is_published, opens_at, closes_at), courses(code, name_ar, name_en)",
+      "id, form_id, course_id, has_responded, responded_at, survey_forms(id, kind, title_ar, title_en, intro_ar, intro_en, is_published, opens_at, closes_at), courses(code, name_ar:title_ar, name_en:title_en)",
     )
     .eq("user_id", ctx.userId)
     .order("created_at", { ascending: false })
@@ -399,7 +399,7 @@ export async function myFeedbackCourses(ctx: Ctx, input: { formId: string }) {
   const db = await admin();
   const { data: taught, error } = await db
     .from("course_instructors")
-    .select("course_id, courses(code, name_ar, name_en)")
+    .select("course_id, courses(code, name_ar:title_ar, name_en:title_en)")
     .eq("teacher_id", ctx.userId);
   if (error) fail(ErrorCode.INTERNAL, error);
   const courseIds = (taught ?? []).map((t: any) => t.course_id);
