@@ -1,64 +1,72 @@
-# Phone-Screen Responsiveness Hardening
+# Phase 0 — Audit report (no code changed yet)
 
-## Goal
-Make the existing public website and signed-in portal comfortable and reliable on common phone ratios from 320–430px wide, in both Arabic and English, without redesigning the product or changing business logic.
+## 1. Where the logo is rendered today
 
-## Current baseline
-- Public pages tested at 320×700, 360×800, 390×844, and 430×932 show no page-level horizontal overflow or browser errors.
-- The public navigation already uses a mobile drawer, and the signed-in portal already uses an off-canvas sidebar.
-- Remaining risks are usability rather than total breakage: cramped multi-control headers, 32–36px touch targets, dense card spacing, dialogs that can exceed short screens, fixed-width form controls, tab strips, action rows, and data tables that require careful phone behavior.
+One raster file, `src/assets/piusad-logo.png` (500×499, PNG with transparency, 285 KB), imported eight times as an inline `<img>` — there is no `Logo` component.
 
-## Phase 1 — Shared responsive foundations
-- Make global page gutters and vertical spacing phone-first while preserving current tablet/desktop spacing.
-- Change shared multi-item heading rows to safe mobile grids with `minmax(0,1fr)`, `min-w-0`, truncation/wrapping, and fixed controls that never crush titles.
-- Give primary interactive controls a minimum 44px phone touch target while retaining compact desktop density where appropriate.
-- Make shared cards use smaller phone padding and restore current padding at `sm`/`md` widths.
-- Make dialogs use viewport-aware width, height, safe-area margins, and internal scrolling on short phones.
-- Make sheets respect safe-area insets and avoid exceeding narrow viewports.
-- Make tab lists horizontally scrollable with stable-height triggers instead of compressing or wrapping unpredictably.
-- Make pagination stack cleanly on narrow screens and keep navigation buttons touchable.
-- Add reusable phone-safe action-row and overflow behavior through shared components/utilities rather than repeating page-specific fixes.
+| File | Rendered size | Notes |
+|---|---|---|
+| `PublicShell.tsx:105` (public header) | 40px, 44px XL | `rounded-full`, empty `alt` |
+| `PublicShell.tsx:237` (public footer) | 40px | `rounded-full bg-white p-0.5` — the white circle plate |
+| `faculty/FacultyHero.tsx:99` (college page) | 40px | sits in a `bg-white/95` rounded box **on top of the photo** — this is the white square the stakeholder saw |
+| `layout/AppSidebar.tsx:335` | 32–40px | signed-in area |
+| `routes/auth.tsx:280`, `routes/apply.tsx:178`, `routes/pending.tsx:79` | ~40–48px | page headers |
+| `rag/AssistantChat.tsx:232` | ~28px | assistant avatar |
 
-## Phase 2 — Shared shells and navigation
-### Public website
-- Convert the public top bar to a strict two-column grid: shrinkable identity area plus fixed controls.
-- Preserve the current logo, theme, search, menu, language, account, and apply behavior while preventing collisions in Arabic and at 320px.
-- Ensure the navigation drawer, sticky apply bar, assistant launcher, and footer respect phone safe areas and do not cover content or each other.
-- Tighten section padding and heading scale only on phones; preserve the established visual identity and desktop composition.
+Every import requests `w=128`, so on a 2× screen anything over 64px is upscaled — that is the blur. The faculty-page instance renders at 40px inside a white plate over a blue-gradient photo.
 
-### Signed-in portal
-- Convert the signed-in header to a phone-safe grid and maintain access to sidebar, search, notifications, home, language, theme, profile, and sign-out.
-- Increase the sidebar trigger and compact header icons to phone touch size.
-- Keep the mobile sidebar within the viewport, scrollable, and closed after navigation.
-- Reduce authenticated main-content gutters on the smallest screens while preserving `md`/desktop density.
-- Ensure loading, empty, error, and toast states fit without horizontal clipping.
+## 2. Hero / banner sections
 
-## Phase 3 — Forms, filters, and content controls
-- Audit public application, sign-in, admissions, contact, search, and programme/faculty controls at narrow and short phone ratios.
-- Stack label/control and filter/action rows on phones; restore inline layouts at `sm` or `md`.
-- Replace fixed minimum widths that force overflow with `w-full min-w-0` on phones and bounded widths on larger screens.
-- Make multi-step controls, chips, badges, and status trackers wrap or scroll intentionally with no clipped text.
-- Ensure form fields, selects, uploads, and submission buttons are full-width where that improves phone ergonomics.
-- Keep validation and help text readable in Arabic and English without changing wording or behavior.
+- Homepage `HeroSection.tsx`: **not** full-bleed. It is a `3fr / 2fr` grid — text left, a `4/5`–`4/3` image card right, admissions card below the image. Image `src/assets/hero-hybrid-learning.jpg` (eager, webp w=1200). This is exactly the "small image beside a big white text area" complaint.
+- College pages `FacultyHero.tsx`: two-column grid, image capped at `h-64 … lg:h-[22rem]` beside text.
+- Secondary sections (`FacultyGrid`, `NewsStrip`, pathway/scholarship blocks) are card grids already, but card imagery is not a consistent 16:9 and card heights are not equalised.
 
-## Phase 4 — Dense signed-in data screens
-- Audit role-visible screens for students, teachers/trainers, staff, and administrators, prioritizing dashboard, courses, assignments, exams, grades, attendance, timetable, requests, admissions, fees, documents, reports, and settings.
-- Use responsive card/list presentations for essential phone workflows where a desktop table is impractical.
-- Keep tables for genuinely tabular comparison, with an explicit scroll container, stable minimum width, visible scroll affordance, and sticky identity/action columns only when they improve usability.
-- Prevent row actions, filters, date selectors, charts, and status badges from being clipped or pushed off-screen.
-- Preserve every existing permission check, query, mutation, and workflow.
+## 3. Homepage tagline
 
-## Phase 5 — Verification and regression gates
-- Test 320×700, 360×800, 390×844, and 430×932 in Arabic and English, light and dark themes.
-- Check public routes and representative signed-in routes for every available role.
-- Validate portrait orientation, short viewport heights, on-screen keyboard/form behavior, drawer/dialog scrolling, sticky elements, and safe-area spacing.
-- Automatically fail the phone audit for page-level horizontal overflow, overlapping controls, clipped dialogs, inaccessible actions, or browser errors.
-- Capture visual baselines for the homepage, application, authentication, dashboard, one form-heavy screen, one table-heavy screen, and one dialog/drawer flow.
-- Re-run focused tests, type checks, and the preview build; inspect diagnostics before completion.
+- Header sub-line: `siteHeader.tagline` = «فرع سوريا والخليج».
+- H1 (`landing.hero`) = «تعليم عالمي مدمج بمعايير أكاديمية دولية».
+- Sub (`landing.sub`) = «جامعة باشن الدولية، فرع سوريا والخليج. سبع كليات وأربعة مسارات دراسية، معتمدة من ASIC…».
 
-## Technical constraints
-- Keep TanStack routing, current design tokens, Arabic RTL behavior, light/dark themes, and existing animations.
-- Use shared components first; page-specific changes only where the content genuinely differs.
-- Do not change database schema, APIs, permissions, role behavior, billing, admissions rules, or mobile `/m` functionality.
-- Do not hide essential data or actions merely to make a page fit.
-- Do not globally shrink text below accessible reading sizes.
+**Confirmed duplication:** «فرع سوريا والخليج» appears in the header tagline and again inside `landing.sub`; the ASIC accreditation line also repeats in the hero trust pill, the accreditation band and the footer. Note the current copy says «باشن الدولية» while the official name you supplied is «جامعة باشن العالمية الأمريكية» — that is a naming conflict I will resolve to your string.
+
+## 4. Entrance-exam booking surfaces
+
+There is **no exam booking page or route** — nothing to delete. What exists is copy plus authenticated interview slots:
+
+- `hero.examCta` = «احجز موعد امتحان الدخول» (homepage hero link — it already points to `/apply`), plus `hero.examNote`.
+- «امتحان الدخول» also appears in `ar.json` pathway copy (`bachelor` guidance, `caveat`) and in admissions-info step copy (EN + AR).
+- Public application entry point today is `/apply` (in sitemap, priority 0.9). There is **no** `/admission/apply` route.
+- Backend: `interview_slots` (1 row), `interviews` (0 rows), server fns `listInterviewSlots`, `bookInterviewSlot`, `createInterviewSlots`, `completeInterview`, `cancelInterview`, used by `InterviewAdmin.tsx` and `ApplicantInterviews.tsx` in the signed-in admissions area. **No `exam_appointments` table exists. I will not touch any of this** — it is staff interview scheduling, out of the public scope.
+
+## 5. Current admission form
+
+`/apply` → `PublicApplicationForm.tsx` (account-free) → shared `ApplicationFields.tsx`; signed-in applicants get `AdmissionWizard.tsx`.
+
+- State: local `useState` draft object, no steps, no autosave, no per-field errors — only a `draftIsComplete` gate on one submit button.
+- Submit: `submitPublicApplication` server fn → `admissions` table, validated by `ApplicationDraftSchema` (zod).
+- Columns written: `applicant_full_name/email/phone`, encrypted national ID, `program_id`, `term_id`, `gender`, `nationality`, `physical_address`, `emergency_contact_*`, `previous_institution`, `high_school_gpa`, `notes`, `application_no` (the reference number), `source`.
+
+**Schema gaps for your Step 1/Step 4 requirements:**
+- No `date_of_birth` column on `admissions` (age 16–70 rule has nowhere to store its input).
+- No attachment path for account-free applicants: `student_documents` requires a student row, which does not exist for a lead.
+
+## 6. Assets I do not have
+
+- **No SVG logo, and no light/reversed monochrome variant.** The only file is a 500×499 PNG — too small for an 88px hero lockup at 3× (needs ~264px, so ≥500px is borderline) and unusable for a `srcSet` beyond 1×–2×. I will not upscale.
+- All current photography is generated placeholder imagery: `hero-hybrid-learning.jpg`, `hero-building.jpg`, `campus-life.jpg`, `graduation.jpg`, `business.jpg`, `research.jpg`, `community.jpg`, `leadership.jpg`, `pattern-*.jpg`, and the seven `src/assets/faculties/*` college images. Real photography needed from the client.
+
+---
+
+# Proposed implementation (one phase at a time, stop after each)
+
+**R1 — Logo:** add `src/components/common/Logo.tsx` (`variant`/`theme`/`size`, 25% clear-space padding, Arabic alt, eager in header) and route all eight instances through it; remove the white plate on the college hero and the footer circle; request the SVG/reversed variants. Files: `Logo.tsx` (new), `PublicShell.tsx`, `FacultyHero.tsx`, `AppSidebar.tsx`, `auth.tsx`, `apply.tsx`, `pending.tsx`, `AssistantChat.tsx`.
+
+**R2 — Hero/layout:** rebuild `HeroSection.tsx` full-bleed (70vh / 55vh / 65svh), RTL-aware navy gradient overlay, one primary CTA, reduced-motion-guarded Ken Burns (CSS only, no video, no new dependency); rebuild `FacultyHero.tsx` the same way; normalise secondary cards to 16:9 with equal heights and lazy sized images.
+
+**R3 — Copy:** new `src/lib/site-copy.ts` exporting H1 and the sub-headline you supplied; strip the duplicated branch line and ASIC repetition from `landing.sub`; keep exactly one `h1`.
+
+**R4 — CTA rename + route:** all labels become «تقديم طلب قبول»; add `src/routes/admission.apply.tsx` as the new primary path with `/apply` kept as a permanent redirect (reverse of your wording — `/apply` is the published URL and is in the sitemap, so it must not 404); remove `hero.examCta`/`examNote` and the exam wording from public pathway copy; update sitemap. **No backend deletion.**
+
+**R5 — Wizard:** new `src/components/admissions/ApplicationWizard.tsx` (5 steps, RTL progress, blur validation, `localStorage` draft with resume prompt, history-based back, review + consent, single-submit, full-page confirmation with `application_no`), reusing `ApplicationFields` field groups and the existing `submitPublicApplication` server fn. Two schema items need your decision before I build Steps 1 and 4: add a `date_of_birth` column, and decide whether documents upload now (needs a storage bucket + lead-scoped policy) or is deferred to after provisioning.
+
+Out of scope and untouched: auth, RLS, edge functions, admin/LMS routes, interview scheduling, tokens (existing brand tokens only).
