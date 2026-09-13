@@ -2700,19 +2700,23 @@
         "personal": "البيانات الشخصية",
         "academic": "الاختيار الأكاديمي",
         "contact": "بيانات التواصل",
-        "documents": "الوثائق والمراجعة"
+        "documents": "الوثائق والمراجعة",
+        "record": "السجل الأكاديمي",
+        "target": "البرنامج والفصل المستهدف"
       },
       "hints": {
-        "personal": "أدخل اسمك كما يظهر في وثيقتك الرسمية.",
+        "personal": "أدخل أسماءك بالعربية والإنكليزية كما هي في جواز السفر.",
         "academic": "اختر الكلية أو البرنامج والفصل الذي ترغب بالتقديم إليه.",
-        "contact": "نحتاج بريدك ورقم هاتفك للتواصل معك بشأن طلبك.",
-        "documents": "هذه قائمة للاطلاع فقط؛ لا حاجة لرفع أي ملف الآن."
+        "contact": "نحتاج رقم موبايلك المعتمد وبريدك الإلكتروني للتواصل معك.",
+        "documents": "هذه قائمة للاطلاع فقط؛ لا حاجة لرفع أي ملف الآن.",
+        "record": "أدخل بيانات آخر شهادة أكاديمية حصلت عليها.",
+        "target": "اختر فصل الالتحاق والدرجة العلمية، ثم الكلية والتخصص."
       },
       "documents": {
-        "idCopy": "صورة عن الهوية الشخصية أو جواز السفر.",
-        "certificate": "الشهادة الثانوية أو آخر مؤهل علمي.",
-        "transcript": "كشف الدرجات الخاص بآخر مرحلة دراسية.",
-        "photo": "صورة شخصية حديثة."
+        "idCopy": "صورة عن الهوية.",
+        "passport": "صورة عن جواز السفر.",
+        "certificate": "صورة عن آخر شهادة علمية.",
+        "photo": "صورة شخصية."
       },
       "documentsNote": "سيطلب مكتب القبول هذه الوثائق منك بعد مراجعة طلبك."
     }
@@ -3262,7 +3266,44 @@
     "publicThanksBody": "رقمك المرجعي هو {{no}}. احتفظ به لأي متابعة مع مكتب القبول.",
     "publicAnother": "إرسال طلب آخر",
     "preferAccount": "أفضّل إنشاء حساب ورفع المستندات الآن",
-    "dateOfBirth": "تاريخ الميلاد"
+    "dateOfBirth": "تاريخ الميلاد",
+    "firstNameAr": "الاسم (عربي)",
+    "firstNameEn": "الاسم (إنكليزي)",
+    "lastNameAr": "الكنية (عربي)",
+    "lastNameEn": "الكنية (إنكليزي)",
+    "fatherNameAr": "اسم الأب (عربي)",
+    "fatherNameEn": "اسم الأب (إنكليزي)",
+    "motherNameAr": "اسم الأم (عربي)",
+    "motherNameEn": "اسم الأم (إنكليزي)",
+    "passportNo": "رقم جواز السفر (إن وجد)",
+    "faculty": "الكلية",
+    "selectFaculty": "اختر الكلية",
+    "specialization": "التخصص",
+    "selectSpecialization": "اختر التخصص",
+    "specializationOther": "أخرى",
+    "specializationProposed": "التخصص المقترح",
+    "targetDegree": "الدرجة العلمية المراد التسجيل عليها",
+    "selectTargetDegree": "اختر الدرجة العلمية",
+    "targetDegree_preliminary_diploma": "دبلوم تمهيدي",
+    "targetDegree_bachelor": "بكالوريوس",
+    "targetDegree_master_qualification": "ماجستير تأهيل وتخصص",
+    "targetDegree_academic_master": "ماجستير أكاديمي",
+    "targetDegree_doctorate_qualification": "دكتوراه تأهيل وتخصص",
+    "targetDegree_academic_doctorate": "دكتوراه أكاديمي",
+    "priorCertificate": "الشهادة الأكاديمية الحاصل عليها",
+    "selectPriorCertificate": "اختر الشهادة",
+    "priorCertificate_institute": "معهد",
+    "priorCertificate_diploma": "دبلوم",
+    "priorCertificate_bachelor": "بكالوريوس",
+    "priorCertificate_academic_master": "ماجستير أكاديمي",
+    "priorCertificate_professional_master": "ماجستير مهني",
+    "priorCertificate_academic_doctorate": "دكتوراه أكاديمي",
+    "priorCertificate_professional_doctorate": "دكتوراه مهني",
+    "certificateIssuer": "جهة إصدار الشهادة",
+    "certificateCollege": "كلية الشهادة",
+    "certificateSpecialization": "تخصص الشهادة",
+    "certificateDate": "تاريخ إصدار الشهادة",
+    "certificateAverage": "المعدل"
   },
   "ops": {
     "title": "لوحة التشغيل",

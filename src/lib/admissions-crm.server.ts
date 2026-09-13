@@ -47,7 +47,12 @@ type LeadRow = {
 
 export const CRM_ROW =
   "id,application_no,applicant_full_name,applicant_email,applicant_phone,date_of_birth," +
-  "applicant_national_id_last4," +
+  "applicant_national_id_last4,passport_no," +
+  "first_name_ar,first_name_en,last_name_ar,last_name_en," +
+  "father_name_ar,father_name_en,mother_name_ar,mother_name_en," +
+  "prior_certificate_level,prior_certificate_issuer,prior_certificate_college," +
+  "prior_certificate_specialization,prior_certificate_date,prior_certificate_average," +
+  "target_degree_level,target_faculty_id,target_specialization_other," +
   "program_id,term_id,status,source,gender,nationality,physical_address,emergency_contact_name," +
   "emergency_contact_phone,emergency_contact_relation,previous_institution,high_school_gpa,notes," +
   "decision,decision_reason,provisioned_user_id,provisioned_student_id,provisioned_at,created_at,updated_at";
@@ -67,6 +72,24 @@ async function requireOfficer(ctx: Ctx): Promise<void> {
 function draftColumns(input: Partial<ApplicationDraftValue>) {
   const map: Record<string, unknown> = {
     applicant_full_name: input.applicantFullName,
+    first_name_ar: input.firstNameAr,
+    first_name_en: input.firstNameEn,
+    last_name_ar: input.lastNameAr,
+    last_name_en: input.lastNameEn,
+    father_name_ar: input.fatherNameAr,
+    father_name_en: input.fatherNameEn,
+    mother_name_ar: input.motherNameAr,
+    mother_name_en: input.motherNameEn,
+    passport_no: input.passportNo,
+    prior_certificate_level: input.priorCertificateLevel,
+    prior_certificate_issuer: input.priorCertificateIssuer,
+    prior_certificate_college: input.priorCertificateCollege,
+    prior_certificate_specialization: input.priorCertificateSpecialization,
+    prior_certificate_date: input.priorCertificateDate,
+    prior_certificate_average: input.priorCertificateAverage,
+    target_degree_level: input.targetDegreeLevel,
+    target_faculty_id: input.targetFacultyId,
+    target_specialization_other: input.targetSpecializationOther,
     applicant_email: input.applicantEmail?.toLowerCase(),
     applicant_phone: input.applicantPhone,
     date_of_birth: input.dateOfBirth,

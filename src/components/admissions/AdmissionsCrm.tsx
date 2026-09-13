@@ -97,6 +97,24 @@ type Row = {
   emergency_contact_relation: string | null;
   previous_institution: string | null;
   high_school_gpa: number | null;
+  passport_no?: string | null;
+  first_name_ar?: string | null;
+  first_name_en?: string | null;
+  last_name_ar?: string | null;
+  last_name_en?: string | null;
+  father_name_ar?: string | null;
+  father_name_en?: string | null;
+  mother_name_ar?: string | null;
+  mother_name_en?: string | null;
+  prior_certificate_level?: string | null;
+  prior_certificate_issuer?: string | null;
+  prior_certificate_college?: string | null;
+  prior_certificate_specialization?: string | null;
+  prior_certificate_date?: string | null;
+  prior_certificate_average?: number | null;
+  target_degree_level?: string | null;
+  target_faculty_id?: string | null;
+  target_specialization_other?: string | null;
   notes: string | null;
   provisioned_user_id: string | null;
   provisioned_student_id: string | null;
@@ -131,6 +149,25 @@ function rowToDraft(row: Row): ApplicationDraft {
     emergencyContactRelation: row.emergency_contact_relation ?? "",
     previousInstitution: row.previous_institution ?? "",
     highSchoolGpa: row.high_school_gpa == null ? "" : String(row.high_school_gpa),
+    passportNo: row.passport_no ?? "",
+    firstNameAr: row.first_name_ar ?? "",
+    firstNameEn: row.first_name_en ?? "",
+    lastNameAr: row.last_name_ar ?? "",
+    lastNameEn: row.last_name_en ?? "",
+    fatherNameAr: row.father_name_ar ?? "",
+    fatherNameEn: row.father_name_en ?? "",
+    motherNameAr: row.mother_name_ar ?? "",
+    motherNameEn: row.mother_name_en ?? "",
+    priorCertificateLevel: row.prior_certificate_level ?? "",
+    priorCertificateIssuer: row.prior_certificate_issuer ?? "",
+    priorCertificateCollege: row.prior_certificate_college ?? "",
+    priorCertificateSpecialization: row.prior_certificate_specialization ?? "",
+    priorCertificateDate: row.prior_certificate_date ?? "",
+    priorCertificateAverage:
+      row.prior_certificate_average == null ? "" : String(row.prior_certificate_average),
+    targetDegreeLevel: row.target_degree_level ?? "",
+    targetFacultyId: row.target_faculty_id ?? "",
+    targetSpecializationOther: row.target_specialization_other ?? "",
     notes: row.notes ?? "",
   };
 }
@@ -166,7 +203,14 @@ export function AdmissionsCrm() {
   const { data: programs = [] } = useQuery({
     queryKey: ["programs-lite"],
     queryFn: async () =>
-      ((await supabase.from("programs").select("id,name_ar,name_en").order("name_en")).data ??
+      ((
+        await supabase.from("programs").select("id,name_ar,name_en,faculty_id").order("name_en")
+      ).data ?? []) as Named[],
+  });
+  const { data: faculties = [] } = useQuery({
+    queryKey: ["faculties-lite"],
+    queryFn: async () =>
+      ((await supabase.from("faculties").select("id,name_ar,name_en").order("name_en")).data ??
         []) as Named[],
   });
   const { data: terms = [] } = useQuery({
@@ -483,7 +527,13 @@ export function AdmissionsCrm() {
             </DialogTitle>
             <DialogDescription>{t("crm.editHint")}</DialogDescription>
           </DialogHeader>
-          <ApplicationFields value={draft} onChange={setDraft} programs={programs} terms={terms} />
+          <ApplicationFields
+            value={draft}
+            onChange={setDraft}
+            programs={programs}
+            terms={terms}
+            faculties={faculties}
+          />
           <DialogFooter>
             <Button
               disabled={save.isPending || !draftIsComplete(draft)}

@@ -27,9 +27,62 @@ const optionalText = (max: number) =>
     .nullable()
     .transform((v) => (v && v.length > 0 ? v : null));
 
+const optionalDate = () =>
+  z
+    .string()
+    .trim()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional()
+    .nullable()
+    .transform((v) => (v && v.length > 0 ? v : null));
+
+const optionalNumber = (min: number, max: number) =>
+  z.coerce.number().min(min).max(max).optional().nullable().transform((v) => v ?? null);
+
+/** Levels taken from the official electronic registration form. */
+export const PriorCertificateLevel = z.enum([
+  "institute",
+  "diploma",
+  "bachelor",
+  "academic_master",
+  "professional_master",
+  "academic_doctorate",
+  "professional_doctorate",
+]);
+
+export const TargetDegreeLevel = z.enum([
+  "preliminary_diploma",
+  "bachelor",
+  "master_qualification",
+  "academic_master",
+  "doctorate_qualification",
+  "academic_doctorate",
+]);
+
+const optionalEnum = <T extends z.ZodTypeAny>(schema: T) =>
+  schema.optional().nullable().transform((v: unknown) => (v ?? null) as z.infer<T> | null);
+
 /** Fields the applicant (or staff) supplies. Identity lives on the application. */
 export const ApplicationDraftSchema = z.object({
   applicantFullName: trimmed(150).min(3),
+  firstNameAr: optionalText(80),
+  firstNameEn: optionalText(80),
+  lastNameAr: optionalText(80),
+  lastNameEn: optionalText(80),
+  fatherNameAr: optionalText(80),
+  fatherNameEn: optionalText(80),
+  motherNameAr: optionalText(80),
+  motherNameEn: optionalText(80),
+  passportNo: optionalText(40),
+  priorCertificateLevel: optionalEnum(PriorCertificateLevel),
+  priorCertificateIssuer: optionalText(200),
+  priorCertificateCollege: optionalText(200),
+  priorCertificateSpecialization: optionalText(200),
+  priorCertificateDate: optionalDate(),
+  priorCertificateAverage: optionalNumber(0, 100),
+  targetDegreeLevel: optionalEnum(TargetDegreeLevel),
+  targetFacultyId: z.string().uuid().optional().nullable().transform((v) => v ?? null),
+  targetSpecializationOther: optionalText(200),
   applicantEmail: z.string().trim().email().max(200),
   applicantPhone: trimmed(40).min(7).regex(/^[+()\-\s\d]+$/),
   applicantNationalId: optionalText(60),

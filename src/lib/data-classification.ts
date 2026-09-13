@@ -57,6 +57,8 @@ export const RESTRICTED: Record<ColumnKey, string> = {
   "admissions.applicant_national_id_hash": "HMAC blind index",
   "admissions.applicant_national_id_last4": "masking tail",
   "admissions.applicant_national_id_keyver": "key version",
+  "admissions.passport_no":
+    "travel-document number from the registration form; officer-only reads, never shown publicly and never used as an identifier",
   "instructor_applications.national_id_enc": "AES-GCM sealed, row-bound",
   "instructor_applications.national_id_hash": "HMAC blind index",
   "instructor_applications.national_id_last4": "masking tail",

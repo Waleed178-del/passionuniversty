@@ -26,6 +26,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Progress } from "@/components/ui/progress";
 import { useDirection } from "@/hooks/useDirection";
 import { submitPublicApplication } from "@/lib/admissions-crm.functions";
+import { FACULTY_CODE_TO_SLUG } from "@/lib/program-filters";
 import {
   ApplicationFields,
   draftIsComplete,
@@ -34,28 +35,43 @@ import {
   type ApplicationDraft,
 } from "@/components/admissions/ApplicationFields";
 
-type Named = { id: string; name_ar: string; name_en: string };
+type Named = { id: string; name_ar: string; name_en: string; faculty_id?: string | null };
 
-const STEPS = ["personal", "academic", "contact", "documents"] as const;
+const STEPS = ["personal", "record", "target", "contact", "documents"] as const;
 type Step = (typeof STEPS)[number];
 
 /** Fields rendered per step; the shared field set stays the single source. */
 const STEP_FIELDS: Record<Exclude<Step, "documents">, Array<keyof ApplicationDraft>> = {
-  personal: ["applicantFullName", "dateOfBirth", "applicantNationalId", "gender", "nationality"],
-  academic: ["programId", "termId", "highSchoolGpa", "previousInstitution"],
-  contact: [
-    "applicantEmail",
-    "applicantPhone",
-    "physicalAddress",
-    "emergencyContactName",
-    "emergencyContactPhone",
-    "emergencyContactRelation",
+  personal: [
+    "firstNameAr",
+    "firstNameEn",
+    "lastNameAr",
+    "lastNameEn",
+    "fatherNameAr",
+    "fatherNameEn",
+    "motherNameAr",
+    "motherNameEn",
+    "dateOfBirth",
+    "gender",
+    "nationality",
+    "applicantNationalId",
+    "passportNo",
+  ],
+  record: [
+    "priorCertificateLevel",
+    "priorCertificateIssuer",
+    "priorCertificateCollege",
+    "priorCertificateSpecialization",
+    "priorCertificateDate",
+    "priorCertificateAverage",
     "notes",
   ],
+  target: ["termId", "targetDegreeLevel", "targetFacultyId", "programId", "targetSpecializationOther"],
+  contact: ["applicantPhone", "applicantEmail", "physicalAddress"],
 };
 
 /** Read-only checklist of the documents the admissions desk will ask for. */
-const DOCUMENTS = ["idCopy", "certificate", "transcript", "photo"] as const;
+const DOCUMENTS = ["idCopy", "passport", "certificate", "photo"] as const;
 
 const DRAFT_KEY = "piu.publicApplicationDraft.v1";
 
@@ -107,9 +123,21 @@ export function PublicApplicationForm() {
   const { data: programs = [] } = useQuery({
     queryKey: ["public-programs-lite"],
     queryFn: async () =>
-      ((await supabase.from("programs").select("id,name_ar,name_en").order("name_en")).data ??
-        []) as Named[],
+      ((
+        await supabase.from("programs").select("id,name_ar,name_en,faculty_id").order("name_en")
+      ).data ?? []) as Named[],
   });
+  const { data: faculties = [] } = useQuery({
+    queryKey: ["public-faculties-lite"],
+    queryFn: async () =>
+      ((await supabase.from("faculties").select("id,name_ar,name_en,code").order("name_en")).data ??
+        []) as Array<Named & { code: string }>,
+  });
+  // Only the colleges the public site publishes; retired codes stay hidden.
+  const publicFaculties = useMemo(
+    () => faculties.filter((f) => FACULTY_CODE_TO_SLUG[f.code] !== undefined),
+    [faculties],
+  );
   const { data: terms = [] } = useQuery({
     queryKey: ["public-terms-lite"],
     queryFn: async () =>
@@ -142,7 +170,8 @@ export function PublicApplicationForm() {
   const Next = rtl ? ChevronLeft : ChevronRight;
   const canContinue = useMemo(() => {
     if (step === "contact") return draftIsComplete(draft);
-    if (step === "personal") return draft.applicantFullName.trim().length >= 3;
+    if (step === "personal")
+      return draft.firstNameAr.trim().length > 0 && draft.lastNameAr.trim().length > 0;
     return true;
   }, [step, draft]);
 
@@ -211,6 +240,7 @@ export function PublicApplicationForm() {
             onChange={setDraft}
             programs={programs}
             terms={terms}
+            faculties={publicFaculties}
             only={STEP_FIELDS[step]}
           />
         )}

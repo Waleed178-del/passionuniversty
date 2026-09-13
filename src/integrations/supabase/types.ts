@@ -64,15 +64,30 @@ export type Database = {
           emergency_contact_name: string | null
           emergency_contact_phone: string | null
           emergency_contact_relation: string | null
+          father_name_ar: string | null
+          father_name_en: string | null
+          first_name_ar: string | null
+          first_name_en: string | null
           gender: string | null
           high_school_gpa: number | null
           id: string
+          last_name_ar: string | null
+          last_name_en: string | null
+          mother_name_ar: string | null
+          mother_name_en: string | null
           nationality: string | null
           notes: string | null
           offer_responded_at: string | null
           offer_response: Database["public"]["Enums"]["offer_response"] | null
+          passport_no: string | null
           physical_address: string | null
           previous_institution: string | null
+          prior_certificate_average: number | null
+          prior_certificate_college: string | null
+          prior_certificate_date: string | null
+          prior_certificate_issuer: string | null
+          prior_certificate_level: string | null
+          prior_certificate_specialization: string | null
           program_id: string | null
           provisioned_at: string | null
           provisioned_student_id: string | null
@@ -80,6 +95,9 @@ export type Database = {
           source: string
           status: Database["public"]["Enums"]["admission_status"]
           student_id: string | null
+          target_degree_level: string | null
+          target_faculty_id: string | null
+          target_specialization_other: string | null
           term_id: string | null
           updated_at: string
         }
@@ -102,15 +120,30 @@ export type Database = {
           emergency_contact_name?: string | null
           emergency_contact_phone?: string | null
           emergency_contact_relation?: string | null
+          father_name_ar?: string | null
+          father_name_en?: string | null
+          first_name_ar?: string | null
+          first_name_en?: string | null
           gender?: string | null
           high_school_gpa?: number | null
           id?: string
+          last_name_ar?: string | null
+          last_name_en?: string | null
+          mother_name_ar?: string | null
+          mother_name_en?: string | null
           nationality?: string | null
           notes?: string | null
           offer_responded_at?: string | null
           offer_response?: Database["public"]["Enums"]["offer_response"] | null
+          passport_no?: string | null
           physical_address?: string | null
           previous_institution?: string | null
+          prior_certificate_average?: number | null
+          prior_certificate_college?: string | null
+          prior_certificate_date?: string | null
+          prior_certificate_issuer?: string | null
+          prior_certificate_level?: string | null
+          prior_certificate_specialization?: string | null
           program_id?: string | null
           provisioned_at?: string | null
           provisioned_student_id?: string | null
@@ -118,6 +151,9 @@ export type Database = {
           source?: string
           status?: Database["public"]["Enums"]["admission_status"]
           student_id?: string | null
+          target_degree_level?: string | null
+          target_faculty_id?: string | null
+          target_specialization_other?: string | null
           term_id?: string | null
           updated_at?: string
         }
@@ -140,15 +176,30 @@ export type Database = {
           emergency_contact_name?: string | null
           emergency_contact_phone?: string | null
           emergency_contact_relation?: string | null
+          father_name_ar?: string | null
+          father_name_en?: string | null
+          first_name_ar?: string | null
+          first_name_en?: string | null
           gender?: string | null
           high_school_gpa?: number | null
           id?: string
+          last_name_ar?: string | null
+          last_name_en?: string | null
+          mother_name_ar?: string | null
+          mother_name_en?: string | null
           nationality?: string | null
           notes?: string | null
           offer_responded_at?: string | null
           offer_response?: Database["public"]["Enums"]["offer_response"] | null
+          passport_no?: string | null
           physical_address?: string | null
           previous_institution?: string | null
+          prior_certificate_average?: number | null
+          prior_certificate_college?: string | null
+          prior_certificate_date?: string | null
+          prior_certificate_issuer?: string | null
+          prior_certificate_level?: string | null
+          prior_certificate_specialization?: string | null
           program_id?: string | null
           provisioned_at?: string | null
           provisioned_student_id?: string | null
@@ -156,6 +207,9 @@ export type Database = {
           source?: string
           status?: Database["public"]["Enums"]["admission_status"]
           student_id?: string | null
+          target_degree_level?: string | null
+          target_faculty_id?: string | null
+          target_specialization_other?: string | null
           term_id?: string | null
           updated_at?: string
         }
@@ -193,6 +247,13 @@ export type Database = {
             columns: ["student_id"]
             isOneToOne: false
             referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admissions_target_faculty_id_fkey"
+            columns: ["target_faculty_id"]
+            isOneToOne: false
+            referencedRelation: "faculties"
             referencedColumns: ["id"]
           },
           {
