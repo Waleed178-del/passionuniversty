@@ -527,7 +527,13 @@ export function AdmissionsCrm() {
             </DialogTitle>
             <DialogDescription>{t("crm.editHint")}</DialogDescription>
           </DialogHeader>
-          <ApplicationFields value={draft} onChange={setDraft} programs={programs} terms={terms} />
+          <ApplicationFields
+            value={draft}
+            onChange={setDraft}
+            programs={programs}
+            terms={terms}
+            faculties={faculties}
+          />
           <DialogFooter>
             <Button
               disabled={save.isPending || !draftIsComplete(draft)}
