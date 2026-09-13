@@ -2700,19 +2700,23 @@
         "personal": "Personal details",
         "academic": "Academic choice",
         "contact": "Contact details",
-        "documents": "Documents & review"
+        "documents": "Documents & review",
+        "record": "Academic record",
+        "target": "Programme & term"
       },
       "hints": {
-        "personal": "Enter your name exactly as it appears on your official document.",
+        "personal": "Enter your names in Arabic and English exactly as in your passport.",
         "academic": "Choose the college or programme and the term you are applying for.",
-        "contact": "We need your email and phone number to reach you about your application.",
-        "documents": "This list is for reference only — nothing needs to be uploaded now."
+        "contact": "We need your approved mobile number and email to reach you.",
+        "documents": "This list is for reference only — nothing needs to be uploaded now.",
+        "record": "Enter the details of the latest academic certificate you obtained.",
+        "target": "Choose your entry term and degree, then the college and specialization."
       },
       "documents": {
-        "idCopy": "A copy of your national ID or passport.",
-        "certificate": "Your high-school certificate or latest qualification.",
-        "transcript": "The transcript for your most recent studies.",
-        "photo": "A recent personal photograph."
+        "idCopy": "A copy of your national ID.",
+        "passport": "A copy of your passport.",
+        "certificate": "A copy of your latest academic certificate.",
+        "photo": "A personal photograph."
       },
       "documentsNote": "The admissions office will request these documents after reviewing your application."
     }
@@ -3262,7 +3266,44 @@
     "publicThanksBody": "Your reference number is {{no}}. Keep it for any follow-up with the admissions office.",
     "publicAnother": "Submit another application",
     "preferAccount": "I would rather create an account and upload documents now",
-    "dateOfBirth": "Date of birth"
+    "dateOfBirth": "Date of birth",
+    "firstNameAr": "First name (Arabic)",
+    "firstNameEn": "First name (English)",
+    "lastNameAr": "Family name (Arabic)",
+    "lastNameEn": "Family name (English)",
+    "fatherNameAr": "Father's name (Arabic)",
+    "fatherNameEn": "Father's name (English)",
+    "motherNameAr": "Mother's name (Arabic)",
+    "motherNameEn": "Mother's name (English)",
+    "passportNo": "Passport number (if any)",
+    "faculty": "College",
+    "selectFaculty": "Select a college",
+    "specialization": "Specialization",
+    "selectSpecialization": "Select a specialization",
+    "specializationOther": "Other",
+    "specializationProposed": "Proposed specialization",
+    "targetDegree": "Degree applied for",
+    "selectTargetDegree": "Select a degree",
+    "targetDegree_preliminary_diploma": "Preliminary diploma",
+    "targetDegree_bachelor": "Bachelor",
+    "targetDegree_master_qualification": "Master (qualification & specialization)",
+    "targetDegree_academic_master": "Academic master",
+    "targetDegree_doctorate_qualification": "Doctorate (qualification & specialization)",
+    "targetDegree_academic_doctorate": "Academic doctorate",
+    "priorCertificate": "Highest certificate obtained",
+    "selectPriorCertificate": "Select a certificate",
+    "priorCertificate_institute": "Institute",
+    "priorCertificate_diploma": "Diploma",
+    "priorCertificate_bachelor": "Bachelor",
+    "priorCertificate_academic_master": "Academic master",
+    "priorCertificate_professional_master": "Professional master",
+    "priorCertificate_academic_doctorate": "Academic doctorate",
+    "priorCertificate_professional_doctorate": "Professional doctorate",
+    "certificateIssuer": "Issuing body",
+    "certificateCollege": "Certificate college",
+    "certificateSpecialization": "Certificate specialization",
+    "certificateDate": "Certificate issue date",
+    "certificateAverage": "Average"
   },
   "ops": {
     "title": "Operations board",
