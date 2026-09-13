@@ -12,6 +12,7 @@ import { AdmissionWizard } from "@/components/admissions/AdmissionWizard";
 import { ApplicationConfirmation } from "@/components/admissions/ApplicationConfirmation";
 import { InstructorIntakeForm } from "@/components/intake/InstructorIntakeForm";
 import { PublicApplicationForm } from "@/components/admissions/PublicApplicationForm";
+import { AdmissionsPortalFrame } from "@/components/public/AdmissionsPortalFrame";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -171,64 +172,38 @@ function ApplyPage() {
   const signedIn = !!user && !mfaChallengeRequired;
 
   return (
-    <div className="min-h-dvh bg-background">
-      <header className="flex items-center justify-between border-b border-border px-4 py-3">
-        <Link to="/" className="flex items-center gap-2">
-          <Logo size="sm" />
-          <span className="text-sm font-semibold">{t("app.shortName")}</span>
-        </Link>
-        <div className="flex gap-2">
-          <LanguageToggle />
-          <ThemeToggle />
-        </div>
-      </header>
-
-      <main className="mx-auto w-full max-w-3xl px-4 py-8">
-        <h1 className="text-2xl font-semibold">
-          {t("apply.title", { defaultValue: "Admissions application" })}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {t("apply.subtitle", {
-            defaultValue:
-              "Create your applicant account, then complete every section of the application.",
-          })}
-        </p>
-
-        <div className="mt-6 inline-flex rounded-lg border border-border p-1" role="tablist">
+    <AdmissionsPortalFrame
+      eyebrow={t("siteHeader.apply", { defaultValue: "Admissions portal" })}
+      title={t("apply.title", { defaultValue: "Admissions application" })}
+      description={t("apply.subtitle", {
+        defaultValue: "Create your applicant account, then complete every section of the application.",
+      })}
+      steps={steps.map((label, index) => ({
+        label,
+        state: (signedIn ? index > 0 : index === 0) ? "current" : "upcoming",
+      }))}
+    >
+        <div className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1" role="tablist">
           {(["student", "instructor", "staff"] as const).map((r) => (
-            <button
+            <Button
               key={r}
               type="button"
+              variant="ghost"
               role="tab"
               aria-selected={role === r}
               onClick={() => setRole(r)}
-              className={`min-h-[44px] rounded-md px-4 text-sm font-medium transition-colors ${
+              className={`min-h-11 w-full px-2 text-sm transition-colors sm:px-4 ${
                 role === r
-                  ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:text-foreground"
+                  ? "bg-card text-brand-ink shadow-sm hover:bg-card"
+                  : "text-muted-foreground"
               }`}
             >
               {t(`intake.role.${r}`)}
-            </button>
+            </Button>
           ))}
         </div>
 
-        <ol className="mt-6 flex flex-wrap gap-2 text-xs">
-          {steps.map((label, i) => (
-            <li
-              key={label}
-              className={`rounded-full border px-3 py-1 ${
-                (signedIn ? i > 0 : i === 0)
-                  ? "border-primary bg-primary/10 text-primary"
-                  : "border-border text-muted-foreground"
-              }`}
-            >
-              {i + 1}. {label}
-            </li>
-          ))}
-        </ol>
-
-        <div className="mt-6">
+        <div className="mt-7">
           {signedIn ? (
             role === "staff" ? (
               <Card>
@@ -273,13 +248,14 @@ function ApplyPage() {
           ) : role === "student" && quickApply ? (
             <div className="space-y-4">
               <PublicApplicationForm />
-              <button
+              <Button
                 type="button"
-                className="w-full text-center text-xs text-muted-foreground hover:text-foreground"
+                variant="ghost"
+                className="w-full text-muted-foreground"
                 onClick={() => setQuickApply(false)}
               >
                 {t("crm.preferAccount")}
-              </button>
+              </Button>
             </div>
           ) : (
             <Card>
@@ -366,19 +342,19 @@ function ApplyPage() {
                           defaultValue: "Create account & continue",
                         })}
                   </Button>
-                  <button
+                  <Button
                     type="button"
-                    className="w-full text-center text-xs text-muted-foreground hover:text-foreground"
+                    variant="ghost"
+                    className="w-full text-muted-foreground"
                     onClick={() => navigate({ to: "/auth" })}
                   >
                     {t("auth.toggleToSignIn")}
-                  </button>
+                  </Button>
                 </form>
               </CardContent>
             </Card>
           )}
         </div>
-      </main>
-    </div>
+    </AdmissionsPortalFrame>
   );
 }

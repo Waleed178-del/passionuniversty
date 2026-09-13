@@ -192,12 +192,12 @@ export function PublicApplicationForm() {
   }
 
   return (
-    <Card>
-      <CardHeader>
+    <Card className="rounded-lg border-border shadow-none">
+      <CardHeader className="border-b border-border p-5 sm:p-6">
         <CardTitle>{t("crm.publicTitle")}</CardTitle>
         <CardDescription>{t("crm.publicIntro")}</CardDescription>
       </CardHeader>
-      <CardContent className="space-y-6">
+      <CardContent className="space-y-7 p-5 sm:p-6">
         <div>
           <div className="mb-2 flex items-center justify-between gap-3 text-sm font-semibold text-ink">
             <span>
