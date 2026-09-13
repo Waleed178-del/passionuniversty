@@ -8,13 +8,14 @@ are needed.
 | Where it appears | Asset | Aspect | Needed replacement |
 | --- | --- | --- | --- |
 | Homepage hero (full-bleed) | `src/assets/hero-hybrid-learning.jpg` | 16:9, min 1920px wide | Real hybrid class, on-campus + remote screen |
-| Computing & AI faculty banner | `src/assets/faculties/computing-ai.jpg` | 16:9, min 1600px | Real lab / classroom photo |
-| International Business faculty banner | `src/assets/faculties/business.jpg` | 16:9, min 1600px | Real photo |
-| Islamic Studies faculty banner | `src/assets/faculties/islamic-studies.jpg` | 16:9, min 1600px | Real photo |
-| Media & Communication faculty banner | `src/assets/faculties/media.jpg` | 16:9, min 1600px | Real photo |
-| Education & Psychology faculty banner | `src/assets/faculties/education.jpg` | 16:9, min 1600px | Real photo |
-| Human & Social Sciences faculty banner | `src/assets/faculties/social-sciences.jpg` | 16:9, min 1600px | Real photo |
-| Political Science & Diplomacy faculty banner | `src/assets/faculties/political-science.jpg` | 16:9, min 1600px | Real photo |
+| Computing & AI faculty banner | `src/assets/faculties/faculty-computing-ai.jpeg` | 16:9, min 1600px | Real campus/lab photograph |
+| International Business faculty banner | `src/assets/faculties/faculty-business-administration.jpeg` | 16:9, min 1600px | Real campus/lab photograph |
+| Islamic Studies faculty banner | `src/assets/faculties/faculty-islamic-studies.jpeg` | 16:9, min 1600px | Real campus/lab photograph |
+| Media & Communication faculty banner | `src/assets/faculties/faculty-media-communication.jpeg` | 16:9, min 1600px | Real campus/lab photograph |
+| Education & Psychology faculty banner | `src/assets/faculties/faculty-education-psychology.jpeg` | 16:9, min 1600px | Real campus/lab photograph |
+| Human & Social Sciences faculty banner | `src/assets/faculties/faculty-humanities-social.jpeg` | 16:9, min 1600px | Real campus/lab photograph |
+| Political Science & Diplomacy faculty banner | `src/assets/faculties/faculty-diplomatic-political.jpg` | 16:9, min 1600px | Real campus/lab photograph |
+| Tourism & Hospitality (retired publicly, kept for archive) | `src/assets/faculties/faculty-tourism-hospitality.jpeg` | 16:9, min 1600px | Real campus/lab photograph |
 
 Missing, still to be supplied by the client:
 
