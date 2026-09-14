@@ -55,12 +55,6 @@ function Landing() {
         <MetricsStrip />
       </Reveal>
 
-      {/* Section 3 — trust teaser, promoted from the page foot. Links to the
-          accreditations section; deliberately not a second copy of it. */}
-      <Reveal>
-        <AccreditationBand />
-      </Reveal>
-
       <CmsBlocks value={cms.blocks} />
 
       {cms.body ? (
