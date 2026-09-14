@@ -1,8 +1,10 @@
 # 5 — Packaging the student app
 
-The old `capacitor/` folder was deleted: it pinned versions, an app id and a
-manifest that had drifted from reality, and it implied an Android project exists
-in this repository. It does not — this repository is the web platform.
+The wrapper now lives at [`/mobile`](../../mobile/README.md): a standalone
+Capacitor project that packages `/m` as an Android/iOS app. It is not part of the
+web build, and the generated `mobile/android` / `mobile/ios` projects are created
+on your machine by `npm run add:android` / `add:ios` rather than committed here.
+Build commands, signing and store notes are in that folder's README.
 
 ## 5.1 What exists today
 
