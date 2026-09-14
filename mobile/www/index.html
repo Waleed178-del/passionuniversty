@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>تطبيق الطالب — جامعة الشغف الدولية</title>
+    <style>
+      :root {
+        color-scheme: light;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        font-family: system-ui, "Segoe UI", Tahoma, sans-serif;
+        background: #ffffff;
+        color: #003366;
+        text-align: center;
+      }
+      .plate {
+        width: 96px;
+        height: 96px;
+        border-radius: 9999px;
+        background: #ffffff;
+        box-shadow: 0 8px 24px rgb(0 51 102 / 0.15);
+        margin: 0 auto 20px;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+      }
+      .plate img {
+        width: 88px;
+        height: 88px;
+        object-fit: contain;
+      }
+      h1 {
+        font-size: 20px;
+        margin: 0 0 8px;
+      }
+      p {
+        margin: 0 0 20px;
+        color: #444444;
+        font-size: 15px;
+        line-height: 1.7;
+      }
+      button {
+        border: 0;
+        border-radius: 12px;
+        background: #003366;
+        color: #ffffff;
+        font-size: 16px;
+        padding: 14px 28px;
+        min-height: 44px;
+      }
+      button:active {
+        background: #cc0000;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="plate"><img src="icon.png" alt="شعار جامعة الشغف الدولية" /></div>
+      <h1>لا يوجد اتصال بالإنترنت</h1>
+      <p>يحتاج تطبيق الطالب إلى اتصال بالإنترنت لعرض المواد والعلامات.<br />No internet connection.</p>
+      <button onclick="location.replace('https://www.piu-syr.education/m')">إعادة المحاولة</button>
+    </main>
+  </body>
+</html>

@@ -1,8 +1,10 @@
 # 5 — Packaging the student app
 
-The old `capacitor/` folder was deleted: it pinned versions, an app id and a
-manifest that had drifted from reality, and it implied an Android project exists
-in this repository. It does not — this repository is the web platform.
+The wrapper now lives at [`/mobile`](../../mobile/README.md): a standalone
+Capacitor project that packages `/m` as an Android/iOS app. It is not part of the
+web build, and the generated `mobile/android` / `mobile/ios` projects are created
+on your machine by `npm run add:android` / `add:ios` rather than committed here.
+Build commands, signing and store notes are in that folder's README.
 
 ## 5.1 What exists today
 
@@ -41,6 +43,7 @@ Recommendation: A, and only if a Play/App Store presence is actually demanded.
 - Version the wrapper against a web release tag so a bug report can be traced to
   a build.
 
-Wrapper configuration files are intentionally not kept in this repository: they
-belong with the wrapper project, where they can be built and tested. Generating
-them here again only recreates the drift that made the previous folder wrong.
+Option A is implemented in [`/mobile`](../../mobile/README.md): `capacitor.config.ts`
+(app id, Arabic name, remote `/m` URL, host allow-list, splash and status bar),
+an offline fallback page, launcher-icon sources and the build scripts. Nothing in
+it duplicates web behaviour, so it cannot drift the way the old folder did.
