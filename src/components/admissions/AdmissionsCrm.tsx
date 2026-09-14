@@ -72,6 +72,7 @@ import {
   draftIsComplete,
   draftPayload,
   emptyDraft,
+  SPECIALIZATION_OTHER,
   type ApplicationDraft,
 } from "@/components/admissions/ApplicationFields";
 
@@ -139,7 +140,8 @@ function rowToDraft(row: Row): ApplicationDraft {
     // to the browser. Empty means "leave unchanged"; typing replaces it.
     applicantNationalId: "",
     dateOfBirth: row.date_of_birth ?? "",
-    programId: row.program_id ?? "",
+    programId:
+      row.program_id ?? (row.target_specialization_other ? SPECIALIZATION_OTHER : ""),
     termId: row.term_id ?? "",
     gender: (row.gender as ApplicationDraft["gender"]) ?? "undisclosed",
     nationality: row.nationality ?? "",
