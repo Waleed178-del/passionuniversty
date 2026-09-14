@@ -11,7 +11,7 @@ import { ScholarshipExplainer } from "@/components/public/home/ScholarshipExplai
 import { FacultyGrid } from "@/components/public/home/FacultyGrid";
 
 import { DualToneIcon } from "@/components/public/DualToneIcon";
-import { RichText } from "@/components/common/RichText";
+
 import { CmsBlocks } from "@/components/cms/CmsBlocks";
 import { useCmsPage } from "@/lib/cms";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
@@ -56,14 +56,6 @@ function Landing() {
       </Reveal>
 
       <CmsBlocks value={cms.blocks} />
-
-      {cms.body ? (
-        <section className="bg-paper py-16 md:py-20">
-          <div className="mx-auto max-w-4xl px-6">
-            <RichText className="site-body text-ink" value={cms.body} />
-          </div>
-        </section>
-      ) : null}
 
       {/* The PIU difference — four dual-tone pillars */}
       <section aria-labelledby="difference-heading" className="bg-paper">
