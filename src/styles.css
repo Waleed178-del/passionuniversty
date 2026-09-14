@@ -168,7 +168,8 @@
  * pinned to the approved palette even if a signed-in dashboard preference has
  * placed `.dark` on the root element. Dashboard dark tokens remain unchanged.
  */
-.public-surface {
+.public-surface,
+html:has(.public-surface) {
   color-scheme: light;
   --paper: oklch(1 0 0);
   --surface: oklch(0.985 0.003 247.9);
