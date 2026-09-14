@@ -6,8 +6,8 @@
  * height × 3 (capped at the native 500px) instead of the old hardcoded
  * w=128, which upscaled on any instance above ~43px.
  *
- * Clear space: the source artwork already includes its approved transparent
- * exclusion zone, so the white plate follows the artwork dimensions exactly.
+ * Fit: the source canvas is not centred on the visible crest. A shared crop
+ * transform aligns its alpha bounds to the circular plate at every size.
  *
  * Backgrounds: every visible product placement uses a circular white plate.
  * This preserves the official exclusion zone without creating a rectangular
@@ -30,10 +30,10 @@ export type LogoSize = "sm" | "md" | "lg" | "xl";
  * xl  — 88px desktop / 60px mobile (hero lockup)
  */
 const SIZES: Record<LogoSize, { src: string; px: number; box: string }> = {
-  sm: { src: logo120, px: 40, box: "h-10 w-10" },
-  md: { src: logo168, px: 56, box: "h-10 w-10 md:h-14 md:w-14" },
-  lg: { src: logo216, px: 72, box: "h-[72px] w-[72px]" },
-  xl: { src: logo264, px: 88, box: "h-[60px] w-[60px] md:h-[88px] md:w-[88px]" },
+  sm: { src: logo120, px: 40, box: "size-10" },
+  md: { src: logo168, px: 56, box: "size-10 md:size-14" },
+  lg: { src: logo216, px: 72, box: "size-[clamp(3.5rem,9vw,4.5rem)]" },
+  xl: { src: logo264, px: 88, box: "size-[clamp(4rem,12vw,5.5rem)]" },
 };
 
 export function Logo({
@@ -55,7 +55,13 @@ export function Logo({
   const spec = SIZES[size];
 
   const mark = (
-    <span className="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-white shadow-sm ring-1 ring-black/5">
+    <span
+      data-logo-plate
+      className={cn(
+        "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-white shadow-sm ring-1 ring-black/5",
+        spec.box,
+      )}
+    >
       <img
         src={spec.src}
         alt={alt}
@@ -64,7 +70,7 @@ export function Logo({
         loading={eager ? "eager" : "lazy"}
         {...(eager ? { fetchPriority: "high" as const } : {})}
         decoding="async"
-        className={cn("scale-[1.18] object-contain", spec.box)}
+        className="size-full max-w-none translate-x-[0.6%] translate-y-[3.9%] scale-[1.205] object-contain"
       />
     </span>
   );

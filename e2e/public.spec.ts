@@ -52,6 +52,38 @@ test("sign-in page exposes the recovery flows", async ({ page }) => {
   expect(await page.locator("button").count()).toBeGreaterThanOrEqual(4);
 });
 
+test("public logo plates stay circular and aligned on phone and desktop", async ({ page }) => {
+  for (const viewport of [
+    { width: 393, height: 748 },
+    { width: 1280, height: 900 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+
+    const plates = page.locator("[data-logo-plate]");
+    await expect(plates.first()).toBeVisible();
+    expect(await plates.count()).toBeGreaterThanOrEqual(2);
+
+    for (const plate of await plates.all()) {
+      const geometry = await plate.evaluate((element) => {
+        const rect = element.getBoundingClientRect();
+        const image = element.querySelector("img")?.getBoundingClientRect();
+        return {
+          width: rect.width,
+          height: rect.height,
+          radius: getComputedStyle(element).borderRadius,
+          imageWidth: image?.width ?? 0,
+          imageHeight: image?.height ?? 0,
+        };
+      });
+      expect(Math.abs(geometry.width - geometry.height)).toBeLessThanOrEqual(0.5);
+      expect(Number.parseFloat(geometry.radius)).toBeGreaterThanOrEqual(geometry.width / 2);
+      expect(geometry.imageWidth).toBeGreaterThanOrEqual(geometry.width);
+      expect(geometry.imageHeight).toBeGreaterThanOrEqual(geometry.height);
+    }
+  }
+});
+
 test("protected routes bounce anonymous visitors to sign-in", async ({ page }) => {
   await page.goto("/dashboard", { waitUntil: "domcontentloaded" });
   await page.waitForURL(/\/auth/, { timeout: 15_000 });

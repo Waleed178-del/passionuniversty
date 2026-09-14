@@ -14,7 +14,8 @@
     "typecheck:strict-null": "bash scripts/check-workflow-nulls.sh",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:logo-assets": "python3 scripts/check-logo-assets.py"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
