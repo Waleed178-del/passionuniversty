@@ -243,3 +243,143 @@ export async function myRequests(ctx: MobileCtx) {
   if (error) throw error;
   return (data ?? []).map(mapRequest);
 }
+
+/* --------------------------- course materials --------------------------- */
+
+const STORAGE_REF = "::";
+
+/** `bucket::path/to/file.pdf` — the shape every upload surface persists. */
+function parseRef(value: string | null): { bucket: string; path: string } | null {
+  if (!value || value.startsWith("http") || !value.includes(STORAGE_REF)) return null;
+  const i = value.indexOf(STORAGE_REF);
+  return { bucket: value.slice(0, i), path: value.slice(i + STORAGE_REF.length) };
+}
+
+function fileNameOf(value: string): string {
+  const ref = parseRef(value);
+  const raw = ref ? ref.path : value.split("?")[0]!;
+  return decodeURIComponent(raw.split("/").pop() ?? raw);
+}
+
+const EXT_TYPES: Record<string, string> = {
+  pdf: "application/pdf",
+  doc: "application/msword",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  xls: "application/vnd.ms-excel",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  ppt: "application/vnd.ms-powerpoint",
+  pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  txt: "text/plain",
+  png: "image/png",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  webp: "image/webp",
+  mp4: "video/mp4",
+  mp3: "audio/mpeg",
+};
+
+function contentTypeOf(name: string): string | null {
+  const ext = name.split(".").pop()?.toLowerCase() ?? "";
+  return EXT_TYPES[ext] ?? null;
+}
+
+/**
+ * Refuse early when the caller is not staff, the course instructor, or an
+ * enrolled student. Row-level rules on `course_content` and `storage.objects`
+ * remain the enforcement layer; this only produces the right JSON code.
+ */
+async function assertCourseAccess(ctx: MobileCtx, courseId: string) {
+  const { resolveCourseAccess } = await import("@/lib/courses.server");
+  const access = await resolveCourseAccess(domainCtx(ctx), courseId);
+  if (!access.allowed) throw new MobileError("forbidden", "not enrolled in this course");
+  return access;
+}
+
+function mapMaterial(locale: "ar" | "en", row: any) {
+  const file = (row.file_url as string | null) ?? null;
+  const ref = parseRef(file);
+  const name = file ? fileNameOf(file) : null;
+  return {
+    id: row.id,
+    unit: row.unit ?? null,
+    order: row.order ?? null,
+    type: row.type ?? null,
+    title: pick(locale, row.title_ar, row.title_en),
+    body: (row.body as string | null) ?? null,
+    videoUrl: (row.video_url as string | null) ?? null,
+    createdAt: row.created_at ?? null,
+    file: file
+      ? {
+          fileName: name,
+          contentType: name ? contentTypeOf(name) : null,
+          /** Stored objects need a short-lived signed URL from the download route. */
+          stored: Boolean(ref),
+          /** Plain links can be opened directly; stored files cannot. */
+          url: ref ? null : file,
+          downloadUrl: `/api/mobile/v1/courses/${row.course_id}/materials/${row.id}/download`,
+        }
+      : null,
+  };
+}
+
+/** Every lesson/material row of one course, ordered as the web app shows them. */
+export async function courseMaterials(ctx: MobileCtx, courseId: string) {
+  await assertCourseAccess(ctx, courseId);
+  const { data, error } = await ctx.supabase
+    .from("course_content")
+    .select(
+      "id,course_id,unit,type,title_ar,title_en,body,file_url,video_url,order,created_at",
+    )
+    .eq("course_id", courseId)
+    .order("order");
+  if (error) throw error;
+  return (data ?? []).map((row: any) => mapMaterial(ctx.locale, row));
+}
+
+/**
+ * A short-lived signed URL for one material file. Bytes are never proxied
+ * through the Worker, so large attachments stay cheap and resumable.
+ */
+export async function courseMaterialDownload(
+  ctx: MobileCtx,
+  courseId: string,
+  contentId: string,
+  expiresIn = 15 * 60,
+) {
+  await assertCourseAccess(ctx, courseId);
+  const { data, error } = await ctx.supabase
+    .from("course_content")
+    .select("id,course_id,title_ar,title_en,file_url")
+    .eq("course_id", courseId)
+    .eq("id", contentId)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) throw new MobileError("not_found", "material not found");
+  const file = (data as any).file_url as string | null;
+  if (!file) throw new MobileError("not_found", "this material has no file");
+
+  const fileName = fileNameOf(file);
+  const base = {
+    id: data.id,
+    title: pick(ctx.locale, (data as any).title_ar, (data as any).title_en),
+    fileName,
+    contentType: contentTypeOf(fileName),
+  };
+
+  const ref = parseRef(file);
+  if (!ref) return { ...base, kind: "external-url" as const, url: file, expiresIn: null };
+
+  const { data: signed, error: signError } = await ctx.supabase.storage
+    .from(ref.bucket)
+    .createSignedUrl(ref.path, expiresIn, { download: fileName });
+  if (signError || !signed?.signedUrl) {
+    // A deleted/never-uploaded object is a missing file, not a refusal; the app
+    // shows different copy for each, so keep the two apart.
+    const detail = signError?.message ?? "";
+    if (/not found|404|no such/i.test(detail)) {
+      throw new MobileError("not_found", "the file is no longer stored");
+    }
+    throw new MobileError("forbidden", "file access refused");
+  }
+  return { ...base, kind: "signed-url" as const, url: signed.signedUrl, expiresIn };
+}

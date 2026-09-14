@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- android/app/src/main/res/values-en/strings.xml  (English locale override) -->
-<resources>
-  <string name="app_name">PIU Student</string>
-  <string name="title_activity_main">PIU Student</string>
-</resources>

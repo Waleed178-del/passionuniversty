@@ -1,0 +1,46 @@
+# 5 — Packaging the student app
+
+The old `capacitor/` folder was deleted: it pinned versions, an app id and a
+manifest that had drifted from reality, and it implied an Android project exists
+in this repository. It does not — this repository is the web platform.
+
+## 5.1 What exists today
+
+`/m` on the production site is a phone-first, installable student surface
+(PWA): its own manifest, icons, theme colour, tab bar and offline-tolerant
+reads. On both Android and iOS a student can add it to the home screen and it
+opens without browser chrome. For most needs, this is the shipping mobile app
+and no store submission is required.
+
+## 5.2 If a store listing is required
+
+Two honest options:
+
+**A. Native shell around `/m`.** A thin wrapper project (Capacitor or the
+platform WebView) that loads `https://www.piu-syr.education/m`. Every web
+release reaches users instantly. Store reviewers may reject a pure remote shell
+if it adds nothing native, so pair it with real native value: file downloads
+into device storage, push notifications, biometric unlock.
+
+**B. Native client against `/api/mobile/v1`.** A real Android/iOS app using the
+endpoints in [`02-api-reference.md`](02-api-reference.md). Full control and the
+best offline story; a separate codebase to maintain.
+
+Recommendation: A, and only if a Play/App Store presence is actually demanded.
+
+## 5.3 Whatever is chosen
+
+- App identity: `education.piu_syr.student`, Arabic name first.
+- Permissions to request: none beyond network. No camera, location, contacts or
+  SMS — the student app needs none of them and each one invites store review
+  questions.
+- Deep links belong on the real domain (`/m/...`) so links from email and
+  notifications open in the app.
+- Tokens go in the platform secure store. Nothing else — no keys, no ids, no
+  National ID — is stored on the device.
+- Version the wrapper against a web release tag so a bug report can be traced to
+  a build.
+
+Wrapper configuration files are intentionally not kept in this repository: they
+belong with the wrapper project, where they can be built and tested. Generating
+them here again only recreates the drift that made the previous folder wrong.
