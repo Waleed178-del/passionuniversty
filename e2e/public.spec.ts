@@ -77,7 +77,7 @@ test("public logo plates stay circular and aligned on phone and desktop", async 
         };
       });
       expect(Math.abs(geometry.width - geometry.height)).toBeLessThanOrEqual(0.5);
-      expect(geometry.radius).toBe("9999px");
+      expect(Number.parseFloat(geometry.radius)).toBeGreaterThanOrEqual(geometry.width / 2);
       expect(geometry.imageWidth).toBeGreaterThanOrEqual(geometry.width);
       expect(geometry.imageHeight).toBeGreaterThanOrEqual(geometry.height);
     }
