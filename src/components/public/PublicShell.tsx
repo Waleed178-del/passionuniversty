@@ -1,9 +1,10 @@
-import { useState, type ReactNode } from "react";
+import { useState, useRef, useEffect, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import {
   ChevronRight,
   ChevronLeft,
+  ChevronDown,
   Facebook,
   Instagram,
   Linkedin,
@@ -15,6 +16,7 @@ import {
   Twitter,
   Youtube,
 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { LanguageToggle } from "@/components/layout/LanguageToggle";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { AccountMenu } from "@/components/layout/AccountMenu";
@@ -22,7 +24,12 @@ import { SiteSearchButton } from "@/components/public/SiteSearchDialog";
 import { AssistantLauncher } from "@/components/public/AssistantLauncher";
 import { StickyApplyBar } from "@/components/public/StickyApplyBar";
 import { useDirection } from "@/hooks/useDirection";
-import { PUBLIC_NAV_GROUPS, PUBLIC_PRIMARY_NAV } from "@/lib/public-nav";
+import {
+  PUBLIC_NAV_GROUPS,
+  PUBLIC_PRIMARY_NAV,
+  isPublicNavDropdown,
+  type PublicNavDropdown,
+} from "@/lib/public-nav";
 import { SOCIAL_LINKS, approvedAccreditations } from "@/lib/public-links";
 import { Button } from "@/components/ui/button";
 import {
@@ -33,6 +40,11 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 import { PageTransition } from "@/components/common/PageTransition";
 import { Logo } from "@/components/common/Logo";
 
@@ -217,6 +229,77 @@ function PublicFooter() {
   );
 }
 
+function NavDropdown({ entry }: { entry: PublicNavDropdown }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function handle(ev: MouseEvent | KeyboardEvent) {
+      if (ev instanceof KeyboardEvent && ev.key === "Escape") {
+        setOpen(false);
+        return;
+      }
+      if (
+        ev instanceof MouseEvent &&
+        ref.current &&
+        !ref.current.contains(ev.target as Node)
+      ) {
+        setOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handle);
+    document.addEventListener("keydown", handle);
+    return () => {
+      document.removeEventListener("mousedown", handle);
+      document.removeEventListener("keydown", handle);
+    };
+  }, [open]);
+
+  return (
+    <div ref={ref} onMouseLeave={() => setOpen(false)} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((s) => !s)}
+        onMouseEnter={() => setOpen(true)}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        className="nav-underline flex items-center gap-1 transition-colors hover:text-brand-ink"
+      >
+        {t(entry.labelKey)}
+        <ChevronDown
+          className={cn(
+            "h-4 w-4 transition-transform",
+            open && "rotate-180",
+          )}
+          aria-hidden="true"
+        />
+      </button>
+      {open && (
+        <div
+          role="menu"
+          className="absolute top-full z-50 mt-2 min-w-[12rem] rounded-lg border border-line bg-paper p-2 shadow-[var(--shadow-brand-md)] start-0"
+        >
+          {entry.items.map((item) => (
+            <Link
+              key={`${item.to}#${item.hash ?? ""}`}
+              to={item.to}
+              hash={item.hash}
+              role="menuitem"
+              className="block rounded-md px-3 py-2 text-sm text-ink hover:bg-surface hover:text-brand-ink"
+              activeProps={{ className: "bg-brand/5 text-brand-ink font-semibold" }}
+              activeOptions={{ exact: item.to === "/", includeHash: true }}
+            >
+              {t(item.labelKey)}
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function PublicTopBar() {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -233,18 +316,23 @@ export function PublicTopBar() {
           aria-label={t("siteHeader.primaryNav")}
           className="hidden items-center gap-x-6 text-[15px] font-medium text-ink xl:flex"
         >
-          {PUBLIC_PRIMARY_NAV.map((l) => (
-            <Link
-              key={`${l.to}#${l.hash ?? ""}`}
-              to={l.to}
-              hash={l.hash}
-              className="nav-underline transition-colors hover:text-brand-ink"
-              activeProps={{ className: "text-brand-ink font-semibold" }}
-              activeOptions={{ exact: l.to === "/", includeHash: true }}
-            >
-              {t(l.labelKey)}
-            </Link>
-          ))}
+          {PUBLIC_PRIMARY_NAV.map((entry) => {
+            if (isPublicNavDropdown(entry)) {
+              return <NavDropdown key={entry.id} entry={entry} />;
+            }
+            return (
+              <Link
+                key={`${entry.to}#${entry.hash ?? ""}`}
+                to={entry.to}
+                hash={entry.hash}
+                className="nav-underline transition-colors hover:text-brand-ink"
+                activeProps={{ className: "text-brand-ink font-semibold" }}
+                activeOptions={{ exact: entry.to === "/", includeHash: true }}
+              >
+                {t(entry.labelKey)}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
@@ -283,21 +371,28 @@ export function PublicTopBar() {
                 </SheetTitle>
               </SheetHeader>
               <nav className="flex-1 overflow-y-auto p-2" aria-label={t("siteHeader.primaryNav")}>
-                {PUBLIC_PRIMARY_NAV.map((l) => (
-                  <SheetClose asChild key={`${l.to}#${l.hash ?? ""}`}>
-                    <Link
-                      to={l.to}
-                      hash={l.hash}
-                      className="block rounded-lg px-4 py-3 text-base text-ink hover:bg-surface hover:text-brand-ink"
-                      activeProps={{
-                        className: "bg-brand/5 text-brand-ink font-semibold",
-                      }}
-                      activeOptions={{ exact: l.to === "/", includeHash: true }}
-                    >
-                      {t(l.labelKey)}
-                    </Link>
-                  </SheetClose>
-                ))}
+                {PUBLIC_PRIMARY_NAV.map((entry) => {
+                  if (isPublicNavDropdown(entry)) {
+                    return (
+                      <MobileNavGroup key={entry.id} entry={entry} close={() => setOpen(false)} />
+                    );
+                  }
+                  return (
+                    <SheetClose asChild key={`${entry.to}#${entry.hash ?? ""}`}>
+                      <Link
+                        to={entry.to}
+                        hash={entry.hash}
+                        className="block rounded-lg px-4 py-3 text-base text-ink hover:bg-surface hover:text-brand-ink"
+                        activeProps={{
+                          className: "bg-brand/5 text-brand-ink font-semibold",
+                        }}
+                        activeOptions={{ exact: entry.to === "/", includeHash: true }}
+                      >
+                        {t(entry.labelKey)}
+                      </Link>
+                    </SheetClose>
+                  );
+                })}
               </nav>
               <div className="space-y-3 border-t border-line p-4">
                 <SheetClose asChild>
@@ -318,6 +413,57 @@ export function PublicTopBar() {
   );
 }
 
+function MobileNavGroup({
+  entry,
+  close,
+}: {
+  entry: PublicNavDropdown;
+  close: () => void;
+}) {
+  const { t } = useTranslation();
+  const [expanded, setExpanded] = useState(false);
+
+  return (
+    <Collapsible open={expanded} onOpenChange={setExpanded}>
+      <CollapsibleTrigger asChild>
+        <button
+          type="button"
+          className="flex w-full items-center justify-between rounded-lg px-4 py-3 text-base text-ink hover:bg-surface hover:text-brand-ink"
+          aria-expanded={expanded}
+        >
+          <span>{t(entry.labelKey)}</span>
+          <ChevronDown
+            className={cn("h-4 w-4 transition-transform", expanded && "rotate-180")}
+            aria-hidden="true"
+          />
+        </button>
+      </CollapsibleTrigger>
+      <CollapsibleContent>
+        <ul className="space-y-1 border-s-2 border-brand/20 ms-4 ps-2 py-1">
+          {entry.items.map((item) => (
+            <li key={`${item.to}#${item.hash ?? ""}`}>
+              <SheetClose asChild>
+                <Link
+                  to={item.to}
+                  hash={item.hash}
+                  onClick={() => close()}
+                  className="block rounded-lg px-4 py-2.5 text-sm text-ink hover:bg-surface hover:text-brand-ink"
+                  activeProps={{
+                    className: "bg-brand/5 text-brand-ink font-semibold",
+                  }}
+                  activeOptions={{ exact: item.to === "/", includeHash: true }}
+                >
+                  {t(item.labelKey)}
+                </Link>
+              </SheetClose>
+            </li>
+          ))}
+        </ul>
+      </CollapsibleContent>
+    </Collapsible>
+  );
+}
+
 export function PublicHero({
   eyebrow,
   title,
@@ -330,7 +476,9 @@ export function PublicHero({
   const { t } = useTranslation();
   const { rtl } = useDirection();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const current = PUBLIC_PRIMARY_NAV.find((l) => l.to !== "/" && !l.hash && l.to === pathname);
+  const current = PUBLIC_PRIMARY_NAV.flatMap((entry) =>
+    isPublicNavDropdown(entry) ? entry.items : [entry],
+  ).find((l) => l.to !== "/" && !l.hash && l.to === pathname);
   const Chevron = rtl ? ChevronLeft : ChevronRight;
 
   return (

@@ -190,10 +190,70 @@
     "home": "Home",
     "about": "About",
     "programs": "Academic Programs",
-    "admissions": "Admission Requirements",
+    "degrees": "Degrees",
+    "preparatoryDiploma": "Preparatory Diploma",
+    "bachelor": "Bachelor",
+    "master": "Master",
+    "phd": "PhD",
+    "studyAtUniversity": "Study at the University",
+    "scholarships": "Scholarships",
+    "admissions": "Admission Policy",
+    "news": "News",
     "contact": "Contact",
     "locations": "Locations",
     "visitorBanner": "Explore programs and admissions. Apply online."
+  },
+  "admissionPolicy": {
+    "title": "Admission Policy",
+    "subtitle": "Admission criteria, application requirements, and current cycle dates at Passion International University.",
+    "comingSoonTitle": "Admission policy details are being updated",
+    "comingSoonBody": "We are currently aligning the admission policy with the approved admissions guide. You may still submit your application now and we will contact you to complete any missing documents.",
+    "ctaApply": "Apply now",
+    "ctaContact": "Contact us"
+  },
+  "degreesIndex": {
+    "title": "Degrees",
+    "subtitle": "Explore preparatory diploma, bachelor, master, and doctoral pathways.",
+    "learnMore": "Learn more",
+    "preparatory-diplomaBody": "A preparatory diploma for students who need additional grounding before entering undergraduate study.",
+    "bachelorBody": "Bachelor programmes across seven colleges, designed to meet local and regional workforce needs.",
+    "masterBody": "Academic master, qualifying-and-specialisation master, and specialisation master tracks.",
+    "phdBody": "Doctoral programmes for advanced research and academic contribution in approved specialisations."
+  },
+  "degreePages": {
+    "preparatoryDiploma": {
+      "subtitle": "A preparatory diploma that paves the way to undergraduate study.",
+      "comingSoonTitle": "Preparatory diploma details coming soon",
+      "comingSoonBody": "Full requirements, curriculum, and duration for the preparatory diploma will be published soon."
+    },
+    "bachelor": {
+      "subtitle": "Bachelor programmes across the seven colleges.",
+      "comingSoonTitle": "Bachelor details coming soon",
+      "comingSoonBody": "Specialisations, admission requirements, and tuition fees for each bachelor programme will be published soon."
+    },
+    "master": {
+      "subtitle": "Multiple master pathways.",
+      "academic": "Academic Master",
+      "qualifying": "Qualifying & Specialisation Master",
+      "specialisation": "Specialisation Master",
+      "academicSubtitle": "Academic master for research and teaching.",
+      "qualifyingSubtitle": "Qualifying master for specialisations requiring preparatory study.",
+      "specialisationSubtitle": "Specialisation master for deep focus in a professional field.",
+      "academicComingSoonTitle": "Academic master details coming soon",
+      "academicComingSoonBody": "Admission requirements, credit hours, duration, and tuition fees for the academic master will be published soon.",
+      "qualifyingComingSoonTitle": "Qualifying & specialisation master details coming soon",
+      "qualifyingComingSoonBody": "Admission requirements, credit hours, duration, and tuition fees for the qualifying-and-specialisation master will be published soon.",
+      "specialisationComingSoonTitle": "Specialisation master details coming soon",
+      "specialisationComingSoonBody": "Admission requirements, credit hours, duration, and tuition fees for the specialisation master will be published soon.",
+      "learnMore": "Learn more",
+      "disclaimer": "Figures and durations shown are indicative only; the University's approved document governs registration.",
+      "ctaApply": "Apply now"
+    },
+    "phd": {
+      "subtitle": "Doctoral programmes for advanced research.",
+      "comingSoonTitle": "PhD details coming soon",
+      "comingSoonBody": "Specialisations, admission requirements, supervision, and tuition fees for doctoral programmes will be published soon."
+    }
   },
   "about": {
     "title": "A university built for a globally connected generation",
@@ -3556,6 +3616,13 @@
   },
   "scholarships": {
     "tab": "Scholarships",
+    "title": "Scholarships",
+    "subtitle": "Available scholarship ranges and how to apply.",
+    "rangeTitle": "Scholarship range",
+    "rangeBody": "The University offers partial scholarships ranging from 10% to 50% of tuition fees for selected terms, based on academic, social, athletic, and artistic criteria.",
+    "disclaimer": "Percentages and criteria shown are indicative and do not constitute a financial commitment. Available scholarships are announced officially at the start of each admissions cycle.",
+    "ctaApply": "Apply now",
+    "ctaContact": "Contact us",
     "intro": "Programmes, awards and appeals. An approved award writes a waiver line on the student's invoice for that term; totals are recalculated by the billing system, never here.",
     "programmes": "Programmes",
     "noProgrammes": "No programmes yet",
