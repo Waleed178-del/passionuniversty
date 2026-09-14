@@ -14,6 +14,10 @@ import { approvedAccreditations } from "@/lib/public-links";
  * renders, but with claim-free copy only.
  */
 export function AccreditationBand() {
+  // Temporarily hidden per stakeholder request (2026-09-14).
+  // Component and gating logic are preserved; re-enable by removing this line.
+  return null;
+
   const { t } = useTranslation();
   const claims = approvedAccreditations();
 
