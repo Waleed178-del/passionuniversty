@@ -117,7 +117,7 @@ export async function buildCourseOverview(
       .order("starts_at", { ascending: true, nullsFirst: false }),
     ctx.supabase
       .from("course_grade_categories")
-      .select("id,name_ar,name_en,weight,kind")
+      .select("id,name_ar,name_en,weight,position")
       .eq("course_id", courseId),
   ]);
 
