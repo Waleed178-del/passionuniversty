@@ -2,6 +2,8 @@ import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { ArrowUpRight, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Logo } from "@/components/common/Logo";
+import { INSTITUTION_NAME_AR, INSTITUTION_NAME_EN } from "@/lib/institution";
 import { ADMISSIONS_CYCLE, approvedAccreditations, isAdmissionsOpen } from "@/lib/public-links";
 import { useFormatDate } from "@/lib/format-date";
 import heroImg from "@/assets/hero-hybrid-learning.jpg?format=webp&w=1920&quality=70&as=url";
@@ -21,7 +23,7 @@ import heroImg from "@/assets/hero-hybrid-learning.jpg?format=webp&w=1920&qualit
  * fall back to honest copy while their data is unset.
  */
 export function HeroSection({ title, subtitle }: { title: string; subtitle: string }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const formatDate = useFormatDate();
   const claims = approvedAccreditations();
   const open = isAdmissionsOpen();
@@ -54,8 +56,23 @@ export function HeroSection({ title, subtitle }: { title: string; subtitle: stri
               {claims.map((c) => t(`accreditationClaims.${c.id}.pill`)).join(" · ")}
             </div>
           )}
-          <h1 className="site-h1 text-white">{title}</h1>
-          <p className="site-body-lg mt-5 max-w-2xl text-white/95">{subtitle}</p>
+          {/* Welcome lockup: relocated out of the body copy and paired with the
+              logo at hero scale, so the mark is sharp at 1x and 2x. */}
+          <div className="hero-rise mb-5 flex items-center gap-3">
+            <Logo variant="mark" theme="dark" size="xl" />
+            <span className="min-w-0">
+              <span className="block text-sm font-semibold text-white/80">
+                {t("landing.welcome")}
+              </span>
+              <span className="block text-lg font-bold text-white md:text-xl">
+                {i18n.language?.startsWith("ar") ? INSTITUTION_NAME_AR : INSTITUTION_NAME_EN}
+              </span>
+            </span>
+          </div>
+          <h1 className="site-h1 hero-rise hero-rise-2 text-white">{title}</h1>
+          <p className="site-body-lg hero-rise hero-rise-3 mt-5 max-w-2xl text-white/95">
+            {subtitle}
+          </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             {/* Single primary CTA on the hero. */}
@@ -86,7 +103,7 @@ export function HeroSection({ title, subtitle }: { title: string; subtitle: stri
                 : t("landing.campusTitle")}
             </span>
             <Link
-              to="/admissions-info"
+              to="/admission-policy"
               className="inline-flex items-center gap-1 font-semibold underline-offset-4 hover:underline"
             >
               {t("landing.campusCta")}

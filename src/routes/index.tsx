@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { ArrowUpRight, Globe2, Laptop, Layers3, Users } from "lucide-react";
+import { ArrowUpRight, ClipboardCheck, Globe2, Laptop, Layers3, Users } from "lucide-react";
 import { PublicShell } from "@/components/public/PublicShell";
 import { NewsStrip } from "@/components/public/NewsStrip";
 import { HeroSection } from "@/components/public/home/HeroSection";
@@ -55,6 +55,12 @@ function Landing() {
         <MetricsStrip />
       </Reveal>
 
+      {/* Section 3 — trust teaser, promoted from the page foot. Links to the
+          accreditations section; deliberately not a second copy of it. */}
+      <Reveal>
+        <AccreditationBand />
+      </Reveal>
+
       <CmsBlocks value={cms.blocks} />
 
       {cms.body ? (
@@ -73,7 +79,7 @@ function Landing() {
               {t("landing.diffTitle")}
             </h2>
           </Reveal>
-          <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
+          <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
             {[
               {
                 icon: Laptop,
@@ -81,6 +87,13 @@ function Landing() {
                 body: t("landing.communityBody"),
                 cta: t("landing.communityCta"),
                 to: "/about" as const,
+              },
+              {
+                icon: ClipboardCheck,
+                title: t("landing.admissionCardTitle"),
+                body: t("landing.campusBody"),
+                cta: t("landing.campusCta"),
+                to: "/admission-policy" as const,
               },
               {
                 icon: Layers3,
@@ -94,15 +107,14 @@ function Landing() {
                 title: t("landing.leadershipTitle"),
                 body: t("landing.leadershipBody"),
                 cta: t("landing.leadershipCta"),
-                to: "/admissions-info" as const,
+                to: "/degrees/bachelor" as const,
               },
               {
                 icon: Globe2,
                 title: t("landing.researchTitle"),
                 body: t("landing.researchBody"),
                 cta: t("landing.researchCta"),
-                to: "/programs-info" as const,
-                search: { level: "masters" as const },
+                to: "/degrees/master" as const,
               },
             ].map((p, i) => (
               <Reveal key={p.title} delay={i * 90} className="h-full">
@@ -130,10 +142,6 @@ function Landing() {
       <Reveal>
         <NewsStrip />
       </Reveal>
-
-      <Reveal>
-        <AccreditationBand />
-      </Reveal>
     </PublicShell>
   );
 }
@@ -144,19 +152,21 @@ function Pillar({
   body,
   cta,
   to,
-  search,
 }: {
   icon: typeof Laptop;
   title: string;
   body: string;
   cta: string;
-  to: "/about" | "/programs-info" | "/admissions-info";
-  search?: { level?: "masters" };
+  to:
+    | "/about"
+    | "/programs-info"
+    | "/admission-policy"
+    | "/degrees/bachelor"
+    | "/degrees/master";
 }) {
   return (
     <Link
       to={to}
-      search={search as never}
       className="card-lift group flex h-full flex-col rounded-xl border border-line bg-paper p-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
     >
       <DualToneIcon icon={icon} size="lg" />

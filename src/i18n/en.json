@@ -184,7 +184,8 @@
     "footerRights": "All rights reserved",
     "campusCta": "Admission requirements",
     "schoolBusinessEyebrow": "College",
-    "schoolLawEyebrow": "College"
+    "schoolLawEyebrow": "College",
+    "admissionCardTitle": "Admission policy & entrance exam"
   },
   "publicNav": {
     "home": "Home",
@@ -4122,5 +4123,10 @@
   },
   "newsGrid": {
     "featured": "Featured"
+  },
+  "trustBand": {
+    "title": "Academic trust beyond borders",
+    "body": "The accreditations section lists every accreditation and licence the university holds, each with its supporting document. Nothing is published here before its document is received and approved.",
+    "logosPending": "Accreditation body logos are still being supplied by the university and will appear here once approved."
   }
 }
