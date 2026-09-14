@@ -6,9 +6,8 @@
  * height × 3 (capped at the native 500px) instead of the old hardcoded
  * w=128, which upscaled on any instance above ~43px.
  *
- * Clear space: a wrapper adds padding equal to 25% of the rendered height on
- * all four sides, so no text or image edge can enter the brand-book exclusion
- * zone.
+ * Clear space: the source artwork already includes its approved transparent
+ * exclusion zone, so the white plate follows the artwork dimensions exactly.
  *
  * Backgrounds: every visible product placement uses a circular white plate.
  * This preserves the official exclusion zone without creating a rectangular
@@ -30,11 +29,11 @@ export type LogoSize = "sm" | "md" | "lg" | "xl";
  * lg  — 72px (form header)
  * xl  — 88px desktop / 60px mobile (hero lockup)
  */
-const SIZES: Record<LogoSize, { src: string; px: number; box: string; pad: number }> = {
-  sm: { src: logo120, px: 40, box: "h-10 w-10", pad: 10 },
-  md: { src: logo168, px: 56, box: "h-10 w-10 md:h-14 md:w-14", pad: 10 },
-  lg: { src: logo216, px: 72, box: "h-[72px] w-[72px]", pad: 18 },
-  xl: { src: logo264, px: 88, box: "h-[60px] w-[60px] md:h-[88px] md:w-[88px]", pad: 15 },
+const SIZES: Record<LogoSize, { src: string; px: number; box: string }> = {
+  sm: { src: logo120, px: 40, box: "h-10 w-10" },
+  md: { src: logo168, px: 56, box: "h-10 w-10 md:h-14 md:w-14" },
+  lg: { src: logo216, px: 72, box: "h-[72px] w-[72px]" },
+  xl: { src: logo264, px: 88, box: "h-[60px] w-[60px] md:h-[88px] md:w-[88px]" },
 };
 
 export function Logo({
@@ -56,10 +55,7 @@ export function Logo({
   const spec = SIZES[size];
 
   const mark = (
-    <span
-      className="inline-flex shrink-0 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-black/5"
-      style={{ padding: spec.pad }}
-    >
+    <span className="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-white shadow-sm ring-1 ring-black/5">
       <img
         src={spec.src}
         alt={alt}
