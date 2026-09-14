@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- android/app/src/main/res/xml/file_paths.xml
-     Needed so downloaded PDFs (invoices, receipts, ID card) can be opened. -->
-<paths>
-  <cache-path name="cache" path="." />
-  <external-cache-path name="external_cache" path="." />
-  <external-files-path name="external_files" path="." />
-  <files-path name="files" path="." />
-</paths>
