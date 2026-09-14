@@ -156,6 +156,18 @@ export default tseslint.config(
           selector: "Property[key.name=/^(left|right)$/]",
           message: "Use logical inline positioning so the layout mirrors in RTL.",
         },
+        {
+          selector:
+            "JSXAttribute[name.name='className'] Literal[value=/(^|[\\s:\\[])(ml|mr|pl|pr)-[a-z0-9.[]|(^|[\\s:\\[])(left|right)-[a-z0-9.[]|(^|[\\s:])text-(left|right)(\\s|$)/]",
+          message:
+            "Use logical Tailwind properties (ms-/me-/ps-/pe-/start-/end-/text-start/text-end) so the layout mirrors in RTL.",
+        },
+        {
+          selector:
+            "JSXAttribute[name.name='className'] TemplateElement[value.raw=/(^|[\\s:\\[])(ml|mr|pl|pr)-[a-z0-9.[]|(^|[\\s:\\[])(left|right)-[a-z0-9.[]|(^|[\\s:])text-(left|right)(\\s|$)/]",
+          message:
+            "Use logical Tailwind properties (ms-/me-/ps-/pe-/start-/end-/text-start/text-end) so the layout mirrors in RTL.",
+        },
       ],
     },
   },
