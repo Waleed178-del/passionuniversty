@@ -64,7 +64,7 @@ export function Logo({
         loading={eager ? "eager" : "lazy"}
         {...(eager ? { fetchPriority: "high" as const } : {})}
         decoding="async"
-        className={cn("object-contain", spec.box)}
+        className={cn("scale-[1.18] object-contain", spec.box)}
       />
     </span>
   );
