@@ -75,11 +75,6 @@
   --color-brand-ink: var(--brand-ink);
   --color-line: var(--line);
   --color-surface: var(--surface);
-  --color-data-1: var(--data-1);
-  --color-data-2: var(--data-2);
-  --color-data-3: var(--data-3);
-  --color-comp-1: var(--comp-1);
-  --color-comp-2: var(--comp-2);
   --color-live: var(--live);
 
   --shadow-brand-sm: 0 1px 3px rgb(0 0 0 / 0.08);
@@ -110,11 +105,6 @@
   --ink: oklch(0.37 0 0); /* #444444 body text */
   --line: oklch(0.84 0 0); /* #CCCCCC dividers / borders */
   --surface: oklch(0.985 0.003 247.9); /* #F8FAFC section tint */
-  --data-1: oklch(0.33 0.13 262); /* #003399 */
-  --data-2: oklch(0.48 0.16 254); /* #0066CC */
-  --data-3: oklch(0.66 0.16 248); /* #3399FF */
-  --comp-1: oklch(0.68 0.19 50); /* #FF6600 */
-  --comp-2: oklch(0.62 0.22 25); /* #FF3333 */
   --live: oklch(0.7 0.16 160); /* emerald beacon */
   --paper: oklch(1 0 0); /* public page/card surface */
   --brand-ink: var(--brand); /* institutional blue for text + icons */
@@ -155,7 +145,8 @@
   --ring: oklch(0.32 0.11 258);
 
   /* Chart palette from the visual identity guide */
-  --chart-1: oklch(0.33 0.13 262); /* #003399 */
+  /* Chart-only namespace. Never expose these as general Tailwind colors. */
+  --chart-1: oklch(0.323 0.103 253.9); /* #003366 */
   --chart-2: oklch(0.48 0.16 254); /* #0066CC */
   --chart-3: oklch(0.66 0.16 248); /* #3399FF */
   --chart-4: oklch(0.68 0.19 50); /* #FF6600 */
@@ -170,6 +161,47 @@
   --sidebar-accent-foreground: oklch(0.99 0 0);
   --sidebar-border: oklch(0.28 0.1 258);
   --sidebar-ring: oklch(0.55 0.22 27);
+}
+
+/*
+ * The official guide defines light surfaces only. Public pages are therefore
+ * pinned to the approved palette even if a signed-in dashboard preference has
+ * placed `.dark` on the root element. Dashboard dark tokens remain unchanged.
+ */
+.public-surface,
+html:has(.public-surface) {
+  color-scheme: light;
+  --paper: oklch(1 0 0);
+  --surface: oklch(0.985 0.003 247.9);
+  --ink: oklch(0.37 0 0);
+  --line: oklch(0.84 0 0);
+  --brand: oklch(0.323 0.103 253.9);
+  --brand-deep: oklch(0.251 0.075 251.9);
+  --brand-pressed: oklch(0.205 0.06 251);
+  --brand-ink: var(--brand);
+  --crimson: oklch(0.505 0.205 29.2);
+  --crimson-deep: oklch(0.44 0.18 29.2);
+  --crimson-soft: oklch(0.72 0.17 22);
+  --navy-panel: oklch(0.29 0.09 253);
+  --background: oklch(0.99 0.003 240);
+  --foreground: oklch(0.2 0.03 260);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0.03 260);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2 0.03 260);
+  --primary: oklch(0.32 0.11 258);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.96 0.01 240);
+  --secondary-foreground: oklch(0.25 0.05 260);
+  --muted: oklch(0.96 0.005 240);
+  --muted-foreground: oklch(0.45 0.02 260);
+  --accent: oklch(0.94 0.02 25);
+  --accent-foreground: oklch(0.35 0.16 25);
+  --destructive: oklch(0.55 0.22 27);
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(0.9 0.008 250);
+  --input: oklch(0.9 0.008 250);
+  --ring: oklch(0.32 0.11 258);
 }
 
 .dark {

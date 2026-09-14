@@ -10,9 +10,9 @@
  * all four sides, so no text or image edge can enter the brand-book exclusion
  * zone.
  *
- * Backgrounds: white, deep royal blue or light grey only. `theme="dark"` means
- * "rendered on the brand blue / dark surface" — the mark is transparent and
- * sits directly on that background, with no white plate.
+ * Backgrounds: every visible product placement uses a circular white plate.
+ * This preserves the official exclusion zone without creating a rectangular
+ * block on blue surfaces. `theme` controls the adjacent wordmark only.
  */
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
@@ -57,7 +57,7 @@ export function Logo({
 
   const mark = (
     <span
-      className="inline-flex shrink-0 items-center justify-center"
+      className="inline-flex shrink-0 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-black/5"
       style={{ padding: spec.pad }}
     >
       <img

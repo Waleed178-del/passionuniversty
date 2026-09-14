@@ -5,11 +5,11 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex min-h-9 items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-semibold cursor-pointer transition-[background-color,color,border-color,box-shadow,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed motion-safe:active:translate-y-px [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow hover:bg-primary/90",
+        default: "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90",
         destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
         outline:
           "border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground",
@@ -21,13 +21,13 @@ const buttonVariants = cva(
          * hover and settles on press; motion is disabled for reduced-motion.
          */
         brand:
-          "rounded-lg bg-brand text-white shadow-[var(--shadow-brand-sm)] transition-[background-color,transform,box-shadow] hover:bg-brand-deep hover:shadow-[var(--shadow-brand-md)] motion-safe:hover:-translate-y-px active:translate-y-0 active:bg-brand-pressed focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-offset-2",
+          "rounded-md bg-brand text-primary-foreground shadow-[var(--shadow-brand-sm)] hover:bg-brand-deep hover:shadow-[var(--shadow-brand-md)] motion-safe:hover:-translate-y-px active:bg-brand-pressed focus-visible:ring-brand/40",
         brandRed:
-          "rounded-lg bg-crimson text-white shadow-[var(--shadow-brand-sm)] hover:bg-crimson-deep focus-visible:ring-2 focus-visible:ring-crimson/40 focus-visible:ring-offset-2",
+          "rounded-md bg-crimson text-primary-foreground shadow-[var(--shadow-brand-sm)] hover:bg-crimson-deep focus-visible:ring-crimson/40",
         brandOutline:
-          "rounded-lg border-2 border-brand-ink bg-transparent text-brand-ink hover:bg-brand hover:text-white focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-offset-2",
+          "rounded-md border-2 border-brand-ink bg-transparent text-brand-ink hover:bg-brand hover:text-primary-foreground focus-visible:ring-brand/40",
         brandInverse:
-          "rounded-lg border-2 border-white/80 bg-transparent text-white hover:bg-white hover:text-brand focus-visible:ring-2 focus-visible:ring-white/60",
+          "rounded-md border-2 border-primary-foreground/80 bg-transparent text-primary-foreground hover:bg-primary-foreground hover:text-brand focus-visible:ring-primary-foreground/60",
       },
       size: {
         default: "h-9 px-4 py-2",

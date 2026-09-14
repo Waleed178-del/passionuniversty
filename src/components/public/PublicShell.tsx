@@ -18,7 +18,6 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { LanguageToggle } from "@/components/layout/LanguageToggle";
-import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { AccountMenu } from "@/components/layout/AccountMenu";
 import { SiteSearchButton } from "@/components/public/SiteSearchDialog";
 import { AssistantLauncher } from "@/components/public/AssistantLauncher";
@@ -40,18 +39,14 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { PageTransition } from "@/components/common/PageTransition";
 import { Logo } from "@/components/common/Logo";
 
 export function PublicShell({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   return (
-    <div className="min-h-dvh bg-paper text-ink">
+    <div className="public-surface min-h-dvh bg-paper text-ink">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-brand focus:px-4 focus:py-2 focus:text-white"
@@ -71,12 +66,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
 
 function TelegramIcon({ className }: { className?: string }) {
   return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      aria-hidden="true"
-    >
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       <path d="M21.94 3.56 2.55 10.45c-1.13.42-1.13 1.02-.2 1.27l4.7 1.46 1.8 5.53c.22.6.11.84.74.84.49 0 .7-.18 1.02-.56l2.48-2.4 4.87 3.6c.9.5 1.54.24 1.76-.83l2.55-12.03c.33-1.28-.47-1.86-1.63-1.37ZM9.68 14.36l.28-4.4 7.87-4.88c.35-.2.7-.08.43.26l-6.7 6.05-.13 3.97Z" />
     </svg>
   );
@@ -241,11 +231,7 @@ function NavDropdown({ entry }: { entry: PublicNavDropdown }) {
         setOpen(false);
         return;
       }
-      if (
-        ev instanceof MouseEvent &&
-        ref.current &&
-        !ref.current.contains(ev.target as Node)
-      ) {
+      if (ev instanceof MouseEvent && ref.current && !ref.current.contains(ev.target as Node)) {
         setOpen(false);
       }
     }
@@ -269,10 +255,7 @@ function NavDropdown({ entry }: { entry: PublicNavDropdown }) {
       >
         {t(entry.labelKey)}
         <ChevronDown
-          className={cn(
-            "h-4 w-4 transition-transform",
-            open && "rotate-180",
-          )}
+          className={cn("h-4 w-4 transition-transform", open && "rotate-180")}
           aria-hidden="true"
         />
       </button>
@@ -337,9 +320,6 @@ export function PublicTopBar() {
 
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <SiteSearchButton compact />
-          {/* Light/dark switch — same control as the signed-in header so both
-              sides of the product share one visual identity. */}
-          <ThemeToggle className="text-brand-ink hover:bg-brand/5 hover:text-brand-ink" />
           <div className="hidden xl:block">
             <LanguageToggle />
           </div>
@@ -413,13 +393,7 @@ export function PublicTopBar() {
   );
 }
 
-function MobileNavGroup({
-  entry,
-  close,
-}: {
-  entry: PublicNavDropdown;
-  close: () => void;
-}) {
+function MobileNavGroup({ entry, close }: { entry: PublicNavDropdown; close: () => void }) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
 

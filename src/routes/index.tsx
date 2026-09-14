@@ -36,7 +36,9 @@ export const Route = createFileRoute("/")({
           "Explore colleges, degree levels and admissions requirements at Passion International University Syria & Gulf.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:image", content: "https://www.piu-syr.education/og-piu.png" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: "https://www.piu-syr.education/og-piu.png" },
     ],
   }),
 });
@@ -49,7 +51,10 @@ function Landing() {
 
   return (
     <PublicShell>
-      <HeroSection title={cms.title ?? t("landing.hero")} subtitle={cms.excerpt ?? t("landing.sub")} />
+      <HeroSection
+        title={cms.title ?? t("landing.hero")}
+        subtitle={cms.excerpt ?? t("landing.sub")}
+      />
 
       <Reveal>
         <MetricsStrip />
@@ -143,12 +148,7 @@ function Pillar({
   title: string;
   body: string;
   cta: string;
-  to:
-    | "/about"
-    | "/programs-info"
-    | "/admission-policy"
-    | "/degrees/bachelor"
-    | "/degrees/master";
+  to: "/about" | "/programs-info" | "/admission-policy" | "/degrees/bachelor" | "/degrees/master";
 }) {
   return (
     <Link
