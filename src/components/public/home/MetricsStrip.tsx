@@ -119,10 +119,56 @@ export function MetricsStrip() {
   const { t } = useTranslation();
   const stats = useCatalogStats();
   const asic = approvedAccreditations().find((c) => c.id === "asic");
-  const cols = asic ? "lg:grid-cols-4" : "lg:grid-cols-3";
-  // Scholarship ranges are a gated claim (G2); until approved the third tile
-  // carries a neutral, non-regulated statement instead.
+  // Scholarship ranges are a gated claim (G2); until approved the blended-model
+  // tile carries a neutral, non-regulated statement instead.
   const scholarshipApproved = SCHOLARSHIP_POLICY.approved;
+
+  // Approved order: blended learning first, then the seven colleges, then the
+  // programme count. Column count matches the tile count exactly so the strip
+  // never ends with an empty half-width cell (the old trailing-gap defect).
+  const tiles = [
+    scholarshipApproved ? (
+      <Metric
+        key="scholarship"
+        value={t("landing.stat3Value")}
+        label={t("landing.stat3Label")}
+        body={t("landing.stat3Body")}
+      />
+    ) : (
+      <Metric
+        key="blended"
+        value={t("metrics.blendedValue")}
+        label={t("metrics.blendedLabel")}
+        body={t("metrics.blendedBody")}
+      />
+    ),
+    <Metric
+      key="colleges"
+      numeric={stats.data ? { target: stats.data.colleges } : undefined}
+      loading={stats.isPending}
+      label={t("landing.stat1Label")}
+      body={t("landing.stat1Body")}
+    />,
+    <Metric
+      key="programs"
+      numeric={stats.data ? { target: stats.data.programs, suffix: "+" } : undefined}
+      loading={stats.isPending}
+      label={t("landing.stat2Label")}
+      body={t("landing.stat2Body")}
+    />,
+    ...(asic
+      ? [
+          <Metric
+            key="asic"
+            value={t("accreditationClaims.asic.metricValue")}
+            label={t("accreditationClaims.asic.metricLabel")}
+            body={t("accreditationClaims.asic.statement")}
+          />,
+        ]
+      : []),
+  ];
+
+  const cols = tiles.length === 4 ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3";
 
   return (
     <section aria-labelledby="metrics-heading" className="border-y border-line bg-surface">
@@ -130,40 +176,9 @@ export function MetricsStrip() {
         {t("metrics.heading")}
       </h2>
       <div
-        className={`site-container grid grid-cols-1 divide-y divide-line sm:grid-cols-2 sm:divide-y-0 sm:divide-x rtl:sm:divide-x-reverse ${cols}`}
+        className={`site-container grid grid-cols-1 divide-y divide-line sm:divide-y-0 sm:divide-x rtl:sm:divide-x-reverse ${cols}`}
       >
-        <Metric
-          numeric={stats.data ? { target: stats.data.colleges } : undefined}
-          loading={stats.isPending}
-          label={t("landing.stat1Label")}
-          body={t("landing.stat1Body")}
-        />
-        <Metric
-          numeric={stats.data ? { target: stats.data.programs, suffix: "+" } : undefined}
-          loading={stats.isPending}
-          label={t("landing.stat2Label")}
-          body={t("landing.stat2Body")}
-        />
-        {scholarshipApproved ? (
-          <Metric
-            value={t("landing.stat3Value")}
-            label={t("landing.stat3Label")}
-            body={t("landing.stat3Body")}
-          />
-        ) : (
-          <Metric
-            value={t("metrics.blendedValue")}
-            label={t("metrics.blendedLabel")}
-            body={t("metrics.blendedBody")}
-          />
-        )}
-        {asic && (
-          <Metric
-            value={t("accreditationClaims.asic.metricValue")}
-            label={t("accreditationClaims.asic.metricLabel")}
-            body={t("accreditationClaims.asic.statement")}
-          />
-        )}
+        {tiles}
       </div>
     </section>
   );

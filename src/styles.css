@@ -492,3 +492,43 @@
     will-change: auto;
   }
 }
+
+/* Hero copy: staggered rise-in on first paint (lockup, headline, sub). */
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.hero-rise {
+  animation: hero-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-rise-2 {
+  animation-delay: 0.1s;
+}
+
+.hero-rise-3 {
+  animation-delay: 0.2s;
+}
+
+/* Trust band: subtle tokenised "world map" grid, no image asset required. */
+.trust-map {
+  background-image:
+    radial-gradient(circle at 22% 30%, rgb(255 255 255 / 0.1) 0 1.5px, transparent 1.6px),
+    radial-gradient(circle at 72% 62%, rgb(255 255 255 / 0.08) 0 1.5px, transparent 1.6px);
+  background-size:
+    26px 26px,
+    34px 34px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-rise {
+    animation: none;
+  }
+}
