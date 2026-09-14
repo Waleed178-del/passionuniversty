@@ -51,7 +51,10 @@ function Landing() {
 
   return (
     <PublicShell>
-      <HeroSection title={cms.title ?? t("landing.hero")} subtitle={cms.excerpt ?? t("landing.sub")} />
+      <HeroSection
+        title={cms.title ?? t("landing.hero")}
+        subtitle={cms.excerpt ?? t("landing.sub")}
+      />
 
       <Reveal>
         <MetricsStrip />
@@ -145,12 +148,7 @@ function Pillar({
   title: string;
   body: string;
   cta: string;
-  to:
-    | "/about"
-    | "/programs-info"
-    | "/admission-policy"
-    | "/degrees/bachelor"
-    | "/degrees/master";
+  to: "/about" | "/programs-info" | "/admission-policy" | "/degrees/bachelor" | "/degrees/master";
 }) {
   return (
     <Link
