@@ -3616,6 +3616,13 @@
   },
   "scholarships": {
     "tab": "Scholarships",
+    "title": "Scholarships",
+    "subtitle": "Available scholarship ranges and how to apply.",
+    "rangeTitle": "Scholarship range",
+    "rangeBody": "The University offers partial scholarships ranging from 10% to 50% of tuition fees for selected terms, based on academic, social, athletic, and artistic criteria.",
+    "disclaimer": "Percentages and criteria shown are indicative and do not constitute a financial commitment. Available scholarships are announced officially at the start of each admissions cycle.",
+    "ctaApply": "Apply now",
+    "ctaContact": "Contact us",
     "intro": "Programmes, awards and appeals. An approved award writes a waiver line on the student's invoice for that term; totals are recalculated by the billing system, never here.",
     "programmes": "Programmes",
     "noProgrammes": "No programmes yet",
