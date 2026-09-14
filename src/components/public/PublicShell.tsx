@@ -1,9 +1,10 @@
-import { useState, type ReactNode } from "react";
+import { useState, useRef, useEffect, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import {
   ChevronRight,
   ChevronLeft,
+  ChevronDown,
   Facebook,
   Instagram,
   Linkedin,
@@ -22,7 +23,14 @@ import { SiteSearchButton } from "@/components/public/SiteSearchDialog";
 import { AssistantLauncher } from "@/components/public/AssistantLauncher";
 import { StickyApplyBar } from "@/components/public/StickyApplyBar";
 import { useDirection } from "@/hooks/useDirection";
-import { PUBLIC_NAV_GROUPS, PUBLIC_PRIMARY_NAV } from "@/lib/public-nav";
+import {
+  PUBLIC_NAV_GROUPS,
+  PUBLIC_PRIMARY_NAV,
+  isPublicNavDropdown,
+  isPublicNavLink,
+  type PublicNavDropdown,
+  type PublicNavLink,
+} from "@/lib/public-nav";
 import { SOCIAL_LINKS, approvedAccreditations } from "@/lib/public-links";
 import { Button } from "@/components/ui/button";
 import {
@@ -33,6 +41,11 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 import { PageTransition } from "@/components/common/PageTransition";
 import { Logo } from "@/components/common/Logo";
 
