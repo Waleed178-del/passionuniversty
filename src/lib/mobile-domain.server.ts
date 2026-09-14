@@ -373,6 +373,12 @@ export async function courseMaterialDownload(
     .from(ref.bucket)
     .createSignedUrl(ref.path, expiresIn, { download: fileName });
   if (signError || !signed?.signedUrl) {
+    // A deleted/never-uploaded object is a missing file, not a refusal; the app
+    // shows different copy for each, so keep the two apart.
+    const detail = signError?.message ?? "";
+    if (/not found|404|no such/i.test(detail)) {
+      throw new MobileError("not_found", "the file is no longer stored");
+    }
     throw new MobileError("forbidden", "file access refused");
   }
   return { ...base, kind: "signed-url" as const, url: signed.signedUrl, expiresIn };
