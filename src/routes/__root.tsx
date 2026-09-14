@@ -137,7 +137,7 @@ function RootShell({ children }: { children: ReactNode }) {
   // frame is already RTL/LTR correct — no post-hydration layout flip.
   const locale = Route.useLoaderData()?.locale ?? DEFAULT_LOCALE;
   return (
-    <html lang={locale} dir={isRtl(locale) ? "rtl" : "ltr"}>
+    <html lang={locale} dir={isRtl(locale) ? "rtl" : "ltr"} suppressHydrationWarning>
       <head>
         <HeadContent />
         {/* Apply the saved light/dark choice before first paint (no flash). */}
