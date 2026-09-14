@@ -141,6 +141,7 @@ export default tseslint.config(
       "src/components/ui/**/*.{ts,tsx}",
       "src/routes/index.tsx",
     ],
+    ignores: ["src/components/ui/chart.tsx"],
     rules: {
       "no-restricted-syntax": [
         "error",

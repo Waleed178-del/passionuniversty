@@ -52,7 +52,7 @@ export function AdmissionsPortalFrame({
                 <li key={`${step.label}-${index}`} className="relative lg:flex lg:min-h-20 lg:gap-4">
                   {index < steps.length - 1 ? (
                     <span
-                      className="absolute top-4 hidden h-full w-px bg-primary-foreground/20 lg:block ltr:left-4 rtl:right-4"
+                      className="absolute top-4 hidden h-full w-px bg-primary-foreground/20 lg:block start-4"
                       aria-hidden
                     />
                   ) : null}
