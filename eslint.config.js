@@ -131,5 +131,33 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    // Brand integrity: public and shared React surfaces consume semantic
+    // tokens and logical directions. Raw hex values and physical directions
+    // would bypass theming and break RTL. Chart colors live only in CSS vars.
+    files: [
+      "src/components/public/**/*.{ts,tsx}",
+      "src/components/common/**/*.{ts,tsx}",
+      "src/components/ui/**/*.{ts,tsx}",
+      "src/routes/index.tsx",
+    ],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "Literal[value=/#[0-9a-fA-F]{3,8}/]",
+          message: "Use a semantic design token instead of a raw hex color.",
+        },
+        {
+          selector: "TemplateElement[value.raw=/#[0-9a-fA-F]{3,8}/]",
+          message: "Use a semantic design token instead of a raw hex color.",
+        },
+        {
+          selector: "Property[key.name=/^(left|right)$/]",
+          message: "Use logical inline positioning so the layout mirrors in RTL.",
+        },
+      ],
+    },
+  },
   eslintPluginPrettier,
 );

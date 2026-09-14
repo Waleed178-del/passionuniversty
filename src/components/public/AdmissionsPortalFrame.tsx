@@ -3,7 +3,6 @@ import { Link } from "@tanstack/react-router";
 import { Check, ShieldCheck } from "lucide-react";
 import { Logo } from "@/components/common/Logo";
 import { LanguageToggle } from "@/components/layout/LanguageToggle";
-import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { cn } from "@/lib/utils";
 
 type PortalStep = {
@@ -28,7 +27,7 @@ export function AdmissionsPortalFrame({
   compact?: boolean;
 }) {
   return (
-    <div className="min-h-dvh bg-surface px-3 py-3 sm:px-6 sm:py-6 lg:flex lg:items-center lg:justify-center lg:px-8">
+    <div className="public-surface min-h-dvh bg-surface px-3 py-3 sm:px-6 sm:py-6 lg:flex lg:items-center lg:justify-center lg:px-8">
       <div
         className={cn(
           "mx-auto grid min-h-[calc(100dvh-1.5rem)] w-full overflow-hidden rounded-xl border border-border bg-card shadow-[var(--shadow-brand-lg)] sm:min-h-[calc(100dvh-3rem)] lg:min-h-[min(860px,calc(100dvh-3rem))] lg:grid-cols-[19rem_minmax(0,1fr)]",
@@ -94,7 +93,6 @@ export function AdmissionsPortalFrame({
         <section className="min-w-0 bg-card">
           <header className="flex items-center justify-end gap-2 border-b border-border px-4 py-3 sm:px-7">
             <LanguageToggle />
-            <ThemeToggle />
           </header>
           <div className={cn("mx-auto w-full px-4 py-7 sm:px-8 sm:py-9 lg:px-12", compact ? "max-w-2xl" : "max-w-4xl")}>
             <div className="mb-7 border-b border-border pb-6">

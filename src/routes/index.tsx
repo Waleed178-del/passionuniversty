@@ -36,7 +36,9 @@ export const Route = createFileRoute("/")({
           "Explore colleges, degree levels and admissions requirements at Passion International University Syria & Gulf.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:image", content: "https://www.piu-syr.education/og-piu.png" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: "https://www.piu-syr.education/og-piu.png" },
     ],
   }),
 });

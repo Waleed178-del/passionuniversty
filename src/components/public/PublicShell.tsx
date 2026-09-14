@@ -18,7 +18,6 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { LanguageToggle } from "@/components/layout/LanguageToggle";
-import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { AccountMenu } from "@/components/layout/AccountMenu";
 import { SiteSearchButton } from "@/components/public/SiteSearchDialog";
 import { AssistantLauncher } from "@/components/public/AssistantLauncher";
@@ -51,7 +50,7 @@ import { Logo } from "@/components/common/Logo";
 export function PublicShell({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   return (
-    <div className="min-h-dvh bg-paper text-ink">
+    <div className="public-surface min-h-dvh bg-paper text-ink">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-brand focus:px-4 focus:py-2 focus:text-white"
@@ -337,9 +336,6 @@ export function PublicTopBar() {
 
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <SiteSearchButton compact />
-          {/* Light/dark switch — same control as the signed-in header so both
-              sides of the product share one visual identity. */}
-          <ThemeToggle className="text-brand-ink hover:bg-brand/5 hover:text-brand-ink" />
           <div className="hidden xl:block">
             <LanguageToggle />
           </div>
