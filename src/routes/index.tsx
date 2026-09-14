@@ -9,7 +9,7 @@ import { PathwayNavigator } from "@/components/public/home/PathwayNavigator";
 import { PathwayWizard } from "@/components/public/home/PathwayWizard";
 import { ScholarshipExplainer } from "@/components/public/home/ScholarshipExplainer";
 import { FacultyGrid } from "@/components/public/home/FacultyGrid";
-import { AccreditationBand } from "@/components/public/home/AccreditationBand";
+
 import { DualToneIcon } from "@/components/public/DualToneIcon";
 import { RichText } from "@/components/common/RichText";
 import { CmsBlocks } from "@/components/cms/CmsBlocks";
@@ -53,12 +53,6 @@ function Landing() {
 
       <Reveal>
         <MetricsStrip />
-      </Reveal>
-
-      {/* Section 3 — trust teaser, promoted from the page foot. Links to the
-          accreditations section; deliberately not a second copy of it. */}
-      <Reveal>
-        <AccreditationBand />
       </Reveal>
 
       <CmsBlocks value={cms.blocks} />
