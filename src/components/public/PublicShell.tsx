@@ -478,7 +478,9 @@ export function PublicHero({
   const { t } = useTranslation();
   const { rtl } = useDirection();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const current = PUBLIC_PRIMARY_NAV.find((l) => l.to !== "/" && !l.hash && l.to === pathname);
+  const current = PUBLIC_PRIMARY_NAV.flatMap((entry) =>
+    isPublicNavDropdown(entry) ? entry.items : [entry],
+  ).find((l) => l.to !== "/" && !l.hash && l.to === pathname);
   const Chevron = rtl ? ChevronLeft : ChevronRight;
 
   return (
