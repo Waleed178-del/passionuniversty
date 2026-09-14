@@ -28,9 +28,7 @@ import {
   PUBLIC_NAV_GROUPS,
   PUBLIC_PRIMARY_NAV,
   isPublicNavDropdown,
-  isPublicNavLink,
   type PublicNavDropdown,
-  type PublicNavLink,
 } from "@/lib/public-nav";
 import { SOCIAL_LINKS, approvedAccreditations } from "@/lib/public-links";
 import { Button } from "@/components/ui/button";
