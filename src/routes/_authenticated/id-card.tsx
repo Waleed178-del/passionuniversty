@@ -9,9 +9,9 @@ import { EmptyState } from "@/components/common/EmptyState";
 import { ListSkeleton } from "@/components/common/DataState";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 import { PdfDownloadButton } from "@/components/common/PdfDownloadButton";
+import { Logo } from "@/components/common/Logo";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import piusadLogo from "@/assets/piusad-logo.png";
 
 const TITLE = "Student ID card — University Hub";
 const DESCRIPTION = "View and download your official print-ready university ID card.";
@@ -52,11 +52,7 @@ function MyIdCardPage() {
           {/* Preview mirrors the CR80 geometry and fixed print identity of the generated PDF. */}
           <Card className="aspect-[85.6/54] w-full max-w-sm overflow-hidden border-primary/30 bg-card shadow-[var(--shadow-brand-md)]">
             <div className="flex h-[27%] items-center gap-3 border-b-4 border-destructive bg-primary px-4 text-primary-foreground">
-              <img
-                src={piusadLogo}
-                alt={t("idCard.institution")}
-                className="h-10 w-10 shrink-0 rounded-full bg-card object-contain p-0.5"
-              />
+              <Logo size="sm" eager />
               <div className="min-w-0">
                 <p className="truncate text-[10px] font-bold leading-tight">{t("idCard.institution")}</p>
                 <p className="mt-0.5 text-[8px] uppercase text-primary-foreground/80">Student identification card</p>
