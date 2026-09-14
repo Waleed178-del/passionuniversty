@@ -72,6 +72,7 @@ import {
   draftIsComplete,
   draftPayload,
   emptyDraft,
+  SPECIALIZATION_OTHER,
   type ApplicationDraft,
 } from "@/components/admissions/ApplicationFields";
 
