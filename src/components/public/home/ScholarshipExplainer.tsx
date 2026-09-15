@@ -38,7 +38,7 @@ export function ScholarshipExplainer() {
               ))}
             </ul>
             <Button asChild variant="brandOutline" className="mt-8">
-              <Link to="/admissions-info" hash="scholarships">
+              <Link to="/scholarships">
                 {t("scholarship.cta")}
                 <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
               </Link>

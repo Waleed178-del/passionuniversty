@@ -58,7 +58,7 @@ function MasterPage() {
                 >
                   <h2 className="text-lg font-bold">{t(track.labelKey)}</h2>
                   <p className="mt-2 text-sm leading-relaxed text-ink">
-                    {t(`${track.labelKey}Body`)}
+                    {t(`${track.labelKey}Subtitle`)}
                   </p>
                   <span className="mt-4 inline-flex items-center text-sm font-semibold text-brand group-hover:underline">
                     {t("degreePages.master.learnMore")}

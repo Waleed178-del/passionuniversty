@@ -307,7 +307,7 @@ export function FacultyAdmission({ slug }: { slug: CollegeSlug }) {
             <Link to="/contact">{t("piu.faculty.admission.contact")}</Link>
           </Button>
           <Button asChild variant="ghost" className="mt-2 min-h-[44px] w-full">
-            <Link to="/admissions-info">{t("publicNav.admissions")}</Link>
+            <Link to="/admission-policy">{t("publicNav.admissions")}</Link>
           </Button>
         </div>
       </div>
