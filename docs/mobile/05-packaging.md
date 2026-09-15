@@ -4,7 +4,8 @@ The wrapper now lives at [`/mobile`](../../mobile/README.md): a standalone
 Capacitor project that packages `/m` as an Android/iOS app. It is not part of the
 web build, and the generated `mobile/android` / `mobile/ios` projects are created
 on your machine by `npm run add:android` / `add:ios` rather than committed here.
-Build commands, signing and store notes are in that folder's README.
+Build commands, signing and store notes are in that folder's README and in
+[`06-capacitor-implementation.md`](06-capacitor-implementation.md).
 
 ## 5.1 What exists today
 

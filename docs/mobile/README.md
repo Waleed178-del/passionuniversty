@@ -12,6 +12,8 @@ endpoints, screens and a wrapper setup that no longer matched the system.
 | [`03-course-materials.md`](03-course-materials.md) | Listing and downloading course material — read this before building the course screen |
 | [`04-design-reference.md`](04-design-reference.md) | Colours, type, spacing, screen inventory, Arabic-first rules |
 | [`05-packaging.md`](05-packaging.md) | Shipping the student surface as an installable app |
+| [`06-capacitor-implementation.md`](06-capacitor-implementation.md) | Step-by-step Capacitor build: prerequisites, native projects, plugins, signing, deep links |
+| [`07-team-onboarding-and-release-checklist.md`](07-team-onboarding-and-release-checklist.md) | Reading order, what the team must request from us, definition of done, pre-release checklist |
 | `assets/` | Logo, icons and photography the app may reuse |
 
 Base URLs (immutable, safe to hard-code):
