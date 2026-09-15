@@ -58,7 +58,7 @@ export function Logo({
     <span
       data-logo-plate
       className={cn(
-        "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-white shadow-sm ring-1 ring-black/5",
+        "inline-flex shrink-0 translate-x-1 items-center justify-center overflow-hidden rounded-full bg-white shadow-sm ring-1 ring-black/5",
         spec.box,
       )}
     >
