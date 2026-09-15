@@ -70,7 +70,7 @@ export function Logo({
         loading={eager ? "eager" : "lazy"}
         {...(eager ? { fetchPriority: "high" as const } : {})}
         decoding="async"
-        className="size-full max-w-none translate-x-[calc(0.6%+3px)] translate-y-[3.9%] scale-[1.205] object-contain"
+        className="size-full max-w-none translate-x-[0.6%] translate-y-[3.9%] scale-[1.205] object-contain"
       />
     </span>
   );
