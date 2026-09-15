@@ -25,7 +25,7 @@ export function buildSearchIndex(t: TFunction): SearchEntry[] {
       id: "page-admissions",
       group: "pages",
       title: t("publicNav.admissions"),
-      to: "/admissions-info",
+      to: "/admission-policy",
     },
     // FAQs and accreditations are anchored sections of the About page.
     { id: "page-faqs", group: "pages", title: t("piu.nav.faqs"), to: "/about", hash: "faqs" },
