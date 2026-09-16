@@ -403,10 +403,10 @@ export function ApplicationFields({
         onValueChange={(v) => set({ gender: v as ApplicationDraft["gender"] })}
       >
         <SelectTrigger>
-          <SelectValue />
+          <SelectValue placeholder={t("crm.gender")} />
         </SelectTrigger>
         <SelectContent>
-          {(["male", "female", "other", "undisclosed"] as const).map((g) => (
+          {(["male", "female", "other"] as const).map((g) => (
             <SelectItem key={g} value={g}>
               {t(`crm.gender_${g}`)}
             </SelectItem>
