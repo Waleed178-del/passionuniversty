@@ -2753,8 +2753,8 @@
     "genders": {
       "male": "Male",
       "female": "Female",
-      "other": "Other",
-      "undisclosed": "Prefer not to say"
+      "other": "Other"
+
     },
     "address": "Physical address",
     "contactName": "Contact full name",

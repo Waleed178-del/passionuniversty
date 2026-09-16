@@ -29,7 +29,7 @@ import {
 
 type Named = { id: string; name_ar: string; name_en: string };
 
-const GENDERS = ["male", "female", "other", "undisclosed"] as const;
+const GENDERS = ["male", "female", "other"] as const;
 
 export function AdmissionWizard({ userId }: { userId: string }) {
   const { t } = useTranslation();
@@ -61,7 +61,7 @@ export function AdmissionWizard({ userId }: { userId: string }) {
     defaultValues: {
       programId: "",
       termId: "",
-      gender: "undisclosed",
+      gender: undefined as unknown as AdmissionApplicationValue["gender"],
       nationality: "",
       physicalAddress: "",
       emergencyContactName: "",
@@ -253,7 +253,7 @@ export function AdmissionWizard({ userId }: { userId: string }) {
                   }
                 >
                   <SelectTrigger>
-                    <SelectValue />
+                    <SelectValue placeholder={t("admissionsWizard.gender")} />
                   </SelectTrigger>
                   <SelectContent>
                     {GENDERS.map((g) => (

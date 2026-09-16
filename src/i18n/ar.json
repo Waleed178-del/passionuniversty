@@ -2753,8 +2753,8 @@
     "genders": {
       "male": "ذكر",
       "female": "أنثى",
-      "other": "آخر",
-      "undisclosed": "أفضل عدم الإفصاح"
+      "other": "آخر"
+
     },
     "address": "العنوان الفعلي",
     "contactName": "اسم جهة الاتصال",
