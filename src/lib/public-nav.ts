@@ -10,7 +10,10 @@ export type PublicNavLink = {
   to: string;
   labelKey: string;
   hash?: string;
+  /** Renders as a nested track under the preceding parent link. */
+  indent?: boolean;
 };
+
 
 /** A dropdown group. `id` is used for React keys and aria labels. */
 export type PublicNavDropdown = {
@@ -28,18 +31,23 @@ export type PublicNavGroup = { id: string; titleKey: string; items: PublicNavLin
 export const PUBLIC_PRIMARY_NAV: readonly PublicNavEntry[] = [
   { to: "/", labelKey: "publicNav.home" },
   { to: "/about", labelKey: "publicNav.about" },
-  { to: "/programs-info", labelKey: "publicNav.programs" },
   {
     type: "dropdown",
-    id: "degrees",
-    labelKey: "publicNav.degrees",
+    id: "academic-programs",
+    labelKey: "publicNav.academicPrograms",
     items: [
       { to: "/degrees/preparatory-diploma", labelKey: "publicNav.preparatoryDiploma" },
       { to: "/degrees/bachelor", labelKey: "publicNav.bachelor" },
       { to: "/degrees/master", labelKey: "publicNav.master" },
+      { to: "/degrees/master/qualifying", labelKey: "publicNav.masterQualifying", indent: true },
+      { to: "/degrees/master/academic", labelKey: "publicNav.masterAcademic", indent: true },
       { to: "/degrees/phd", labelKey: "publicNav.phd" },
+      { to: "/degrees/phd/qualifying", labelKey: "publicNav.phdQualifying", indent: true },
+      { to: "/degrees/phd/academic", labelKey: "publicNav.phdAcademic", indent: true },
+      { to: "/degrees/honorary", labelKey: "publicNav.honorary" },
     ],
   },
+  { to: "/programs-info", labelKey: "publicNav.collegesAndSpecialisations" },
   {
     type: "dropdown",
     id: "study",
@@ -53,6 +61,7 @@ export const PUBLIC_PRIMARY_NAV: readonly PublicNavEntry[] = [
   { to: "/about", labelKey: "piu.nav.accreditations", hash: "accreditations" },
   { to: "/news", labelKey: "publicNav.news" },
 ] as const;
+
 
 /** Footer "quick links" column (Brand manual §5.3, column 2). */
 export const PUBLIC_NAV_GROUPS: readonly PublicNavGroup[] = [

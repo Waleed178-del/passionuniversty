@@ -29,7 +29,7 @@ export function HeroSection({ title, subtitle }: { title: string; subtitle: stri
   const open = isAdmissionsOpen();
 
   return (
-    <section className="relative isolate flex min-h-[65svh] items-end overflow-hidden bg-brand md:min-h-[55vh] lg:min-h-[70vh] lg:items-center">
+    <section className="relative isolate flex min-h-[65svh] items-end overflow-hidden bg-brand sm:min-h-[560px] md:min-h-[600px] lg:min-h-[680px] lg:items-center xl:min-h-[720px] 2xl:min-h-[760px]">
       {/* Perf: the only eager image on the page — everything else is lazy. */}
       <img
         src={heroImg}
@@ -39,7 +39,7 @@ export function HeroSection({ title, subtitle }: { title: string; subtitle: stri
         loading="eager"
         fetchPriority="high"
         decoding="async"
-        className="hero-kenburns absolute inset-0 -z-10 h-full w-full object-cover object-center"
+        className="hero-kenburns absolute inset-0 -z-10 h-full w-full object-cover object-[center_20%] lg:object-[center_15%]"
       />
       {/* Reading-side navy wash: strong where the text sits, light on the far
           side. Mirrored under RTL so the text always sits on the dark end. */}

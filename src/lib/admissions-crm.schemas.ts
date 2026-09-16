@@ -41,6 +41,8 @@ const optionalNumber = (min: number, max: number) =>
 
 /** Levels taken from the official electronic registration form. */
 export const PriorCertificateLevel = z.enum([
+  "basic_education_9",
+  "general_secondary",
   "institute",
   "diploma",
   "bachelor",
@@ -96,7 +98,9 @@ export const ApplicationDraftSchema = z.object({
     .transform((v) => (v && v.length > 0 ? v : null)),
   programId: z.string().uuid().optional().nullable().transform((v) => v ?? null),
   termId: z.string().uuid().optional().nullable().transform((v) => v ?? null),
-  gender: z.enum(["male", "female", "other", "undisclosed"]).default("undisclosed"),
+  // Applicant-facing choices are male/female/other only. Legacy rows may hold
+  // no value at all, so the field stays nullable rather than defaulted.
+  gender: z.enum(["male", "female", "other"]).optional().nullable().transform((v) => v ?? null),
   nationality: optionalText(100),
   physicalAddress: optionalText(500),
   emergencyContactName: optionalText(150),
@@ -104,6 +108,10 @@ export const ApplicationDraftSchema = z.object({
   emergencyContactRelation: optionalText(60),
   previousInstitution: optionalText(200),
   highSchoolGpa: z.coerce.number().min(0).max(100).optional().nullable().transform((v) => v ?? null),
+  // Storage object paths inside the private `applicant-docs` bucket.
+  docIdentityPath: optionalText(300),
+  docCertificatePath: optionalText(300),
+  docPhotoPath: optionalText(300),
   notes: optionalText(2000),
 });
 export type ApplicationDraftValue = z.infer<typeof ApplicationDraftSchema>;

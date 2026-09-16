@@ -4,6 +4,7 @@ import { PublicShell, PublicHero } from "@/components/public/PublicShell";
 import { Reveal } from "@/components/common/Reveal";
 import { PlaceholderPanel } from "@/components/public/PlaceholderPanel";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
+import { DegreeColleges } from "@/components/public/DegreeColleges";
 
 export const Route = createFileRoute("/degrees/master/academic")({
   errorComponent: RouteError,
@@ -48,6 +49,8 @@ function AcademicMasterPage() {
           </Reveal>
         </div>
       </section>
+
+      <DegreeColleges level="masters" />
     </PublicShell>
   );
 }

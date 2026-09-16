@@ -103,6 +103,9 @@ function draftColumns(input: Partial<ApplicationDraftValue>) {
     emergency_contact_relation: input.emergencyContactRelation,
     previous_institution: input.previousInstitution,
     high_school_gpa: input.highSchoolGpa,
+    doc_identity_path: input.docIdentityPath,
+    doc_certificate_path: input.docCertificatePath,
+    doc_photo_path: input.docPhotoPath,
     notes: input.notes,
   };
   for (const key of Object.keys(map)) if (map[key] === undefined) delete map[key];
@@ -175,8 +178,10 @@ export async function createApplication(
       status: "submitted" as const,
       source: meta.source,
       created_by: meta.createdBy,
+      // Exact moment the application was completed, kept next to the chosen term.
+      submitted_at: new Date().toISOString(),
     } as never)
-    .select("id,application_no,applicant_full_name,status,created_at")
+    .select("id,application_no,applicant_full_name,status,created_at,submitted_at")
     .single();
   if (error || !data) fail(ErrorCode.INTERNAL, error);
 

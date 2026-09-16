@@ -5,6 +5,7 @@ import { PublicShell, PublicHero } from "@/components/public/PublicShell";
 import { Reveal } from "@/components/common/Reveal";
 import { Button } from "@/components/ui/button";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
+import { DegreeColleges } from "@/components/public/DegreeColleges";
 
 export const Route = createFileRoute("/degrees/master")({
   errorComponent: RouteError,
@@ -16,13 +17,13 @@ export const Route = createFileRoute("/degrees/master")({
       {
         name: "description",
         content:
-          "Master degree pathways at Passion International University Syria and Gulf: academic master, qualifying master, and specialisation master.",
+          "Master degree tracks at Passion International University Syria and Gulf: qualifying-and-specialisation master, and academic master.",
       },
       { property: "og:title", content: "Master Programmes — PIU Syria & Gulf" },
       {
         property: "og:description",
         content:
-          "Academic master, qualifying master, and specialisation master pathways at PIU.",
+          "Qualifying-and-specialisation master and academic master tracks at PIU.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -34,22 +35,21 @@ function MasterPage() {
   const { t } = useTranslation();
 
   const tracks = [
-    { to: "/degrees/master/academic", labelKey: "degreePages.master.academic" },
     { to: "/degrees/master/qualifying", labelKey: "degreePages.master.qualifying" },
-    { to: "/degrees/master/specialisation", labelKey: "degreePages.master.specialisation" },
+    { to: "/degrees/master/academic", labelKey: "degreePages.master.academic" },
   ];
 
   return (
     <PublicShell>
       <PublicHero
-        eyebrow={t("publicNav.degrees")}
+        eyebrow={t("publicNav.academicPrograms")}
         title={t("publicNav.master")}
         subtitle={t("degreePages.master.subtitle")}
       />
 
       <section className="bg-paper py-20 text-brand-ink md:py-28">
         <div className="site-container max-w-5xl">
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {tracks.map((track, i) => (
               <Reveal key={track.to} delay={i * 100}>
                 <Link
@@ -81,6 +81,8 @@ function MasterPage() {
           </Reveal>
         </div>
       </section>
+
+      <DegreeColleges level="masters" />
     </PublicShell>
   );
 }

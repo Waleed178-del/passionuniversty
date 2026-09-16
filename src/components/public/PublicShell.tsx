@@ -262,7 +262,7 @@ function NavDropdown({ entry }: { entry: PublicNavDropdown }) {
       {open && (
         <div
           role="menu"
-          className="absolute top-full z-50 mt-2 min-w-[12rem] rounded-lg border border-line bg-paper p-2 shadow-[var(--shadow-brand-md)] start-0"
+          className="absolute top-full z-50 mt-2 min-w-[15rem] rounded-lg border border-line bg-paper p-2 shadow-[var(--shadow-brand-md)] start-0"
         >
           {entry.items.map((item) => (
             <Link
@@ -270,7 +270,10 @@ function NavDropdown({ entry }: { entry: PublicNavDropdown }) {
               to={item.to}
               hash={item.hash}
               role="menuitem"
-              className="block rounded-md px-3 py-2 text-sm text-ink hover:bg-surface hover:text-brand-ink"
+              className={cn(
+                "block rounded-md px-3 py-2 text-sm text-ink hover:bg-surface hover:text-brand-ink",
+                item.indent && "ms-3 border-s-2 border-brand/20 ps-3 text-[13px] text-ink/85",
+              )}
               activeProps={{ className: "bg-brand/5 text-brand-ink font-semibold" }}
               activeOptions={{ exact: item.to === "/", includeHash: true }}
             >
@@ -421,7 +424,10 @@ function MobileNavGroup({ entry, close }: { entry: PublicNavDropdown; close: () 
                   to={item.to}
                   hash={item.hash}
                   onClick={() => close()}
-                  className="block rounded-lg px-4 py-2.5 text-sm text-ink hover:bg-surface hover:text-brand-ink"
+                  className={cn(
+                    "block rounded-lg px-4 py-2.5 text-sm text-ink hover:bg-surface hover:text-brand-ink",
+                    item.indent && "ms-3 border-s-2 border-brand/20 ps-3 text-[13px] text-ink/85",
+                  )}
                   activeProps={{
                     className: "bg-brand/5 text-brand-ink font-semibold",
                   }}
