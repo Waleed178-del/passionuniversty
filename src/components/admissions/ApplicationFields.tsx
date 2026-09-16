@@ -28,6 +28,8 @@ import {
 import { useLocaleName } from "@/lib/sis";
 
 export const PRIOR_CERTIFICATE_LEVELS = [
+  "basic_education_9",
+  "general_secondary",
   "institute",
   "diploma",
   "bachelor",
