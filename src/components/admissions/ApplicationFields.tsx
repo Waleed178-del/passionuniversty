@@ -287,7 +287,12 @@ export function ApplicationFields({
     ? programs.filter((p) => p.faculty_id === value.targetFacultyId)
     : programs;
 
-  const fields: Record<keyof ApplicationDraft, ReactNode> = {
+  // Document uploads live on the public wizard only, so they are not part of
+  // this shared field map.
+  const fields: Record<
+    Exclude<keyof ApplicationDraft, "docIdentityPath" | "docCertificatePath" | "docPhotoPath">,
+    ReactNode
+  > = {
     applicantFullName: textField("applicantFullName", t("crm.fullName"), true),
     firstNameAr: textField("firstNameAr", t("crm.firstNameAr")),
     firstNameEn: textField("firstNameEn", t("crm.firstNameEn")),

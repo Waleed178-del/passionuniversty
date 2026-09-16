@@ -133,6 +133,10 @@ function statusVariant(s: string): "default" | "secondary" | "destructive" | "ou
 
 function rowToDraft(row: Row): ApplicationDraft {
   return {
+    // Uploaded documents are managed on the public intake path, not edited here.
+    docIdentityPath: "",
+    docCertificatePath: "",
+    docPhotoPath: "",
     applicantFullName: row.applicant_full_name ?? "",
     applicantEmail: row.applicant_email ?? "",
     applicantPhone: row.applicant_phone ?? "",
