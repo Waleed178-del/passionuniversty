@@ -71,7 +71,13 @@ const STEP_FIELDS: Record<Exclude<Step, "documents">, Array<keyof ApplicationDra
     "priorCertificateAverage",
     "notes",
   ],
-  target: ["termId", "targetDegreeLevel", "targetFacultyId", "programId", "targetSpecializationOther"],
+  target: [
+    "termId",
+    "targetDegreeLevel",
+    "targetFacultyId",
+    "programId",
+    "targetSpecializationOther",
+  ],
   contact: ["applicantPhone", "applicantEmail", "physicalAddress"],
 };
 
@@ -125,9 +131,8 @@ export function PublicApplicationForm() {
   const { data: programs = [] } = useQuery({
     queryKey: ["public-programs-lite"],
     queryFn: async () =>
-      ((
-        await supabase.from("programs").select("id,name_ar,name_en,faculty_id").order("name_en")
-      ).data ?? []) as Named[],
+      ((await supabase.from("programs").select("id,name_ar,name_en,faculty_id").order("name_en"))
+        .data ?? []) as Named[],
   });
   const { data: faculties = [] } = useQuery({
     queryKey: ["public-faculties-lite"],
@@ -206,9 +211,7 @@ export function PublicApplicationForm() {
       <CardContent className="space-y-7 p-5 sm:p-6">
         <div>
           <div className="mb-2 flex items-center justify-between gap-3 text-sm font-semibold text-ink">
-            <span>
-              {t("apply.wizard.stepOf", { current: index + 1, total: STEPS.length })}
-            </span>
+            <span>{t("apply.wizard.stepOf", { current: index + 1, total: STEPS.length })}</span>
             <span className="text-ink/70">
               {t(`apply.wizard.steps.${STEPS[Math.min(index + 1, STEPS.length - 1)]}`)}
             </span>
@@ -255,7 +258,9 @@ export function PublicApplicationForm() {
             <Button
               variant="brand"
               className="w-full sm:w-auto"
-              disabled={submit.isPending || !draftIsComplete(draft) || !applicantDocsComplete(draft)}
+              disabled={
+                submit.isPending || !draftIsComplete(draft) || !applicantDocsComplete(draft)
+              }
               onClick={() => submit.mutate()}
             >
               <Check className="h-4 w-4" aria-hidden />

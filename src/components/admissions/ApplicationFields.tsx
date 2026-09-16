@@ -207,8 +207,7 @@ export function draftPayload(draft: ApplicationDraft) {
     priorCertificateAverage: num(draft.priorCertificateAverage),
     targetDegreeLevel: text(draft.targetDegreeLevel),
     targetFacultyId: diplomaOnly ? null : draft.targetFacultyId || null,
-    targetSpecializationOther:
-      !diplomaOnly && other ? text(draft.targetSpecializationOther) : null,
+    targetSpecializationOther: !diplomaOnly && other ? text(draft.targetSpecializationOther) : null,
     docIdentityPath: text(draft.docIdentityPath),
     docCertificatePath: text(draft.docCertificatePath),
     docPhotoPath: text(draft.docPhotoPath),
@@ -253,24 +252,14 @@ export function ApplicationFields({
   const pick = useLocaleName();
   const set = (patch: Partial<ApplicationDraft>) => onChange({ ...value, ...patch });
 
-  const field = (
-    key: keyof ApplicationDraft,
-    label: string,
-    control: ReactNode,
-    wide = false,
-  ) => (
+  const field = (key: keyof ApplicationDraft, label: string, control: ReactNode, wide = false) => (
     <div key={key} className={wide ? "sm:col-span-2" : undefined}>
       <Label>{label}</Label>
       {control}
     </div>
   );
 
-  const textField = (
-    key: keyof ApplicationDraft,
-    label: string,
-    wide = false,
-    type?: string,
-  ) =>
+  const textField = (key: keyof ApplicationDraft, label: string, wide = false, type?: string) =>
     field(
       key,
       label,

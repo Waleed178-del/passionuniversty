@@ -37,7 +37,13 @@ const optionalDate = () =>
     .transform((v) => (v && v.length > 0 ? v : null));
 
 const optionalNumber = (min: number, max: number) =>
-  z.coerce.number().min(min).max(max).optional().nullable().transform((v) => v ?? null);
+  z.coerce
+    .number()
+    .min(min)
+    .max(max)
+    .optional()
+    .nullable()
+    .transform((v) => v ?? null);
 
 /** Levels taken from the official electronic registration form. */
 export const PriorCertificateLevel = z.enum([
@@ -62,7 +68,10 @@ export const TargetDegreeLevel = z.enum([
 ]);
 
 const optionalEnum = <T extends z.ZodTypeAny>(schema: T) =>
-  schema.optional().nullable().transform((v: unknown) => (v ?? null) as z.infer<T> | null);
+  schema
+    .optional()
+    .nullable()
+    .transform((v: unknown) => (v ?? null) as z.infer<T> | null);
 
 /** Fields the applicant (or staff) supplies. Identity lives on the application. */
 export const ApplicationDraftSchema = z.object({
@@ -83,10 +92,17 @@ export const ApplicationDraftSchema = z.object({
   priorCertificateDate: optionalDate(),
   priorCertificateAverage: optionalNumber(0, 100),
   targetDegreeLevel: optionalEnum(TargetDegreeLevel),
-  targetFacultyId: z.string().uuid().optional().nullable().transform((v) => v ?? null),
+  targetFacultyId: z
+    .string()
+    .uuid()
+    .optional()
+    .nullable()
+    .transform((v) => v ?? null),
   targetSpecializationOther: optionalText(200),
   applicantEmail: z.string().trim().email().max(200),
-  applicantPhone: trimmed(40).min(7).regex(/^[+()\-\s\d]+$/),
+  applicantPhone: trimmed(40)
+    .min(7)
+    .regex(/^[+()\-\s\d]+$/),
   applicantNationalId: optionalText(60),
   // Optional, additive: pre-existing leads have no date of birth at all.
   dateOfBirth: z
@@ -96,18 +112,38 @@ export const ApplicationDraftSchema = z.object({
     .optional()
     .nullable()
     .transform((v) => (v && v.length > 0 ? v : null)),
-  programId: z.string().uuid().optional().nullable().transform((v) => v ?? null),
-  termId: z.string().uuid().optional().nullable().transform((v) => v ?? null),
+  programId: z
+    .string()
+    .uuid()
+    .optional()
+    .nullable()
+    .transform((v) => v ?? null),
+  termId: z
+    .string()
+    .uuid()
+    .optional()
+    .nullable()
+    .transform((v) => v ?? null),
   // Applicant-facing choices are male/female/other only. Legacy rows may hold
   // no value at all, so the field stays nullable rather than defaulted.
-  gender: z.enum(["male", "female", "other"]).optional().nullable().transform((v) => v ?? null),
+  gender: z
+    .enum(["male", "female", "other"])
+    .optional()
+    .nullable()
+    .transform((v) => v ?? null),
   nationality: optionalText(100),
   physicalAddress: optionalText(500),
   emergencyContactName: optionalText(150),
   emergencyContactPhone: optionalText(40),
   emergencyContactRelation: optionalText(60),
   previousInstitution: optionalText(200),
-  highSchoolGpa: z.coerce.number().min(0).max(100).optional().nullable().transform((v) => v ?? null),
+  highSchoolGpa: z.coerce
+    .number()
+    .min(0)
+    .max(100)
+    .optional()
+    .nullable()
+    .transform((v) => v ?? null),
   // Storage object paths inside the private `applicant-docs` bucket.
   docIdentityPath: optionalText(300),
   docCertificatePath: optionalText(300),
@@ -128,9 +164,7 @@ export type ListApplicationsValue = z.infer<typeof ListApplicationsSchema>;
 
 export const ApplicationIdSchema = z.object({ applicationId: z.string().uuid() });
 
-export const UpdateApplicationSchema = ApplicationIdSchema.merge(
-  ApplicationDraftSchema.partial(),
-);
+export const UpdateApplicationSchema = ApplicationIdSchema.merge(ApplicationDraftSchema.partial());
 export type UpdateApplicationValue = z.infer<typeof UpdateApplicationSchema>;
 
 export const SetStatusSchema = ApplicationIdSchema.extend({

@@ -145,8 +145,7 @@ function rowToDraft(row: Row): ApplicationDraft {
     // to the browser. Empty means "leave unchanged"; typing replaces it.
     applicantNationalId: "",
     dateOfBirth: row.date_of_birth ?? "",
-    programId:
-      row.program_id ?? (row.target_specialization_other ? SPECIALIZATION_OTHER : ""),
+    programId: row.program_id ?? (row.target_specialization_other ? SPECIALIZATION_OTHER : ""),
     termId: row.term_id ?? "",
     gender: (row.gender as ApplicationDraft["gender"]) ?? "undisclosed",
     nationality: row.nationality ?? "",
@@ -210,9 +209,8 @@ export function AdmissionsCrm() {
   const { data: programs = [] } = useQuery({
     queryKey: ["programs-lite"],
     queryFn: async () =>
-      ((
-        await supabase.from("programs").select("id,name_ar,name_en,faculty_id").order("name_en")
-      ).data ?? []) as Named[],
+      ((await supabase.from("programs").select("id,name_ar,name_en,faculty_id").order("name_en"))
+        .data ?? []) as Named[],
   });
   const { data: faculties = [] } = useQuery({
     queryKey: ["faculties-lite"],
@@ -468,8 +466,10 @@ export function AdmissionsCrm() {
                     {new Date(row.submitted_at ?? row.created_at).toLocaleString()}
                     {row.term_id ? (
                       <div className="mt-1">
-                        {pick(terms.find((term) => term.id === row.term_id) ?? null) ||
-                          t("crm.term")}
+                        {(() => {
+                          const term = terms.find((item) => item.id === row.term_id);
+                          return term ? pick(term) : t("crm.term");
+                        })()}
                       </div>
                     ) : null}
                   </TableCell>
