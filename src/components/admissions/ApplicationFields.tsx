@@ -76,7 +76,7 @@ export type ApplicationDraft = {
   dateOfBirth: string;
   programId: string;
   termId: string;
-  gender: "male" | "female" | "other" | "undisclosed";
+  gender: "" | "male" | "female" | "other";
   nationality: string;
   physicalAddress: string;
   emergencyContactName: string;
