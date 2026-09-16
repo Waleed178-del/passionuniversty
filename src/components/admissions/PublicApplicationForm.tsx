@@ -18,6 +18,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { markApplicationSubmitted } from "@/lib/useHasApplied";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
@@ -173,6 +174,7 @@ export function PublicApplicationForm() {
       } catch {
         /* ignore */
       }
+      markApplicationSubmitted();
       toast.success(t("crm.publicSubmitted"));
     },
     onError: (e: Error) => toast.error(t(`errors.${e.message}`, { defaultValue: e.message })),

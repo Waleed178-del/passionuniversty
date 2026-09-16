@@ -23,6 +23,7 @@ import { SiteSearchButton } from "@/components/public/SiteSearchDialog";
 import { AssistantLauncher } from "@/components/public/AssistantLauncher";
 import { StickyApplyBar } from "@/components/public/StickyApplyBar";
 import { useDirection } from "@/hooks/useDirection";
+import { useHasApplied } from "@/lib/useHasApplied";
 import {
   PUBLIC_NAV_GROUPS,
   PUBLIC_PRIMARY_NAV,
@@ -251,7 +252,7 @@ function NavDropdown({ entry }: { entry: PublicNavDropdown }) {
         onMouseEnter={() => setOpen(true)}
         aria-expanded={open}
         aria-haspopup="menu"
-        className="nav-underline flex items-center gap-1 transition-colors hover:text-brand-ink"
+        className="nav-underline flex items-center gap-1 whitespace-nowrap transition-colors hover:text-brand-ink"
       >
         {t(entry.labelKey)}
         <ChevronDown
@@ -290,17 +291,22 @@ export function PublicTopBar() {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const { rtl } = useDirection();
+  const hasApplied = useHasApplied();
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-paper/95 shadow-[var(--shadow-brand-sm)] backdrop-blur">
       <div className="site-container flex h-16 items-center justify-between gap-4 xl:h-[72px]">
-        <Link to="/" className="flex min-w-0 items-center gap-3" aria-label={t("app.name")}>
+        <Link
+          to="/"
+          className="flex shrink-0 items-center gap-3 me-1"
+          aria-label={t("app.name")}
+        >
           <Logo variant="full" size="md" eager />
         </Link>
 
         <nav
           aria-label={t("siteHeader.primaryNav")}
-          className="hidden items-center gap-x-6 text-[15px] font-medium text-ink xl:flex"
+          className="hidden min-w-0 flex-1 items-center justify-center gap-x-3 text-[13px] font-medium text-ink xl:flex 2xl:gap-x-5 2xl:text-[15px]"
         >
           {PUBLIC_PRIMARY_NAV.map((entry) => {
             if (isPublicNavDropdown(entry)) {
@@ -311,7 +317,7 @@ export function PublicTopBar() {
                 key={`${entry.to}#${entry.hash ?? ""}`}
                 to={entry.to}
                 hash={entry.hash}
-                className="nav-underline transition-colors hover:text-brand-ink"
+                className="nav-underline whitespace-nowrap transition-colors hover:text-brand-ink"
                 activeProps={{ className: "text-brand-ink font-semibold" }}
                 activeOptions={{ exact: entry.to === "/", includeHash: true }}
               >
@@ -329,9 +335,16 @@ export function PublicTopBar() {
           <div className="hidden sm:block">
             <AccountMenu compact />
           </div>
-          <Button asChild variant="brand" size="sm" className="hidden px-4 md:inline-flex">
-            <Link to="/apply">{t("siteHeader.apply")}</Link>
-          </Button>
+          {!hasApplied && (
+            <Button
+              asChild
+              variant="brand"
+              size="sm"
+              className="hidden max-w-[16rem] truncate px-3 md:inline-flex"
+            >
+              <Link to="/apply">{t("siteHeader.apply")}</Link>
+            </Button>
+          )}
 
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
@@ -378,11 +391,13 @@ export function PublicTopBar() {
                 })}
               </nav>
               <div className="space-y-3 border-t border-line p-4">
-                <SheetClose asChild>
-                  <Button asChild variant="brandRed" size="cta" className="w-full">
-                    <Link to="/apply">{t("siteHeader.apply")}</Link>
-                  </Button>
-                </SheetClose>
+                {!hasApplied && (
+                  <SheetClose asChild>
+                    <Button asChild variant="brandRed" size="cta" className="w-full">
+                      <Link to="/apply">{t("siteHeader.apply")}</Link>
+                    </Button>
+                  </SheetClose>
+                )}
                 <div className="flex items-center justify-between gap-2">
                   <AccountMenu />
                   <LanguageToggle />
