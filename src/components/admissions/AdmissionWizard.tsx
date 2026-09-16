@@ -61,7 +61,7 @@ export function AdmissionWizard({ userId }: { userId: string }) {
     defaultValues: {
       programId: "",
       termId: "",
-      gender: "undisclosed",
+      gender: undefined as unknown as AdmissionApplicationValue["gender"],
       nationality: "",
       physicalAddress: "",
       emergencyContactName: "",
