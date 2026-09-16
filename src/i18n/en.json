@@ -2791,7 +2791,7 @@
         "personal": "Enter your names in Arabic and English exactly as in your passport.",
         "academic": "Choose the college or programme and the term you are applying for.",
         "contact": "We need your approved mobile number and email to reach you.",
-        "documents": "This list is for reference only — nothing needs to be uploaded now.",
+        "documents": "Upload your ID or passport, your certificate, and a personal photo.",
         "record": "Enter the details of the latest academic certificate you obtained.",
         "target": "Choose your entry term and degree, then the college and specialization."
       },
@@ -2801,7 +2801,19 @@
         "certificate": "A copy of your latest academic certificate.",
         "photo": "A personal photograph."
       },
-      "documentsNote": "The admissions office will request these documents after reviewing your application."
+      "documentsNote": "The admissions office will request these documents after reviewing your application.",
+      "uploads": {
+        "intro": "Upload the required documents (PDF, PNG or JPG, up to 5 MB each).",
+        "identity": "Copy of your national ID or passport",
+        "certificate": "Copy of your certificate (9th grade, secondary, or latest)",
+        "photo": "Personal photograph",
+        "rules": "Accepted formats: PDF, PNG or JPG, up to 5 MB.",
+        "attached": "File uploaded.",
+        "badType": "That file type is not accepted. Use PDF, PNG or JPG.",
+        "tooLarge": "That file is larger than 5 MB.",
+        "failed": "The upload did not go through. Please try again.",
+        "done": "File uploaded."
+      }
     }
   },
   "intake": {
@@ -3317,7 +3329,6 @@
     "gender_male": "Male",
     "gender_female": "Female",
     "gender_other": "Other",
-    "gender_undisclosed": "Prefer not to say",
     "gpa": "High school GPA",
     "previousInstitution": "Previous institution",
     "address": "Address",
@@ -3386,7 +3397,9 @@
     "certificateCollege": "Certificate college",
     "certificateSpecialization": "Certificate specialization",
     "certificateDate": "Certificate issue date",
-    "certificateAverage": "Average"
+    "certificateAverage": "Average",
+    "priorCertificate_basic_education_9": "Basic education / 9th grade certificate",
+    "priorCertificate_general_secondary": "General secondary certificate"
   },
   "ops": {
     "title": "Operations board",
