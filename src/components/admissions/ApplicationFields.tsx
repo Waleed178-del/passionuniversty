@@ -191,7 +191,7 @@ export function draftPayload(draft: ApplicationDraft) {
     dateOfBirth: text(draft.dateOfBirth),
     programId: diplomaOnly || other ? null : draft.programId || null,
     termId: draft.termId || null,
-    gender: draft.gender,
+    gender: draft.gender === "" ? null : draft.gender,
     nationality: text(draft.nationality),
     physicalAddress: text(draft.physicalAddress),
     emergencyContactName: text(draft.emergencyContactName),
@@ -209,8 +209,16 @@ export function draftPayload(draft: ApplicationDraft) {
     targetFacultyId: diplomaOnly ? null : draft.targetFacultyId || null,
     targetSpecializationOther:
       !diplomaOnly && other ? text(draft.targetSpecializationOther) : null,
+    docIdentityPath: text(draft.docIdentityPath),
+    docCertificatePath: text(draft.docCertificatePath),
+    docPhotoPath: text(draft.docPhotoPath),
     notes: text(draft.notes),
   };
+}
+
+/** True when the applicant supplied a national ID or a passport number. */
+export function hasIdentityNumber(draft: ApplicationDraft): boolean {
+  return draft.applicantNationalId.trim().length > 0 || draft.passportNo.trim().length > 0;
 }
 
 /** Minimal client-side guard; the server schema stays the real contract. */
@@ -218,7 +226,8 @@ export function draftIsComplete(draft: ApplicationDraft): boolean {
   return (
     composedFullName(draft).length >= 3 &&
     /.+@.+\..+/.test(draft.applicantEmail.trim()) &&
-    draft.applicantPhone.trim().length >= 7
+    draft.applicantPhone.trim().length >= 7 &&
+    hasIdentityNumber(draft)
   );
 }
 
