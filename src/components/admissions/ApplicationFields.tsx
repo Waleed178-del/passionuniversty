@@ -113,7 +113,7 @@ export const emptyDraft: ApplicationDraft = {
   dateOfBirth: "",
   programId: "",
   termId: "",
-  gender: "undisclosed",
+  gender: "",
   nationality: "",
   physicalAddress: "",
   emergencyContactName: "",
