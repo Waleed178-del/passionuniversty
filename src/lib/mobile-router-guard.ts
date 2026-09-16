@@ -23,6 +23,8 @@ const ENTRIES: Entry[] = [
   { pattern: /^timetable$/, methods: ["GET"] },
   { pattern: /^courses$/, methods: ["GET"] },
   { pattern: new RegExp(`^courses/${ID}$`), methods: ["GET"] },
+  { pattern: new RegExp(`^courses/${ID}/materials$`), methods: ["GET"] },
+  { pattern: new RegExp(`^courses/${ID}/materials/${ID}/download$`), methods: ["GET"] },
   { pattern: /^grades$/, methods: ["GET"] },
   { pattern: /^fees$/, methods: ["GET"] },
   { pattern: new RegExp(`^fees/invoices/${ID}$`), methods: ["GET"] },
