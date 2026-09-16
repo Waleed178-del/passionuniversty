@@ -47,9 +47,11 @@ describe("academic programme catalogue", () => {
     expect(honorary.requiresFacultySelection).toBe(false);
   });
 
-  it("labels credits with the unit they are counted in", () => {
-    expect(getProgram("bachelor").credits).toEqual({ value: 132, unit: "total" });
-    expect(getProgram("master-academic").credits?.unit).toBe("perSemester");
+  it("carries no unconfirmed duration or credit figures", () => {
+    for (const program of ACADEMIC_PROGRAMS) {
+      expect(program.durationKey).toBeNull();
+      expect(program.credits).toBeNull();
+    }
   });
 
   it("routes every programme to an existing public path", () => {
