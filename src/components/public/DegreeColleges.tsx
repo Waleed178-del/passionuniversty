@@ -21,27 +21,7 @@ export function DegreeColleges({ level }: { level: ProgramLevel }) {
   const { t } = useTranslation();
   const colleges = t("piu.programs.colleges", { returnObjects: true }) as CollegeCopy[];
 
-  const query = useQuery({
-    queryKey: ["degree-colleges", level],
-    staleTime: 300_000,
-    queryFn: async () => {
-      const rows = await supabase
-        .from("programs")
-        .select("degree_level, faculties!inner(code)")
-        .order("degree_level");
-      if (rows.error) throw rows.error;
-      const slugs = new Set<CollegeSlug>();
-      for (const row of (rows.data ?? []) as Array<{
-        degree_level: string | null;
-        faculties: { code: string | null } | null;
-      }>) {
-        if (DEGREE_LEVEL_TO_PROGRAM_LEVEL[row.degree_level ?? ""] !== level) continue;
-        const slug = FACULTY_CODE_TO_SLUG[row.faculties?.code ?? ""];
-        if (slug) slugs.add(slug);
-      }
-      return Array.from(slugs);
-    },
-  });
+  const { colleges: slugs, isError, isLoaded } = useLevelColleges(level);
 
   return (
     <section aria-labelledby={`degree-colleges-${level}`} className="bg-surface">
