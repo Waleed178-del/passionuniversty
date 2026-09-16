@@ -12,9 +12,10 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { correlationIdOf } from "@/lib/correlation";
 import { ErrorCode, fail } from "@/lib/server-errors";
 import {
-  ApplicationDraftSchema,
+  ApplicationCreateSchema,
   ApplicationIdSchema,
   ListApplicationsSchema,
+  SetReviewSchema,
   SetStatusSchema,
   UpdateApplicationSchema,
 } from "@/lib/admissions-crm.schemas";
