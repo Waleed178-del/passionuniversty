@@ -56,6 +56,11 @@ const OPEN_SPECIALIZATION_DEGREES = new Set<string>([
   "academic_doctorate",
 ]);
 
+/** True when the applicant is younger than 18 on today's date. */
+export function requiresGuardian(draft: ApplicationDraft): boolean {
+  return isUnderAge(draft.dateOfBirth);
+}
+
 /** Sentinel value for the "other" specialization choice. */
 export const SPECIALIZATION_OTHER = "__other__";
 
@@ -96,6 +101,11 @@ export type ApplicationDraft = {
   docIdentityPath: string;
   docCertificatePath: string;
   docPhotoPath: string;
+  guardianFullName: string;
+  guardianRelation: string;
+  guardianPhone: string;
+  guardianConsent: boolean;
+  nominationSummary: string;
   notes: string;
 };
 
@@ -136,6 +146,11 @@ export const emptyDraft: ApplicationDraft = {
   docIdentityPath: "",
   docCertificatePath: "",
   docPhotoPath: "",
+  guardianFullName: "",
+  guardianRelation: "",
+  guardianPhone: "",
+  guardianConsent: false,
+  nominationSummary: "",
   notes: "",
 };
 
@@ -174,6 +189,7 @@ export function draftPayload(draft: ApplicationDraft) {
   const num = (v: string) => (v.trim() === "" ? null : Number(v));
   const diplomaOnly = hidesSpecialization(draft);
   const other = draft.programId === SPECIALIZATION_OTHER;
+  const underAge = isUnderAge(draft.dateOfBirth);
   return {
     applicantFullName: composedFullName(draft),
     firstNameAr: text(draft.firstNameAr),
@@ -211,6 +227,11 @@ export function draftPayload(draft: ApplicationDraft) {
     docIdentityPath: text(draft.docIdentityPath),
     docCertificatePath: text(draft.docCertificatePath),
     docPhotoPath: text(draft.docPhotoPath),
+    guardianFullName: underAge ? text(draft.guardianFullName) : null,
+    guardianRelation: underAge ? text(draft.guardianRelation) : null,
+    guardianPhone: underAge ? text(draft.guardianPhone) : null,
+    guardianConsent: underAge ? draft.guardianConsent === true : false,
+    nominationSummary: text(draft.nominationSummary),
     notes: text(draft.notes),
   };
 }
@@ -220,13 +241,29 @@ export function hasIdentityNumber(draft: ApplicationDraft): boolean {
   return draft.applicantNationalId.trim().length > 0 || draft.passportNo.trim().length > 0;
 }
 
+/**
+ * An under-age applicant cannot submit without a named guardian, a relation, a
+ * phone number and an explicit consent tick. Mirrors the server schema and the
+ * database trigger.
+ */
+export function guardianBlockComplete(draft: ApplicationDraft): boolean {
+  if (!requiresGuardian(draft)) return true;
+  return (
+    draft.guardianFullName.trim().length >= 3 &&
+    draft.guardianRelation.trim().length > 0 &&
+    draft.guardianPhone.trim().length >= 7 &&
+    draft.guardianConsent === true
+  );
+}
+
 /** Minimal client-side guard; the server schema stays the real contract. */
 export function draftIsComplete(draft: ApplicationDraft): boolean {
   return (
     composedFullName(draft).length >= 3 &&
     /.+@.+\..+/.test(draft.applicantEmail.trim()) &&
     draft.applicantPhone.trim().length >= 7 &&
-    hasIdentityNumber(draft)
+    hasIdentityNumber(draft) &&
+    guardianBlockComplete(draft)
   );
 }
 
@@ -272,6 +309,7 @@ export function ApplicationFields({
     );
 
   const diplomaOnly = hidesSpecialization(value);
+  const underAgeApplicant = requiresGuardian(value);
   const facultyPrograms = value.targetFacultyId
     ? programs.filter((p) => p.faculty_id === value.targetFacultyId)
     : programs;
@@ -455,6 +493,41 @@ export function ApplicationFields({
     emergencyContactName: textField("emergencyContactName", t("crm.emergencyName")),
     emergencyContactPhone: textField("emergencyContactPhone", t("crm.emergencyPhone")),
     emergencyContactRelation: textField("emergencyContactRelation", t("crm.emergencyRelation")),
+    guardianFullName: underAgeApplicant
+      ? textField("guardianFullName", t("crm.guardianName"))
+      : null,
+    guardianRelation: underAgeApplicant
+      ? textField("guardianRelation", t("crm.guardianRelation"))
+      : null,
+    guardianPhone: underAgeApplicant
+      ? textField("guardianPhone", t("crm.guardianPhone"))
+      : null,
+    guardianConsent: underAgeApplicant
+      ? field(
+          "guardianConsent",
+          t("crm.guardianConsent"),
+          <label className="flex items-start gap-2 text-sm">
+            <input
+              type="checkbox"
+              className="mt-1"
+              checked={value.guardianConsent}
+              onChange={(e) => set({ guardianConsent: e.target.checked })}
+            />
+            <span>{t("crm.guardianConsentText")}</span>
+          </label>,
+          true,
+        )
+      : null,
+    nominationSummary: field(
+      "nominationSummary",
+      t("crm.nominationSummary"),
+      <Textarea
+        rows={3}
+        value={value.nominationSummary}
+        onChange={(e) => set({ nominationSummary: e.target.value })}
+      />,
+      true,
+    ),
     notes: field(
       "notes",
       t("crm.notes"),
@@ -499,6 +572,11 @@ export function ApplicationFields({
       "emergencyContactName",
       "emergencyContactPhone",
       "emergencyContactRelation",
+      "guardianFullName",
+      "guardianRelation",
+      "guardianPhone",
+      "guardianConsent",
+      "nominationSummary",
       "notes",
     ] as Array<keyof ApplicationDraft>);
 
