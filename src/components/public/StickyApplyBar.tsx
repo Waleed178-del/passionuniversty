@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { isAdmissionsOpen } from "@/lib/public-links";
+import { useHasApplied } from "@/lib/useHasApplied";
 import { cn } from "@/lib/utils";
 
 /**
@@ -19,6 +20,7 @@ export function StickyApplyBar() {
   const [visible, setVisible] = useState(false);
   // Resolved after hydration so the server and client agree on first paint.
   const [open, setOpen] = useState(false);
+  const hasApplied = useHasApplied();
 
   useEffect(() => {
     setOpen(isAdmissionsOpen());
