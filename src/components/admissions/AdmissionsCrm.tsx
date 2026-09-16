@@ -147,7 +147,7 @@ function rowToDraft(row: Row): ApplicationDraft {
     dateOfBirth: row.date_of_birth ?? "",
     programId: row.program_id ?? (row.target_specialization_other ? SPECIALIZATION_OTHER : ""),
     termId: row.term_id ?? "",
-    gender: (row.gender as ApplicationDraft["gender"]) ?? "undisclosed",
+    gender: (row.gender as ApplicationDraft["gender"]) ?? "",
     nationality: row.nationality ?? "",
     physicalAddress: row.physical_address ?? "",
     emergencyContactName: row.emergency_contact_name ?? "",
