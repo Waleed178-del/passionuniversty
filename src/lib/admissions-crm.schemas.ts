@@ -217,3 +217,11 @@ export const SetStatusSchema = ApplicationIdSchema.extend({
   note: optionalText(2000),
 });
 export type SetStatusValue = z.infer<typeof SetStatusSchema>;
+
+/** Reviewer checklist recorded on the application by an admissions officer. */
+export const SetReviewSchema = ApplicationIdSchema.extend({
+  identityVerified: z.boolean(),
+  documentsVerified: z.boolean(),
+  reviewNotes: optionalText(2000),
+});
+export type SetReviewValue = z.infer<typeof SetReviewSchema>;
