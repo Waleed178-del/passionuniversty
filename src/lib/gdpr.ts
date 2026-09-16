@@ -86,7 +86,24 @@ export const EXPORT_SECTIONS: ExportSection[] = [
   { key: "support_tickets", table: "support_tickets", ownerColumn: "requester_id", scope: "user" },
   { key: "notifications", table: "notifications", ownerColumn: "user_id", scope: "user" },
   { key: "ai_usage", table: "ai_usage", ownerColumn: "user_id", scope: "user" },
+  // Admission applications are personal data too: they hold the passport
+  // number, guardian contact and uploaded document paths.
+  { key: "applications", table: "admissions", ownerColumn: "provisioned_user_id", scope: "user" },
 ];
+
+/**
+ * Application columns erased with the subject. The academic record is retained
+ * under the retention matrix, but the travel document number and the guardian's
+ * contact details have no retention basis once the subject is erased.
+ */
+export function erasedApplicationColumns() {
+  return {
+    passport_no: null,
+    guardian_full_name: null,
+    guardian_relation: null,
+    guardian_phone: null,
+  };
+}
 
 export function buildExportFilename(now: Date = new Date()): string {
   const stamp = now.toISOString().slice(0, 10).replace(/-/g, "");
@@ -112,6 +129,7 @@ export function erasureStorageTargets(userId: string): { bucket: string; prefix:
   return [
     { bucket: "avatars", prefix: userId },
     { bucket: "private-docs", prefix: userId },
+    { bucket: "applicant-docs", prefix: userId },
   ];
 }
 

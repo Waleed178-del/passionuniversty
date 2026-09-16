@@ -12,6 +12,7 @@ import {
   EXPORT_SECTIONS,
   anonymizedProfile,
   assertErasureExecutable,
+  erasedApplicationColumns,
   erasureStorageTargets,
   isPendingErasure,
   type ErasureRequestLike,
@@ -360,6 +361,12 @@ export async function executeErasure(ctx: Ctx, requestId: string) {
     }
   }
 
+
+  // Application-side identity data with no retention basis: travel document
+  // number and the guardian contact recorded for an under-age applicant.
+  await step("application_identity", () =>
+    admin.from("admissions").update(erasedApplicationColumns()).eq("provisioned_user_id", target),
+  );
 
   // Behavioural and credential data: no retention justification.
   await step("session_fingerprints", () =>
