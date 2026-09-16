@@ -45,7 +45,7 @@ export function DegreeColleges({ level }: { level: ProgramLevel }) {
           </div>
         ) : (
           <ul className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {(query.data ?? []).map((slug, i) => {
+            {slugs.map((slug, i) => {
               const profile = FACULTY_PROFILES[slug];
               const Icon = profile.icon;
               const index = Object.keys(FACULTY_PROFILES).indexOf(slug);
