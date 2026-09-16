@@ -110,6 +110,13 @@ function draftColumns(input: Partial<ApplicationDraftValue>) {
     doc_identity_path: input.docIdentityPath,
     doc_certificate_path: input.docCertificatePath,
     doc_photo_path: input.docPhotoPath,
+    guardian_full_name: input.guardianFullName,
+    guardian_relation: input.guardianRelation,
+    guardian_phone: input.guardianPhone,
+    // The tick is the consent event; the timestamp is what the trigger checks.
+    guardian_consent_at: input.guardianConsent === true ? new Date().toISOString() : undefined,
+    nomination_summary: input.nominationSummary,
+    doc_portfolio_path: input.docPortfolioPath,
     notes: input.notes,
   };
   for (const key of Object.keys(map)) if (map[key] === undefined) delete map[key];
