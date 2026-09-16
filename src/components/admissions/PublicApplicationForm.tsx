@@ -5,9 +5,10 @@
  * lead. No account, no student record — those only appear if the admissions
  * desk provisions the applicant later.
  *
- * Four steps: personal details, academic choice, contact & emergency, then a
- * read-only document checklist plus review. Step 4 collects nothing — no
- * uploads, no bucket, no storage policies.
+ * Five steps: personal details, prior record, academic choice, contact, then
+ * mandatory document uploads (identity, certificate, photo) into the private
+ * `applicant-docs` bucket. Only the object paths are submitted with the form.
+
  *
  * Draft persistence is deliberately partial: the draft is kept in
  * `localStorage` so a refresh does not lose the form, but the national ID is
