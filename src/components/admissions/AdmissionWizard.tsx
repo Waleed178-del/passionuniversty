@@ -253,7 +253,7 @@ export function AdmissionWizard({ userId }: { userId: string }) {
                   }
                 >
                   <SelectTrigger>
-                    <SelectValue />
+                    <SelectValue placeholder={t("admissionsWizard.gender")} />
                   </SelectTrigger>
                   <SelectContent>
                     {GENDERS.map((g) => (
