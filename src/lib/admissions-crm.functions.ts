@@ -134,6 +134,13 @@ export const submitPublicApplication = createServerFn({ method: "POST" })
     const subject = (forwarded.split(",")[0] || "anonymous").trim().slice(0, 80);
     await enforceRateLimit(RATE_RULES.publicApply, `ip:${subject}`);
 
+    // Identity: either identifier is accepted, but at least one is required.
+    if (!data.applicantNationalId && !data.passportNo)
+      fail(ErrorCode.INVALID_INPUT, "identity_required");
+    // The three records are mandatory on the public path.
+    if (!data.docIdentityPath || !data.docCertificatePath || !data.docPhotoPath)
+      fail(ErrorCode.INVALID_INPUT, "documents_required");
+
     const { createApplication } = await import("@/lib/admissions-crm.server");
     const created = await createApplication(data, { source: "public", createdBy: null });
 

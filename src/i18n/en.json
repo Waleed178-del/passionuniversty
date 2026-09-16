@@ -192,8 +192,8 @@
     "about": "About",
     "programs": "Academic Programs",
     "degrees": "Degrees",
-    "preparatoryDiploma": "Preparatory Diploma",
-    "bachelor": "Bachelor",
+    "preparatoryDiploma": "Preparatory Diploma (secondary alternative)",
+    "bachelor": "Bachelor (University Licence)",
     "master": "Master",
     "phd": "PhD",
     "studyAtUniversity": "Study at the University",
@@ -202,7 +202,14 @@
     "news": "News",
     "contact": "Contact",
     "locations": "Locations",
-    "visitorBanner": "Explore programs and admissions. Apply online."
+    "visitorBanner": "Explore programs and admissions. Apply online.",
+    "academicPrograms": "Academic Programmes",
+    "collegesAndSpecialisations": "Colleges & Specialisations",
+    "masterQualifying": "Qualifying & Specialisation Master",
+    "masterAcademic": "Academic Master",
+    "phdQualifying": "Qualifying & Specialisation Doctorate",
+    "phdAcademic": "Academic Doctorate",
+    "honorary": "Honorary Doctorate"
   },
   "admissionPolicy": {
     "title": "Admission Policy",
@@ -218,7 +225,7 @@
     "learnMore": "Learn more",
     "preparatory-diplomaBody": "A preparatory diploma for students who need additional grounding before entering undergraduate study.",
     "bachelorBody": "Bachelor programmes across seven colleges, designed to meet local and regional workforce needs.",
-    "masterBody": "Academic master, qualifying-and-specialisation master, and specialisation master tracks.",
+    "masterBody": "Two master tracks: qualifying-and-specialisation master, and academic master.",
     "phdBody": "Doctoral programmes for advanced research and academic contribution in approved specialisations."
   },
   "degreePages": {
@@ -233,7 +240,7 @@
       "comingSoonBody": "Specialisations, admission requirements, and tuition fees for each bachelor programme will be published soon."
     },
     "master": {
-      "subtitle": "Multiple master pathways.",
+      "subtitle": "The two approved master tracks at the university.",
       "academic": "Academic Master",
       "qualifying": "Qualifying & Specialisation Master",
       "specialisation": "Specialisation Master",
@@ -253,7 +260,21 @@
     "phd": {
       "subtitle": "Doctoral programmes for advanced research.",
       "comingSoonTitle": "PhD details coming soon",
-      "comingSoonBody": "Specialisations, admission requirements, supervision, and tuition fees for doctoral programmes will be published soon."
+      "comingSoonBody": "Specialisations, admission requirements, supervision, and tuition fees for doctoral programmes will be published soon.",
+      "qualifying": "Qualifying & Specialisation Doctorate",
+      "academic": "Academic Doctorate",
+      "qualifyingSubtitle": "A doctorate combining qualification and specialisation for applicants who need preparatory study.",
+      "academicSubtitle": "An academic doctorate oriented to research and university teaching.",
+      "qualifyingComingSoonTitle": "Qualifying & specialisation doctorate details coming soon",
+      "qualifyingComingSoonBody": "Admission requirements, credit hours, duration, and fees for this track will be published soon.",
+      "academicComingSoonTitle": "Academic doctorate details coming soon",
+      "academicComingSoonBody": "Admission requirements, supervision, duration, and fees for this track will be published soon."
+    },
+    "honorary": {
+      "title": "Honorary Doctorate",
+      "subtitle": "An academic recognition awarded for outstanding contribution — not a study programme.",
+      "comingSoonTitle": "Honorary doctorate rules are being prepared",
+      "comingSoonBody": "Nomination criteria and the award process for the honorary doctorate will be published once approved by the university."
     }
   },
   "about": {
@@ -1488,7 +1509,8 @@
         "countOne": "1 specialization",
         "countOther": "{{count}} specializations",
         "none": "No programmes are listed at this level yet.",
-        "unavailable": "The catalogue could not be loaded right now. Please try again shortly."
+        "unavailable": "The catalogue could not be loaded right now. Please try again shortly.",
+        "explore": "Explore the degree"
       },
       "specializations": {
         "title": "Specializations",
@@ -2769,7 +2791,7 @@
         "personal": "Enter your names in Arabic and English exactly as in your passport.",
         "academic": "Choose the college or programme and the term you are applying for.",
         "contact": "We need your approved mobile number and email to reach you.",
-        "documents": "This list is for reference only — nothing needs to be uploaded now.",
+        "documents": "Upload your ID or passport, your certificate, and a personal photo.",
         "record": "Enter the details of the latest academic certificate you obtained.",
         "target": "Choose your entry term and degree, then the college and specialization."
       },
@@ -2779,7 +2801,19 @@
         "certificate": "A copy of your latest academic certificate.",
         "photo": "A personal photograph."
       },
-      "documentsNote": "The admissions office will request these documents after reviewing your application."
+      "documentsNote": "The admissions office will request these documents after reviewing your application.",
+      "uploads": {
+        "intro": "Upload the required documents (PDF, PNG or JPG, up to 5 MB each).",
+        "identity": "Copy of your national ID or passport",
+        "certificate": "Copy of your certificate (9th grade, secondary, or latest)",
+        "photo": "Personal photograph",
+        "rules": "Accepted formats: PDF, PNG or JPG, up to 5 MB.",
+        "attached": "File uploaded.",
+        "badType": "That file type is not accepted. Use PDF, PNG or JPG.",
+        "tooLarge": "That file is larger than 5 MB.",
+        "failed": "The upload did not go through. Please try again.",
+        "done": "File uploaded."
+      }
     }
   },
   "intake": {
@@ -3295,7 +3329,6 @@
     "gender_male": "Male",
     "gender_female": "Female",
     "gender_other": "Other",
-    "gender_undisclosed": "Prefer not to say",
     "gpa": "High school GPA",
     "previousInstitution": "Previous institution",
     "address": "Address",
@@ -3364,7 +3397,9 @@
     "certificateCollege": "Certificate college",
     "certificateSpecialization": "Certificate specialization",
     "certificateDate": "Certificate issue date",
-    "certificateAverage": "Average"
+    "certificateAverage": "Average",
+    "priorCertificate_basic_education_9": "Basic education / 9th grade certificate",
+    "priorCertificate_general_secondary": "General secondary certificate"
   },
   "ops": {
     "title": "Operations board",
@@ -4128,5 +4163,12 @@
     "title": "Academic trust beyond borders",
     "body": "The accreditations section lists every accreditation and licence the university holds, each with its supporting document. Nothing is published here before its document is received and approved.",
     "logosPending": "Accreditation body logos are still being supplied by the university and will appear here once approved."
+  },
+  "degreeColleges": {
+    "title": "Colleges offering this degree",
+    "subtitle": "Open a college to explore its specialisations and admission requirements.",
+    "unavailable": "The college list could not be loaded right now. Please try again shortly.",
+    "emptyTitle": "No programmes recorded at this level yet",
+    "emptyBody": "No approved programmes are recorded at this level yet. Contact us to learn which colleges are available."
   }
 }

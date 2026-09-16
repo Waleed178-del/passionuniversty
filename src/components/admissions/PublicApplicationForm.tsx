@@ -19,7 +19,7 @@ import { useTranslation } from "react-i18next";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { Check, ChevronLeft, ChevronRight, FileText } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -32,8 +32,13 @@ import {
   draftIsComplete,
   draftPayload,
   emptyDraft,
+  hasIdentityNumber,
   type ApplicationDraft,
 } from "@/components/admissions/ApplicationFields";
+import {
+  ApplicantDocumentUploads,
+  applicantDocsComplete,
+} from "@/components/admissions/ApplicantDocumentUploads";
 
 type Named = { id: string; name_ar: string; name_en: string; faculty_id?: string | null };
 
@@ -66,12 +71,15 @@ const STEP_FIELDS: Record<Exclude<Step, "documents">, Array<keyof ApplicationDra
     "priorCertificateAverage",
     "notes",
   ],
-  target: ["termId", "targetDegreeLevel", "targetFacultyId", "programId", "targetSpecializationOther"],
+  target: [
+    "termId",
+    "targetDegreeLevel",
+    "targetFacultyId",
+    "programId",
+    "targetSpecializationOther",
+  ],
   contact: ["applicantPhone", "applicantEmail", "physicalAddress"],
 };
-
-/** Read-only checklist of the documents the admissions desk will ask for. */
-const DOCUMENTS = ["idCopy", "passport", "certificate", "photo"] as const;
 
 const DRAFT_KEY = "piu.publicApplicationDraft.v1";
 
@@ -123,9 +131,8 @@ export function PublicApplicationForm() {
   const { data: programs = [] } = useQuery({
     queryKey: ["public-programs-lite"],
     queryFn: async () =>
-      ((
-        await supabase.from("programs").select("id,name_ar,name_en,faculty_id").order("name_en")
-      ).data ?? []) as Named[],
+      ((await supabase.from("programs").select("id,name_ar,name_en,faculty_id").order("name_en"))
+        .data ?? []) as Named[],
   });
   const { data: faculties = [] } = useQuery({
     queryKey: ["public-faculties-lite"],
@@ -171,7 +178,11 @@ export function PublicApplicationForm() {
   const canContinue = useMemo(() => {
     if (step === "contact") return draftIsComplete(draft);
     if (step === "personal")
-      return draft.firstNameAr.trim().length > 0 && draft.lastNameAr.trim().length > 0;
+      return (
+        draft.firstNameAr.trim().length > 0 &&
+        draft.lastNameAr.trim().length > 0 &&
+        hasIdentityNumber(draft)
+      );
     return true;
   }, [step, draft]);
 
@@ -200,9 +211,7 @@ export function PublicApplicationForm() {
       <CardContent className="space-y-7 p-5 sm:p-6">
         <div>
           <div className="mb-2 flex items-center justify-between gap-3 text-sm font-semibold text-ink">
-            <span>
-              {t("apply.wizard.stepOf", { current: index + 1, total: STEPS.length })}
-            </span>
+            <span>{t("apply.wizard.stepOf", { current: index + 1, total: STEPS.length })}</span>
             <span className="text-ink/70">
               {t(`apply.wizard.steps.${STEPS[Math.min(index + 1, STEPS.length - 1)]}`)}
             </span>
@@ -223,17 +232,7 @@ export function PublicApplicationForm() {
         </div>
 
         {step === "documents" ? (
-          <div className="space-y-3">
-            <ul className="space-y-2">
-              {DOCUMENTS.map((doc) => (
-                <li key={doc} className="flex items-start gap-2 rounded-lg border border-line p-3">
-                  <FileText className="mt-0.5 h-4 w-4 shrink-0 text-brand-ink" aria-hidden />
-                  <span className="site-body text-ink">{t(`apply.wizard.documents.${doc}`)}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="text-sm text-ink/70">{t("apply.wizard.documentsNote")}</p>
-          </div>
+          <ApplicantDocumentUploads value={draft} onChange={setDraft} />
         ) : (
           <ApplicationFields
             value={draft}
@@ -259,7 +258,9 @@ export function PublicApplicationForm() {
             <Button
               variant="brand"
               className="w-full sm:w-auto"
-              disabled={submit.isPending || !draftIsComplete(draft)}
+              disabled={
+                submit.isPending || !draftIsComplete(draft) || !applicantDocsComplete(draft)
+              }
               onClick={() => submit.mutate()}
             >
               <Check className="h-4 w-4" aria-hidden />

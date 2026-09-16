@@ -1,53 +1,14 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useTranslation } from "react-i18next";
-import { PublicShell, PublicHero } from "@/components/public/PublicShell";
-import { Reveal } from "@/components/common/Reveal";
-import { PlaceholderPanel } from "@/components/public/PlaceholderPanel";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
+// The standalone "specialisation master" track was folded into the
+// qualifying-and-specialisation master. Kept as a permanent redirect so old
+// links and bookmarks keep working.
 export const Route = createFileRoute("/degrees/master/specialisation")({
+  beforeLoad: () => {
+    throw redirect({ to: "/degrees/master/qualifying" });
+  },
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
-  component: SpecialisationMasterPage,
-  head: () => ({
-    meta: [
-      { title: "Specialisation Master — PIU Syria & Gulf" },
-      {
-        name: "description",
-        content:
-          "Specialisation master programme details at Passion International University Syria and Gulf.",
-      },
-      { property: "og:title", content: "Specialisation Master — PIU Syria & Gulf" },
-      {
-        property: "og:description",
-        content: "Specialisation master programme at PIU.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  component: () => null,
 });
-
-function SpecialisationMasterPage() {
-  const { t } = useTranslation();
-
-  return (
-    <PublicShell>
-      <PublicHero
-        eyebrow={t("publicNav.master")}
-        title={t("degreePages.master.specialisation")}
-        subtitle={t("degreePages.master.specialisationSubtitle")}
-      />
-      <section className="bg-paper py-20 md:py-28">
-        <div className="site-container max-w-4xl">
-          <Reveal>
-            <PlaceholderPanel
-              title={t("degreePages.master.specialisationComingSoonTitle")}
-              body={t("degreePages.master.specialisationComingSoonBody")}
-            />
-          </Reveal>
-        </div>
-      </section>
-    </PublicShell>
-  );
-}

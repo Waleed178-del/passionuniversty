@@ -40,6 +40,7 @@ import { Route as MAdmissionRouteImport } from './routes/m/admission'
 import { Route as DegreesPreparatoryDiplomaRouteImport } from './routes/degrees.preparatory-diploma'
 import { Route as DegreesPhdRouteImport } from './routes/degrees.phd'
 import { Route as DegreesMasterRouteImport } from './routes/degrees.master'
+import { Route as DegreesHonoraryRouteImport } from './routes/degrees.honorary'
 import { Route as DegreesBachelorRouteImport } from './routes/degrees.bachelor'
 import { Route as AuthenticatedTimetableRouteImport } from './routes/_authenticated/timetable'
 import { Route as AuthenticatedTeachingRouteImport } from './routes/_authenticated/teaching'
@@ -92,6 +93,8 @@ import { Route as AuthenticatedStudentsIndexRouteImport } from './routes/_authen
 import { Route as AuthenticatedCoursesIndexRouteImport } from './routes/_authenticated/courses.index'
 import { Route as AuthenticatedAssistantIndexRouteImport } from './routes/_authenticated/assistant/index'
 import { Route as MCoursesCourseIdRouteImport } from './routes/m/courses.$courseId'
+import { Route as DegreesPhdQualifyingRouteImport } from './routes/degrees.phd.qualifying'
+import { Route as DegreesPhdAcademicRouteImport } from './routes/degrees.phd.academic'
 import { Route as DegreesMasterSpecialisationRouteImport } from './routes/degrees.master.specialisation'
 import { Route as DegreesMasterQualifyingRouteImport } from './routes/degrees.master.qualifying'
 import { Route as DegreesMasterAcademicRouteImport } from './routes/degrees.master.academic'
@@ -281,6 +284,11 @@ const DegreesPhdRoute = DegreesPhdRouteImport.update({
 const DegreesMasterRoute = DegreesMasterRouteImport.update({
   id: '/degrees/master',
   path: '/degrees/master',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DegreesHonoraryRoute = DegreesHonoraryRouteImport.update({
+  id: '/degrees/honorary',
+  path: '/degrees/honorary',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DegreesBachelorRoute = DegreesBachelorRouteImport.update({
@@ -558,6 +566,16 @@ const MCoursesCourseIdRoute = MCoursesCourseIdRouteImport.update({
   path: '/courses/$courseId',
   getParentRoute: () => MRouteRoute,
 } as any)
+const DegreesPhdQualifyingRoute = DegreesPhdQualifyingRouteImport.update({
+  id: '/qualifying',
+  path: '/qualifying',
+  getParentRoute: () => DegreesPhdRoute,
+} as any)
+const DegreesPhdAcademicRoute = DegreesPhdAcademicRouteImport.update({
+  id: '/academic',
+  path: '/academic',
+  getParentRoute: () => DegreesPhdRoute,
+} as any)
 const DegreesMasterSpecialisationRoute =
   DegreesMasterSpecialisationRouteImport.update({
     id: '/specialisation',
@@ -821,8 +839,9 @@ export interface FileRoutesByFullPath {
   '/teaching': typeof AuthenticatedTeachingRoute
   '/timetable': typeof AuthenticatedTimetableRoute
   '/degrees/bachelor': typeof DegreesBachelorRoute
+  '/degrees/honorary': typeof DegreesHonoraryRoute
   '/degrees/master': typeof DegreesMasterRouteWithChildren
-  '/degrees/phd': typeof DegreesPhdRoute
+  '/degrees/phd': typeof DegreesPhdRouteWithChildren
   '/degrees/preparatory-diploma': typeof DegreesPreparatoryDiplomaRoute
   '/m/admission': typeof MAdmissionRoute
   '/m/grades': typeof MGradesRoute
@@ -839,6 +858,8 @@ export interface FileRoutesByFullPath {
   '/degrees/master/academic': typeof DegreesMasterAcademicRoute
   '/degrees/master/qualifying': typeof DegreesMasterQualifyingRoute
   '/degrees/master/specialisation': typeof DegreesMasterSpecialisationRoute
+  '/degrees/phd/academic': typeof DegreesPhdAcademicRoute
+  '/degrees/phd/qualifying': typeof DegreesPhdQualifyingRoute
   '/m/courses/$courseId': typeof MCoursesCourseIdRoute
   '/assistant/': typeof AuthenticatedAssistantIndexRoute
   '/courses/': typeof AuthenticatedCoursesIndexRoute
@@ -936,8 +957,9 @@ export interface FileRoutesByTo {
   '/teaching': typeof AuthenticatedTeachingRoute
   '/timetable': typeof AuthenticatedTimetableRoute
   '/degrees/bachelor': typeof DegreesBachelorRoute
+  '/degrees/honorary': typeof DegreesHonoraryRoute
   '/degrees/master': typeof DegreesMasterRouteWithChildren
-  '/degrees/phd': typeof DegreesPhdRoute
+  '/degrees/phd': typeof DegreesPhdRouteWithChildren
   '/degrees/preparatory-diploma': typeof DegreesPreparatoryDiplomaRoute
   '/m/admission': typeof MAdmissionRoute
   '/m/grades': typeof MGradesRoute
@@ -954,6 +976,8 @@ export interface FileRoutesByTo {
   '/degrees/master/academic': typeof DegreesMasterAcademicRoute
   '/degrees/master/qualifying': typeof DegreesMasterQualifyingRoute
   '/degrees/master/specialisation': typeof DegreesMasterSpecialisationRoute
+  '/degrees/phd/academic': typeof DegreesPhdAcademicRoute
+  '/degrees/phd/qualifying': typeof DegreesPhdQualifyingRoute
   '/m/courses/$courseId': typeof MCoursesCourseIdRoute
   '/assistant': typeof AuthenticatedAssistantIndexRoute
   '/courses': typeof AuthenticatedCoursesIndexRoute
@@ -1057,8 +1081,9 @@ export interface FileRoutesById {
   '/_authenticated/teaching': typeof AuthenticatedTeachingRoute
   '/_authenticated/timetable': typeof AuthenticatedTimetableRoute
   '/degrees/bachelor': typeof DegreesBachelorRoute
+  '/degrees/honorary': typeof DegreesHonoraryRoute
   '/degrees/master': typeof DegreesMasterRouteWithChildren
-  '/degrees/phd': typeof DegreesPhdRoute
+  '/degrees/phd': typeof DegreesPhdRouteWithChildren
   '/degrees/preparatory-diploma': typeof DegreesPreparatoryDiplomaRoute
   '/m/admission': typeof MAdmissionRoute
   '/m/grades': typeof MGradesRoute
@@ -1075,6 +1100,8 @@ export interface FileRoutesById {
   '/degrees/master/academic': typeof DegreesMasterAcademicRoute
   '/degrees/master/qualifying': typeof DegreesMasterQualifyingRoute
   '/degrees/master/specialisation': typeof DegreesMasterSpecialisationRoute
+  '/degrees/phd/academic': typeof DegreesPhdAcademicRoute
+  '/degrees/phd/qualifying': typeof DegreesPhdQualifyingRoute
   '/m/courses/$courseId': typeof MCoursesCourseIdRoute
   '/_authenticated/assistant/': typeof AuthenticatedAssistantIndexRoute
   '/_authenticated/courses/': typeof AuthenticatedCoursesIndexRoute
@@ -1178,6 +1205,7 @@ export interface FileRouteTypes {
     | '/teaching'
     | '/timetable'
     | '/degrees/bachelor'
+    | '/degrees/honorary'
     | '/degrees/master'
     | '/degrees/phd'
     | '/degrees/preparatory-diploma'
@@ -1196,6 +1224,8 @@ export interface FileRouteTypes {
     | '/degrees/master/academic'
     | '/degrees/master/qualifying'
     | '/degrees/master/specialisation'
+    | '/degrees/phd/academic'
+    | '/degrees/phd/qualifying'
     | '/m/courses/$courseId'
     | '/assistant/'
     | '/courses/'
@@ -1293,6 +1323,7 @@ export interface FileRouteTypes {
     | '/teaching'
     | '/timetable'
     | '/degrees/bachelor'
+    | '/degrees/honorary'
     | '/degrees/master'
     | '/degrees/phd'
     | '/degrees/preparatory-diploma'
@@ -1311,6 +1342,8 @@ export interface FileRouteTypes {
     | '/degrees/master/academic'
     | '/degrees/master/qualifying'
     | '/degrees/master/specialisation'
+    | '/degrees/phd/academic'
+    | '/degrees/phd/qualifying'
     | '/m/courses/$courseId'
     | '/assistant'
     | '/courses'
@@ -1413,6 +1446,7 @@ export interface FileRouteTypes {
     | '/_authenticated/teaching'
     | '/_authenticated/timetable'
     | '/degrees/bachelor'
+    | '/degrees/honorary'
     | '/degrees/master'
     | '/degrees/phd'
     | '/degrees/preparatory-diploma'
@@ -1431,6 +1465,8 @@ export interface FileRouteTypes {
     | '/degrees/master/academic'
     | '/degrees/master/qualifying'
     | '/degrees/master/specialisation'
+    | '/degrees/phd/academic'
+    | '/degrees/phd/qualifying'
     | '/m/courses/$courseId'
     | '/_authenticated/assistant/'
     | '/_authenticated/courses/'
@@ -1488,8 +1524,9 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
   DegreesBachelorRoute: typeof DegreesBachelorRoute
+  DegreesHonoraryRoute: typeof DegreesHonoraryRoute
   DegreesMasterRoute: typeof DegreesMasterRouteWithChildren
-  DegreesPhdRoute: typeof DegreesPhdRoute
+  DegreesPhdRoute: typeof DegreesPhdRouteWithChildren
   DegreesPreparatoryDiplomaRoute: typeof DegreesPreparatoryDiplomaRoute
   DegreesIndexRoute: typeof DegreesIndexRoute
   ApiRagSplatRoute: typeof ApiRagSplatRoute
@@ -1734,6 +1771,13 @@ declare module '@tanstack/react-router' {
       path: '/degrees/master'
       fullPath: '/degrees/master'
       preLoaderRoute: typeof DegreesMasterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/degrees/honorary': {
+      id: '/degrees/honorary'
+      path: '/degrees/honorary'
+      fullPath: '/degrees/honorary'
+      preLoaderRoute: typeof DegreesHonoraryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/degrees/bachelor': {
@@ -2099,6 +2143,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/m/courses/$courseId'
       preLoaderRoute: typeof MCoursesCourseIdRouteImport
       parentRoute: typeof MRouteRoute
+    }
+    '/degrees/phd/qualifying': {
+      id: '/degrees/phd/qualifying'
+      path: '/qualifying'
+      fullPath: '/degrees/phd/qualifying'
+      preLoaderRoute: typeof DegreesPhdQualifyingRouteImport
+      parentRoute: typeof DegreesPhdRoute
+    }
+    '/degrees/phd/academic': {
+      id: '/degrees/phd/academic'
+      path: '/academic'
+      fullPath: '/degrees/phd/academic'
+      preLoaderRoute: typeof DegreesPhdAcademicRouteImport
+      parentRoute: typeof DegreesPhdRoute
     }
     '/degrees/master/specialisation': {
       id: '/degrees/master/specialisation'
@@ -2535,6 +2593,20 @@ const DegreesMasterRouteWithChildren = DegreesMasterRoute._addFileChildren(
   DegreesMasterRouteChildren,
 )
 
+interface DegreesPhdRouteChildren {
+  DegreesPhdAcademicRoute: typeof DegreesPhdAcademicRoute
+  DegreesPhdQualifyingRoute: typeof DegreesPhdQualifyingRoute
+}
+
+const DegreesPhdRouteChildren: DegreesPhdRouteChildren = {
+  DegreesPhdAcademicRoute: DegreesPhdAcademicRoute,
+  DegreesPhdQualifyingRoute: DegreesPhdQualifyingRoute,
+}
+
+const DegreesPhdRouteWithChildren = DegreesPhdRoute._addFileChildren(
+  DegreesPhdRouteChildren,
+)
+
 interface ApiMobileV1CoursesCourseIdMaterialsRouteChildren {
   ApiMobileV1CoursesCourseIdMaterialsContentIdDownloadRoute: typeof ApiMobileV1CoursesCourseIdMaterialsContentIdDownloadRoute
 }
@@ -2640,8 +2712,9 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
   DegreesBachelorRoute: DegreesBachelorRoute,
+  DegreesHonoraryRoute: DegreesHonoraryRoute,
   DegreesMasterRoute: DegreesMasterRouteWithChildren,
-  DegreesPhdRoute: DegreesPhdRoute,
+  DegreesPhdRoute: DegreesPhdRouteWithChildren,
   DegreesPreparatoryDiplomaRoute: DegreesPreparatoryDiplomaRoute,
   DegreesIndexRoute: DegreesIndexRoute,
   ApiRagSplatRoute: ApiRagSplatRoute,

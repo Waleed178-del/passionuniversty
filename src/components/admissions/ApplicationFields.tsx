@@ -28,6 +28,8 @@ import {
 import { useLocaleName } from "@/lib/sis";
 
 export const PRIOR_CERTIFICATE_LEVELS = [
+  "basic_education_9",
+  "general_secondary",
   "institute",
   "diploma",
   "bachelor",
@@ -74,7 +76,7 @@ export type ApplicationDraft = {
   dateOfBirth: string;
   programId: string;
   termId: string;
-  gender: "male" | "female" | "other" | "undisclosed";
+  gender: "" | "male" | "female" | "other";
   nationality: string;
   physicalAddress: string;
   emergencyContactName: string;
@@ -91,6 +93,9 @@ export type ApplicationDraft = {
   targetDegreeLevel: string;
   targetFacultyId: string;
   targetSpecializationOther: string;
+  docIdentityPath: string;
+  docCertificatePath: string;
+  docPhotoPath: string;
   notes: string;
 };
 
@@ -111,7 +116,7 @@ export const emptyDraft: ApplicationDraft = {
   dateOfBirth: "",
   programId: "",
   termId: "",
-  gender: "undisclosed",
+  gender: "",
   nationality: "",
   physicalAddress: "",
   emergencyContactName: "",
@@ -128,12 +133,22 @@ export const emptyDraft: ApplicationDraft = {
   targetDegreeLevel: "",
   targetFacultyId: "",
   targetSpecializationOther: "",
+  docIdentityPath: "",
+  docCertificatePath: "",
+  docPhotoPath: "",
   notes: "",
 };
 
-/** True when college/specialization must not be collected for this degree. */
+/**
+ * True when college/specialization must not be collected: the preparatory
+ * diploma is one unified foundational path, and a ninth-grade certificate can
+ * only lead to it.
+ */
 export function hidesSpecialization(draft: ApplicationDraft): boolean {
-  return draft.targetDegreeLevel === "preliminary_diploma";
+  return (
+    draft.targetDegreeLevel === "preliminary_diploma" ||
+    draft.priorCertificateLevel === "basic_education_9"
+  );
 }
 
 export function allowsOtherSpecialization(draft: ApplicationDraft): boolean {
@@ -176,7 +191,7 @@ export function draftPayload(draft: ApplicationDraft) {
     dateOfBirth: text(draft.dateOfBirth),
     programId: diplomaOnly || other ? null : draft.programId || null,
     termId: draft.termId || null,
-    gender: draft.gender,
+    gender: draft.gender === "" ? null : draft.gender,
     nationality: text(draft.nationality),
     physicalAddress: text(draft.physicalAddress),
     emergencyContactName: text(draft.emergencyContactName),
@@ -192,10 +207,17 @@ export function draftPayload(draft: ApplicationDraft) {
     priorCertificateAverage: num(draft.priorCertificateAverage),
     targetDegreeLevel: text(draft.targetDegreeLevel),
     targetFacultyId: diplomaOnly ? null : draft.targetFacultyId || null,
-    targetSpecializationOther:
-      !diplomaOnly && other ? text(draft.targetSpecializationOther) : null,
+    targetSpecializationOther: !diplomaOnly && other ? text(draft.targetSpecializationOther) : null,
+    docIdentityPath: text(draft.docIdentityPath),
+    docCertificatePath: text(draft.docCertificatePath),
+    docPhotoPath: text(draft.docPhotoPath),
     notes: text(draft.notes),
   };
+}
+
+/** True when the applicant supplied a national ID or a passport number. */
+export function hasIdentityNumber(draft: ApplicationDraft): boolean {
+  return draft.applicantNationalId.trim().length > 0 || draft.passportNo.trim().length > 0;
 }
 
 /** Minimal client-side guard; the server schema stays the real contract. */
@@ -203,7 +225,8 @@ export function draftIsComplete(draft: ApplicationDraft): boolean {
   return (
     composedFullName(draft).length >= 3 &&
     /.+@.+\..+/.test(draft.applicantEmail.trim()) &&
-    draft.applicantPhone.trim().length >= 7
+    draft.applicantPhone.trim().length >= 7 &&
+    hasIdentityNumber(draft)
   );
 }
 
@@ -229,24 +252,14 @@ export function ApplicationFields({
   const pick = useLocaleName();
   const set = (patch: Partial<ApplicationDraft>) => onChange({ ...value, ...patch });
 
-  const field = (
-    key: keyof ApplicationDraft,
-    label: string,
-    control: ReactNode,
-    wide = false,
-  ) => (
+  const field = (key: keyof ApplicationDraft, label: string, control: ReactNode, wide = false) => (
     <div key={key} className={wide ? "sm:col-span-2" : undefined}>
       <Label>{label}</Label>
       {control}
     </div>
   );
 
-  const textField = (
-    key: keyof ApplicationDraft,
-    label: string,
-    wide = false,
-    type?: string,
-  ) =>
+  const textField = (key: keyof ApplicationDraft, label: string, wide = false, type?: string) =>
     field(
       key,
       label,
@@ -263,7 +276,12 @@ export function ApplicationFields({
     ? programs.filter((p) => p.faculty_id === value.targetFacultyId)
     : programs;
 
-  const fields: Record<keyof ApplicationDraft, ReactNode> = {
+  // Document uploads live on the public wizard only, so they are not part of
+  // this shared field map.
+  const fields: Record<
+    Exclude<keyof ApplicationDraft, "docIdentityPath" | "docCertificatePath" | "docPhotoPath">,
+    ReactNode
+  > = {
     applicantFullName: textField("applicantFullName", t("crm.fullName"), true),
     firstNameAr: textField("firstNameAr", t("crm.firstNameAr")),
     firstNameEn: textField("firstNameEn", t("crm.firstNameEn")),
@@ -379,10 +397,10 @@ export function ApplicationFields({
         onValueChange={(v) => set({ gender: v as ApplicationDraft["gender"] })}
       >
         <SelectTrigger>
-          <SelectValue />
+          <SelectValue placeholder={t("crm.gender")} />
         </SelectTrigger>
         <SelectContent>
-          {(["male", "female", "other", "undisclosed"] as const).map((g) => (
+          {(["male", "female", "other"] as const).map((g) => (
             <SelectItem key={g} value={g}>
               {t(`crm.gender_${g}`)}
             </SelectItem>
@@ -484,5 +502,9 @@ export function ApplicationFields({
       "notes",
     ] as Array<keyof ApplicationDraft>);
 
-  return <div className="grid gap-4 sm:grid-cols-2">{order.map((key) => fields[key])}</div>;
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      {order.map((key) => (key in fields ? fields[key as keyof typeof fields] : null))}
+    </div>
+  );
 }

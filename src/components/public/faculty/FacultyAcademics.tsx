@@ -15,7 +15,16 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Reveal } from "@/components/common/Reveal";
 import { DualToneIcon } from "@/components/public/DualToneIcon";
 import { FACULTY_LEVEL_ORDER, useFacultyCatalogue } from "./useFacultyCatalogue";
-import type { CollegeSlug } from "@/lib/program-filters";
+import type { CollegeSlug, ProgramLevel } from "@/lib/program-filters";
+
+/** Each catalogue level links back to its public programme page. */
+const LEVEL_TO_DEGREE_ROUTE: Record<ProgramLevel, string> = {
+  undergraduate: "/degrees/bachelor",
+  masters: "/degrees/master",
+  doctorate: "/degrees/phd",
+  certificates: "/degrees/preparatory-diploma",
+};
+
 
 export type FacultyCopy = {
   tagline: string;
@@ -138,7 +147,14 @@ export function FacultyPrograms({ slug, copy }: { slug: CollegeSlug; copy: Facul
                           <li key={p.id}>{label(p)}</li>
                         ))}
                       </ul>
+                      <Link
+                        to={LEVEL_TO_DEGREE_ROUTE[level]}
+                        className="mt-4 inline-flex items-center gap-1 rounded-full bg-brand/10 px-3 py-1.5 text-xs font-semibold text-brand transition-colors hover:bg-brand/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                      >
+                        {t("piu.faculty.degrees.explore")}
+                      </Link>
                     </div>
+
                   </Reveal>
                 ),
               )}

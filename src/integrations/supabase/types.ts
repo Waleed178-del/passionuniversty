@@ -61,6 +61,9 @@ export type Database = {
           decision: Database["public"]["Enums"]["admission_decision"] | null
           decision_date: string | null
           decision_reason: string | null
+          doc_certificate_path: string | null
+          doc_identity_path: string | null
+          doc_photo_path: string | null
           emergency_contact_name: string | null
           emergency_contact_phone: string | null
           emergency_contact_relation: string | null
@@ -95,6 +98,7 @@ export type Database = {
           source: string
           status: Database["public"]["Enums"]["admission_status"]
           student_id: string | null
+          submitted_at: string | null
           target_degree_level: string | null
           target_faculty_id: string | null
           target_specialization_other: string | null
@@ -117,6 +121,9 @@ export type Database = {
           decision?: Database["public"]["Enums"]["admission_decision"] | null
           decision_date?: string | null
           decision_reason?: string | null
+          doc_certificate_path?: string | null
+          doc_identity_path?: string | null
+          doc_photo_path?: string | null
           emergency_contact_name?: string | null
           emergency_contact_phone?: string | null
           emergency_contact_relation?: string | null
@@ -151,6 +158,7 @@ export type Database = {
           source?: string
           status?: Database["public"]["Enums"]["admission_status"]
           student_id?: string | null
+          submitted_at?: string | null
           target_degree_level?: string | null
           target_faculty_id?: string | null
           target_specialization_other?: string | null
@@ -173,6 +181,9 @@ export type Database = {
           decision?: Database["public"]["Enums"]["admission_decision"] | null
           decision_date?: string | null
           decision_reason?: string | null
+          doc_certificate_path?: string | null
+          doc_identity_path?: string | null
+          doc_photo_path?: string | null
           emergency_contact_name?: string | null
           emergency_contact_phone?: string | null
           emergency_contact_relation?: string | null
@@ -207,6 +218,7 @@ export type Database = {
           source?: string
           status?: Database["public"]["Enums"]["admission_status"]
           student_id?: string | null
+          submitted_at?: string | null
           target_degree_level?: string | null
           target_faculty_id?: string | null
           target_specialization_other?: string | null

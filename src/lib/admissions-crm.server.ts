@@ -55,7 +55,7 @@ export const CRM_ROW =
   "target_degree_level,target_faculty_id,target_specialization_other," +
   "program_id,term_id,status,source,gender,nationality,physical_address,emergency_contact_name," +
   "emergency_contact_phone,emergency_contact_relation,previous_institution,high_school_gpa,notes," +
-  "decision,decision_reason,provisioned_user_id,provisioned_student_id,provisioned_at,created_at,updated_at";
+  "decision,decision_reason,provisioned_user_id,provisioned_student_id,provisioned_at,submitted_at,created_at,updated_at";
 
 export async function isAdmissionsOfficer(ctx: Ctx): Promise<boolean> {
   const { data } = await ctx.supabase.from("user_roles").select("role").eq("user_id", ctx.userId);
@@ -103,6 +103,9 @@ function draftColumns(input: Partial<ApplicationDraftValue>) {
     emergency_contact_relation: input.emergencyContactRelation,
     previous_institution: input.previousInstitution,
     high_school_gpa: input.highSchoolGpa,
+    doc_identity_path: input.docIdentityPath,
+    doc_certificate_path: input.docCertificatePath,
+    doc_photo_path: input.docPhotoPath,
     notes: input.notes,
   };
   for (const key of Object.keys(map)) if (map[key] === undefined) delete map[key];
@@ -175,8 +178,10 @@ export async function createApplication(
       status: "submitted" as const,
       source: meta.source,
       created_by: meta.createdBy,
+      // Exact moment the application was completed, kept next to the chosen term.
+      submitted_at: new Date().toISOString(),
     } as never)
-    .select("id,application_no,applicant_full_name,status,created_at")
+    .select("id,application_no,applicant_full_name,status,created_at,submitted_at")
     .single();
   if (error || !data) fail(ErrorCode.INTERNAL, error);
 

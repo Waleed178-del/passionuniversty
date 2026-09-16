@@ -120,6 +120,7 @@ type Row = {
   provisioned_user_id: string | null;
   provisioned_student_id: string | null;
   provisioned_at: string | null;
+  submitted_at?: string | null;
   created_at: string;
   programs?: Named | null;
 };
@@ -133,6 +134,10 @@ function statusVariant(s: string): "default" | "secondary" | "destructive" | "ou
 
 function rowToDraft(row: Row): ApplicationDraft {
   return {
+    // Uploaded documents are managed on the public intake path, not edited here.
+    docIdentityPath: "",
+    docCertificatePath: "",
+    docPhotoPath: "",
     applicantFullName: row.applicant_full_name ?? "",
     applicantEmail: row.applicant_email ?? "",
     applicantPhone: row.applicant_phone ?? "",
@@ -140,8 +145,7 @@ function rowToDraft(row: Row): ApplicationDraft {
     // to the browser. Empty means "leave unchanged"; typing replaces it.
     applicantNationalId: "",
     dateOfBirth: row.date_of_birth ?? "",
-    programId:
-      row.program_id ?? (row.target_specialization_other ? SPECIALIZATION_OTHER : ""),
+    programId: row.program_id ?? (row.target_specialization_other ? SPECIALIZATION_OTHER : ""),
     termId: row.term_id ?? "",
     gender: (row.gender as ApplicationDraft["gender"]) ?? "undisclosed",
     nationality: row.nationality ?? "",
@@ -205,9 +209,8 @@ export function AdmissionsCrm() {
   const { data: programs = [] } = useQuery({
     queryKey: ["programs-lite"],
     queryFn: async () =>
-      ((
-        await supabase.from("programs").select("id,name_ar,name_en,faculty_id").order("name_en")
-      ).data ?? []) as Named[],
+      ((await supabase.from("programs").select("id,name_ar,name_en,faculty_id").order("name_en"))
+        .data ?? []) as Named[],
   });
   const { data: faculties = [] } = useQuery({
     queryKey: ["faculties-lite"],
@@ -460,7 +463,15 @@ export function AdmissionsCrm() {
                     )}
                   </TableCell>
                   <TableCell className="text-xs text-muted-foreground">
-                    {new Date(row.created_at).toLocaleDateString()}
+                    {new Date(row.submitted_at ?? row.created_at).toLocaleString()}
+                    {row.term_id ? (
+                      <div className="mt-1">
+                        {(() => {
+                          const term = terms.find((item) => item.id === row.term_id);
+                          return term ? pick(term) : t("crm.term");
+                        })()}
+                      </div>
+                    ) : null}
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-wrap gap-1">

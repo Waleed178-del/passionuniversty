@@ -4,6 +4,7 @@ import { PublicShell, PublicHero } from "@/components/public/PublicShell";
 import { Reveal } from "@/components/common/Reveal";
 import { PlaceholderPanel } from "@/components/public/PlaceholderPanel";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
+import { DegreeColleges } from "@/components/public/DegreeColleges";
 
 export const Route = createFileRoute("/degrees/bachelor")({
   errorComponent: RouteError,
@@ -35,7 +36,7 @@ function BachelorPage() {
   return (
     <PublicShell>
       <PublicHero
-        eyebrow={t("publicNav.degrees")}
+        eyebrow={t("publicNav.academicPrograms")}
         title={t("publicNav.bachelor")}
         subtitle={t("degreePages.bachelor.subtitle")}
       />
@@ -49,6 +50,8 @@ function BachelorPage() {
           </Reveal>
         </div>
       </section>
+
+      <DegreeColleges level="undergraduate" />
     </PublicShell>
   );
 }
