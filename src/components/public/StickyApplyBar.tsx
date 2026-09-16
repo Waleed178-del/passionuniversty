@@ -39,6 +39,8 @@ export function StickyApplyBar() {
     };
   }, [visible]);
 
+  if (hasApplied) return null;
+
   return (
     <div
       aria-hidden={!visible}
