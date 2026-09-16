@@ -3105,7 +3105,8 @@
     "gradebook": "سجل الدرجات CSV",
     "exportReady": "تم تنزيل الملف.",
     "noTargets": "لا توجد مقررات متاحة للتصدير.",
-    "forbidden": "الأدوات المجمعة مخصصة للموظفين فقط."
+    "forbidden": "الأدوات المجمعة مخصصة للموظفين فقط.",
+    "applications": "طلبات القبول"
   },
   "header": {
     "backToSite": "العودة إلى الموقع"
@@ -3400,7 +3401,20 @@
     "certificateDate": "تاريخ إصدار الشهادة",
     "certificateAverage": "المعدل",
     "priorCertificate_basic_education_9": "شهادة التعليم الأساسي / التاسع",
-    "priorCertificate_general_secondary": "الشهادة الثانوية العامة"
+    "priorCertificate_general_secondary": "الشهادة الثانوية العامة",
+    "guardianName": "الاسم الكامل لولي الأمر",
+    "guardianRelation": "صلة القرابة بالمتقدم",
+    "guardianPhone": "رقم هاتف ولي الأمر",
+    "guardianConsent": "موافقة ولي الأمر",
+    "guardianConsentText": "يوافق ولي الأمر المذكور أعلاه على هذا الطلب وعلى تواصل الجامعة معه بشأنه.",
+    "nominationSummary": "ملخّص الترشيح (الدرجة الفخرية)",
+    "reviewTitle": "قائمة تحقق المراجع",
+    "reviewIdentity": "تم التحقق من وثيقة الهوية",
+    "reviewDocuments": "تم التحقق من الوثائق المرفقة",
+    "reviewNotes": "ملاحظات المراجع",
+    "reviewedAt": "آخر مراجعة بتاريخ {{date}}",
+    "saveReview": "حفظ المراجعة",
+    "reviewSaved": "تم حفظ المراجعة"
   },
   "ops": {
     "title": "لوحة التشغيل",

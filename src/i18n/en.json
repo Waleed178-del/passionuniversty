@@ -3105,7 +3105,8 @@
     "gradebook": "Gradebook CSV",
     "exportReady": "Export downloaded.",
     "noTargets": "No courses available for export.",
-    "forbidden": "Bulk tools are limited to staff."
+    "forbidden": "Bulk tools are limited to staff.",
+    "applications": "Admission applications"
   },
   "header": {
     "backToSite": "Back to site"
@@ -3400,7 +3401,20 @@
     "certificateDate": "Certificate issue date",
     "certificateAverage": "Average",
     "priorCertificate_basic_education_9": "Basic education / 9th grade certificate",
-    "priorCertificate_general_secondary": "General secondary certificate"
+    "priorCertificate_general_secondary": "General secondary certificate",
+    "guardianName": "Guardian full name",
+    "guardianRelation": "Relation to the applicant",
+    "guardianPhone": "Guardian phone number",
+    "guardianConsent": "Guardian consent",
+    "guardianConsentText": "The guardian named above consents to this application and to the university contacting them about it.",
+    "nominationSummary": "Nomination summary (honorary)",
+    "reviewTitle": "Reviewer checklist",
+    "reviewIdentity": "Identity document checked",
+    "reviewDocuments": "Supporting documents checked",
+    "reviewNotes": "Reviewer notes",
+    "reviewedAt": "Last reviewed on {{date}}",
+    "saveReview": "Save review",
+    "reviewSaved": "Review saved"
   },
   "ops": {
     "title": "Operations board",
