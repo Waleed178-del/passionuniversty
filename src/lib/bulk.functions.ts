@@ -8,6 +8,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ErrorCode } from "@/lib/server-errors";
 import {
+  commitApplications,
   commitCourses,
   commitEnrollments,
   commitStudents,
@@ -51,6 +52,17 @@ export const bulkImportEnrollments = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }) => {
     return commitEnrollments(context as unknown as Ctx, data.rows);
+  });
+
+export const bulkImportApplications = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => {
+    const parsed = RowsInput.safeParse(input);
+    if (!parsed.success) throw new Error(ErrorCode.INVALID_INPUT);
+    return parsed.data;
+  })
+  .handler(async ({ data, context }) => {
+    return commitApplications(context as unknown as Ctx, data.rows);
   });
 
 const ExportInput = z.object({ courseId: z.string().uuid(), termId: z.string().uuid() });
