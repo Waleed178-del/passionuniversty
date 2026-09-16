@@ -6,7 +6,8 @@ import { Logo } from "@/components/common/Logo";
 import { INSTITUTION_NAME_AR, INSTITUTION_NAME_EN } from "@/lib/institution";
 import { ADMISSIONS_CYCLE, approvedAccreditations, isAdmissionsOpen } from "@/lib/public-links";
 import { useFormatDate } from "@/lib/format-date";
-import heroImg from "@/assets/hero-hybrid-learning.jpg?format=webp&w=1920&quality=70&as=url";
+import heroDesktopAsset from "@/assets/hero-campus-desktop.svg.asset.json";
+import heroMobileAsset from "@/assets/hero-campus-mobile.svg.asset.json";
 
 /**
  * Homepage hero — no-crop layout: the photograph renders in full inside an
@@ -31,16 +32,24 @@ export function HeroSection({ title, subtitle }: { title: string; subtitle: stri
           The image keeps its own aspect ratio (aspect-[16/9] box +
           object-contain) so nothing is ever cropped at any viewport. */}
       <div className="mx-auto w-full max-w-[1920px]">
-        <img
-          src={heroImg}
-          alt={t("hero.imageAlt")}
-          width={1920}
-          height={1080}
-          loading="eager"
-          fetchPriority="high"
-          decoding="async"
-          className="block h-auto w-full object-contain"
-        />
+        <picture>
+          <source
+            media="(min-width: 768px)"
+            srcSet={heroDesktopAsset.url}
+            width={1376}
+            height={768}
+          />
+          <img
+            src={heroMobileAsset.url}
+            alt={t("hero.imageAlt")}
+            width={928}
+            height={1152}
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+            className="block h-auto w-full object-contain"
+          />
+        </picture>
       </div>
 
       <div className="site-container pb-14 pt-8 md:pb-16 md:pt-10 lg:pb-20">
