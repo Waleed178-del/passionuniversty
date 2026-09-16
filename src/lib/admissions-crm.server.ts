@@ -271,6 +271,37 @@ export async function setApplicationStatus(ctx: Ctx, input: SetStatusValue) {
   return data;
 }
 
+/**
+ * Records the reviewer checklist (identity seen, documents seen) and who did
+ * it. Purely informational: it never moves the application through triage.
+ */
+export async function setApplicationReview(ctx: Ctx, input: SetReviewValue) {
+  await requireOfficer(ctx);
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data, error } = await supabaseAdmin
+    .from("admissions")
+    .update({
+      review_identity_verified: input.identityVerified,
+      review_documents_verified: input.documentsVerified,
+      review_notes: input.reviewNotes,
+      reviewed_by: ctx.userId,
+      reviewed_at: new Date().toISOString(),
+    } as never)
+    .eq("id", input.applicationId)
+    .select(CRM_ROW)
+    .maybeSingle();
+  if (error) fail(ErrorCode.INTERNAL, error);
+  if (!data) fail(ErrorCode.NOT_FOUND, input.applicationId);
+
+  await audit(ctx.userId, "admissions.crm.review", input.applicationId, {
+    identity: input.identityVerified,
+    documents: input.documentsVerified,
+  });
+  return data;
+}
+
+
+
 /** Hard-deletes a junk lead. Provisioned applications are never deletable. */
 export async function deleteApplication(ctx: Ctx, applicationId: string) {
   await requireOfficer(ctx);
