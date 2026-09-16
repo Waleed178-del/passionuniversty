@@ -6,7 +6,7 @@
  * Every mutation goes through a server function so the role check and the audit
  * entry happen once, server-side.
  */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -64,6 +64,7 @@ import {
   getAdmissionApplicationCounts,
   listAdmissionApplications,
   provisionAdmissionAccount,
+  setAdmissionApplicationReview,
   setAdmissionApplicationStatus,
   updateAdmissionApplication,
 } from "@/lib/admissions-crm.functions";
@@ -212,6 +213,15 @@ export function AdmissionsCrm() {
   const [nextStatus, setNextStatus] = useState<TriageStatusValue>("under_review");
   const [statusNote, setStatusNote] = useState("");
   const [provisionRow, setProvisionRow] = useState<Row | null>(null);
+  // Reviewer checklist for the open application; reset whenever it changes.
+  const [review, setReview] = useState({ identity: false, documents: false, notes: "" });
+  useEffect(() => {
+    setReview({
+      identity: Boolean(editRow?.review_identity_verified),
+      documents: Boolean(editRow?.review_documents_verified),
+      notes: editRow?.review_notes ?? "",
+    });
+  }, [editRow]);
 
   const list = useServerFn(listAdmissionApplications);
   const counts = useServerFn(getAdmissionApplicationCounts);
@@ -220,6 +230,7 @@ export function AdmissionsCrm() {
   const statusFn = useServerFn(setAdmissionApplicationStatus);
   const deleteFn = useServerFn(deleteAdmissionApplication);
   const provisionFn = useServerFn(provisionAdmissionAccount);
+  const reviewFn = useServerFn(setAdmissionApplicationReview);
 
   const { data: programs = [] } = useQuery({
     queryKey: ["programs-lite"],
@@ -318,6 +329,23 @@ export function AdmissionsCrm() {
       invalidate();
       setProvisionRow(null);
       toast.success(t("crm.provisioned", { number: result?.studentNumber ?? "" }));
+    },
+    onError: (e: Error) => toast.error(t(`errors.${e.message}`, { defaultValue: e.message })),
+  });
+
+  const saveReview = useMutation({
+    mutationFn: () =>
+      reviewFn({
+        data: {
+          applicationId: editRow!.id,
+          identityVerified: review.identity,
+          documentsVerified: review.documents,
+          reviewNotes: review.notes.trim() || null,
+        },
+      }),
+    onSuccess: () => {
+      invalidate();
+      toast.success(t("crm.reviewSaved"));
     },
     onError: (e: Error) => toast.error(t(`errors.${e.message}`, { defaultValue: e.message })),
   });
@@ -562,6 +590,49 @@ export function AdmissionsCrm() {
             terms={terms}
             faculties={faculties}
           />
+          {!creating && editRow && (
+            <div className="mt-4 space-y-3 rounded-lg border p-4">
+              <p className="text-sm font-medium">{t("crm.reviewTitle")}</p>
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={review.identity}
+                  onChange={(e) => setReview({ ...review, identity: e.target.checked })}
+                />
+                {t("crm.reviewIdentity")}
+              </label>
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={review.documents}
+                  onChange={(e) => setReview({ ...review, documents: e.target.checked })}
+                />
+                {t("crm.reviewDocuments")}
+              </label>
+              <div>
+                <Label>{t("crm.reviewNotes")}</Label>
+                <Textarea
+                  rows={2}
+                  value={review.notes}
+                  onChange={(e) => setReview({ ...review, notes: e.target.value })}
+                />
+              </div>
+              {editRow.reviewed_at && (
+                <p className="text-xs text-muted-foreground">
+                  {t("crm.reviewedAt", { date: editRow.reviewed_at.slice(0, 10) })}
+                </p>
+              )}
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={saveReview.isPending}
+                onClick={() => saveReview.mutate()}
+              >
+                {t("crm.saveReview")}
+              </Button>
+            </div>
+          )}
+
           <DialogFooter>
             <Button
               disabled={save.isPending || !draftIsComplete(draft)}
