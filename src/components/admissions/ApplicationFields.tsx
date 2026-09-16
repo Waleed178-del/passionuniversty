@@ -513,5 +513,9 @@ export function ApplicationFields({
       "notes",
     ] as Array<keyof ApplicationDraft>);
 
-  return <div className="grid gap-4 sm:grid-cols-2">{order.map((key) => fields[key])}</div>;
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      {order.map((key) => (key in fields ? fields[key as keyof typeof fields] : null))}
+    </div>
+  );
 }
