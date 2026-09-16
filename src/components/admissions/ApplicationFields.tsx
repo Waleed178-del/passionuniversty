@@ -133,6 +133,9 @@ export const emptyDraft: ApplicationDraft = {
   targetDegreeLevel: "",
   targetFacultyId: "",
   targetSpecializationOther: "",
+  docIdentityPath: "",
+  docCertificatePath: "",
+  docPhotoPath: "",
   notes: "",
 };
 
