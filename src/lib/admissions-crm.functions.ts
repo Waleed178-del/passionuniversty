@@ -53,7 +53,7 @@ export const getAdmissionApplicationCounts = createServerFn({ method: "GET" })
   });
 
 export const createAdmissionApplication = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => parse(ApplicationDraftSchema, input))
+  .inputValidator((input: unknown) => parse(ApplicationCreateSchema, input))
   .middleware([requireSupabaseAuth])
   .handler(async ({ data, context }) => {
     const { createApplication, isAdmissionsOfficer } = await import("@/lib/admissions-crm.server");
@@ -96,6 +96,21 @@ export const setAdmissionApplicationStatus = createServerFn({ method: "POST" })
     );
   });
 
+export const setAdmissionApplicationReview = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => parse(SetReviewSchema, input))
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ data, context }) => {
+    const { setApplicationReview } = await import("@/lib/admissions-crm.server");
+    return setApplicationReview(
+      {
+        supabase: context.supabase,
+        userId: context.userId,
+        correlationId: correlationIdOf(context),
+      },
+      data,
+    );
+  });
+
 export const deleteAdmissionApplication = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => parse(ApplicationIdSchema, input))
   .middleware([requireSupabaseAuth])
@@ -128,7 +143,7 @@ export const provisionAdmissionAccount = createServerFn({ method: "POST" })
 
 /** Public intake: no account, no session. Throttled per client address. */
 export const submitPublicApplication = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => parse(ApplicationDraftSchema, input))
+  .inputValidator((input: unknown) => parse(ApplicationCreateSchema, input))
   .handler(async ({ data }) => {
     const { enforceRateLimit, RATE_RULES } = await import("@/lib/rate-limit.server");
     const forwarded = getRequestHeader("x-forwarded-for") ?? "";
