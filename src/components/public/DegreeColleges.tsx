@@ -33,9 +33,9 @@ export function DegreeColleges({ level }: { level: ProgramLevel }) {
           <p className="site-body mt-3 max-w-2xl text-ink/80">{t("degreeColleges.subtitle")}</p>
         </Reveal>
 
-        {query.isError ? (
+        {isError ? (
           <p className="mt-8 text-sm text-ink/70">{t("degreeColleges.unavailable")}</p>
-        ) : query.data && query.data.length === 0 ? (
+        ) : isLoaded && slugs.length === 0 ? (
           <div className="mt-8">
             <EmptyState
               title={t("degreeColleges.emptyTitle")}
