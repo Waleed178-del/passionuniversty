@@ -223,17 +223,7 @@ export function PublicApplicationForm() {
         </div>
 
         {step === "documents" ? (
-          <div className="space-y-3">
-            <ul className="space-y-2">
-              {DOCUMENTS.map((doc) => (
-                <li key={doc} className="flex items-start gap-2 rounded-lg border border-line p-3">
-                  <FileText className="mt-0.5 h-4 w-4 shrink-0 text-brand-ink" aria-hidden />
-                  <span className="site-body text-ink">{t(`apply.wizard.documents.${doc}`)}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="text-sm text-ink/70">{t("apply.wizard.documentsNote")}</p>
-          </div>
+          <ApplicantDocumentUploads value={draft} onChange={setDraft} />
         ) : (
           <ApplicationFields
             value={draft}
