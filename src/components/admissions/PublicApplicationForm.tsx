@@ -19,7 +19,7 @@ import { useTranslation } from "react-i18next";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { Check, ChevronLeft, ChevronRight, FileText } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -32,8 +32,13 @@ import {
   draftIsComplete,
   draftPayload,
   emptyDraft,
+  hasIdentityNumber,
   type ApplicationDraft,
 } from "@/components/admissions/ApplicationFields";
+import {
+  ApplicantDocumentUploads,
+  applicantDocsComplete,
+} from "@/components/admissions/ApplicantDocumentUploads";
 
 type Named = { id: string; name_ar: string; name_en: string; faculty_id?: string | null };
 
@@ -69,9 +74,6 @@ const STEP_FIELDS: Record<Exclude<Step, "documents">, Array<keyof ApplicationDra
   target: ["termId", "targetDegreeLevel", "targetFacultyId", "programId", "targetSpecializationOther"],
   contact: ["applicantPhone", "applicantEmail", "physicalAddress"],
 };
-
-/** Read-only checklist of the documents the admissions desk will ask for. */
-const DOCUMENTS = ["idCopy", "passport", "certificate", "photo"] as const;
 
 const DRAFT_KEY = "piu.publicApplicationDraft.v1";
 
@@ -171,7 +173,11 @@ export function PublicApplicationForm() {
   const canContinue = useMemo(() => {
     if (step === "contact") return draftIsComplete(draft);
     if (step === "personal")
-      return draft.firstNameAr.trim().length > 0 && draft.lastNameAr.trim().length > 0;
+      return (
+        draft.firstNameAr.trim().length > 0 &&
+        draft.lastNameAr.trim().length > 0 &&
+        hasIdentityNumber(draft)
+      );
     return true;
   }, [step, draft]);
 
@@ -249,7 +255,7 @@ export function PublicApplicationForm() {
             <Button
               variant="brand"
               className="w-full sm:w-auto"
-              disabled={submit.isPending || !draftIsComplete(draft)}
+              disabled={submit.isPending || !draftIsComplete(draft) || !applicantDocsComplete(draft)}
               onClick={() => submit.mutate()}
             >
               <Check className="h-4 w-4" aria-hidden />
