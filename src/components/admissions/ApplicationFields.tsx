@@ -26,6 +26,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useLocaleName } from "@/lib/sis";
+import { isUnderAge } from "@/lib/admissions-crm.schemas";
 
 export const PRIOR_CERTIFICATE_LEVELS = [
   "basic_education_9",
