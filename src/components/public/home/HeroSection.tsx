@@ -9,14 +9,11 @@ import { useFormatDate } from "@/lib/format-date";
 import heroImg from "@/assets/hero-hybrid-learning.jpg?format=webp&w=1920&quality=70&as=url";
 
 /**
- * Homepage hero — full-bleed photograph directly under the header, with the
- * headline, sub-headline and the single primary CTA sitting on the image
- * inside an RTL-aware navy gradient. Heights: 65svh mobile (svh so the
- * browser chrome cannot make the section jump), 55vh tablet, 70vh desktop.
- *
- * Motion: a CSS-only Ken Burns pan on the photograph, disabled entirely under
- * `prefers-reduced-motion: reduce` (see `.hero-kenburns` in styles.css). No
- * video, no new dependency.
+ * Homepage hero — no-crop layout: the photograph renders in full inside an
+ * aspect-ratio box (`object-contain`, never `object-cover`), and the
+ * headline, sub-headline and CTAs sit on the navy brand surface beneath it,
+ * so copy can never overlap or become unreadable as the image shrinks on
+ * small screens.
  *
  * The headline/sub honour the CMS "home" override; the trust pill and the
  * admissions status line are driven by `public-links.ts` and stay hidden or
