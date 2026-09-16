@@ -116,6 +116,16 @@ type Row = {
   target_degree_level?: string | null;
   target_faculty_id?: string | null;
   target_specialization_other?: string | null;
+  guardian_full_name?: string | null;
+  guardian_relation?: string | null;
+  guardian_phone?: string | null;
+  guardian_consent_at?: string | null;
+  nomination_summary?: string | null;
+  doc_portfolio_path?: string | null;
+  review_identity_verified?: boolean | null;
+  review_documents_verified?: boolean | null;
+  reviewed_at?: string | null;
+  review_notes?: string | null;
   notes: string | null;
   provisioned_user_id: string | null;
   provisioned_student_id: string | null;
@@ -174,6 +184,11 @@ function rowToDraft(row: Row): ApplicationDraft {
     targetDegreeLevel: row.target_degree_level ?? "",
     targetFacultyId: row.target_faculty_id ?? "",
     targetSpecializationOther: row.target_specialization_other ?? "",
+    guardianFullName: row.guardian_full_name ?? "",
+    guardianRelation: row.guardian_relation ?? "",
+    guardianPhone: row.guardian_phone ?? "",
+    guardianConsent: Boolean(row.guardian_consent_at),
+    nominationSummary: row.nomination_summary ?? "",
     notes: row.notes ?? "",
   };
 }
