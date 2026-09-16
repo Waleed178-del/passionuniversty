@@ -133,9 +133,16 @@ export const emptyDraft: ApplicationDraft = {
   notes: "",
 };
 
-/** True when college/specialization must not be collected for this degree. */
+/**
+ * True when college/specialization must not be collected: the preparatory
+ * diploma is one unified foundational path, and a ninth-grade certificate can
+ * only lead to it.
+ */
 export function hidesSpecialization(draft: ApplicationDraft): boolean {
-  return draft.targetDegreeLevel === "preliminary_diploma";
+  return (
+    draft.targetDegreeLevel === "preliminary_diploma" ||
+    draft.priorCertificateLevel === "basic_education_9"
+  );
 }
 
 export function allowsOtherSpecialization(draft: ApplicationDraft): boolean {
