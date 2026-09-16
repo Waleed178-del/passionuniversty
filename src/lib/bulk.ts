@@ -194,18 +194,67 @@ export const EnrollmentImportRow = z.object({
 });
 export type EnrollmentImportValue = z.infer<typeof EnrollmentImportRow>;
 
-export type ImportEntity = "students" | "courses" | "enrollments";
+/**
+ * Admission applications. Leads only: no account is created, and the columns
+ * mirror the electronic registration form, including the guardian block that
+ * an under-age applicant must carry.
+ */
+export const APPLICATION_IMPORT_HEADERS = [
+  "applicant_full_name",
+  "applicant_email",
+  "applicant_phone",
+  "date_of_birth",
+  "gender",
+  "nationality",
+  "passport_no",
+  "prior_certificate_level",
+  "guardian_full_name",
+  "guardian_relation",
+  "guardian_phone",
+  "notes",
+] as const;
+
+export const ApplicationImportRow = z.object({
+  applicant_full_name: z.string().min(3).max(150),
+  applicant_email: z.string().email().max(200),
+  applicant_phone: z
+    .string()
+    .min(7)
+    .max(40)
+    .regex(/^[+()\-\s\d]+$/, "phone_charset"),
+  date_of_birth: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "date_format")
+    .optional()
+    .transform((v) => (v && v.length > 0 ? v : undefined)),
+  gender: z
+    .enum(["male", "female", "other", ""])
+    .optional()
+    .transform((v) => (v && v.length > 0 ? v : undefined)),
+  nationality: optionalText(100),
+  passport_no: optionalText(40),
+  prior_certificate_level: optionalText(60),
+  guardian_full_name: optionalText(150),
+  guardian_relation: optionalText(60),
+  guardian_phone: optionalText(40),
+  notes: optionalText(2000),
+});
+export type ApplicationImportValue = z.infer<typeof ApplicationImportRow>;
+
+export type ImportEntity = "students" | "courses" | "enrollments" | "applications";
 
 export const IMPORT_SCHEMAS = {
   students: StudentImportRow,
   courses: CourseImportRow,
   enrollments: EnrollmentImportRow,
+  applications: ApplicationImportRow,
 } as const;
 
 export const IMPORT_HEADERS: Record<ImportEntity, readonly string[]> = {
   students: STUDENT_IMPORT_HEADERS,
   courses: COURSE_IMPORT_HEADERS,
   enrollments: ENROLLMENT_IMPORT_HEADERS,
+  applications: APPLICATION_IMPORT_HEADERS,
 };
 
 /* ------------------------------------------------------------------ *
@@ -263,6 +312,20 @@ export function importTemplate(entity: ImportEntity): string {
       "أسس هندسة البرمجيات.",
     ],
     enrollments: ["PIU-2026-0001", "SE-101", "Fall 2026", "no", ""],
+    applications: [
+      "Jane Example",
+      "applicant@example.com",
+      "+963900000000",
+      "2008-05-14",
+      "female",
+      "Syrian",
+      "N1234567",
+      "general_secondary",
+      "Guardian Example",
+      "parent",
+      "+963900000001",
+      "",
+    ],
   };
   return toCsv(IMPORT_HEADERS[entity], [example[entity]]);
 }
