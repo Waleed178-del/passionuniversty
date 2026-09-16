@@ -120,6 +120,7 @@ type Row = {
   provisioned_user_id: string | null;
   provisioned_student_id: string | null;
   provisioned_at: string | null;
+  submitted_at?: string | null;
   created_at: string;
   programs?: Named | null;
 };
@@ -464,7 +465,13 @@ export function AdmissionsCrm() {
                     )}
                   </TableCell>
                   <TableCell className="text-xs text-muted-foreground">
-                    {new Date(row.created_at).toLocaleDateString()}
+                    {new Date(row.submitted_at ?? row.created_at).toLocaleString()}
+                    {row.term_id ? (
+                      <div className="mt-1">
+                        {pick(terms.find((term) => term.id === row.term_id) ?? null) ||
+                          t("crm.term")}
+                      </div>
+                    ) : null}
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-wrap gap-1">
