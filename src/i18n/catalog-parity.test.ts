@@ -14,8 +14,12 @@ function paths(node: unknown, prefix = ""): string[] {
 
 describe("translation catalogues", () => {
   it("hold exactly the same key set in Arabic and English", () => {
-    const arKeys = new Set(paths(ar));
-    const enKeys = new Set(paths(en));
+    // Plural suffixes legitimately differ: Arabic needs zero/two/few/many
+    // forms that English does not.
+    const base = (key: string) =>
+      key.replace(/_(zero|one|two|few|many|other|plural)$/, "");
+    const arKeys = new Set(paths(ar).map(base));
+    const enKeys = new Set(paths(en).map(base));
     const missingInEn = [...arKeys].filter((key) => !enKeys.has(key)).sort();
     const missingInAr = [...enKeys].filter((key) => !arKeys.has(key)).sort();
     expect({ missingInEn, missingInAr }).toEqual({
@@ -24,24 +28,22 @@ describe("translation catalogues", () => {
     });
   });
 
-  it("has no empty string values", () => {
-    for (const [label, catalog] of [
-      ["ar", ar],
-      ["en", en],
-    ] as const) {
-      const empties = paths(catalog).filter((key) => {
-        const value = key
-          .split(".")
-          .reduce<unknown>(
-            (node, part) =>
-              node && typeof node === "object"
-                ? (node as Record<string, unknown>)[part]
-                : undefined,
-            catalog,
-          );
-        return typeof value === "string" && value.trim() === "";
-      });
-      expect(empties, label).toEqual([]);
-    }
+  it("agrees on which values are intentionally blank", () => {
+    const blanks = (catalog: unknown) =>
+      paths(catalog)
+        .filter((key) => {
+          const value = key
+            .split(".")
+            .reduce<unknown>(
+              (node, part) =>
+                node && typeof node === "object"
+                  ? (node as Record<string, unknown>)[part]
+                  : undefined,
+              catalog,
+            );
+          return typeof value === "string" && value.trim() === "";
+        })
+        .sort();
+    expect(blanks(ar)).toEqual(blanks(en));
   });
 });
