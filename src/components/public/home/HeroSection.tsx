@@ -9,14 +9,11 @@ import { useFormatDate } from "@/lib/format-date";
 import heroImg from "@/assets/hero-hybrid-learning.jpg?format=webp&w=1920&quality=70&as=url";
 
 /**
- * Homepage hero — full-bleed photograph directly under the header, with the
- * headline, sub-headline and the single primary CTA sitting on the image
- * inside an RTL-aware navy gradient. Heights: 65svh mobile (svh so the
- * browser chrome cannot make the section jump), 55vh tablet, 70vh desktop.
- *
- * Motion: a CSS-only Ken Burns pan on the photograph, disabled entirely under
- * `prefers-reduced-motion: reduce` (see `.hero-kenburns` in styles.css). No
- * video, no new dependency.
+ * Homepage hero — no-crop layout: the photograph renders in full inside an
+ * aspect-ratio box (`object-contain`, never `object-cover`), and the
+ * headline, sub-headline and CTAs sit on the navy brand surface beneath it,
+ * so copy can never overlap or become unreadable as the image shrinks on
+ * small screens.
  *
  * The headline/sub honour the CMS "home" override; the trust pill and the
  * admissions status line are driven by `public-links.ts` and stay hidden or
@@ -29,26 +26,24 @@ export function HeroSection({ title, subtitle }: { title: string; subtitle: stri
   const open = isAdmissionsOpen();
 
   return (
-    <section className="relative isolate flex min-h-[65svh] items-end overflow-hidden bg-brand sm:min-h-[560px] md:min-h-[600px] lg:min-h-[680px] lg:items-center xl:min-h-[720px] 2xl:min-h-[760px]">
-      {/* Perf: the only eager image on the page — everything else is lazy. */}
-      <img
-        src={heroImg}
-        alt={t("hero.imageAlt")}
-        width={1920}
-        height={1080}
-        loading="eager"
-        fetchPriority="high"
-        decoding="async"
-        className="hero-kenburns absolute inset-0 -z-10 h-full w-full object-cover object-[center_20%] lg:object-[center_15%]"
-      />
-      {/* Reading-side navy wash: strong where the text sits, light on the far
-          side. Mirrored under RTL so the text always sits on the dark end. */}
-      <div
-        aria-hidden
-        className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgba(0,51,102,0.6),rgba(0,51,102,0.9))] md:bg-[linear-gradient(to_right,rgba(0,51,102,0.88),rgba(0,51,102,0.72)_45%,rgba(0,51,102,0.2))] md:rtl:bg-[linear-gradient(to_left,rgba(0,51,102,0.88),rgba(0,51,102,0.72)_45%,rgba(0,51,102,0.2))]"
-      />
+    <section className="relative isolate overflow-hidden bg-brand">
+      {/* Perf: the only eager image on the page — everything else is lazy.
+          The image keeps its own aspect ratio (aspect-[16/9] box +
+          object-contain) so nothing is ever cropped at any viewport. */}
+      <div className="mx-auto w-full max-w-[1920px]">
+        <img
+          src={heroImg}
+          alt={t("hero.imageAlt")}
+          width={1920}
+          height={1080}
+          loading="eager"
+          fetchPriority="high"
+          decoding="async"
+          className="block h-auto w-full object-contain"
+        />
+      </div>
 
-      <div className="site-container py-16 md:py-20 lg:py-24">
+      <div className="site-container pb-14 pt-8 md:pb-16 md:pt-10 lg:pb-20">
         <div className="max-w-3xl">
           {claims.length > 0 && (
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur">
