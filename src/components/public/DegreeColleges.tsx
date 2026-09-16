@@ -1,17 +1,11 @@
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { useQuery } from "@tanstack/react-query";
 import { ArrowUpRight } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 import { Reveal } from "@/components/common/Reveal";
 import { EmptyState } from "@/components/common/EmptyState";
 import { FACULTY_PROFILES } from "@/lib/faculty-profile";
-import {
-  DEGREE_LEVEL_TO_PROGRAM_LEVEL,
-  FACULTY_CODE_TO_SLUG,
-  type CollegeSlug,
-  type ProgramLevel,
-} from "@/lib/program-filters";
+import { useLevelColleges } from "@/lib/useCatalogue";
+import { type ProgramLevel } from "@/lib/program-filters";
 
 type CollegeCopy = { name: string; count: number };
 
