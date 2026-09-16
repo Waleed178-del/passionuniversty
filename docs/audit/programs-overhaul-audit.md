@@ -1,106 +1,90 @@
-# Academic Programmes Overhaul — Phase 0 Audit (read-only)
+# Phase 0 Audit — Academic Programmes Overhaul (read-only)
 
-Date: 2026-09-16. No source files, migrations, or dependencies were changed.
+Date: 2026-09-16. No source edits, migrations, or installs were made for this audit.
 
-## 0.1 Baseline
+## 0.1 Baseline gates
 
-| Item | Documented (2026-08-24) | Actual now |
-| --- | --- | --- |
-| Migrations | 83 | **133** (`supabase/migrations`) |
-| Route files | 60 | **121** (`src/routes`) |
-| `*.functions.ts` modules | 38 | **50** |
-| Typecheck (`tsgo --noEmit`) | — | clean, 0 errors |
-| Vitest | — | **56 files passed, 1 skipped; 868 tests passed, 9 skipped** |
-
-Dependencies: `react-hook-form ^7.71.2`, `zod ^3.24.2`, `@hookform/resolvers ^5.2.2`,
-`@tanstack/react-start ^1.168.26`. **`react-dropzone` is NOT installed** — the existing
-`src/components/common/FileUpload.tsx` is a hand-rolled hidden `<input type="file">` with
-`uploadFile()` from `src/lib/storage.ts` (size/MIME guard + `guardUpload` rate limit).
-
-## 0.2 / 0.3 Reference and route inventory
-
-- Legacy Arabic strings: `الدرجات العلمية` / `ماجستير التخصص` appear **only in `src/i18n/ar.json`** (9 hits) — no component hardcodes them. Cheap to rename.
-- Public degree routes today: `degrees.index`, `degrees.preparatory-diploma`, `degrees.bachelor`, `degrees.master` (+ `master.academic`, `master.qualifying`, `master.specialisation`), `degrees.phd`. **No PhD track pages, no honorary page.**
-- Public college routes: `programs-info`, `programs-info.index` (level+college filter), `programs-info.$programId` (college detail).
-- Staff routes that collide with the spec's public namespace: `_authenticated/programs.tsx`, `_authenticated/faculties.tsx` — **C1 confirmed**.
-- Inbound references to migrate: `src/lib/public-nav.ts`, `src/lib/site-search.ts`, `src/routes/sitemap[.]xml.ts`, `src/routes/index.tsx`, `src/server.ts`, `src/components/public/home/{HeroSection,FacultyGrid,PathwayNavigator,PathwayWizard}.tsx`, `src/components/public/faculty/FacultyHero.tsx`, `src/lib/mobile-router-guard.test.ts`.
-- Redirect pattern to copy: `src/routes/accreditations.tsx` (permanent redirect to `/about`).
-
-## 0.4 Database findings
-
-- `public.programs`: **40 rows, all `degree_level = 'bachelor'`**, spread over the 7 active faculty codes. **There is no master, doctorate, diploma, or honorary row at all.**
-- `public.faculties`: 8 rows — `CCA, CIBA, CPSD, MCT, CEPS, CHSS, CDIS` plus retired `THM`.
-- `public.program_requirements`: **0 rows**. `public.fee_schedules`: 4 rows (does not cover the 7 spec prices).
-- Anon access: `has_table_privilege('anon', 'programs'/'faculties', 'SELECT') = true`, with `Public read programs` / `Public read faculties` SELECT policies for `{anon,authenticated}`. Public pages already read the catalogue directly through the browser anon client (`MetricsStrip`, `FacultyGrid`).
-- `public.admissions` already carries the electronic-form fields: bilingual name parts, `passport_no`, `prior_certificate_*`, `target_degree_level`, `target_faculty_id`, `target_specialization_other`, `date_of_birth`, encrypted national-ID trio. `created_at NOT NULL`; **no `submitted_at` and no document columns**.
-- CHECK constraints: `prior_certificate_level` allows only `institute, diploma, bachelor, academic_master, professional_master, academic_doctorate, professional_doctorate` — **no `basic_education_9`, no `secondary_general`**. `target_degree_level` has the 6 spec values (no honorary).
-- No CHECK requiring national ID **or** passport. `national_id_registry` is keyed on `national_id_hash` only — passports have no uniqueness path.
-- `profile_change_field` enum = `full_name_ar, full_name_en, email, phone` — no identity fields, so there is no correction path for a mistyped ID.
-- Gender: `admissions.gender` holds only `female` and `null` today (2 application rows, 5 students), so narrowing the option set is low-risk data-wise.
-- Buckets: `media`, `private-docs`, `avatars`, `submissions` — all private, **no per-bucket size limit and no dedicated applicant-documents bucket**.
-- Triggers on `admissions`: `admissions_protect_decision_fields`, `admissions_set_updated_at`. No eligibility trigger.
-- Rate limiting already includes `admissions.public_apply` (5 / hour); there is **no** `admissions.submit` bucket for the authenticated wizard.
-
-## 0.5 Intake audit — two parallel paths exist
-
-1. `src/components/admissions/AdmissionWizard.tsx` — **authenticated**, 5 steps, RHF + `ComprehensiveAdmissionSchema`, browser inserts into `students` (`APP-<ts>`), `admissions`, `student_documents`; uploads to the `private-docs` bucket under `<userId>/admissions` via `FileUpload`. Gender has **4** options including "prefer not to say"; documents are two required uploads (ID, certificate) — no personal photo.
-2. `src/components/admissions/PublicApplicationForm.tsx` — **account-free**, 5 steps (`personal, record, target, contact, documents`), writes through the public apply server function; step 5 is a **read-only checklist** (`idCopy, passport, certificate, photo`) with the "no upload needed" note. National ID is stripped from the localStorage draft.
-
-The spec's field list matches path 2, while the existing upload plumbing lives in path 1 — the phases must state which path becomes canonical.
-
-## 0.6 UI/UX overlap
-
-- The homepage hero is the hardcoded `src/components/public/home/HeroSection.tsx` (min-h `65svh` / `55vh` / `70vh`, `object-cover object-center`, tokenised navy gradient, Ken Burns motion). `CmsBlocks` also renders a separate `hero` block used by CMS pages — **C23 scope: HeroSection only**.
-- The homepage already renders `PathwayNavigator` **and** `PathwayWizard` — the spec's timeline duplicates both (**C24 confirmed**).
-- `site-search.ts` `ALIASES` covers bachelor/master/doctorate/diploma but has **no alias for `الدرجات العلمية` → `البرامج الأكاديمية`** and still lists faculties the university does not run (medicine, pharmacy, engineering, law).
-
-## Conflict verdicts
-
-| ID | Verdict | Note |
-| --- | --- | --- |
-| C1 | Confirmed | staff `/programs`, `/faculties` exist |
-| C2 | Changed | both `/degrees/*` **and** `/programs-info/*` are live legacy URLs |
-| C3 | Confirmed | mirror the `/accreditations` redirect |
-| C4 | Confirmed | `/degrees/phd` has no track pages |
-| C5 | **Refuted** | anon already has SELECT grants + policies on `programs`/`faculties` |
-| C6 | Confirmed, worse | `programs.faculty_id` is one-to-many **and** only bachelor rows exist |
-| C7 | Confirmed | `faculty_id` is nullable, so diploma/honorary rows are insertable; fees are missing |
-| C8 | **Refuted** | no `ماجستير التخصص` row exists in `programs`; it is a route + i18n string only |
-| C9, C14, C16, C20, C21 | Confirmed | see 0.4 |
-| C10 | Confirmed | no price data in the catalogue; online payments frozen |
-| C11 | Confirmed | retired `THM` still in `faculties`; search aliases stale |
-| C12, C13 | Confirmed | two intake paths; client-side timestamps |
-| C15 | Refuted in part | `admissions.target_faculty_id` and `program_id` are already nullable |
-| C17, C18, C19, C22 | Confirmed | no honorary field, no eligibility matrix, `handle_new_user` grants `student` |
-| C23 | Confirmed | hardcoded hero + separate CMS hero block |
-| C24, C25, C26 | Confirmed | duplicate pathway sections; sitemap and search need updating |
-
-## New findings
-
-| ID | Severity | Finding |
-| --- | --- | --- |
-| N1 | **Blocker** | The catalogue holds no graduate/diploma/honorary programmes and `program_requirements` is empty, so a live-catalogue faculty↔programme grid can only ever show bachelor data. D3 needs registrar data before Phases 1 and 3 can be honest. |
-| N2 | **Blocker** | Two intake surfaces (authenticated wizard, account-free form) both write applications. Phase 6 must name one as canonical or the new rules land in only one of them. |
-| N3 | High | `react-dropzone` is absent; the plan's upload spec either installs it or the existing `FileUpload` is extended (preferred — one upload component). |
-| N4 | High | No applicant-documents bucket with MIME/size limits; visitor uploads need an insert-only storage policy before Phase 6. |
-| N5 | Medium | Retired `THM` faculty is still a live row and inflates any catalogue-derived count that is not filtered. |
-| N6 | Medium | Documentation drift is large (133 vs 83 migrations), so the doc-derived conflict list is only partly reliable — this audit supersedes it. |
-
-## Redirect map draft
-
-| From | To |
+| Gate | Result |
 | --- | --- |
-| `/degrees` | `/programs` |
-| `/degrees/preparatory-diploma` | `/programs/preparatory-diploma` |
-| `/degrees/bachelor` | `/programs/bachelor` |
-| `/degrees/master` | `/programs/master` |
-| `/degrees/master/academic` | `/programs/master/academic` |
-| `/degrees/master/qualifying` | `/programs/master/qualifying` |
-| `/degrees/master/specialisation` | `/programs/master/qualifying` (track removed) |
-| `/degrees/phd` | `/programs/phd` |
-| `/programs-info` (+ `?level`/`?college`) | `/programs` with translated params |
-| `/programs-info/$programId` | `/faculties/$facultySlug` |
+| `bunx tsgo --noEmit` | pass, 0 errors |
+| `bunx vitest run` | 56 files passed, 1 skipped; 868 tests passed, 9 skipped |
 
-## Decisions still unanswered
+Passing tests must never fall below **868** in later phases.
 
-D1–D14 remain open. The ones that block the next phase: **D3** (faculty↔programme data, blocked by N1), **D5** (target for the removed specialisation track — no DB rows, so this is a URL decision only), **D7–D11** (identity, eligibility, minors, honorary intake, gender), **D12** (timeline copy), and the choice implied by **N2**.
+### Drift vs. the 2026-08-24 documentation
+
+| Item | Documented | Actual | Note |
+| --- | --- | --- | --- |
+| migrations | 83 | 134 | +51 since the doc |
+| route files | 60 | 125 | includes the new public degree routes and `/api/mobile/v1/*` |
+| `*.functions.ts` modules | 38 | 50 | +12 |
+
+### Form/upload stack
+
+`react-hook-form ^7.71.2`, `zod ^3.24.2`, `@hookform/resolvers ^5.2.2`. **`react-dropzone` is not installed** — the spec's dropzone requirement must be met with the existing `FileUpload` / `ApplicantDocumentUploads` components (plain `<input type="file">`), otherwise we add a second upload stack (C12 confirmed).
+
+### Public design tokens
+
+`src/styles.css` exposes shadcn tokens (`--color-background/foreground/card/popover/primary/secondary/muted/accent/destructive/border/input/ring`, sidebar family) plus the PIU brand set: `navy`, `navy-deep`, `navy-panel`, `gold`, `gold-bright`, `cream`, `brand`, `brand-deep`, `brand-pressed`, `crimson`, `crimson-deep`, `crimson-soft`, `ink`, `paper`, `brand-ink`, `line`, `surface`, `live`. No new colours are needed for the overhaul.
+
+## 0.2 / 0.3 Route and reference inventory
+
+Public degree surface already exists (built in earlier waves):
+
+```
+degrees.index, degrees.bachelor, degrees.preparatory-diploma, degrees.honorary,
+degrees.master{,.qualifying,.academic,.specialisation}, degrees.phd{,.qualifying,.academic},
+programs-info{,.index,.$programId}, admissions-info, admission-policy, apply, m/admission
+```
+
+Authenticated staff routes still own `_authenticated/programs.tsx` and `_authenticated/faculties.tsx`.
+
+- **C1 confirmed:** the public namespace `/programs/*` would collide with the staff `/programs` route. The live public catalogue is `/programs-info`, so **Decision D1 option A (rename staff routes) is not required** — recommendation: keep the existing public prefixes (`/degrees/*`, `/programs-info`) and drop the spec's `/programs/*` namespace. This avoids touching staff deep links, sidebar entries, notification links, and `authenticated.spec`.
+- **C2 confirmed:** legacy public URLs are `/programs-info` and `/programs-info/$programId`; `/degrees/*` now exists, so no redirect debt except `degrees.master.specialisation` (already redirecting) and the retired Tourism URLs (already redirected).
+- **C3 confirmed:** redirects are implemented in-route (mirror `src/routes/accreditations.tsx` → `/about`). No middleware layer exists.
+- **C4 already solved:** `degrees.master.tsx` and `degrees.phd.tsx` are real pages, not menu-only parents.
+- Legacy label `ماجستير التخصص` survives only in `src/i18n/ar.json` (3 keys) — **no database rows** carry it (see 0.4), so C8 is a copy task, not a data migration.
+
+Files referencing the public catalogue: `src/lib/public-nav.ts`, `src/lib/program-filters.ts`, `src/lib/site-search.ts`, `src/routes/index.tsx`, `sitemap[.]xml.ts`, `src/server.ts`, `DegreeColleges.tsx`, `FacultyGrid.tsx`, `FacultyHero.tsx`, `HeroSection.tsx`, `PathwayWizard.tsx`, `PathwayNavigator.tsx`.
+
+## 0.4 Database audit
+
+| Fact | Value |
+| --- | --- |
+| `faculties` rows | 8 (7 official + retired `College of Tourism and Hospitality Management`) |
+| `programs` rows | 40, all `degree_level = 'bachelor'`, `faculty_id NOT NULL` |
+| rows named `ماجستير التخصص` | **0** |
+| `program_requirements` rows | 0 |
+| `fee_schedules` rows | 4 (spec lists 7 prices → gap) |
+| `students` / `admissions` rows | 5 / 2 |
+| `students.gender` column | **does not exist** (gender lives on `admissions` only) |
+| storage buckets | `media`, `private-docs`, `avatars`, `submissions` (all private, no size limit), `applicant-docs` (private, 5 MB) |
+
+`public.programs` columns: `id`, `faculty_id` (NOT NULL), `name_ar`, `name_en`, `code`, `degree_level`, `created_at`.
+
+Policies on `programs`/`faculties`: `Public read … SELECT` for `anon`+`authenticated`, `Admins manage … ALL` for `authenticated`.
+**Risk found:** table ACLs grant `anon` full `arwdDxtm` on both tables. Writes are blocked only by RLS (no anon write policy). Later phases should narrow these grants to `SELECT` for `anon`.
+
+`admissions` constraints already reflect the completed application work: gender `male|female|other` (NOT VALID), identity present (`applicant_national_id_hash OR passport_no`, NOT VALID), certificate levels including `basic_education_9`/`general_secondary`, target degree levels `preliminary_diploma|bachelor|master_qualification|academic_master|doctorate_qualification|academic_doctorate`, `source in (public, staff)`.
+Application columns present: `submitted_at`, `doc_identity_path`, `doc_certificate_path`, `doc_photo_path`, `passport_no`, `prior_certificate_level`, `program_id`, `target_specialization_other`, `term_id`, `gender`.
+
+`students` triggers: `students_protect_sensitive_fields`, `students_set_updated_at` (C14 immutability confirmed).
+
+## 0.5 Wizard audit
+
+Two write paths exist:
+
+1. **Public, account-free:** `PublicApplicationForm` → `ApplicationFields` → `admissions-crm.functions.ts` → `admissions-crm.server.ts`. `submitted_at` is set **server-side** (`new Date().toISOString()`), so C13 is resolved. Documents go to private `applicant-docs` via `ApplicantDocumentUploads` (PDF/PNG/JPG, 5 MB, no re-encoding), reviewer read via `public.is_intake_reviewer`.
+2. **Authenticated:** `AdmissionWizard` + `src/lib/admissions.schemas.ts` → `students` + `admissions` + `student_documents`.
+
+Gender is now three-choice in both paths. Duplication remains: two schemas, two field trees, two upload components — the main consolidation target for later phases.
+
+## 0.6 Findings that change the plan
+
+1. Drop the spec's `/programs/*` namespace (D1 → keep current public prefixes). Removes the biggest refactor and all staff-route risk.
+2. C8 (legacy master programme) is copy-only; no registrar remap data needed → **D5 unblocks**.
+3. `programs` holds only bachelor specialisations; degree-level catalogue data (master, doctorate, preparatory, honorary) is still constants-driven (D2 option A stands). A `program_kind`/`degree_level` extension plus fee schedules is needed for D4.
+4. Still blocked on the university: faculty↔programme mapping for non-bachelor levels (D3), timeline copy (D12), hero sign-off (D13), the 3 missing fee schedules, and accreditation/scholarship claim gates.
+5. New security follow-up (not in the original plan): narrow `anon` grants on `programs`/`faculties` to `SELECT`, and validate the two `NOT VALID` admissions constraints once legacy rows are checked.
+
+**STOP** — awaiting approval before Phase 1.
