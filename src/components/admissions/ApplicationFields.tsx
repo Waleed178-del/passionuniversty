@@ -93,6 +93,9 @@ export type ApplicationDraft = {
   targetDegreeLevel: string;
   targetFacultyId: string;
   targetSpecializationOther: string;
+  docIdentityPath: string;
+  docCertificatePath: string;
+  docPhotoPath: string;
   notes: string;
 };
 
