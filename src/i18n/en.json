@@ -243,16 +243,12 @@
       "subtitle": "The two approved master tracks at the university.",
       "academic": "Academic Master",
       "qualifying": "Qualifying & Specialisation Master",
-      "specialisation": "Specialisation Master",
       "academicSubtitle": "Academic master for research and teaching.",
       "qualifyingSubtitle": "Qualifying master for specialisations requiring preparatory study.",
-      "specialisationSubtitle": "Specialisation master for deep focus in a professional field.",
       "academicComingSoonTitle": "Academic master details coming soon",
       "academicComingSoonBody": "Admission requirements, credit hours, duration, and tuition fees for the academic master will be published soon.",
       "qualifyingComingSoonTitle": "Qualifying & specialisation master details coming soon",
       "qualifyingComingSoonBody": "Admission requirements, credit hours, duration, and tuition fees for the qualifying-and-specialisation master will be published soon.",
-      "specialisationComingSoonTitle": "Specialisation master details coming soon",
-      "specialisationComingSoonBody": "Admission requirements, credit hours, duration, and tuition fees for the specialisation master will be published soon.",
       "learnMore": "Learn more",
       "disclaimer": "Figures and durations shown are indicative only; the University's approved document governs registration.",
       "ctaApply": "Apply now"
@@ -2754,7 +2750,6 @@
       "male": "Male",
       "female": "Female",
       "other": "Other"
-
     },
     "address": "Physical address",
     "contactName": "Contact full name",
@@ -4170,5 +4165,54 @@
     "unavailable": "The college list could not be loaded right now. Please try again shortly.",
     "emptyTitle": "No programmes recorded at this level yet",
     "emptyBody": "No approved programmes are recorded at this level yet. Contact us to learn which colleges are available."
+  },
+  "academicPrograms": {
+    "factsTitle": "Key facts",
+    "cost": "Total cost",
+    "requirement": "Admission requirement",
+    "eligibility": "Accepted certificates",
+    "duration": "Duration",
+    "credits": "Credit hours",
+    "creditsTotal": "credit hours (total)",
+    "creditsPerSemester": "credit hours per semester",
+    "pending": "Pending university confirmation",
+    "disclaimer": "The figure shown is the total programme cost in US dollars; the university's issued schedule applies at registration.",
+    "apply": "Apply now",
+    "certificates": {
+      "basic_education_9": "Basic education certificate (grade 9)",
+      "general_secondary": "General secondary certificate",
+      "preparatory_diploma": "Preparatory diploma",
+      "bachelor": "Bachelor degree",
+      "master_qualifying": "Qualifying and specialisation master",
+      "master_academic": "Academic master"
+    },
+    "preparatory-diploma": {
+      "title": "Preparatory diploma",
+      "requirement": "Basic education certificate (grade 9)"
+    },
+    "bachelor": {
+      "title": "Bachelor",
+      "requirement": "General secondary certificate or preparatory diploma"
+    },
+    "master-qualifying": {
+      "title": "Qualifying and specialisation master",
+      "requirement": "Bachelor degree"
+    },
+    "master-academic": {
+      "title": "Academic master",
+      "requirement": "Bachelor degree"
+    },
+    "phd-qualifying": {
+      "title": "Qualifying and specialisation doctorate",
+      "requirement": "A master degree (academic or qualifying)"
+    },
+    "phd-academic": {
+      "title": "Academic doctorate",
+      "requirement": "Academic master degree"
+    },
+    "honorary-doctorate": {
+      "title": "Honorary doctorate",
+      "requirement": "University nomination and decision; not a study programme"
+    }
   }
 }

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { PublicShell, PublicHero } from "@/components/public/PublicShell";
 import { Reveal } from "@/components/common/Reveal";
 import { PlaceholderPanel } from "@/components/public/PlaceholderPanel";
+import { DegreeFacts } from "@/components/public/DegreeFacts";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 import { DegreeColleges } from "@/components/public/DegreeColleges";
 
@@ -40,7 +41,8 @@ function QualifyingMasterPage() {
         subtitle={t("degreePages.master.qualifyingSubtitle")}
       />
       <section className="bg-paper py-20 md:py-28">
-        <div className="site-container max-w-4xl">
+        <div className="site-container max-w-4xl space-y-8">
+          <DegreeFacts slug="master-qualifying" />
           <Reveal>
             <PlaceholderPanel
               title={t("degreePages.master.qualifyingComingSoonTitle")}
