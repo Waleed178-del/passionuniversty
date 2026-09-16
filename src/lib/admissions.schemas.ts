@@ -6,7 +6,7 @@
 import { z } from "zod";
 import { ErrorCode } from "@/lib/server-errors";
 
-export const AdmissionGender = z.enum(["male", "female", "other", "undisclosed"]);
+export const AdmissionGender = z.enum(["male", "female", "other"]);
 
 const phone = z
   .string()
