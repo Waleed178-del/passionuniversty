@@ -18,6 +18,7 @@
  * audit trail.
  */
 import {
+  ApplicationImportRow,
   checkRow,
   CourseImportRow,
   EnrollmentImportRow,
@@ -29,6 +30,7 @@ import {
   type StudentImportValue,
 } from "@/lib/bulk";
 import { enrollStudent } from "@/lib/curriculum.server";
+import { PriorCertificateLevel } from "@/lib/admissions-crm.schemas";
 import { isTeachingRole } from "@/lib/roles";
 
 type Ctx = { supabase: any; userId: string };
@@ -491,4 +493,66 @@ export async function exportTargets(ctx: Ctx) {
   }
   const { data: courses } = await courseQuery;
   return { terms: terms ?? [], courses: courses ?? [] };
+}
+
+/* ------------------------------------------------------------------ *
+ * Admission applications
+ * ------------------------------------------------------------------ */
+
+/**
+ * Imports leads into `admissions` through the same `createApplication` path the
+ * forms use, so numbering, the submission timestamp and the guardian-consent
+ * trigger behave identically. No account and no student row is created.
+ *
+ * Only `audit_log` records this run: `fee_export_log.scope` has no
+ * `applications` value, and widening a finance constraint is not this feature's
+ * business.
+ */
+export async function commitApplications(ctx: Ctx, rawRows: unknown[]): Promise<BulkCommitSummary> {
+  await requireStaff(ctx);
+  const { createApplication } = await import("@/lib/admissions-crm.server");
+
+  const results: BulkRowResult[] = [];
+  for (let i = 0; i < rawRows.length; i += 1) {
+    const line = i + 1;
+    const check = checkRow(ApplicationImportRow, rawRows[i]);
+    if (!check.ok) {
+      results.push({ row: line, ok: false, error: check.errors.join("; ") });
+      continue;
+    }
+    const row = check.value;
+    try {
+      const level = PriorCertificateLevel.safeParse(row.prior_certificate_level);
+      await createApplication(
+        {
+          applicantFullName: row.applicant_full_name,
+          applicantEmail: row.applicant_email,
+          applicantPhone: row.applicant_phone,
+          dateOfBirth: row.date_of_birth ?? null,
+          gender: (row.gender ?? null) as "male" | "female" | "other" | null,
+          nationality: row.nationality ?? null,
+          passportNo: row.passport_no ?? null,
+          priorCertificateLevel: level.success ? level.data : null,
+          guardianFullName: row.guardian_full_name ?? null,
+          guardianRelation: row.guardian_relation ?? null,
+          guardianPhone: row.guardian_phone ?? null,
+          // The tick is implicit in a staff-run import of a signed paper form.
+          guardianConsent: Boolean(row.guardian_full_name && row.guardian_phone),
+          notes: row.notes ?? null,
+        } as never,
+        { source: "staff", createdBy: ctx.userId },
+      );
+      results.push({ row: line, ok: true });
+    } catch (error) {
+      results.push({ row: line, ok: false, error: errorMessage(error) });
+    }
+  }
+
+  const succeeded = results.filter((r) => r.ok).length;
+  await writeAudit(ctx, "bulk_import.applications", "admissions", {
+    total: rawRows.length,
+    succeeded,
+    failed: rawRows.length - succeeded,
+  });
+  return { results, succeeded, failed: rawRows.length - succeeded };
 }

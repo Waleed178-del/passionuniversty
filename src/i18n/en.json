@@ -213,11 +213,17 @@
   },
   "admissionPolicy": {
     "title": "Admission Policy",
-    "subtitle": "Admission criteria, application requirements, and current cycle dates at Passion International University.",
-    "comingSoonTitle": "Admission policy details are being updated",
-    "comingSoonBody": "We are currently aligning the admission policy with the approved admissions guide. You may still submit your application now and we will contact you to complete any missing documents.",
+    "subtitle": "Accepted certificates and the programmes each one qualifies you for at Passion International University.",
     "ctaApply": "Apply now",
-    "ctaContact": "Contact us"
+    "ctaContact": "Contact us",
+    "byCertificateTitle": "Find your certificate",
+    "byCertificateBody": "Admission at PIU is decided by the certificate you already hold. Find your certificate below and open the programme it qualifies you for.",
+    "noProgrammes": "This certificate does not lead directly to a study programme; contact the admissions office for guidance.",
+    "documentsTitle": "Documents required with every application",
+    "documentsIdentity": "National ID or passport number, matching an official identity document.",
+    "documentsCertificate": "A clear copy of the certificate you are applying with.",
+    "documentsPhoto": "A recent personal photograph.",
+    "documentsFormat": "Each file must be an original PDF, PNG, or JPG of no more than 5 MB."
   },
   "degreesIndex": {
     "title": "Degrees",
@@ -3099,7 +3105,8 @@
     "gradebook": "Gradebook CSV",
     "exportReady": "Export downloaded.",
     "noTargets": "No courses available for export.",
-    "forbidden": "Bulk tools are limited to staff."
+    "forbidden": "Bulk tools are limited to staff.",
+    "applications": "Admission applications"
   },
   "header": {
     "backToSite": "Back to site"
@@ -3394,7 +3401,20 @@
     "certificateDate": "Certificate issue date",
     "certificateAverage": "Average",
     "priorCertificate_basic_education_9": "Basic education / 9th grade certificate",
-    "priorCertificate_general_secondary": "General secondary certificate"
+    "priorCertificate_general_secondary": "General secondary certificate",
+    "guardianName": "Guardian full name",
+    "guardianRelation": "Relation to the applicant",
+    "guardianPhone": "Guardian phone number",
+    "guardianConsent": "Guardian consent",
+    "guardianConsentText": "The guardian named above consents to this application and to the university contacting them about it.",
+    "nominationSummary": "Nomination summary (honorary)",
+    "reviewTitle": "Reviewer checklist",
+    "reviewIdentity": "Identity document checked",
+    "reviewDocuments": "Supporting documents checked",
+    "reviewNotes": "Reviewer notes",
+    "reviewedAt": "Last reviewed on {{date}}",
+    "saveReview": "Save review",
+    "reviewSaved": "Review saved"
   },
   "ops": {
     "title": "Operations board",

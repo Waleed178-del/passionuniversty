@@ -148,9 +148,54 @@ export const ApplicationDraftSchema = z.object({
   docIdentityPath: optionalText(300),
   docCertificatePath: optionalText(300),
   docPhotoPath: optionalText(300),
+  // Guardian of an under-age applicant. Kept optional on the base object so
+  // partial staff edits stay valid; the age rule lives on the create schema
+  // and is enforced again by the `admissions_guardian_consent` trigger.
+  guardianFullName: optionalText(150),
+  guardianRelation: optionalText(60),
+  guardianPhone: optionalText(40),
+  guardianConsent: z
+    .boolean()
+    .optional()
+    .nullable()
+    .transform((v) => v ?? false),
+  // Honorary nomination: a short justification plus one portfolio object.
+  nominationSummary: optionalText(2000),
+  docPortfolioPath: optionalText(300),
   notes: optionalText(2000),
 });
 export type ApplicationDraftValue = z.infer<typeof ApplicationDraftSchema>;
+
+/** Whole years between a birth date and a reference date. */
+export function ageInYears(dateOfBirth: string, at: Date = new Date()): number {
+  const dob = new Date(`${dateOfBirth}T00:00:00Z`);
+  let years = at.getUTCFullYear() - dob.getUTCFullYear();
+  const monthDelta = at.getUTCMonth() - dob.getUTCMonth();
+  if (monthDelta < 0 || (monthDelta === 0 && at.getUTCDate() < dob.getUTCDate())) years -= 1;
+  return years;
+}
+
+export function isUnderAge(dateOfBirth: string | null | undefined, at: Date = new Date()): boolean {
+  if (!dateOfBirth) return false;
+  return ageInYears(dateOfBirth, at) < 18;
+}
+
+/**
+ * Submission contract. An applicant under 18 may only submit with a named
+ * guardian, a relation, a reachable phone number and an explicit consent tick.
+ */
+export const ApplicationCreateSchema = ApplicationDraftSchema.superRefine((value, ctx) => {
+  if (!isUnderAge(value.dateOfBirth)) return;
+  const missing: Array<keyof typeof value> = [];
+  if (!value.guardianFullName) missing.push("guardianFullName");
+  if (!value.guardianRelation) missing.push("guardianRelation");
+  if (!value.guardianPhone) missing.push("guardianPhone");
+  if (!value.guardianConsent) missing.push("guardianConsent");
+  for (const path of missing) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: [path], message: "guardian_required" });
+  }
+});
+export type ApplicationCreateValue = z.infer<typeof ApplicationCreateSchema>;
 
 export const ListApplicationsSchema = z.object({
   status: z.union([TriageStatus, z.literal("all")]).default("all"),
@@ -172,3 +217,11 @@ export const SetStatusSchema = ApplicationIdSchema.extend({
   note: optionalText(2000),
 });
 export type SetStatusValue = z.infer<typeof SetStatusSchema>;
+
+/** Reviewer checklist recorded on the application by an admissions officer. */
+export const SetReviewSchema = ApplicationIdSchema.extend({
+  identityVerified: z.boolean(),
+  documentsVerified: z.boolean(),
+  reviewNotes: optionalText(2000),
+});
+export type SetReviewValue = z.infer<typeof SetReviewSchema>;

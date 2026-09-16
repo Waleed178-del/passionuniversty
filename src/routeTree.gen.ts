@@ -104,6 +104,8 @@ import { Route as ApiRagSplatRouteImport } from './routes/api/rag.$'
 import { Route as AuthenticatedStudentsStudentIdRouteImport } from './routes/_authenticated/students.$studentId'
 import { Route as AuthenticatedCoursesCourseIdRouteImport } from './routes/_authenticated/courses.$courseId'
 import { Route as AuthenticatedAssistantConversationIdRouteImport } from './routes/_authenticated/assistant/$conversationId'
+import { Route as AuthenticatedAdminProgramsRouteImport } from './routes/_authenticated/admin.programs'
+import { Route as AuthenticatedAdminFacultiesRouteImport } from './routes/_authenticated/admin.faculties'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
@@ -627,6 +629,18 @@ const AuthenticatedAssistantConversationIdRoute =
     path: '/assistant/$conversationId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAdminProgramsRoute =
+  AuthenticatedAdminProgramsRouteImport.update({
+    id: '/admin/programs',
+    path: '/admin/programs',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminFacultiesRoute =
+  AuthenticatedAdminFacultiesRouteImport.update({
+    id: '/admin/faculties',
+    path: '/admin/faculties',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const LovableEmailTransactionalPreviewRoute =
   LovableEmailTransactionalPreviewRouteImport.update({
     id: '/lovable/email/transactional/preview',
@@ -863,6 +877,8 @@ export interface FileRoutesByFullPath {
   '/degrees/': typeof DegreesIndexRoute
   '/m/': typeof MIndexRoute
   '/programs-info/': typeof ProgramsInfoIndexRoute
+  '/admin/faculties': typeof AuthenticatedAdminFacultiesRoute
+  '/admin/programs': typeof AuthenticatedAdminProgramsRoute
   '/assistant/$conversationId': typeof AuthenticatedAssistantConversationIdRoute
   '/courses/$courseId': typeof AuthenticatedCoursesCourseIdRoute
   '/students/$studentId': typeof AuthenticatedStudentsStudentIdRoute
@@ -981,6 +997,8 @@ export interface FileRoutesByTo {
   '/degrees': typeof DegreesIndexRoute
   '/m': typeof MIndexRoute
   '/programs-info': typeof ProgramsInfoIndexRoute
+  '/admin/faculties': typeof AuthenticatedAdminFacultiesRoute
+  '/admin/programs': typeof AuthenticatedAdminProgramsRoute
   '/assistant/$conversationId': typeof AuthenticatedAssistantConversationIdRoute
   '/courses/$courseId': typeof AuthenticatedCoursesCourseIdRoute
   '/students/$studentId': typeof AuthenticatedStudentsStudentIdRoute
@@ -1107,6 +1125,8 @@ export interface FileRoutesById {
   '/degrees/': typeof DegreesIndexRoute
   '/m/': typeof MIndexRoute
   '/programs-info/': typeof ProgramsInfoIndexRoute
+  '/_authenticated/admin/faculties': typeof AuthenticatedAdminFacultiesRoute
+  '/_authenticated/admin/programs': typeof AuthenticatedAdminProgramsRoute
   '/_authenticated/assistant/$conversationId': typeof AuthenticatedAssistantConversationIdRoute
   '/_authenticated/courses/$courseId': typeof AuthenticatedCoursesCourseIdRoute
   '/_authenticated/students/$studentId': typeof AuthenticatedStudentsStudentIdRoute
@@ -1233,6 +1253,8 @@ export interface FileRouteTypes {
     | '/degrees/'
     | '/m/'
     | '/programs-info/'
+    | '/admin/faculties'
+    | '/admin/programs'
     | '/assistant/$conversationId'
     | '/courses/$courseId'
     | '/students/$studentId'
@@ -1351,6 +1373,8 @@ export interface FileRouteTypes {
     | '/degrees'
     | '/m'
     | '/programs-info'
+    | '/admin/faculties'
+    | '/admin/programs'
     | '/assistant/$conversationId'
     | '/courses/$courseId'
     | '/students/$studentId'
@@ -1476,6 +1500,8 @@ export interface FileRouteTypes {
     | '/degrees/'
     | '/m/'
     | '/programs-info/'
+    | '/_authenticated/admin/faculties'
+    | '/_authenticated/admin/programs'
     | '/_authenticated/assistant/$conversationId'
     | '/_authenticated/courses/$courseId'
     | '/_authenticated/students/$studentId'
@@ -2241,6 +2267,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAssistantConversationIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/programs': {
+      id: '/_authenticated/admin/programs'
+      path: '/admin/programs'
+      fullPath: '/admin/programs'
+      preLoaderRoute: typeof AuthenticatedAdminProgramsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/faculties': {
+      id: '/_authenticated/admin/faculties'
+      path: '/admin/faculties'
+      fullPath: '/admin/faculties'
+      preLoaderRoute: typeof AuthenticatedAdminFacultiesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/lovable/email/transactional/preview': {
       id: '/lovable/email/transactional/preview'
       path: '/lovable/email/transactional/preview'
@@ -2515,6 +2555,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedTeachersRoute: typeof AuthenticatedTeachersRoute
   AuthenticatedTeachingRoute: typeof AuthenticatedTeachingRoute
   AuthenticatedTimetableRoute: typeof AuthenticatedTimetableRoute
+  AuthenticatedAdminFacultiesRoute: typeof AuthenticatedAdminFacultiesRoute
+  AuthenticatedAdminProgramsRoute: typeof AuthenticatedAdminProgramsRoute
   AuthenticatedAssistantConversationIdRoute: typeof AuthenticatedAssistantConversationIdRoute
   AuthenticatedAssistantIndexRoute: typeof AuthenticatedAssistantIndexRoute
 }
@@ -2566,6 +2608,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedTeachersRoute: AuthenticatedTeachersRoute,
   AuthenticatedTeachingRoute: AuthenticatedTeachingRoute,
   AuthenticatedTimetableRoute: AuthenticatedTimetableRoute,
+  AuthenticatedAdminFacultiesRoute: AuthenticatedAdminFacultiesRoute,
+  AuthenticatedAdminProgramsRoute: AuthenticatedAdminProgramsRoute,
   AuthenticatedAssistantConversationIdRoute:
     AuthenticatedAssistantConversationIdRoute,
   AuthenticatedAssistantIndexRoute: AuthenticatedAssistantIndexRoute,

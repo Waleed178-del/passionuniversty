@@ -125,7 +125,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
         roles: ["staff", "super_admin"],
       },
       {
-        to: "/programs",
+        to: "/admin/programs",
         area: "curriculum",
         labelKey: "nav.programs",
         icon: FolderTree,
@@ -134,7 +134,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
         roles: ["staff", "super_admin", "teacher", "trainer"],
       },
       {
-        to: "/faculties",
+        to: "/admin/faculties",
         area: "curriculum",
         labelKey: "nav.faculties",
         icon: Landmark,

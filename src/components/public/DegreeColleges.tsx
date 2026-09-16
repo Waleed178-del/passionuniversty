@@ -1,17 +1,11 @@
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { useQuery } from "@tanstack/react-query";
 import { ArrowUpRight } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 import { Reveal } from "@/components/common/Reveal";
 import { EmptyState } from "@/components/common/EmptyState";
 import { FACULTY_PROFILES } from "@/lib/faculty-profile";
-import {
-  DEGREE_LEVEL_TO_PROGRAM_LEVEL,
-  FACULTY_CODE_TO_SLUG,
-  type CollegeSlug,
-  type ProgramLevel,
-} from "@/lib/program-filters";
+import { useLevelColleges } from "@/lib/useCatalogue";
+import { type ProgramLevel } from "@/lib/program-filters";
 
 type CollegeCopy = { name: string; count: number };
 
@@ -27,27 +21,7 @@ export function DegreeColleges({ level }: { level: ProgramLevel }) {
   const { t } = useTranslation();
   const colleges = t("piu.programs.colleges", { returnObjects: true }) as CollegeCopy[];
 
-  const query = useQuery({
-    queryKey: ["degree-colleges", level],
-    staleTime: 300_000,
-    queryFn: async () => {
-      const rows = await supabase
-        .from("programs")
-        .select("degree_level, faculties!inner(code)")
-        .order("degree_level");
-      if (rows.error) throw rows.error;
-      const slugs = new Set<CollegeSlug>();
-      for (const row of (rows.data ?? []) as Array<{
-        degree_level: string | null;
-        faculties: { code: string | null } | null;
-      }>) {
-        if (DEGREE_LEVEL_TO_PROGRAM_LEVEL[row.degree_level ?? ""] !== level) continue;
-        const slug = FACULTY_CODE_TO_SLUG[row.faculties?.code ?? ""];
-        if (slug) slugs.add(slug);
-      }
-      return Array.from(slugs);
-    },
-  });
+  const { colleges: slugs, isError, isLoaded } = useLevelColleges(level);
 
   return (
     <section aria-labelledby={`degree-colleges-${level}`} className="bg-surface">
@@ -59,9 +33,9 @@ export function DegreeColleges({ level }: { level: ProgramLevel }) {
           <p className="site-body mt-3 max-w-2xl text-ink/80">{t("degreeColleges.subtitle")}</p>
         </Reveal>
 
-        {query.isError ? (
+        {isError ? (
           <p className="mt-8 text-sm text-ink/70">{t("degreeColleges.unavailable")}</p>
-        ) : query.data && query.data.length === 0 ? (
+        ) : isLoaded && slugs.length === 0 ? (
           <div className="mt-8">
             <EmptyState
               title={t("degreeColleges.emptyTitle")}
@@ -71,7 +45,7 @@ export function DegreeColleges({ level }: { level: ProgramLevel }) {
           </div>
         ) : (
           <ul className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {(query.data ?? []).map((slug, i) => {
+            {slugs.map((slug, i) => {
               const profile = FACULTY_PROFILES[slug];
               const Icon = profile.icon;
               const index = Object.keys(FACULTY_PROFILES).indexOf(slug);

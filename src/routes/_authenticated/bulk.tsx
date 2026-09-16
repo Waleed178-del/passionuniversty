@@ -45,6 +45,7 @@ import {
   bulkCourseGradebook,
   bulkCourseRoster,
   bulkExportTargets,
+  bulkImportApplications,
   bulkImportCourses,
   bulkImportEnrollments,
   bulkImportStudents,
@@ -128,6 +129,7 @@ const COMMITTERS = {
   students: bulkImportStudents,
   courses: bulkImportCourses,
   enrollments: bulkImportEnrollments,
+  applications: bulkImportApplications,
 } as const;
 
 function ImportPanel() {
@@ -200,6 +202,7 @@ function ImportPanel() {
                 <SelectItem value="students">{t("bulk.students")}</SelectItem>
                 <SelectItem value="courses">{t("bulk.courses")}</SelectItem>
                 <SelectItem value="enrollments">{t("bulk.enrollments")}</SelectItem>
+                <SelectItem value="applications">{t("bulk.applications")}</SelectItem>
               </SelectContent>
             </Select>
           </div>

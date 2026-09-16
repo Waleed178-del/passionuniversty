@@ -64,6 +64,7 @@ export type Database = {
           doc_certificate_path: string | null
           doc_identity_path: string | null
           doc_photo_path: string | null
+          doc_portfolio_path: string | null
           emergency_contact_name: string | null
           emergency_contact_phone: string | null
           emergency_contact_relation: string | null
@@ -72,6 +73,10 @@ export type Database = {
           first_name_ar: string | null
           first_name_en: string | null
           gender: string | null
+          guardian_consent_at: string | null
+          guardian_full_name: string | null
+          guardian_phone: string | null
+          guardian_relation: string | null
           high_school_gpa: number | null
           id: string
           last_name_ar: string | null
@@ -79,6 +84,7 @@ export type Database = {
           mother_name_ar: string | null
           mother_name_en: string | null
           nationality: string | null
+          nomination_summary: string | null
           notes: string | null
           offer_responded_at: string | null
           offer_response: Database["public"]["Enums"]["offer_response"] | null
@@ -95,6 +101,11 @@ export type Database = {
           provisioned_at: string | null
           provisioned_student_id: string | null
           provisioned_user_id: string | null
+          review_documents_verified: boolean
+          review_identity_verified: boolean
+          review_notes: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
           source: string
           status: Database["public"]["Enums"]["admission_status"]
           student_id: string | null
@@ -124,6 +135,7 @@ export type Database = {
           doc_certificate_path?: string | null
           doc_identity_path?: string | null
           doc_photo_path?: string | null
+          doc_portfolio_path?: string | null
           emergency_contact_name?: string | null
           emergency_contact_phone?: string | null
           emergency_contact_relation?: string | null
@@ -132,6 +144,10 @@ export type Database = {
           first_name_ar?: string | null
           first_name_en?: string | null
           gender?: string | null
+          guardian_consent_at?: string | null
+          guardian_full_name?: string | null
+          guardian_phone?: string | null
+          guardian_relation?: string | null
           high_school_gpa?: number | null
           id?: string
           last_name_ar?: string | null
@@ -139,6 +155,7 @@ export type Database = {
           mother_name_ar?: string | null
           mother_name_en?: string | null
           nationality?: string | null
+          nomination_summary?: string | null
           notes?: string | null
           offer_responded_at?: string | null
           offer_response?: Database["public"]["Enums"]["offer_response"] | null
@@ -155,6 +172,11 @@ export type Database = {
           provisioned_at?: string | null
           provisioned_student_id?: string | null
           provisioned_user_id?: string | null
+          review_documents_verified?: boolean
+          review_identity_verified?: boolean
+          review_notes?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           source?: string
           status?: Database["public"]["Enums"]["admission_status"]
           student_id?: string | null
@@ -184,6 +206,7 @@ export type Database = {
           doc_certificate_path?: string | null
           doc_identity_path?: string | null
           doc_photo_path?: string | null
+          doc_portfolio_path?: string | null
           emergency_contact_name?: string | null
           emergency_contact_phone?: string | null
           emergency_contact_relation?: string | null
@@ -192,6 +215,10 @@ export type Database = {
           first_name_ar?: string | null
           first_name_en?: string | null
           gender?: string | null
+          guardian_consent_at?: string | null
+          guardian_full_name?: string | null
+          guardian_phone?: string | null
+          guardian_relation?: string | null
           high_school_gpa?: number | null
           id?: string
           last_name_ar?: string | null
@@ -199,6 +226,7 @@ export type Database = {
           mother_name_ar?: string | null
           mother_name_en?: string | null
           nationality?: string | null
+          nomination_summary?: string | null
           notes?: string | null
           offer_responded_at?: string | null
           offer_response?: Database["public"]["Enums"]["offer_response"] | null
@@ -215,6 +243,11 @@ export type Database = {
           provisioned_at?: string | null
           provisioned_student_id?: string | null
           provisioned_user_id?: string | null
+          review_documents_verified?: boolean
+          review_identity_verified?: boolean
+          review_notes?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           source?: string
           status?: Database["public"]["Enums"]["admission_status"]
           student_id?: string | null

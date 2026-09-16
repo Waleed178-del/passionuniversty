@@ -62,6 +62,11 @@ const STEP_FIELDS: Record<Exclude<Step, "documents">, Array<keyof ApplicationDra
     "nationality",
     "applicantNationalId",
     "passportNo",
+    // Only rendered when the date of birth says the applicant is under 18.
+    "guardianFullName",
+    "guardianRelation",
+    "guardianPhone",
+    "guardianConsent",
   ],
   record: [
     "priorCertificateLevel",

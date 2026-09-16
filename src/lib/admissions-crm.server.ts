@@ -19,6 +19,7 @@ import { maskNationalId } from "@/lib/national-id";
 import type {
   ApplicationDraftValue,
   ListApplicationsValue,
+  SetReviewValue,
   SetStatusValue,
   UpdateApplicationValue,
 } from "@/lib/admissions-crm.schemas";
@@ -55,6 +56,9 @@ export const CRM_ROW =
   "target_degree_level,target_faculty_id,target_specialization_other," +
   "program_id,term_id,status,source,gender,nationality,physical_address,emergency_contact_name," +
   "emergency_contact_phone,emergency_contact_relation,previous_institution,high_school_gpa,notes," +
+  "guardian_full_name,guardian_relation,guardian_phone,guardian_consent_at," +
+  "nomination_summary,doc_portfolio_path," +
+  "review_identity_verified,review_documents_verified,reviewed_by,reviewed_at,review_notes," +
   "decision,decision_reason,provisioned_user_id,provisioned_student_id,provisioned_at,submitted_at,created_at,updated_at";
 
 export async function isAdmissionsOfficer(ctx: Ctx): Promise<boolean> {
@@ -106,6 +110,13 @@ function draftColumns(input: Partial<ApplicationDraftValue>) {
     doc_identity_path: input.docIdentityPath,
     doc_certificate_path: input.docCertificatePath,
     doc_photo_path: input.docPhotoPath,
+    guardian_full_name: input.guardianFullName,
+    guardian_relation: input.guardianRelation,
+    guardian_phone: input.guardianPhone,
+    // The tick is the consent event; the timestamp is what the trigger checks.
+    guardian_consent_at: input.guardianConsent === true ? new Date().toISOString() : undefined,
+    nomination_summary: input.nominationSummary,
+    doc_portfolio_path: input.docPortfolioPath,
     notes: input.notes,
   };
   for (const key of Object.keys(map)) if (map[key] === undefined) delete map[key];
@@ -259,6 +270,37 @@ export async function setApplicationStatus(ctx: Ctx, input: SetStatusValue) {
   await audit(ctx.userId, "admissions.crm.status", input.applicationId, { status: input.status });
   return data;
 }
+
+/**
+ * Records the reviewer checklist (identity seen, documents seen) and who did
+ * it. Purely informational: it never moves the application through triage.
+ */
+export async function setApplicationReview(ctx: Ctx, input: SetReviewValue) {
+  await requireOfficer(ctx);
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data, error } = await supabaseAdmin
+    .from("admissions")
+    .update({
+      review_identity_verified: input.identityVerified,
+      review_documents_verified: input.documentsVerified,
+      review_notes: input.reviewNotes,
+      reviewed_by: ctx.userId,
+      reviewed_at: new Date().toISOString(),
+    } as never)
+    .eq("id", input.applicationId)
+    .select(CRM_ROW)
+    .maybeSingle();
+  if (error) fail(ErrorCode.INTERNAL, error);
+  if (!data) fail(ErrorCode.NOT_FOUND, input.applicationId);
+
+  await audit(ctx.userId, "admissions.crm.review", input.applicationId, {
+    identity: input.identityVerified,
+    documents: input.documentsVerified,
+  });
+  return data;
+}
+
+
 
 /** Hard-deletes a junk lead. Provisioned applications are never deletable. */
 export async function deleteApplication(ctx: Ctx, applicationId: string) {

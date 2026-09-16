@@ -1,0 +1,1 @@
+REVOKE ALL ON FUNCTION public.enforce_guardian_consent() FROM PUBLIC, anon, authenticated;

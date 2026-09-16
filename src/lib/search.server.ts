@@ -175,7 +175,7 @@ export async function runSearch(ctx: Ctx, rawQuery: string): Promise<SearchPaylo
       id: p.id,
       title: p.name_en || p.name_ar,
       subtitle: [p.code, p.degree_level].filter(Boolean).join(" · ") || null,
-      url: "/programs",
+      url: "/admin/programs",
     });
   }
 
