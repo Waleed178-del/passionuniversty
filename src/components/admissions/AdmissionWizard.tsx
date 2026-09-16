@@ -29,7 +29,7 @@ import {
 
 type Named = { id: string; name_ar: string; name_en: string };
 
-const GENDERS = ["male", "female", "other", "undisclosed"] as const;
+const GENDERS = ["male", "female", "other"] as const;
 
 export function AdmissionWizard({ userId }: { userId: string }) {
   const { t } = useTranslation();
