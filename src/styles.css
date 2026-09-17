@@ -385,10 +385,36 @@ html:has(.public-surface) {
   }
   @media (prefers-reduced-motion: reduce) {
     transition: none;
-    &:hover,
-    &:focus-within {
-      transform: none;
-    }
+  }
+}
+
+/* News-strip card: its role (featured vs. small) can swap as the homepage
+   rotation reshuffles which post is big, which swaps its background/text
+   color along with a GSAP Flip reposition. A separate `transition-colors`
+   utility here would fight `card-lift`'s own `transition:` shorthand for
+   the cascade (whichever rule lands later in the generated CSS wins
+   outright, dropping the other's properties) - one declaration instead,
+   covering everything this card ever transitions, timed to land in sync
+   with Flip's 700ms reshuffle rather than snapping ahead of it.
+   Deliberately NOT transitioning `transform`: GSAP Flip drives this
+   card's transform directly, writing a new inline value every animation
+   frame - a CSS transition on the same property fights that (the browser
+   keeps easing toward each new frame's value instead of letting Flip's
+   own motion play), which reads as laggy/stuttery instead of the clean
+   Flip interpolation. No hover-lift on these cards as a result. */
+@utility news-card-transition {
+  transition:
+    box-shadow 200ms ease,
+    border-color 200ms ease,
+    background-color 700ms ease-in-out,
+    color 700ms ease-in-out;
+  &:hover,
+  &:focus-within {
+    border-color: var(--brand);
+    box-shadow: var(--shadow-brand-lg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
   }
 }
 
@@ -429,7 +455,16 @@ html:has(.public-surface) {
 }
 
 @utility page-enter {
-  animation: piu-page-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  /* No fill-mode (defaults to none): the "to" keyframe already matches the
+     CSS initial values (opacity: 1, transform: none), so forwards/both adds
+     no visible effect once the 420ms animation finishes - but it does leave
+     the animation "active" on this element indefinitely, and an element
+     with an active transform animation is a containing block for its
+     position: fixed descendants even once the animated value settles at
+     none. That silently broke every fixed-position overlay nested in a
+     page (dialogs anchoring to their spot in the page instead of the
+     viewport) for as long as the page stayed mounted. */
+  animation: piu-page-enter 420ms cubic-bezier(0.22, 1, 0.36, 1);
   @media (prefers-reduced-motion: reduce) {
     animation: none;
   }

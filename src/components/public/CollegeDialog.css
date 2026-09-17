@@ -1,0 +1,349 @@
+.fdg_root {
+  --fdg-sans: inherit;
+}
+
+/* The gradient family - bottom-anchored aurora. Irregularity comes from
+   pools of deliberately UNEVEN heights melted together by a static blur:
+   the edge undulates but no individual wave shape is readable. */
+.fdg_gradient {
+  background-image:
+    radial-gradient(16% 88% at 22% 100%, rgba(204, 0, 0, 0.5) 0%, rgba(204, 0, 0, 0) 100%),
+    radial-gradient(30% 52% at 34% 100%, rgba(170, 0, 0, 0.55) 0%, rgba(170, 0, 0, 0) 100%),
+    radial-gradient(14% 70% at 58% 100%, rgba(0, 51, 102, 0.55) 0%, rgba(0, 51, 102, 0) 100%),
+    radial-gradient(24% 96% at 74% 100%, rgba(204, 0, 0, 0.55) 0%, rgba(204, 0, 0, 0) 100%),
+    radial-gradient(58% 44% at 10% 100%, rgba(170, 0, 0, 0.6) 0%, rgba(170, 0, 0, 0) 100%),
+    radial-gradient(40% 60% at 90% 100%, rgba(0, 51, 102, 0.6) 0%, rgba(0, 51, 102, 0) 100%),
+    radial-gradient(82% 78% at 50% 100%, #cc0000 0%, rgba(204, 0, 0, 0) 100%);
+  filter: blur(22px);
+}
+
+/* Dark scrim: opacity stays 1 - the tint alpha and the blur radius are the
+   animated values (animating element opacity under backdrop-filter lets the
+   sharp page bleed through and the blur reads as nothing). */
+.fdg_overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(10, 10, 10, 0);
+  backdrop-filter: blur(var(--fdg-blur, 0px));
+  -webkit-backdrop-filter: blur(var(--fdg-blur, 0px));
+  pointer-events: none;
+  z-index: 40;
+}
+
+.fdg_modal {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 48px 24px 0;
+  pointer-events: none;
+  z-index: 50;
+}
+
+.fdg_root.is-open .fdg_modal {
+  pointer-events: auto;
+}
+
+.fdg_panel {
+  position: relative;
+  width: min(880px, 100%);
+  font-family: var(--fdg-sans);
+}
+
+/* Full-width aurora band at the viewport bottom, behind the sheet.
+   Oversized past the viewport edges so the noise displacement never
+   reveals a gap at the borders. */
+.fdg_panel_gradient {
+  position: absolute;
+  left: -30px;
+  right: -30px;
+  bottom: -30px;
+  height: calc(20% + 30px);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.fdg_sheet {
+  position: relative;
+  z-index: 1;
+  border-radius: 16px 16px 0 0;
+  background-color: #ffffff;
+  max-height: calc(100vh - 64px);
+  /* Not the scroll container itself — overflow-y + border-radius on the
+     same element leaves the scrollbar's track unrounded in most browsers.
+     This just clips to the rounded shape; .fdg_sheet_inner scrolls. */
+  overflow: hidden;
+}
+
+.fdg_close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(0, 51, 102, 0.06);
+  color: #003366;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.fdg_close:hover {
+  background-color: rgba(0, 51, 102, 0.12);
+}
+
+.fdg_close:focus-visible {
+  outline: 2px solid #003366;
+  outline-offset: 3px;
+}
+
+.fdg_glyph {
+  width: 16px;
+  height: 16px;
+}
+
+.fdg_sheet_inner {
+  max-height: calc(100vh - 64px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: clamp(28px, 4vw, 48px);
+}
+
+.fdg_sheet_grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: clamp(24px, 3vw, 48px);
+  align-items: start;
+}
+
+.fdg_title_mask {
+  /* y-only clip: negative tracking overhangs the box and an all-axis clip chops glyph edges */
+  overflow-x: visible;
+  overflow-y: clip;
+  padding-bottom: 0.16em;
+  margin-bottom: -0.16em;
+}
+
+.fdg_sheet_title {
+  margin: 0;
+  font-size: clamp(28px, 3.4vw, 40px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: #003366;
+}
+
+.fdg_sheet_text {
+  margin: 16px 0 0;
+  max-width: 440px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: rgba(68, 68, 68, 0.9);
+}
+
+.fdg_sheet_overview {
+  max-width: 520px;
+}
+
+.fdg_overview_label {
+  margin-top: 24px;
+}
+
+.fdg_side {
+  display: flex;
+  flex-direction: column;
+}
+
+.fdg_side_label {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #cc0000;
+}
+
+.fdg_side_label_spaced {
+  margin-top: 20px;
+}
+
+.fdg_careers_card {
+  margin-bottom: 20px;
+  padding: 16px;
+  border-radius: 12px;
+  background-color: rgba(204, 0, 0, 0.06);
+  border: 1px solid rgba(204, 0, 0, 0.2);
+}
+
+.fdg_careers_card_label {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #cc0000;
+}
+
+.fdg_careers_card_text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(68, 68, 68, 0.95);
+}
+
+.fdg_actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.fdg_action_media {
+  margin-top: 24px;
+  height: 280px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.fdg_btn {
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-family: var(--fdg-sans);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+}
+
+.fdg_btn_primary {
+  border: 1px solid #003366;
+  background-color: #003366;
+  color: #ffffff;
+}
+
+.fdg_btn_primary:hover {
+  background-color: #002244;
+}
+
+.fdg_btn:focus-visible {
+  outline: 2px solid #003366;
+  outline-offset: 3px;
+}
+
+.fdg_list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.fdg_list_item {
+  position: relative;
+  padding: 12px 0 12px 22px;
+  border-bottom: 1px solid rgba(0, 51, 102, 0.1);
+  font-size: 14px;
+  line-height: 1.4;
+  color: rgba(68, 68, 68, 1);
+}
+
+.fdg_list_item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 18px;
+  width: 7px;
+  height: 7px;
+  background-color: #cc0000;
+}
+
+/* explicit class, not :last-child - structural pseudo-classes are banned */
+.fdg_list_item_last {
+  border-bottom: none;
+}
+
+.fdg_sheet_img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.fdg_duration {
+  margin-top: clamp(32px, 4vw, 56px);
+  padding-top: clamp(24px, 3vw, 40px);
+  border-top: 1px solid rgba(0, 51, 102, 0.1);
+}
+
+.fdg_duration_label {
+  margin: 0 0 16px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #003366;
+}
+
+.fdg_duration_grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.fdg_duration_card {
+  padding: 16px;
+  border-radius: 12px;
+  background-color: rgba(0, 51, 102, 0.04);
+}
+
+.fdg_duration_name {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #003366;
+}
+
+.fdg_duration_meta {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(68, 68, 68, 0.85);
+}
+
+.fdg_duration_note {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: rgba(68, 68, 68, 0.7);
+}
+
+@media (max-width: 767px) {
+  .fdg_modal {
+    padding: 24px 10px 0;
+  }
+
+  .fdg_panel_gradient {
+    left: -10px;
+    right: -10px;
+    top: -10px;
+    border-radius: 18px 18px 0 0;
+  }
+
+  .fdg_sheet,
+  .fdg_sheet_inner {
+    max-height: calc(100vh - 40px);
+  }
+
+  .fdg_sheet_grid {
+    grid-template-columns: 1fr;
+  }
+
+  .fdg_action_media {
+    height: 200px;
+  }
+}

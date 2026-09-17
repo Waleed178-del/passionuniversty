@@ -896,30 +896,37 @@
       "sub": "The official degree ladder: preliminary diploma, professional diploma, intermediate institute, bachelor's, master's and doctorate.",
       "colleges": [
         {
+          "slug": "computing-ai",
           "name": "Computing & Artificial Intelligence",
           "count": 5
         },
         {
+          "slug": "business-administration",
           "name": "International Business & Administration",
           "count": 11
         },
         {
+          "slug": "diplomatic-political",
           "name": "Diplomatic & Political Relations",
           "count": 4
         },
         {
+          "slug": "media-communication",
           "name": "Media & Communication Technologies",
           "count": 4
         },
         {
+          "slug": "education-psychology",
           "name": "Educational & Psychological Sciences",
           "count": 5
         },
         {
+          "slug": "humanities-social",
           "name": "Humanities & Social Sciences",
           "count": 5
         },
         {
+          "slug": "islamic-studies",
           "name": "Developmental Islamic Studies",
           "count": 6
         }
@@ -3916,7 +3923,25 @@
     "imageAlt": "Students following a hybrid lecture in person and remotely in a modern classroom",
     "cardOpenEyebrow": "Current admissions cycle",
     "cardClosedEyebrow": "Admissions",
-    "cardOpenTitle": "Registration open until {{date}}"
+    "cardOpenTitle": "Registration open until {{date}}",
+    "slides": [
+      {
+        "title": "Blended learning, global standards",
+        "alt": "Students following a hybrid lecture in person and remotely in a modern classroom"
+      },
+      {
+        "title": "Seven specialized colleges",
+        "alt": "The university's main academic building"
+      },
+      {
+        "title": "A vibrant campus life",
+        "alt": "Students on campus between classes"
+      },
+      {
+        "title": "Bachelor's, master's & doctorate",
+        "alt": "Graduates celebrating at a commencement ceremony"
+      }
+    ]
   },
   "metrics": {
     "heading": "University at a glance",

@@ -1,0 +1,400 @@
+/* Curtain Slider - full-bleed image slider dropped in as the PIU hero's
+   background+title layer. Advancing runs a direction-aware clip-path
+   curtain wipe on the incoming layer paired with a slide-in, while the
+   outgoing layer counter-drifts and darkens. Always used as the sole
+   child of a `display: flex; flex-direction: column` section that owns
+   the hero's min-height (65svh mobile / 55vh tablet / 70vh desktop):
+   `.cs_wrap` flex-grows to fill it - or grows taller still when the
+   bottom-left content column (title + whatever is passed as children)
+   needs more room than the floor allows, exactly like the plain `<img>`
+   background the static hero used before the slider replaced it, which
+   sized the same way. `.cs_stage` (the actual sliding photo layers) is
+   the one absolutely full-bled backdrop inside it. */
+
+.cs_wrap {
+  --cs-bg:      #101010;
+  --cs-fg:      rgba(255, 250, 242, 0.92);
+  --cs-fg-soft: rgba(255, 255, 255, 0.85);
+  --cs-fg-dim:  rgba(255, 255, 255, 0.75);
+  --cs-line:    rgba(255, 255, 255, 0.25);
+  --cs-line-on: rgba(255, 255, 255, 0.9);
+  --cs-pill-bg: rgba(255, 255, 255, 0.1);
+  --cs-circle:  rgba(255, 255, 255, 0.1);
+  --cs-circle-hover: rgba(255, 255, 255, 0.22);
+  --cs-margin:  40px;
+}
+
+.cs_wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  /* cs_content is the only child left in normal flow (the stage, scrim
+     and other UI chrome are all position: absolute) - flex-end bottom-
+     anchors it, and its own content height (not just the section's
+     min-height floor) is what determines how tall cs_wrap - and so the
+     section - actually grows to. */
+  justify-content: flex-end;
+  flex: 1 1 auto;
+  width: 100%;
+  overflow: hidden;
+  background: var(--cs-bg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  touch-action: pan-y;
+  outline: none;
+}
+
+.cs_slides {
+  display: none;
+}
+
+.cs_stage {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---- Image layers: each layer is N column strips. A strip is an
+   overflow-hidden mask; its inner is the full stage rect offset left so
+   the strips reassemble one seamless cover-fit photo. Strip left/width
+   and inner left/width are integer-snapped px, set by JS. ---- */
+.cs_layers {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.cs_layer {
+  position: absolute;
+  inset: 0;
+}
+
+/* No will-change here on purpose: promoting all strips to their own
+   compositor layers caused tile-rasterization churn on 120Hz retina
+   fullscreen (flashing rectangles during the wipe). The shipped
+   wipe-slider/step-wipe clip wipes run clean with zero will-change. */
+.cs_strip {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.cs_strip_inner {
+  position: absolute;
+  top: 0;
+  height: 100%;
+}
+
+.cs_layer_img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transform-origin: 50% 50%;
+}
+
+/* Per-strip darkening overlay - dimming tweens THIS element's opacity
+   (GPU-composited) instead of filter: brightness on the image (animated
+   filters repaint per frame and flicker at fullscreen retina). */
+.cs_shade {
+  position: absolute;
+  inset: 0;
+  background: #0a0a0a;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---- Scrim for text legibility: PIU brand navy wash, strong on the
+   reading side and light on the far side, mirrored under RTL - matches
+   the wash the static hero used before the slider replaced it. ---- */
+.cs_scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(to bottom, rgba(0, 51, 102, 0.6), rgba(0, 51, 102, 0.9));
+  pointer-events: none;
+}
+
+@media (min-width: 768px) {
+  .cs_scrim {
+    background: linear-gradient(to right, rgba(0, 51, 102, 0.88), rgba(0, 51, 102, 0.72) 45%, rgba(0, 51, 102, 0.2));
+  }
+
+  [dir="rtl"] .cs_scrim {
+    background: linear-gradient(to left, rgba(0, 51, 102, 0.88), rgba(0, 51, 102, 0.72) 45%, rgba(0, 51, 102, 0.2));
+  }
+}
+
+/* ---- Label, top-left ---- */
+.cs_label {
+  position: absolute;
+  left: var(--cs-margin);
+  top: var(--cs-margin);
+  z-index: 4;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--cs-fg-soft);
+  pointer-events: none;
+}
+
+.cs_label_line {
+  position: relative;
+  display: block;
+  white-space: nowrap;
+  width: max-content;
+  overflow: hidden;
+}
+
+/* ---- Content column, bottom-left: the rotating title plus whatever
+   static content (subtitle, CTAs, status line) is passed as children,
+   aligned with the rest of the site via `.site-container`. Normal flow
+   (not absolute) on purpose - cs_wrap's flex-end bottom-anchors it, and
+   its content height is what lets cs_wrap (and the section) grow past
+   the min-height floor instead of clipping when there's a lot to show. */
+.cs_content {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  padding-top: var(--cs-margin);
+  padding-bottom: var(--cs-margin);
+}
+
+.cs_content_inner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  /* Narrow enough that all 4 built-in hero titles wrap to exactly two
+     lines (verified against both the English and Arabic copy) - a wider
+     column lets two of them sit on one line, which changes the hero's
+     total height slide to slide and makes the whole page jump as they
+     rotate. Comfortably inside the range (~520-538px) where every title
+     lands on two lines, so ordinary font-rendering differences across
+     browsers/OSes won't tip one back to one or three lines. */
+  max-width: 33rem;
+  gap: 1.25rem;
+}
+
+.cs_title {
+  position: relative;
+  margin: 0;
+  font-size: clamp(2.5rem, 5vw, 3.75rem);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  color: var(--cs-fg);
+  text-wrap: balance;
+  pointer-events: none;
+}
+
+.cs_title_line {
+  position: relative;
+  display: block;
+  overflow-y: hidden;
+  padding-bottom: 0.18em;
+  margin-bottom: -0.18em;
+}
+
+.cs_title_char {
+  position: relative;
+  display: inline-block;
+}
+
+/* ---- Index roller, bottom corner opposite the content column (the
+   content column sits at the inline-start side - left under LTR, right
+   under RTL - so anchoring this to inline-end keeps the two apart
+   instead of colliding under RTL, where physical `right` would put both
+   on the same side). Positioned with a physical `right` plus an
+   explicit `[dir="rtl"]` override rather than `inset-inline-end`:
+   this element forces its own `direction: ltr` below (so "01/04" always
+   reads left-to-right), and that also flips how a logical inset
+   resolves on the element itself, undoing the intent. ---- */
+.cs_index {
+  position: absolute;
+  right: var(--cs-margin);
+  bottom: var(--cs-margin);
+  z-index: 4;
+  display: flex;
+  /* center, not baseline: an overflow-hidden digit box's flex baseline is
+     its BOTTOM edge, which rides the rollers up relative to the divider */
+  align-items: center;
+  line-height: 1;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--cs-fg-dim);
+  pointer-events: none;
+  /* A "01/04" counter reads left-to-right always - under the page's own
+     RTL flex-row reversal the four children (both digit columns, the
+     divider, the total) would otherwise render back-to-front. */
+  direction: ltr;
+}
+
+[dir="rtl"] .cs_index {
+  right: auto;
+  left: var(--cs-margin);
+}
+
+.cs_digit_wrap {
+  position: relative;
+  display: inline-block;
+  overflow-x: visible;
+  overflow-y: hidden;
+  height: 1em;
+  width: 0.62em;
+  vertical-align: top;
+}
+
+.cs_digit_roller {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.cs_digit_roller span {
+  display: block;
+  height: 1em;
+  line-height: 1;
+}
+
+.cs_index_divider {
+  display: inline-block;
+  margin: 0 0.25em;
+  color: var(--cs-line);
+  line-height: 1;
+}
+
+.cs_index_total {
+  display: inline-block;
+  line-height: 1;
+}
+
+/* ---- Progress hairline, top edge ---- */
+.cs_progress {
+  position: absolute;
+  left: var(--cs-margin);
+  right: var(--cs-margin);
+  top: 24px;
+  z-index: 4;
+  height: 1px;
+  background: var(--cs-line);
+  overflow: hidden;
+}
+
+.cs_progress_fill {
+  position: absolute;
+  inset: 0;
+  background: var(--cs-line-on);
+  transform: scaleX(0);
+}
+
+/* ---- Control pill, stacked above the index roller in the corner
+   opposite the content column - centering it would put it in the
+   content column's own path on narrow viewports, where a long line of
+   static content can reach the horizontal middle. ---- */
+.cs_pill {
+  position: absolute;
+  inset-inline-end: var(--cs-margin);
+  bottom: calc(var(--cs-margin) + 36px);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 6px;
+  border-radius: 999px;
+  background: var(--cs-pill-bg);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.cs_arrow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  border: none;
+  background: var(--cs-circle);
+  color: var(--cs-fg);
+  cursor: pointer;
+}
+
+.cs_arrow:hover {
+  background: var(--cs-circle-hover);
+}
+
+.cs_arrow:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.8);
+  outline-offset: 2px;
+}
+
+.cs_arrow_icon {
+  position: relative;
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+/* The pill's flex order already flips under the page's RTL direction
+   (prev lands on the reading-start/right side, next on the left) - mirror
+   the chevrons too, so "next" still points toward forward/reading
+   progression (leftward in RTL) instead of away from it. */
+[dir="rtl"] .cs_arrow_icon {
+  transform: scaleX(-1);
+}
+
+/* ---- Screen-reader-only live region ---- */
+.cs_live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Outgoing text lines get lifted onto an absolute overlay inside the same
+   element so the exit tween keeps running while the new line animates in.
+   Declared LAST: it must win the cascade against the *_line rules above
+   (equal specificity - source order decides). */
+.cs_line_out {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  min-width: 100%;
+}
+
+/* ---- Mobile ---- */
+@media (max-width: 767px) {
+  .cs_wrap {
+    --cs-margin: 20px;
+  }
+
+  .cs_content_inner {
+    gap: 1rem;
+  }
+
+  .cs_index {
+    display: none;
+  }
+
+  .cs_progress {
+    top: 16px;
+  }
+
+  /* Touch swipe (drag is on by default) already covers navigation at
+     this width - matches the index roller above, hidden for the same
+     reason: the content column can run close to full width here, and
+     visible chrome in either bottom corner risks sitting under it. */
+  .cs_pill {
+    display: none;
+  }
+}
