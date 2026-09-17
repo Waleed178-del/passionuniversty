@@ -24,12 +24,11 @@ import {
 import { FACULTY_PROFILES, isFacultySlug } from "@/lib/faculty-profile";
 import {
   COLLEGE_NAMES_EN,
-  COLLEGE_SLUGS,
   RETIRED_COLLEGE_SLUGS,
   type CollegeSlug,
 } from "@/lib/program-filters";
 
-type College = { name: string; count: number };
+type College = { slug: string; name: string; count: number };
 
 export const Route = createFileRoute("/programs-info/$programId")({
   errorComponent: RouteError,
@@ -83,7 +82,10 @@ function FacultyPage() {
   const cms = useCmsPage(`program-${slug}`);
 
   const colleges = t("piu.programs.colleges", { returnObjects: true }) as College[];
-  const college = Array.isArray(colleges) ? colleges[COLLEGE_SLUGS.indexOf(slug)] : undefined;
+  // Matched by each entry's own slug field, not by pairing array position
+  // with COLLEGE_SLUGS — that positional pairing already mismatched once
+  // elsewhere (the program matrix) after a reorder.
+  const college = Array.isArray(colleges) ? colleges.find((c) => c.slug === slug) : undefined;
   const copy = t(`piu.programs.details.${slug}`, { returnObjects: true }) as FacultyCopy;
 
   return (
