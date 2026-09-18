@@ -158,7 +158,13 @@ function rowToDraft(row: Row): ApplicationDraft {
     dateOfBirth: row.date_of_birth ?? "",
     programId: row.program_id ?? (row.target_specialization_other ? SPECIALIZATION_OTHER : ""),
     termId: row.term_id ?? "",
-    gender: (row.gender as ApplicationDraft["gender"]) ?? "",
+    // Legacy rows may hold a value the form no longer offers (e.g. the retired
+    // "undisclosed"). Treat anything unknown as blank so the edit still saves.
+    gender: (["male", "female", "other"] as const).includes(
+      (row.gender ?? "") as "male" | "female" | "other",
+    )
+      ? (row.gender as ApplicationDraft["gender"])
+      : "",
     nationality: row.nationality ?? "",
     physicalAddress: row.physical_address ?? "",
     emergencyContactName: row.emergency_contact_name ?? "",
@@ -284,7 +290,16 @@ export function AdmissionsCrm() {
     mutationFn: async () => {
       const payload = draftPayload(draft);
       if (creating) return createFn({ data: payload });
-      return updateFn({ data: { applicationId: editRow!.id, ...payload } });
+      // Fields this dialog does not edit must not be sent: an omitted key is
+      // left untouched, while an explicit null would erase the stored value.
+      const {
+        docIdentityPath: _i,
+        docCertificatePath: _c,
+        docPhotoPath: _p,
+        nominationSummary: _n,
+        ...editable
+      } = payload;
+      return updateFn({ data: { applicationId: editRow!.id, ...editable } });
     },
     onSuccess: () => {
       invalidate();
@@ -635,7 +650,7 @@ export function AdmissionsCrm() {
 
           <DialogFooter>
             <Button
-              disabled={save.isPending || !draftIsComplete(draft)}
+              disabled={save.isPending || !draftIsComplete(draft, { staffEdit: !creating })}
               onClick={() => save.mutate()}
             >
               {t("common.save")}

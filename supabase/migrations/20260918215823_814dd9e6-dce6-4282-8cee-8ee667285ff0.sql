@@ -1,0 +1,1 @@
+GRANT EXECUTE ON FUNCTION private.is_survey_officer(uuid) TO authenticated, service_role;
