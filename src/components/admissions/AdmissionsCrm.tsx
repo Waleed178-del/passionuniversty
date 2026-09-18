@@ -158,7 +158,13 @@ function rowToDraft(row: Row): ApplicationDraft {
     dateOfBirth: row.date_of_birth ?? "",
     programId: row.program_id ?? (row.target_specialization_other ? SPECIALIZATION_OTHER : ""),
     termId: row.term_id ?? "",
-    gender: (row.gender as ApplicationDraft["gender"]) ?? "",
+    // Legacy rows may hold a value the form no longer offers (e.g. the retired
+    // "undisclosed"). Treat anything unknown as blank so the edit still saves.
+    gender: (["male", "female", "other"] as const).includes(
+      (row.gender ?? "") as "male" | "female" | "other",
+    )
+      ? (row.gender as ApplicationDraft["gender"])
+      : "",
     nationality: row.nationality ?? "",
     physicalAddress: row.physical_address ?? "",
     emergencyContactName: row.emergency_contact_name ?? "",
