@@ -257,15 +257,23 @@ export function guardianBlockComplete(draft: ApplicationDraft): boolean {
   );
 }
 
-/** Minimal client-side guard; the server schema stays the real contract. */
-export function draftIsComplete(draft: ApplicationDraft): boolean {
-  return (
+/**
+ * Minimal client-side guard; the server schema stays the real contract.
+ *
+ * `staffEdit` relaxes the intake-only rules: an existing row never sends the
+ * stored national ID back to the browser, and legacy rows may predate the
+ * guardian block, so requiring either would permanently disable Save.
+ */
+export function draftIsComplete(
+  draft: ApplicationDraft,
+  options?: { staffEdit?: boolean },
+): boolean {
+  const base =
     composedFullName(draft).length >= 3 &&
     /.+@.+\..+/.test(draft.applicantEmail.trim()) &&
-    draft.applicantPhone.trim().length >= 7 &&
-    hasIdentityNumber(draft) &&
-    guardianBlockComplete(draft)
-  );
+    draft.applicantPhone.trim().length >= 7;
+  if (options?.staffEdit) return base;
+  return base && hasIdentityNumber(draft) && guardianBlockComplete(draft);
 }
 
 export type Named = { id: string; name_ar: string; name_en: string; faculty_id?: string | null };
