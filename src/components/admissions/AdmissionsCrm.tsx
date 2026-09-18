@@ -290,7 +290,16 @@ export function AdmissionsCrm() {
     mutationFn: async () => {
       const payload = draftPayload(draft);
       if (creating) return createFn({ data: payload });
-      return updateFn({ data: { applicationId: editRow!.id, ...payload } });
+      // Fields this dialog does not edit must not be sent: an omitted key is
+      // left untouched, while an explicit null would erase the stored value.
+      const {
+        docIdentityPath: _i,
+        docCertificatePath: _c,
+        docPhotoPath: _p,
+        nominationSummary: _n,
+        ...editable
+      } = payload;
+      return updateFn({ data: { applicationId: editRow!.id, ...editable } });
     },
     onSuccess: () => {
       invalidate();
