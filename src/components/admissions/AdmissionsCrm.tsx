@@ -650,7 +650,7 @@ export function AdmissionsCrm() {
 
           <DialogFooter>
             <Button
-              disabled={save.isPending || !draftIsComplete(draft)}
+              disabled={save.isPending || !draftIsComplete(draft, { staffEdit: !creating })}
               onClick={() => save.mutate()}
             >
               {t("common.save")}
