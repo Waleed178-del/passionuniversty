@@ -22,6 +22,8 @@ import { AccountMenu } from "@/components/layout/AccountMenu";
 import { SiteSearchButton } from "@/components/public/SiteSearchDialog";
 import { AssistantLauncher } from "@/components/public/AssistantLauncher";
 import { StickyApplyBar } from "@/components/public/StickyApplyBar";
+import { ContactBand } from "@/components/public/ContactBand";
+import { WhatsAppFab } from "@/components/public/WhatsAppFab";
 import { useDirection } from "@/hooks/useDirection";
 import { useHasApplied } from "@/lib/useHasApplied";
 import {
@@ -30,8 +32,15 @@ import {
   isPublicNavDropdown,
   type PublicNavDropdown,
 } from "@/lib/public-nav";
-import { SOCIAL_LINKS, approvedAccreditations } from "@/lib/public-links";
+import { SOCIAL_LINKS, WHATSAPP_CONTACT, approvedAccreditations } from "@/lib/public-links";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
 import {
   Sheet,
   SheetClose,
@@ -58,9 +67,12 @@ export function PublicShell({ children }: { children: ReactNode }) {
       <main id="main" className="site-body">
         <PageTransition>{children}</PageTransition>
       </main>
+      <ContactBand />
       <PublicFooter />
       <StickyApplyBar />
       <AssistantLauncher />
+      <WhatsAppFab />
+
     </div>
   );
 }
@@ -223,56 +235,81 @@ function PublicFooter() {
 function NavDropdown({ entry }: { entry: PublicNavDropdown }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Click locks the panel open, so cursor drift can never collapse it.
+  const [locked, setLocked] = useState(false);
 
-  useEffect(() => {
-    if (!open) return;
-    function handle(ev: MouseEvent | KeyboardEvent) {
-      if (ev instanceof KeyboardEvent && ev.key === "Escape") {
-        setOpen(false);
-        return;
-      }
-      if (ev instanceof MouseEvent && ref.current && !ref.current.contains(ev.target as Node)) {
-        setOpen(false);
-      }
+  const cancelClose = () => {
+    if (closeTimer.current) {
+      clearTimeout(closeTimer.current);
+      closeTimer.current = null;
     }
-    document.addEventListener("mousedown", handle);
-    document.addEventListener("keydown", handle);
-    return () => {
-      document.removeEventListener("mousedown", handle);
-      document.removeEventListener("keydown", handle);
-    };
-  }, [open]);
+  };
+
+  // Small exit buffer for hover-opened panels; locked panels stay put.
+  const scheduleClose = () => {
+    if (locked) return;
+    cancelClose();
+    closeTimer.current = setTimeout(() => setOpen(false), 220);
+  };
+
+  useEffect(() => cancelClose, []);
 
   return (
-    <div ref={ref} onMouseLeave={() => setOpen(false)} className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen((s) => !s)}
-        onMouseEnter={() => setOpen(true)}
-        aria-expanded={open}
-        aria-haspopup="menu"
-        className="nav-underline flex items-center gap-1 whitespace-nowrap transition-colors hover:text-brand-ink"
+    <DropdownMenu
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (!next) setLocked(false);
+      }}
+      modal={false}
+    >
+      <DropdownMenuTrigger
+        onClick={(e) => {
+          e.preventDefault();
+          cancelClose();
+          if (open && locked) {
+            setLocked(false);
+            setOpen(false);
+          } else {
+            setLocked(true);
+            setOpen(true);
+          }
+        }}
+        onPointerEnter={() => {
+          cancelClose();
+          setOpen(true);
+        }}
+        onPointerLeave={scheduleClose}
+        className="nav-underline flex items-center gap-1 whitespace-nowrap transition-colors hover:text-brand-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-offset-2"
       >
         {t(entry.labelKey)}
         <ChevronDown
           className={cn("h-4 w-4 transition-transform", open && "rotate-180")}
           aria-hidden="true"
         />
-      </button>
-      {open && (
-        <div
-          role="menu"
-          className="absolute top-full z-50 mt-2 min-w-[15rem] rounded-lg border border-line bg-paper p-2 shadow-[var(--shadow-brand-md)] start-0"
-        >
-          {entry.items.map((item) => (
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        align="start"
+        sideOffset={0}
+        // No dead gap: the panel touches the trigger, and the padded top edge
+        // acts as the bridge zone for the travelling cursor.
+        onPointerEnter={cancelClose}
+        onPointerLeave={scheduleClose}
+        onCloseAutoFocus={(e) => e.preventDefault()}
+        className="z-50 min-w-[15rem] rounded-lg border border-line bg-paper p-2 shadow-[var(--shadow-brand-md)]"
+      >
+        {entry.items.map((item) => (
+          <DropdownMenuItem key={`${item.to}#${item.hash ?? ""}`} asChild className="p-0">
             <Link
-              key={`${item.to}#${item.hash ?? ""}`}
               to={item.to}
               hash={item.hash}
-              role="menuitem"
+              onClick={() => {
+                setLocked(false);
+                setOpen(false);
+              }}
               className={cn(
-                "block rounded-md px-3 py-2 text-sm text-ink hover:bg-surface hover:text-brand-ink",
+                "block w-full cursor-pointer rounded-md px-3 py-2 text-sm text-ink hover:bg-surface hover:text-brand-ink focus:bg-surface focus:text-brand-ink",
                 item.indent && "ms-3 border-s-2 border-brand/20 ps-3 text-[13px] text-ink/85",
               )}
               activeProps={{ className: "bg-brand/5 text-brand-ink font-semibold" }}
@@ -280,12 +317,13 @@ function NavDropdown({ entry }: { entry: PublicNavDropdown }) {
             >
               {t(item.labelKey)}
             </Link>
-          ))}
-        </div>
-      )}
-    </div>
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
+
 
 export function PublicTopBar() {
   const { t } = useTranslation();

@@ -80,3 +80,12 @@ export function isAdmissionsOpen(now = new Date()): boolean {
 export const SCHOLARSHIP_POLICY = {
   approved: false,
 };
+
+/**
+ * Direct WhatsApp chat with the admissions/info line. Kept here so the footer
+ * link, the contact band and the floating quick-action button never drift.
+ */
+export const WHATSAPP_CONTACT = {
+  phone: "+963 952 800 014",
+  chatUrl: "https://wa.me/963952800014",
+} as const;
