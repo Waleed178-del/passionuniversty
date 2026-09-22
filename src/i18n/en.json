@@ -4234,5 +4234,15 @@
       "title": "Honorary doctorate",
       "requirement": "University nomination and decision; not a study programme"
     }
+  },
+  "whatsappFab": {
+    "label": "Chat on WhatsApp"
+  },
+  "contactBand": {
+    "subtitle": "Questions about admission, programmes or documents? Our team replies on WhatsApp, by phone and by email.",
+    "phone": "Phone",
+    "email": "Email",
+    "whatsapp": "WhatsApp",
+    "cta": "Contact us"
   }
 }
