@@ -292,11 +292,12 @@ export function AdmissionsCrm() {
       if (creating) return createFn({ data: payload });
       // Fields this dialog does not edit must not be sent: an omitted key is
       // left untouched, while an explicit null would erase the stored value.
+      // nominationSummary IS editable here and prefilled by rowToDraft, so it
+      // must travel with the update or staff edits would be silently dropped.
       const {
         docIdentityPath: _i,
         docCertificatePath: _c,
         docPhotoPath: _p,
-        nominationSummary: _n,
         ...editable
       } = payload;
       return updateFn({ data: { applicationId: editRow!.id, ...editable } });
