@@ -159,7 +159,7 @@ export function AssistantChat({
         }
         return next;
       });
-      if (!aborted) toast.error(ragErrorMessage(e));
+      if (!aborted) toast.error(errorText(e));
     } finally {
       abortRef.current = null;
       setStreaming(false);
@@ -237,7 +237,7 @@ export function AssistantChat({
             {history.isLoading ? (
               <ListSkeleton rows={3} />
             ) : history.isError ? (
-              <p className="text-sm text-destructive">{ragErrorMessage(history.error)}</p>
+              <p className="text-sm text-destructive">{errorText(history.error)}</p>
             ) : turns.length === 0 ? (
               <div className="flex h-full flex-col items-center justify-center text-center">
                 <Logo size="lg" className="mb-4" />
@@ -343,7 +343,7 @@ export function AssistantChat({
               <p className="px-2 py-1 text-xs text-muted-foreground">{t("common.loading")}</p>
             ) : conversations.isError ? (
               <p className="px-2 py-1 text-xs text-destructive">
-                {ragErrorMessage(conversations.error)}
+                {errorText(conversations.error)}
               </p>
             ) : conversations.data?.length === 0 ? (
               <p className="px-2 py-1 text-xs text-muted-foreground">
