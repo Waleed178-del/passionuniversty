@@ -213,6 +213,18 @@ export function AssistantChat({
     }
   }
 
+  /**
+   * Localized wording for the failure codes the assistant backend returns, so
+   * rate limits and credit exhaustion read correctly in Arabic too. Unknown
+   * codes keep the server message.
+   */
+  function errorText(e: unknown): string {
+    const code = e instanceof RagApiError ? e.code : "";
+    const known = ["rate_limited", "credits_exhausted", "upstream_failed", "network_error"];
+    return known.includes(code) ? t(`assistant.errors.${code}`) : ragErrorMessage(e);
+  }
+
+
   const messagesPane = (
     <Card
       className={cn(
