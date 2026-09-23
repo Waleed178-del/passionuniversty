@@ -28,6 +28,18 @@ export function AssistantLauncher() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
+  // While the chat panel is open, flag <html> so the WhatsApp FAB (same
+  // corner) can hide itself instead of covering the chat input.
+  useEffect(() => {
+    const root = document.documentElement;
+    if (open) {
+      root.dataset.assistantOpen = "true";
+      return () => {
+        delete root.dataset.assistantOpen;
+      };
+    }
+  }, [open]);
+
   // Mirrors the server-side allow-list: accounts still awaiting approval have
   // no assistant role, so they never see an entry point that would only error.
   if (loading || !user || !hasAnyRole(ASSISTANT_ROLES)) return null;
