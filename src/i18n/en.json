@@ -1759,7 +1759,13 @@
     "launch": "Ask the PIU Assistant",
     "close": "Close",
     "history": "Past conversations",
-    "noAccess": "The assistant is available to registered university accounts. Please contact the registrar if you believe you should have access."
+    "noAccess": "The assistant is available to registered university accounts. Please contact the registrar if you believe you should have access.",
+    "errors": {
+      "rate_limited": "The assistant is busy right now. Please try again in a moment.",
+      "credits_exhausted": "The assistant is temporarily unavailable. Please try again later.",
+      "upstream_failed": "The assistant could not finish the answer. Please try again.",
+      "network_error": "Connection lost. Check your internet and try again."
+    }
   },
   "kb": {
     "title": "Knowledge Base",
