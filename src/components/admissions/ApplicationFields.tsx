@@ -285,6 +285,7 @@ export function ApplicationFields({
   terms,
   faculties = [],
   only,
+  errors,
 }: {
   value: ApplicationDraft;
   onChange: (next: ApplicationDraft) => void;
@@ -293,17 +294,27 @@ export function ApplicationFields({
   faculties?: Named[];
   /** Render only these fields, in this order. Defaults to all of them. */
   only?: Array<keyof ApplicationDraft>;
+  /** Field keys to flag as required-but-empty, shown under each field. */
+  errors?: Partial<Record<keyof ApplicationDraft, string>>;
 }) {
   const { t } = useTranslation();
   const pick = useLocaleName();
   const set = (patch: Partial<ApplicationDraft>) => onChange({ ...value, ...patch });
 
-  const field = (key: keyof ApplicationDraft, label: string, control: ReactNode, wide = false) => (
-    <div key={key} className={wide ? "sm:col-span-2" : undefined}>
-      <Label>{label}</Label>
-      {control}
-    </div>
-  );
+  const field = (key: keyof ApplicationDraft, label: string, control: ReactNode, wide = false) => {
+    const error = errors?.[key];
+    return (
+      <div key={key} className={wide ? "sm:col-span-2" : undefined}>
+        <Label>{label}</Label>
+        {control}
+        {error ? (
+          <p role="alert" className="mt-1 text-xs font-medium text-destructive">
+            {error}
+          </p>
+        ) : null}
+      </div>
+    );
+  };
 
   const textField = (key: keyof ApplicationDraft, label: string, wide = false, type?: string) =>
     field(
@@ -460,7 +471,18 @@ export function ApplicationFields({
       t("crm.priorCertificate"),
       <Select
         value={value.priorCertificateLevel}
-        onValueChange={(v) => set({ priorCertificateLevel: v })}
+        onValueChange={(v) =>
+          set(
+            priorCertificateNeedsCollege(v)
+              ? { priorCertificateLevel: v }
+              : // Hidden fields are cleared so stale values are never submitted.
+                {
+                  priorCertificateLevel: v,
+                  priorCertificateCollege: "",
+                  priorCertificateSpecialization: "",
+                },
+          )
+        }
       >
         <SelectTrigger>
           <SelectValue placeholder={t("crm.selectPriorCertificate")} />
@@ -475,11 +497,12 @@ export function ApplicationFields({
       </Select>,
     ),
     priorCertificateIssuer: textField("priorCertificateIssuer", t("crm.certificateIssuer")),
-    priorCertificateCollege: textField("priorCertificateCollege", t("crm.certificateCollege")),
-    priorCertificateSpecialization: textField(
-      "priorCertificateSpecialization",
-      t("crm.certificateSpecialization"),
-    ),
+    priorCertificateCollege: priorCertificateNeedsCollege(value.priorCertificateLevel)
+      ? textField("priorCertificateCollege", t("crm.certificateCollege"))
+      : null,
+    priorCertificateSpecialization: priorCertificateNeedsCollege(value.priorCertificateLevel)
+      ? textField("priorCertificateSpecialization", t("crm.certificateSpecialization"))
+      : null,
     priorCertificateDate: textField(
       "priorCertificateDate",
       t("crm.certificateDate"),
