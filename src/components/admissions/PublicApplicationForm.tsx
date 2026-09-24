@@ -183,8 +183,15 @@ export function PublicApplicationForm() {
   const index = STEPS.indexOf(step);
   const Back = rtl ? ChevronRight : ChevronLeft;
   const Next = rtl ? ChevronLeft : ChevronRight;
+  const [showErrors, setShowErrors] = useState(false);
+  useEffect(() => setShowErrors(false), [step]);
+  const recordErrors = useMemo(
+    () => (step === "record" ? recordStepErrors(draft, t("validation.required")) : {}),
+    [step, draft, t],
+  );
   const canContinue = useMemo(() => {
     if (step === "contact") return draftIsComplete(draft);
+    if (step === "record") return Object.keys(recordErrors).length === 0;
     if (step === "personal")
       return (
         draft.firstNameAr.trim().length > 0 &&
@@ -192,7 +199,7 @@ export function PublicApplicationForm() {
         hasIdentityNumber(draft)
       );
     return true;
-  }, [step, draft]);
+  }, [step, draft, recordErrors]);
 
   if (reference !== null) {
     return (
@@ -249,6 +256,7 @@ export function PublicApplicationForm() {
             terms={terms}
             faculties={publicFaculties}
             only={STEP_FIELDS[step]}
+            errors={showErrors ? recordErrors : undefined}
           />
         )}
 
@@ -278,8 +286,17 @@ export function PublicApplicationForm() {
             <Button
               variant="brand"
               className="w-full sm:w-auto"
-              disabled={!canContinue}
-              onClick={() => setStep(STEPS[index + 1])}
+              // The record step stays clickable so a blocked press can show
+              // exactly which fields are missing; other steps disable as before.
+              disabled={step !== "record" && !canContinue}
+              aria-disabled={!canContinue}
+              onClick={() => {
+                if (!canContinue) {
+                  setShowErrors(true);
+                  return;
+                }
+                setStep(STEPS[index + 1]);
+              }}
             >
               {t("apply.wizard.next")}
               <Next className="h-4 w-4" aria-hidden />
