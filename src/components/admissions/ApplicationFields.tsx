@@ -171,6 +171,38 @@ export function allowsOtherSpecialization(draft: ApplicationDraft): boolean {
   return OPEN_SPECIALIZATION_DEGREES.has(draft.targetDegreeLevel);
 }
 
+/** School-level certificates (9th grade, secondary) carry no college or specialization. */
+const SCHOOL_CERTIFICATE_LEVELS = new Set(["basic_education_9", "general_secondary"]);
+
+/** True when the prior certificate level requires college + specialization. */
+export function priorCertificateNeedsCollege(level: string): boolean {
+  return level !== "" && !SCHOOL_CERTIFICATE_LEVELS.has(level);
+}
+
+/**
+ * Required-field check for the "last certificate" step. Returns the keys of
+ * visible required fields that are still empty; empty object means valid.
+ */
+export function recordStepErrors(
+  draft: ApplicationDraft,
+  message: string,
+): Partial<Record<keyof ApplicationDraft, string>> {
+  const errors: Partial<Record<keyof ApplicationDraft, string>> = {};
+  const required: Array<keyof ApplicationDraft> = [
+    "priorCertificateLevel",
+    "priorCertificateIssuer",
+    "priorCertificateDate",
+    "priorCertificateAverage",
+  ];
+  if (priorCertificateNeedsCollege(draft.priorCertificateLevel)) {
+    required.push("priorCertificateCollege", "priorCertificateSpecialization");
+  }
+  for (const key of required) {
+    if (String(draft[key] ?? "").trim() === "") errors[key] = message;
+  }
+  return errors;
+}
+
 /** The applicant's display name: explicit value first, else the Arabic parts. */
 export function composedFullName(draft: ApplicationDraft): string {
   const explicit = draft.applicantFullName.trim();
@@ -218,8 +250,12 @@ export function draftPayload(draft: ApplicationDraft) {
     highSchoolGpa: num(draft.highSchoolGpa),
     priorCertificateLevel: text(draft.priorCertificateLevel),
     priorCertificateIssuer: text(draft.priorCertificateIssuer),
-    priorCertificateCollege: text(draft.priorCertificateCollege),
-    priorCertificateSpecialization: text(draft.priorCertificateSpecialization),
+    priorCertificateCollege: priorCertificateNeedsCollege(draft.priorCertificateLevel)
+      ? text(draft.priorCertificateCollege)
+      : null,
+    priorCertificateSpecialization: priorCertificateNeedsCollege(draft.priorCertificateLevel)
+      ? text(draft.priorCertificateSpecialization)
+      : null,
     priorCertificateDate: text(draft.priorCertificateDate),
     priorCertificateAverage: num(draft.priorCertificateAverage),
     targetDegreeLevel: text(draft.targetDegreeLevel),
