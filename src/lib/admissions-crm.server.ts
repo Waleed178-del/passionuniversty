@@ -58,6 +58,7 @@ export const CRM_ROW =
   "emergency_contact_phone,emergency_contact_relation,previous_institution,high_school_gpa,notes," +
   "guardian_full_name,guardian_relation,guardian_phone,guardian_consent_at," +
   "nomination_summary,doc_portfolio_path," +
+  "doc_identity_path,doc_certificate_path,doc_photo_path," +
   "review_identity_verified,review_documents_verified,reviewed_by,reviewed_at,review_notes," +
   "decision,decision_reason,provisioned_user_id,provisioned_student_id,provisioned_at,submitted_at,created_at,updated_at";
 

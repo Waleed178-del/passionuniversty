@@ -35,6 +35,7 @@ import {
   draftPayload,
   emptyDraft,
   hasIdentityNumber,
+  recordStepErrors,
   type ApplicationDraft,
 } from "@/components/admissions/ApplicationFields";
 import {
