@@ -76,8 +76,13 @@ import {
   SPECIALIZATION_OTHER,
   type ApplicationDraft,
 } from "@/components/admissions/ApplicationFields";
+import {
+  ApplicationReviewDialog,
+  cycleCode,
+  whatsappUrl,
+} from "@/components/admissions/ApplicationReviewDialog";
 
-type Named = { id: string; name_ar: string; name_en: string };
+type Named = { id: string; name_ar: string; name_en: string; start_date?: string | null };
 
 type Row = {
   id: string;
@@ -128,6 +133,9 @@ type Row = {
   reviewed_at?: string | null;
   review_notes?: string | null;
   notes: string | null;
+  doc_identity_path?: string | null;
+  doc_certificate_path?: string | null;
+  doc_photo_path?: string | null;
   provisioned_user_id: string | null;
   provisioned_student_id: string | null;
   provisioned_at: string | null;
@@ -212,6 +220,7 @@ export function AdmissionsCrm() {
   const { page, limit, setPage, setLimit, reset } = usePagination();
 
   const [editRow, setEditRow] = useState<Row | null>(null);
+  const [viewRow, setViewRow] = useState<Row | null>(null);
   const [draft, setDraft] = useState<ApplicationDraft>(emptyDraft);
   const [creating, setCreating] = useState(false);
   const [deleteRow, setDeleteRow] = useState<Row | null>(null);
@@ -254,7 +263,7 @@ export function AdmissionsCrm() {
     queryKey: ["terms-lite"],
     queryFn: async () =>
       ((
-        await supabase.from("academic_terms").select("id,name_ar,name_en").order("start_date", {
+        await supabase.from("academic_terms").select("id,name_ar,name_en,start_date").order("start_date", {
           ascending: false,
         })
       ).data ?? []) as Named[],
@@ -472,27 +481,35 @@ export function AdmissionsCrm() {
               <TableHead>{t("crm.program")}</TableHead>
               <TableHead>{t("sis.status")}</TableHead>
               <TableHead>{t("crm.submittedAt")}</TableHead>
+              <TableHead>{t("crm.cycle")}</TableHead>
               <TableHead>{t("sis.actions")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {isLoading ? (
-              <TableSkeleton columns={7} />
+              <TableSkeleton columns={8} />
             ) : listError ? (
               <TableRow>
-                <TableCell colSpan={7}>
+                <TableCell colSpan={8}>
                   <RequestErrorState error={listError} />
                 </TableCell>
               </TableRow>
             ) : rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7} className="text-center text-muted-foreground">
+                <TableCell colSpan={8} className="text-center text-muted-foreground">
                   {t("sis.noResults")}
                 </TableCell>
               </TableRow>
             ) : (
               rows.map((row) => (
-                <TableRow key={row.id}>
+                <TableRow
+                  key={row.id}
+                  className="cursor-pointer"
+                  onClick={(e) => {
+                    if ((e.target as HTMLElement).closest("button,a")) return;
+                    setViewRow(row);
+                  }}
+                >
                   <TableCell className="font-mono text-sm">{row.application_no}</TableCell>
                   <TableCell>
                     <div className="text-sm font-medium">{row.applicant_full_name ?? "—"}</div>
@@ -504,7 +521,19 @@ export function AdmissionsCrm() {
                   </TableCell>
                   <TableCell className="text-xs">
                     <div>{row.applicant_email ?? "—"}</div>
-                    <div className="text-muted-foreground">{row.applicant_phone ?? ""}</div>
+                    <div className="text-muted-foreground" dir="ltr">
+                      {row.applicant_phone ?? ""}
+                      {whatsappUrl(row.applicant_phone) ? (
+                        <a
+                          href={whatsappUrl(row.applicant_phone)!}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="ms-2 text-primary underline"
+                        >
+                          WhatsApp
+                        </a>
+                      ) : null}
+                    </div>
                   </TableCell>
                   <TableCell className="text-sm">
                     {row.programs
@@ -532,8 +561,14 @@ export function AdmissionsCrm() {
                       </div>
                     ) : null}
                   </TableCell>
+                  <TableCell className="font-mono text-sm">
+                    {cycleCode(terms.find((item) => item.id === row.term_id)?.start_date) ?? "—"}
+                  </TableCell>
                   <TableCell>
                     <div className="flex flex-wrap gap-1">
+                      <Button size="sm" variant="secondary" onClick={() => setViewRow(row)}>
+                        {t("crm.review.open")}
+                      </Button>
                       <Button
                         size="sm"
                         variant="outline"
@@ -580,6 +615,20 @@ export function AdmissionsCrm() {
           isFetching={isFetching}
         />
       </div>
+
+      <ApplicationReviewDialog
+        row={viewRow}
+        onClose={() => setViewRow(null)}
+        termLabel={(() => {
+          const term = terms.find((item) => item.id === viewRow?.term_id);
+          return term ? pick(term) : null;
+        })()}
+        facultyLabel={(() => {
+          const f = faculties.find((item) => item.id === viewRow?.target_faculty_id);
+          return f ? pick(f) : null;
+        })()}
+        programLabel={viewRow?.programs ? pick(viewRow.programs) : null}
+      />
 
       <Dialog
         open={creating || !!editRow}
