@@ -185,6 +185,18 @@ export function isUnderAge(dateOfBirth: string | null | undefined, at: Date = ne
  * guardian, a relation, a reachable phone number and an explicit consent tick.
  */
 export const ApplicationCreateSchema = ApplicationDraftSchema.superRefine((value, ctx) => {
+  // Post-secondary certificates must name the college and specialization.
+  const level = value.priorCertificateLevel;
+  if (level && level !== "basic_education_9" && level !== "general_secondary") {
+    if (!value.priorCertificateCollege)
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["priorCertificateCollege"], message: "required" });
+    if (!value.priorCertificateSpecialization)
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["priorCertificateSpecialization"],
+        message: "required",
+      });
+  }
   if (!isUnderAge(value.dateOfBirth)) return;
   const missing: Array<keyof typeof value> = [];
   if (!value.guardianFullName) missing.push("guardianFullName");
