@@ -13,7 +13,18 @@
  */
 import { letterForGrade } from "@/lib/grading";
 
-const DEMO_PASSWORD = "PassionDemo!2026";
+/**
+ * Demo accounts need a password, but a shared literal in source would be a
+ * working credential anyone with repo access could use. Generate a fresh
+ * random password per seeding run instead; it is returned once to the
+ * super admin who ran the seeder and never stored in code.
+ */
+function generateDemoPassword(): string {
+  const env = process.env["DEMO_SEED_PASSWORD"];
+  if (env && env.length >= 12) return env;
+  return `Demo-${crypto.randomUUID()}!`;
+}
+
 const DEMO_DOMAIN = "demo.passion.edu";
 
 const TERM_PAST = "11111111-1111-4111-8111-000000000001";
@@ -93,10 +104,16 @@ type Admin = {
   auth: { admin: { createUser: (a: any) => Promise<any>; listUsers: (a?: any) => Promise<any> } };
 };
 
-async function ensureUser(admin: Admin, email: string, nameAr: string, nameEn: string) {
+async function ensureUser(
+  admin: Admin,
+  email: string,
+  nameAr: string,
+  nameEn: string,
+  password: string,
+) {
   const { data, error } = await admin.auth.admin.createUser({
     email,
-    password: DEMO_PASSWORD,
+    password,
     email_confirm: true,
     user_metadata: { full_name_ar: nameAr, full_name_en: nameEn },
   });
@@ -132,10 +149,12 @@ export async function seedDemoData(admin: Admin) {
   const offeringFor = (courseId: string, termId: string) =>
     (offerings ?? []).find((o: any) => o.course_id === courseId && o.term_id === termId);
 
+  const demoPassword = generateDemoPassword();
+
   // ---- staff accounts ----
   const staffIds: Record<string, string> = {};
   for (const s of STAFF_ACCOUNTS) {
-    const id = await ensureUser(admin, `${s.key}@${DEMO_DOMAIN}`, s.ar, s.en);
+    const id = await ensureUser(admin, `${s.key}@${DEMO_DOMAIN}`, s.ar, s.en, demoPassword);
     staffIds[s.key] = id;
     await admin.from("profiles").update({ full_name_ar: s.ar, full_name_en: s.en }).eq("id", id);
     // the signup trigger grants 'student'; demo staff should not carry it
@@ -196,7 +215,7 @@ export async function seedDemoData(admin: Admin) {
 
   for (const [i, [nameAr, nameEn]] of STUDENT_NAMES.entries()) {
     const email = `student${String(i + 1).padStart(2, "0")}@${DEMO_DOMAIN}`;
-    const userId = await ensureUser(admin, email, nameAr, nameEn);
+    const userId = await ensureUser(admin, email, nameAr, nameEn, demoPassword);
     await admin
       .from("profiles")
       .update({ full_name_ar: nameAr, full_name_en: nameEn, locale: "ar" })
@@ -629,7 +648,7 @@ export async function seedDemoData(admin: Admin) {
     staff: STAFF_ACCOUNTS.length,
     courses: courses.length,
     requests: REQUESTS.length,
-    password: DEMO_PASSWORD,
+    password: demoPassword,
     domain: DEMO_DOMAIN,
   };
 }
