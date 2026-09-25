@@ -13,7 +13,18 @@
  */
 import { letterForGrade } from "@/lib/grading";
 
-const DEMO_PASSWORD = "PassionDemo!2026";
+/**
+ * Demo accounts need a password, but a shared literal in source would be a
+ * working credential anyone with repo access could use. Generate a fresh
+ * random password per seeding run instead; it is returned once to the
+ * super admin who ran the seeder and never stored in code.
+ */
+function generateDemoPassword(): string {
+  const env = process.env["DEMO_SEED_PASSWORD"];
+  if (env && env.length >= 12) return env;
+  return `Demo-${crypto.randomUUID()}!`;
+}
+
 const DEMO_DOMAIN = "demo.passion.edu";
 
 const TERM_PAST = "11111111-1111-4111-8111-000000000001";
