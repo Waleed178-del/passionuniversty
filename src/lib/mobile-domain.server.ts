@@ -296,7 +296,10 @@ async function assertCourseAccess(ctx: MobileCtx, courseId: string) {
 }
 
 function mapMaterial(locale: "ar" | "en", row: any) {
-  const file = (row.file_url as string | null) ?? null;
+  // Uploaded videos live in `video_url` as a storage ref; treat them as the
+  // material's file so the device gets an absolute signed URL for them too.
+  const video = (row.video_url as string | null) ?? null;
+  const file = (row.file_url as string | null) ?? (parseRef(video) ? video : null);
   const ref = parseRef(file);
   const name = file ? fileNameOf(file) : null;
   return {
@@ -306,7 +309,8 @@ function mapMaterial(locale: "ar" | "en", row: any) {
     type: row.type ?? null,
     title: pick(locale, row.title_ar, row.title_en),
     body: (row.body as string | null) ?? null,
-    videoUrl: (row.video_url as string | null) ?? null,
+    /** Only plain external links; stored videos are served via `file.downloadUrl`. */
+    videoUrl: video && !parseRef(video) ? video : null,
     createdAt: row.created_at ?? null,
     file: file
       ? {
@@ -349,13 +353,15 @@ export async function courseMaterialDownload(
   await assertCourseAccess(ctx, courseId);
   const { data, error } = await ctx.supabase
     .from("course_content")
-    .select("id,course_id,title_ar,title_en,file_url")
+    .select("id,course_id,title_ar,title_en,file_url,video_url")
     .eq("course_id", courseId)
     .eq("id", contentId)
     .maybeSingle();
   if (error) throw error;
   if (!data) throw new MobileError("not_found", "material not found");
-  const file = (data as any).file_url as string | null;
+  const rawVideo = ((data as any).video_url as string | null) ?? null;
+  const file =
+    ((data as any).file_url as string | null) ?? (parseRef(rawVideo) ? rawVideo : null);
   if (!file) throw new MobileError("not_found", "this material has no file");
 
   const fileName = fileNameOf(file);
@@ -369,9 +375,12 @@ export async function courseMaterialDownload(
   const ref = parseRef(file);
   if (!ref) return { ...base, kind: "external-url" as const, url: file, expiresIn: null };
 
+  // Media plays inline (the storage host answers HTTP Range requests, so the
+  // player can seek); documents get a download filename.
+  const inline = /^(video|audio)\//.test(base.contentType ?? "");
   const { data: signed, error: signError } = await ctx.supabase.storage
     .from(ref.bucket)
-    .createSignedUrl(ref.path, expiresIn, { download: fileName });
+    .createSignedUrl(ref.path, expiresIn, inline ? undefined : { download: fileName });
   if (signError || !signed?.signedUrl) {
     // A deleted/never-uploaded object is a missing file, not a refusal; the app
     // shows different copy for each, so keep the two apart.
@@ -381,5 +390,9 @@ export async function courseMaterialDownload(
     }
     throw new MobileError("forbidden", "file access refused");
   }
-  return { ...base, kind: "signed-url" as const, url: signed.signedUrl, expiresIn };
+  return { ...base, kind: "signed-url" as const,
+    url: signed.signedUrl,
+    expiresIn,
+    streamable: inline,
+  };
 }
