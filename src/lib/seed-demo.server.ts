@@ -215,7 +215,7 @@ export async function seedDemoData(admin: Admin) {
 
   for (const [i, [nameAr, nameEn]] of STUDENT_NAMES.entries()) {
     const email = `student${String(i + 1).padStart(2, "0")}@${DEMO_DOMAIN}`;
-    const userId = await ensureUser(admin, email, nameAr, nameEn);
+    const userId = await ensureUser(admin, email, nameAr, nameEn, demoPassword);
     await admin
       .from("profiles")
       .update({ full_name_ar: nameAr, full_name_en: nameEn, locale: "ar" })
@@ -648,7 +648,7 @@ export async function seedDemoData(admin: Admin) {
     staff: STAFF_ACCOUNTS.length,
     courses: courses.length,
     requests: REQUESTS.length,
-    password: DEMO_PASSWORD,
+    password: demoPassword,
     domain: DEMO_DOMAIN,
   };
 }
