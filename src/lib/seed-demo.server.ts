@@ -149,10 +149,12 @@ export async function seedDemoData(admin: Admin) {
   const offeringFor = (courseId: string, termId: string) =>
     (offerings ?? []).find((o: any) => o.course_id === courseId && o.term_id === termId);
 
+  const demoPassword = generateDemoPassword();
+
   // ---- staff accounts ----
   const staffIds: Record<string, string> = {};
   for (const s of STAFF_ACCOUNTS) {
-    const id = await ensureUser(admin, `${s.key}@${DEMO_DOMAIN}`, s.ar, s.en);
+    const id = await ensureUser(admin, `${s.key}@${DEMO_DOMAIN}`, s.ar, s.en, demoPassword);
     staffIds[s.key] = id;
     await admin.from("profiles").update({ full_name_ar: s.ar, full_name_en: s.en }).eq("id", id);
     // the signup trigger grants 'student'; demo staff should not carry it
