@@ -104,10 +104,16 @@ type Admin = {
   auth: { admin: { createUser: (a: any) => Promise<any>; listUsers: (a?: any) => Promise<any> } };
 };
 
-async function ensureUser(admin: Admin, email: string, nameAr: string, nameEn: string) {
+async function ensureUser(
+  admin: Admin,
+  email: string,
+  nameAr: string,
+  nameEn: string,
+  password: string,
+) {
   const { data, error } = await admin.auth.admin.createUser({
     email,
-    password: DEMO_PASSWORD,
+    password,
     email_confirm: true,
     user_metadata: { full_name_ar: nameAr, full_name_en: nameEn },
   });
