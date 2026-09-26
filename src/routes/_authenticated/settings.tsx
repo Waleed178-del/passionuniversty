@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { MobileAppDownloadCard } from "@/components/common/MobileAppRelease";
 import { MfaSettingsCard } from "@/components/auth/MfaSettingsCard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -57,6 +58,7 @@ function SettingsPage() {
         <TabsList>
           <TabsTrigger value="profile">{t("settings.profile")}</TabsTrigger>
           <TabsTrigger value="prefs">{t("settings.preferences")}</TabsTrigger>
+          <TabsTrigger value="app">{t("settings.mobileApp", { defaultValue: "Mobile app" })}</TabsTrigger>
           {isAdmin && <TabsTrigger value="terms">{t("settings.terms")}</TabsTrigger>}
         </TabsList>
         <TabsContent value="profile" className="mt-4">
@@ -64,6 +66,9 @@ function SettingsPage() {
         </TabsContent>
         <TabsContent value="prefs" className="mt-4">
           <PreferencesCard />
+        </TabsContent>
+        <TabsContent value="app" className="mt-4">
+          <MobileAppDownloadCard />
         </TabsContent>
         {isAdmin && (
           <TabsContent value="terms" className="mt-4">
