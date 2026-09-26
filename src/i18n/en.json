@@ -1581,7 +1581,8 @@
     "mfa": "Two-factor authentication",
     "mfaHint": "Require an extra verification step for proctored exams",
     "saved": "Saved",
-    "active": "Active"
+    "active": "Active",
+    "mobileApp": "Mobile app"
   },
   "privacy": {
     "title": "Privacy & data",
@@ -1616,7 +1617,8 @@
     "emailSubject": "Subject",
     "emailStatus": "Status",
     "emailSent": "Recorded",
-    "maxTwoRoles": "A user can hold at most two roles."
+    "maxTwoRoles": "A user can hold at most two roles.",
+    "mobileApp": "Mobile app"
   },
   "documents": {
     "subtitle": "Transcripts and personal documents",

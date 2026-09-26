@@ -28,6 +28,7 @@ import { ApprovalQueue } from "@/components/admin/ApprovalQueue";
 import { CompetencyRegisters } from "@/components/admin/CompetencyRegisters";
 import { COMPETENCY_CURATOR_ROLES } from "@/lib/competency-roles";
 import { ScholarshipsAdmin } from "@/components/admin/ScholarshipsAdmin";
+import { MobileAppReleaseAdmin } from "@/components/common/MobileAppRelease";
 import {
   SCHOLARSHIP_FINANCE_ROLES,
   SCHOLARSHIP_OFFICER_ROLES,
@@ -116,7 +117,15 @@ function AdministrationPage() {
           {isScholarshipOfficer && (
             <TabsTrigger value="scholarships">{t("scholarships.tab")}</TabsTrigger>
           )}
+          {isAccountAdmin && (
+            <TabsTrigger value="mobile-app">{t("admin.mobileApp", { defaultValue: "Mobile app" })}</TabsTrigger>
+          )}
         </TabsList>
+        {isAccountAdmin && (
+          <TabsContent value="mobile-app" className="mt-4">
+            <MobileAppReleaseAdmin />
+          </TabsContent>
+        )}
         {isCurator && (
           <TabsContent value="competencies" className="mt-4">
             <CompetencyRegisters />
