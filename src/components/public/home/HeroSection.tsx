@@ -31,26 +31,13 @@ export function HeroSection({ title, subtitle }: { title: string; subtitle: stri
   const formatDate = useFormatDate();
   const claims = approvedAccreditations();
   const open = isAdmissionsOpen();
-  const isAr = i18n.language?.startsWith("ar");
-  // Extra slides come only from published news with a featured image.
-  const { data: news = [] } = useQuery({
-    queryKey: ["hero-news-slides"],
-    staleTime: 60_000,
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("cms_pages")
-        .select("id, title_ar, title_en, featured_image_url, published_at")
-        .eq("is_published", true)
-        .like("slug", "news-%")
-        .not("featured_image_url", "is", null)
-        .order("slug", { ascending: false })
-        .limit(3);
-      return data ?? [];
-    },
-  });
-  const slides = [{ id: "main", img: heroImg }, ...news.map((n) => ({ id: n.id, img: n.featured_image_url as string }))];
+  // Static campus photography only — news images never enter the hero.
+  const slides = [
+    { id: "main", img: heroImg },
+    { id: "campus", img: heroCampusImg },
+    { id: "lecture", img: heroLectureImg },
+  ];
   const { index, go, next, prev, pauseProps } = useAutoCycle(slides.length, 7000);
-  const current = news[index - 1];
 
   return (
     <section {...pauseProps} aria-roledescription="carousel" className="relative isolate flex min-h-[65svh] items-end overflow-hidden bg-brand sm:min-h-[560px] md:min-h-[600px] lg:min-h-[680px] lg:items-center xl:min-h-[720px] 2xl:min-h-[760px]">
