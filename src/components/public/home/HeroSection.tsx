@@ -73,13 +73,7 @@ export function HeroSection({ title, subtitle }: { title: string; subtitle: stri
       />
 
       <div className="site-container grid py-16 md:py-20 lg:py-24">
-        <div
-          aria-hidden={index !== 0}
-          className={cn(
-            "col-start-1 row-start-1 max-w-3xl transition-opacity duration-700 motion-reduce:transition-none",
-            index === 0 ? "opacity-100" : "pointer-events-none invisible opacity-0",
-          )}
-        >
+        <div className="col-start-1 row-start-1 max-w-3xl">
           {claims.length > 0 && (
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur">
               <ShieldCheck className="h-4 w-4" strokeWidth={1.5} aria-hidden />
