@@ -1,8 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { ArrowUpRight, ChevronLeft, ChevronRight, ShieldCheck } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 import { useAutoCycle } from "@/hooks/useAutoCycle";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -11,6 +9,8 @@ import { INSTITUTION_NAME_AR, INSTITUTION_NAME_EN } from "@/lib/institution";
 import { ADMISSIONS_CYCLE, approvedAccreditations, isAdmissionsOpen } from "@/lib/public-links";
 import { useFormatDate } from "@/lib/format-date";
 import heroImg from "@/assets/hero-hybrid-learning.jpg?format=webp&w=1920&quality=70&as=url";
+import heroCampusImg from "@/assets/hero-campus-life.jpg?format=webp&w=1920&quality=70&as=url";
+import heroLectureImg from "@/assets/hero-lecture-hall.jpg?format=webp&w=1920&quality=70&as=url";
 
 /**
  * Homepage hero — full-bleed photograph directly under the header, with the
@@ -31,26 +31,13 @@ export function HeroSection({ title, subtitle }: { title: string; subtitle: stri
   const formatDate = useFormatDate();
   const claims = approvedAccreditations();
   const open = isAdmissionsOpen();
-  const isAr = i18n.language?.startsWith("ar");
-  // Extra slides come only from published news with a featured image.
-  const { data: news = [] } = useQuery({
-    queryKey: ["hero-news-slides"],
-    staleTime: 60_000,
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("cms_pages")
-        .select("id, title_ar, title_en, featured_image_url, published_at")
-        .eq("is_published", true)
-        .like("slug", "news-%")
-        .not("featured_image_url", "is", null)
-        .order("slug", { ascending: false })
-        .limit(3);
-      return data ?? [];
-    },
-  });
-  const slides = [{ id: "main", img: heroImg }, ...news.map((n) => ({ id: n.id, img: n.featured_image_url as string }))];
+  // Static campus photography only — news images never enter the hero.
+  const slides = [
+    { id: "main", img: heroImg },
+    { id: "campus", img: heroCampusImg },
+    { id: "lecture", img: heroLectureImg },
+  ];
   const { index, go, next, prev, pauseProps } = useAutoCycle(slides.length, 7000);
-  const current = news[index - 1];
 
   return (
     <section {...pauseProps} aria-roledescription="carousel" className="relative isolate flex min-h-[65svh] items-end overflow-hidden bg-brand sm:min-h-[560px] md:min-h-[600px] lg:min-h-[680px] lg:items-center xl:min-h-[720px] 2xl:min-h-[760px]">
@@ -86,13 +73,7 @@ export function HeroSection({ title, subtitle }: { title: string; subtitle: stri
       />
 
       <div className="site-container grid py-16 md:py-20 lg:py-24">
-        <div
-          aria-hidden={index !== 0}
-          className={cn(
-            "col-start-1 row-start-1 max-w-3xl transition-opacity duration-700 motion-reduce:transition-none",
-            index === 0 ? "opacity-100" : "pointer-events-none invisible opacity-0",
-          )}
-        >
+        <div className="col-start-1 row-start-1 max-w-3xl">
           {claims.length > 0 && (
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur">
               <ShieldCheck className="h-4 w-4" strokeWidth={1.5} aria-hidden />
@@ -154,20 +135,6 @@ export function HeroSection({ title, subtitle }: { title: string; subtitle: stri
             </Link>
           </div>
         </div>
-        {current ? (
-          <div key={current.id} className="col-start-1 row-start-1 max-w-3xl self-end animate-fade-in">
-            <span className="rounded-full border border-white/30 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-white">
-              {t("newsGrid.featured")}
-            </span>
-            <h2 className="site-h2 mt-5 text-white">{isAr ? current.title_ar : current.title_en}</h2>
-            <Button asChild variant="brand" size="cta" className="mt-7">
-              <Link to="/news">
-                {t("landing.newsReadMore")}
-                <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
-              </Link>
-            </Button>
-          </div>
-        ) : null}
       </div>
 
       {slides.length > 1 && (
