@@ -135,20 +135,6 @@ export function HeroSection({ title, subtitle }: { title: string; subtitle: stri
             </Link>
           </div>
         </div>
-        {current ? (
-          <div key={current.id} className="col-start-1 row-start-1 max-w-3xl self-end animate-fade-in">
-            <span className="rounded-full border border-white/30 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-white">
-              {t("newsGrid.featured")}
-            </span>
-            <h2 className="site-h2 mt-5 text-white">{isAr ? current.title_ar : current.title_en}</h2>
-            <Button asChild variant="brand" size="cta" className="mt-7">
-              <Link to="/news">
-                {t("landing.newsReadMore")}
-                <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
-              </Link>
-            </Button>
-          </div>
-        ) : null}
       </div>
 
       {slides.length > 1 && (
