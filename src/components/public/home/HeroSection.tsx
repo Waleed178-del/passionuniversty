@@ -1,8 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { ArrowUpRight, ChevronLeft, ChevronRight, ShieldCheck } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 import { useAutoCycle } from "@/hooks/useAutoCycle";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -11,6 +9,8 @@ import { INSTITUTION_NAME_AR, INSTITUTION_NAME_EN } from "@/lib/institution";
 import { ADMISSIONS_CYCLE, approvedAccreditations, isAdmissionsOpen } from "@/lib/public-links";
 import { useFormatDate } from "@/lib/format-date";
 import heroImg from "@/assets/hero-hybrid-learning.jpg?format=webp&w=1920&quality=70&as=url";
+import heroCampusImg from "@/assets/hero-campus-life.jpg?format=webp&w=1920&quality=70&as=url";
+import heroLectureImg from "@/assets/hero-lecture-hall.jpg?format=webp&w=1920&quality=70&as=url";
 
 /**
  * Homepage hero — full-bleed photograph directly under the header, with the
