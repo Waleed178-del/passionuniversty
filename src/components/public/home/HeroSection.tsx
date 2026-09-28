@@ -1,6 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { ArrowUpRight, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, ShieldCheck } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useAutoCycle } from "@/hooks/useAutoCycle";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/common/Logo";
 import { INSTITUTION_NAME_AR, INSTITUTION_NAME_EN } from "@/lib/institution";
@@ -27,20 +31,53 @@ export function HeroSection({ title, subtitle }: { title: string; subtitle: stri
   const formatDate = useFormatDate();
   const claims = approvedAccreditations();
   const open = isAdmissionsOpen();
+  const isAr = i18n.language?.startsWith("ar");
+  // Extra slides come only from published news with a featured image.
+  const { data: news = [] } = useQuery({
+    queryKey: ["hero-news-slides"],
+    staleTime: 60_000,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("cms_pages")
+        .select("id, title_ar, title_en, featured_image_url, published_at")
+        .eq("is_published", true)
+        .like("slug", "news-%")
+        .not("featured_image_url", "is", null)
+        .order("slug", { ascending: false })
+        .limit(3);
+      return data ?? [];
+    },
+  });
+  const slides = [{ id: "main", img: heroImg }, ...news.map((n) => ({ id: n.id, img: n.featured_image_url as string }))];
+  const { index, go, next, prev, pauseProps } = useAutoCycle(slides.length, 7000);
+  const current = news[index - 1];
 
   return (
-    <section className="relative isolate flex min-h-[65svh] items-end overflow-hidden bg-brand sm:min-h-[560px] md:min-h-[600px] lg:min-h-[680px] lg:items-center xl:min-h-[720px] 2xl:min-h-[760px]">
-      {/* Perf: the only eager image on the page — everything else is lazy. */}
-      <img
-        src={heroImg}
-        alt={t("hero.imageAlt")}
-        width={1920}
-        height={1080}
-        loading="eager"
-        fetchPriority="high"
-        decoding="async"
-        className="hero-kenburns absolute inset-0 -z-10 h-full w-full object-cover object-[center_20%] lg:object-[center_15%]"
-      />
+    <section {...pauseProps} aria-roledescription="carousel" className="relative isolate flex min-h-[65svh] items-end overflow-hidden bg-brand sm:min-h-[560px] md:min-h-[600px] lg:min-h-[680px] lg:items-center xl:min-h-[720px] 2xl:min-h-[760px]">
+      {slides.map((sl, i) => (
+        <div
+          key={sl.id}
+          aria-hidden={i !== index}
+          className={cn(
+            "absolute inset-0 -z-10 overflow-hidden transition-opacity duration-700 ease-out motion-reduce:transition-none",
+            i === index ? "opacity-100" : "opacity-0",
+          )}
+        >
+          <img
+            src={sl.img}
+            alt={i === 0 ? t("hero.imageAlt") : ""}
+            width={1920}
+            height={1080}
+            loading={i === 0 ? "eager" : "lazy"}
+            fetchPriority={i === 0 ? "high" : "auto"}
+            decoding="async"
+            className={cn(
+              "h-full w-full object-cover",
+              i === 0 ? "hero-kenburns object-[center_20%] lg:object-[center_15%]" : "object-center",
+            )}
+          />
+        </div>
+      ))}
       {/* Reading-side navy wash: strong where the text sits, light on the far
           side. Mirrored under RTL so the text always sits on the dark end. */}
       <div
@@ -48,8 +85,14 @@ export function HeroSection({ title, subtitle }: { title: string; subtitle: stri
         className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgba(0,51,102,0.6),rgba(0,51,102,0.9))] md:bg-[linear-gradient(to_right,rgba(0,51,102,0.88),rgba(0,51,102,0.72)_45%,rgba(0,51,102,0.2))] md:rtl:bg-[linear-gradient(to_left,rgba(0,51,102,0.88),rgba(0,51,102,0.72)_45%,rgba(0,51,102,0.2))]"
       />
 
-      <div className="site-container py-16 md:py-20 lg:py-24">
-        <div className="max-w-3xl">
+      <div className="site-container grid py-16 md:py-20 lg:py-24">
+        <div
+          aria-hidden={index !== 0}
+          className={cn(
+            "col-start-1 row-start-1 max-w-3xl transition-opacity duration-700 motion-reduce:transition-none",
+            index === 0 ? "opacity-100" : "pointer-events-none invisible opacity-0",
+          )}
+        >
           {claims.length > 0 && (
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur">
               <ShieldCheck className="h-4 w-4" strokeWidth={1.5} aria-hidden />
@@ -111,7 +154,42 @@ export function HeroSection({ title, subtitle }: { title: string; subtitle: stri
             </Link>
           </div>
         </div>
+        {current ? (
+          <div key={current.id} className="col-start-1 row-start-1 max-w-3xl self-end animate-fade-in">
+            <span className="rounded-full border border-white/30 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-white">
+              {t("newsGrid.featured")}
+            </span>
+            <h2 className="site-h2 mt-5 text-white">{isAr ? current.title_ar : current.title_en}</h2>
+            <Button asChild variant="brand" size="cta" className="mt-7">
+              <Link to="/news">
+                {t("landing.newsReadMore")}
+                <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
+              </Link>
+            </Button>
+          </div>
+        ) : null}
       </div>
+
+      {slides.length > 1 && (
+        <div className="absolute inset-x-0 bottom-5 flex items-center justify-center gap-3">
+          <button type="button" onClick={prev} aria-label={t("carousel.prev")} className="grid h-9 w-9 place-items-center rounded-full bg-white/15 text-white backdrop-blur transition hover:bg-white/30">
+            <ChevronLeft className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
+          </button>
+          {slides.map((sl, i) => (
+            <button
+              key={sl.id}
+              type="button"
+              onClick={() => go(i)}
+              aria-label={t("carousel.slide", { n: i + 1 })}
+              aria-current={i === index}
+              className={cn("h-2 rounded-full transition-all duration-500", i === index ? "w-8 bg-white" : "w-2 bg-white/50 hover:bg-white/80")}
+            />
+          ))}
+          <button type="button" onClick={next} aria-label={t("carousel.next")} className="grid h-9 w-9 place-items-center rounded-full bg-white/15 text-white backdrop-blur transition hover:bg-white/30">
+            <ChevronRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
+          </button>
+        </div>
+      )}
     </section>
   );
 }

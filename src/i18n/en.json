@@ -4280,5 +4280,20 @@
     "email": "Email",
     "whatsapp": "WhatsApp",
     "cta": "Contact us"
+  },
+  "programModal": {
+    "overview": "Overview",
+    "careers": "Career paths",
+    "curriculum": "Study curriculum",
+    "admission": "Admission requirements",
+    "admissionBody": "Admission follows the university entrance exam and the published admission policy.",
+    "notPublished": "Not yet published.",
+    "fullPage": "Full page",
+    "open": "View details"
+  },
+  "carousel": {
+    "prev": "Previous",
+    "next": "Next",
+    "slide": "Slide {{n}}"
   }
 }
