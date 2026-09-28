@@ -39,7 +39,7 @@ export function PathwayNavigator() {
           <p className="site-body-lg mt-4 text-ink">{t("landing.pathsSub")}</p>
         </div>
 
-        <div className="mt-10 flex flex-col gap-3 lg:h-[520px] lg:flex-row">
+        <div className="mt-10 flex flex-col gap-3 lg:h-[420px] lg:flex-row">
           {TABS.map((x) => {
             const open = active === x.id;
             return (
