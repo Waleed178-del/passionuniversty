@@ -21,6 +21,7 @@ type NewsPost = {
   excerpt_en: string | null;
   body_ar: string | null;
   body_en: string | null;
+  featured_image_url: string | null;
   published_at: string | null;
 };
 
@@ -44,7 +45,7 @@ export function NewsStrip() {
       const { data, error } = await supabase
         .from("cms_pages")
         .select(
-          "id, slug, title_ar, title_en, excerpt_ar, excerpt_en, body_ar, body_en, published_at",
+          "id, slug, title_ar, title_en, excerpt_ar, excerpt_en, body_ar, body_en, featured_image_url, published_at",
         )
         .eq("is_published", true)
         .like("slug", "news-%")
@@ -91,9 +92,19 @@ export function NewsStrip() {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
           <Link
             to="/news"
-            className="group flex flex-col justify-between rounded-2xl bg-brand p-8 text-white shadow-[var(--shadow-brand-md)] transition hover:bg-brand-deep lg:col-span-3 lg:min-h-[320px]"
+            className="group relative flex min-h-[420px] flex-col justify-between overflow-hidden rounded-2xl bg-brand p-8 text-white shadow-[var(--shadow-brand-md)] transition hover:bg-brand-deep lg:col-span-3"
           >
-            <div>
+            {featured.featured_image_url ? (
+              <>
+                <img
+                  src={featured.featured_image_url}
+                  alt={f.title}
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+                <span className="absolute inset-0 bg-gradient-to-t from-brand via-brand/80 to-brand/20" aria-hidden />
+              </>
+            ) : null}
+            <div className="relative">
               <div className="flex items-center justify-between gap-3">
                 <span className="rounded-full border border-white/30 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em]">
                   {t("newsGrid.featured")}
@@ -107,7 +118,7 @@ export function NewsStrip() {
               <h3 className="mt-6 text-2xl font-bold leading-snug md:text-3xl">{f.title}</h3>
               {f.excerpt ? <p className="mt-4 text-base leading-7 text-white/85">{f.excerpt}</p> : null}
             </div>
-            <span className="mt-6 inline-flex items-center gap-1 text-sm font-semibold text-crimson-soft group-hover:underline">
+            <span className="relative mt-6 inline-flex items-center gap-1 text-sm font-semibold text-crimson-soft group-hover:underline">
               {t("landing.newsReadMore")}
               <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
             </span>
