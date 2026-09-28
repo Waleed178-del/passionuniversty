@@ -10,6 +10,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useState } from "react";
+import { ProgramDetailDialog } from "@/components/public/ProgramDetailDialog";
 import { RichText } from "@/components/common/RichText";
 import { CmsBlocks } from "@/components/cms/CmsBlocks";
 import { useCmsPage } from "@/lib/cms";
@@ -92,6 +94,7 @@ function ProgramsPage() {
   const visibleMatrix = level
     ? (LEVEL_MATRIX_INDICES[level] ?? []).map((i) => matrix[i]).filter(Boolean)
     : matrix;
+  const [openSlug, setOpenSlug] = useState<CollegeSlug | null>(null);
   const activeCollegeName = collegeList.find((c) => c.slug === college)?.name;
 
   return (
@@ -190,13 +193,13 @@ function ProgramsPage() {
 
       <section className="bg-paper py-20 text-brand-ink md:py-28">
         <div className="mx-auto max-w-6xl px-6">
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 [grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))]">
             {visibleColleges.map((c) => (
-              <Link
+              <button
                 key={c.slug}
-                to="/programs-info/$programId"
-                params={{ programId: c.slug }}
-                className="block rounded-xl bg-surface p-6 text-start ring-1 ring-line transition hover:ring-brand/40"
+                type="button"
+                onClick={() => setOpenSlug(c.slug)}
+                className="block rounded-xl bg-surface p-6 text-start ring-1 ring-line transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-[var(--shadow-brand-md)] hover:ring-brand/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand motion-reduce:transition-none"
               >
                 <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-lg bg-brand text-white">
                   <GraduationCap className="h-5 w-5" />
@@ -206,9 +209,18 @@ function ProgramsPage() {
                   <span className="font-semibold text-brand-ink">{c.count}</span>{" "}
                   {t("piu.programs.specializationsLabel")}
                 </p>
-              </Link>
+                <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-crimson">
+                  {t("programModal.open")}
+                  <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
+                </span>
+              </button>
             ))}
           </div>
+          <ProgramDetailDialog
+            slug={openSlug}
+            name={collegeList.find((c) => c.slug === openSlug)?.name ?? ""}
+            onClose={() => setOpenSlug(null)}
+          />
         </div>
       </section>
 
