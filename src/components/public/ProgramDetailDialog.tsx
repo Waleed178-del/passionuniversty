@@ -40,7 +40,7 @@ export function ProgramDetailDialog({
 
   return (
     <Dialog open={!!slug} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[88vh] max-w-2xl overflow-y-auto backdrop:backdrop-blur-sm">
+      <DialogContent className="max-h-[88vh] max-w-2xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-2xl text-brand-ink">{name}</DialogTitle>
           {copy.tagline ? <DialogDescription>{copy.tagline}</DialogDescription> : null}
