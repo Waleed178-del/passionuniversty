@@ -49,7 +49,7 @@ export function PathwayNavigator() {
                 onFocus={() => setActive(x.id)}
                 className={cn(
                   "relative min-w-0 overflow-hidden rounded-2xl transition-[flex-grow,background-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none lg:basis-0",
-                  open ? "bg-surface ring-1 ring-line lg:grow-[4]" : "bg-brand lg:grow",
+                  open ? "bg-surface ring-1 ring-line lg:grow-[4] lg:overflow-y-auto" : "bg-brand lg:grow",
                 )}
               >
                 <button
