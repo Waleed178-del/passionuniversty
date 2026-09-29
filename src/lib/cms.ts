@@ -20,6 +20,7 @@ export type CmsPage = {
   excerpt_ar: string | null;
   excerpt_en: string | null;
   featured_image_url: string | null;
+  featured_media_id: string | null;
   published_at: string | null;
   sort_order: number;
   /** Versioned block document; validated by `@/lib/cms-blocks`. */
@@ -27,7 +28,7 @@ export type CmsPage = {
 };
 
 const COLUMNS =
-  "id,slug,title_ar,title_en,body_ar,body_en,excerpt_ar,excerpt_en,featured_image_url,published_at,sort_order,blocks";
+  "id,slug,title_ar,title_en,body_ar,body_en,excerpt_ar,excerpt_en,featured_image_url,featured_media_id,published_at,sort_order,blocks";
 
 /**
  * A CMS body counts as authored only when it contains at least one letter or
@@ -74,6 +75,8 @@ export function useCmsPage(slug: string) {
         : page.excerpt_en || page.excerpt_ar
       : null,
     blocks: page?.blocks ?? null,
+    featuredMediaId: page?.featured_media_id ?? null,
+    legacyCoverUrl: page?.featured_image_url ?? null,
   };
 }
 
