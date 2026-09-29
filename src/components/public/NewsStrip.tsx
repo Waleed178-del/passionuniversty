@@ -177,6 +177,6 @@ function NewsCard({
           <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
         </span>
       </div>
-    </Link>
+    </Comp>
   );
 }
