@@ -61,7 +61,7 @@ export function NewsStrip() {
   const posts = data ?? [];
   const mediaIds = posts.flatMap((post) => post.featured_media_id ? [post.featured_media_id] : []);
   const { data: coverMedia = {} } = useMediaByIds(mediaIds);
-  const { index, pauseProps } = useAutoCycle(posts.length, 8000);
+  const { index, go, pauseProps } = useAutoCycle(posts.length, 8000);
   if (posts.length === 0) return null;
 
   // Clockwise: each step the next post becomes featured, the old one joins the queue.
@@ -102,8 +102,9 @@ export function NewsStrip() {
           <div className="flex flex-col gap-6 lg:col-span-2">
             {rest.map((post) => {
               const p = localize(post);
+              const postIndex = posts.findIndex((candidate) => candidate.id === post.id);
               return (
-                <NewsCard key={post.id} post={post} imageUrl={post.featured_media_id ? coverMedia[post.featured_media_id]?.url ?? post.featured_image_url : post.featured_image_url} title={p.title} excerpt={p.excerpt} date={post.published_at ? formatDate(post.published_at) : null} more={t("landing.newsReadMore")} />
+                <NewsCard key={post.id} post={post} imageUrl={post.featured_media_id ? coverMedia[post.featured_media_id]?.url ?? post.featured_image_url : post.featured_image_url} title={p.title} excerpt={p.excerpt} date={post.published_at ? formatDate(post.published_at) : null} more={t("landing.newsReadMore")} onFeature={() => go(postIndex)} />
               );
             })}
           </div>
@@ -122,6 +123,7 @@ function NewsCard({
   label,
   more,
   imageUrl,
+  onFeature,
 }: {
   post: NewsPost;
   big?: boolean;
@@ -131,15 +133,14 @@ function NewsCard({
   label?: string;
   more: string;
   imageUrl: string | null;
+  /** When set, the card promotes this post to the featured slot instead of navigating. */
+  onFeature?: () => void;
 }) {
-  return (
-    <Link
-      to="/news"
-      className={
-        "group relative flex flex-col justify-end overflow-hidden rounded-2xl bg-brand text-white shadow-[var(--shadow-brand-md)] transition-[transform,box-shadow] duration-300 hover:-translate-y-1 " +
-        (big ? "min-h-[440px] p-8 lg:col-span-3" : "min-h-[208px] flex-1 p-6")
-      }
-    >
+  const className =
+    "group relative flex flex-col justify-end overflow-hidden rounded-2xl bg-brand text-start text-white shadow-[var(--shadow-brand-md)] transition-[transform,box-shadow] duration-300 hover:-translate-y-1 " +
+    (big ? "min-h-[440px] p-8 lg:col-span-3" : "min-h-[208px] flex-1 p-6");
+  const body = (
+    <>
       {imageUrl ? (
         <img
           key={post.id}
@@ -170,6 +171,15 @@ function NewsCard({
           <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
         </span>
       </div>
+    </>
+  );
+  return onFeature ? (
+    <button type="button" onClick={onFeature} aria-label={title} className={className}>
+      {body}
+    </button>
+  ) : (
+    <Link to="/news" className={className}>
+      {body}
     </Link>
   );
 }
