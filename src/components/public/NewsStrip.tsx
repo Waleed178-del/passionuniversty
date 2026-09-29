@@ -136,17 +136,10 @@ function NewsCard({
   /** When set, the card promotes this post to the featured slot instead of navigating. */
   onFeature?: () => void;
 }) {
-  const Comp: "button" | typeof Link = onFeature ? "button" : Link;
-  return (
-    <Comp
-      {...(onFeature
-        ? { type: "button" as const, onClick: onFeature, "aria-label": title }
-        : { to: "/news" as const })}
-      className={
-        "group relative flex flex-col justify-end overflow-hidden rounded-2xl bg-brand text-start text-white shadow-[var(--shadow-brand-md)] transition-[transform,box-shadow] duration-300 hover:-translate-y-1 " +
-        (big ? "min-h-[440px] p-8 lg:col-span-3" : "min-h-[208px] flex-1 p-6")
-      }
-    >
+  const className =
+    "group relative flex flex-col justify-end overflow-hidden rounded-2xl bg-brand text-start text-white shadow-[var(--shadow-brand-md)] transition-[transform,box-shadow] duration-300 hover:-translate-y-1 " +
+    (big ? "min-h-[440px] p-8 lg:col-span-3" : "min-h-[208px] flex-1 p-6");
+  const body = (
       {imageUrl ? (
         <img
           key={post.id}
