@@ -100,7 +100,7 @@ function CmsPage() {
       const { error } = await db("cms_pages").delete().eq("id", id);
       if (error) throw error;
     },
-    onSuccess: () => {
+    onSuccess: (_result, values) => {
       toast.success(t("cms.deleted"));
       qc.invalidateQueries({ queryKey: ["cms-pages"] });
       qc.invalidateQueries({ queryKey: ["cms-page"] });

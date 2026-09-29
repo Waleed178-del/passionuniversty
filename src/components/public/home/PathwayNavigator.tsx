@@ -75,7 +75,7 @@ export function PathwayNavigator({ blocks }: { blocks?: unknown }) {
                   )}
                 >
                   <span className={cn(!open && "lg:[writing-mode:vertical-rl] lg:rotate-180 lg:rtl:rotate-0")}>
-                    {custom ? pick(custom.name_ar, custom.name_en) : t(`navigator.tabs.${x.id}`)}
+                    {t(`navigator.tabs.${x.id}`)}
                   </span>
                 </button>
                 <div
