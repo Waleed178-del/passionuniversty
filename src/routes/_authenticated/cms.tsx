@@ -147,6 +147,7 @@ function CmsPage() {
                 </Button>
               </DialogTrigger>
               <PageDialog
+                key={open ? (editing?.id ?? "new") : "closed"}
                 page={editing}
                 onDone={() => {
                   setOpen(false);
