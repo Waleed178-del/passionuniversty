@@ -5,10 +5,9 @@ import { PublicShell } from "@/components/public/PublicShell";
 import { Button } from "@/components/ui/button";
 import { RichText } from "@/components/common/RichText";
 import { CmsBlocks } from "@/components/cms/CmsBlocks";
-import { useCmsPage } from "@/lib/cms";
+import { useCmsCover, useCmsPage } from "@/lib/cms";
 import { useDirection } from "@/hooks/useDirection";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
-import { useMediaByIds } from "@/lib/media";
 import { FacultyHero } from "@/components/public/faculty/FacultyHero";
 import {
   FacultyAbout,
@@ -82,8 +81,7 @@ function FacultyPage() {
   const slug = programId as CollegeSlug;
   const profile = FACULTY_PROFILES[slug];
   const cms = useCmsPage(`program-${slug}`);
-  const { data: coverMedia = {} } = useMediaByIds(cms.featuredMediaId ? [cms.featuredMediaId] : []);
-  const coverUrl = cms.featuredMediaId ? coverMedia[cms.featuredMediaId]?.url : cms.legacyCoverUrl;
+  const cover = useCmsCover(cms.page);
 
   const colleges = t("piu.programs.colleges", { returnObjects: true }) as College[];
   const college = Array.isArray(colleges) ? colleges[COLLEGE_SLUGS.indexOf(slug)] : undefined;
@@ -97,7 +95,7 @@ function FacultyPage() {
         name={cms.title ?? college?.name ?? COLLEGE_NAMES_EN[slug]}
         tagline={cms.excerpt ?? copy.tagline}
         intro={copy.overview}
-        coverUrl={coverUrl}
+        coverUrl={cover.url}
       />
 
       <CmsBlocks value={cms.blocks} />

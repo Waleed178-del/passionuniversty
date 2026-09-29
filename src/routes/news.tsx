@@ -8,6 +8,7 @@ import { RichText } from "@/components/common/RichText";
 import { supabase } from "@/integrations/supabase/client";
 import i18n from "@/i18n/config";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
+import { useMediaByIds } from "@/lib/media";
 
 export const Route = createFileRoute("/news")({
   errorComponent: RouteError,
@@ -40,7 +41,7 @@ function NewsPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("cms_pages")
-        .select("id, slug, title_ar, title_en, body_ar, body_en, featured_image_url, published_at")
+        .select("id, slug, title_ar, title_en, body_ar, body_en, featured_image_url, featured_media_id, published_at")
         .eq("is_published", true)
         .like("slug", "news-%")
         .order("slug", { ascending: false });
@@ -48,6 +49,8 @@ function NewsPage() {
       return data ?? [];
     },
   });
+  const mediaIds = data?.flatMap((post) => post.featured_media_id ? [post.featured_media_id] : []) ?? [];
+  const { data: coverMedia = {} } = useMediaByIds(mediaIds);
 
   return (
     <PublicShell>
@@ -63,12 +66,15 @@ function NewsPage() {
           {!isLoading && data && data.length === 0 && (
             <p className="text-center text-ink/80">—</p>
           )}
-          {data?.map((post) => (
+          {data?.map((post) => {
+            const cover = post.featured_media_id ? coverMedia[post.featured_media_id]?.url : post.featured_image_url;
+            const asset = post.featured_media_id ? coverMedia[post.featured_media_id] : undefined;
+            return (
             <article key={post.id} className="overflow-hidden rounded-2xl bg-surface ring-1 ring-black/5">
-              {post.featured_image_url ? (
+              {cover ? (
                 <img
-                  src={post.featured_image_url}
-                  alt={isAr ? post.title_ar : post.title_en}
+                  src={cover}
+                  alt={asset ? (isAr ? asset.alt_ar || asset.alt_en : asset.alt_en || asset.alt_ar) : (isAr ? post.title_ar : post.title_en)}
                   className="max-h-[640px] w-full bg-paper object-contain"
                   loading="lazy"
                 />
@@ -95,7 +101,8 @@ function NewsPage() {
                 />
               </div>
             </article>
-          ))}
+            );
+          })}
         </div>
       </section>
     </PublicShell>

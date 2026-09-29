@@ -9,6 +9,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
+import { useMediaByIds } from "@/lib/media";
 
 export type CmsPage = {
   id: string;
@@ -109,5 +110,17 @@ export function useCmsSection(prefix: string) {
       body: isAr ? p.body_ar || p.body_en : p.body_en || p.body_ar,
       excerpt: isAr ? p.excerpt_ar || p.excerpt_en : p.excerpt_en || p.excerpt_ar,
     }),
+  };
+}
+
+/** Resolves a CMS cover without ever persisting its expiring signed URL. */
+export function useCmsCover(page: Pick<CmsPage, "featured_media_id" | "featured_image_url"> | null | undefined) {
+  const id = page?.featured_media_id ?? null;
+  const { data = {} } = useMediaByIds(id ? [id] : []);
+  const asset = id ? data[id] : undefined;
+  return {
+    url: asset?.url ?? page?.featured_image_url ?? null,
+    altAr: asset?.alt_ar ?? "",
+    altEn: asset?.alt_en ?? "",
   };
 }
