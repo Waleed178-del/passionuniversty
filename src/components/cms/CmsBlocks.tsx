@@ -154,6 +154,9 @@ function Block({
         </section>
       );
     }
+    case "hero_carousel":
+    case "study_tracks":
+      return null;
   }
 }
 

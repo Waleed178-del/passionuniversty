@@ -7,6 +7,8 @@ import { DualToneIcon } from "@/components/public/DualToneIcon";
 import type { ProgramLevel } from "@/lib/program-filters";
 import { useDirection } from "@/hooks/useDirection";
 import { cn } from "@/lib/utils";
+import { blockOfType } from "@/lib/cms-blocks";
+import { useMediaByIds } from "@/lib/media";
 
 type MatrixRow = { name: string; credits: string; duration: string; note: string };
 
@@ -23,11 +25,16 @@ const TABS: { id: "diploma" | "bachelor" | "master" | "doctorate"; rows: number[
   { id: "doctorate", rows: [4, 5], level: "doctorate", meter: 42 },
 ];
 
-export function PathwayNavigator() {
-  const { t } = useTranslation();
+export function PathwayNavigator({ blocks }: { blocks?: unknown }) {
+  const { t, i18n } = useTranslation();
   const matrix = t("piu.programs.matrix", { returnObjects: true }) as MatrixRow[];
   const { rtl } = useDirection();
   const [active, setActive] = useState<(typeof TABS)[number]["id"]>("bachelor");
+  const authored = blockOfType(blocks, "study_tracks");
+  const mediaIds = authored?.tracks.flatMap((track) => track.media_id ? [track.media_id] : []) ?? [];
+  const { data: media = {} } = useMediaByIds(mediaIds);
+  const isAr = i18n.language.startsWith("ar");
+  const pick = (ar: string, en: string) => isAr ? ar || en : en || ar;
 
   return (
     <section aria-labelledby="pathway-heading" className="bg-paper">
@@ -42,6 +49,8 @@ export function PathwayNavigator() {
         <div className="mt-10 flex flex-col gap-3 lg:h-[420px] lg:flex-row">
           {TABS.map((x) => {
             const open = active === x.id;
+            const custom = authored?.tracks.find((track) => track.id === x.id);
+            const customImage = custom?.media_id ? media[custom.media_id]?.url : null;
             return (
               <div
                 key={x.id}
@@ -52,6 +61,9 @@ export function PathwayNavigator() {
                   open ? "bg-surface ring-1 ring-line lg:grow-[4] lg:overflow-y-auto" : "bg-brand lg:grow",
                 )}
               >
+                {customImage ? (
+                  <img src={customImage} alt="" className="absolute inset-0 h-full w-full object-cover opacity-20" />
+                ) : null}
                 <button
                   type="button"
                   aria-expanded={open}
@@ -63,7 +75,7 @@ export function PathwayNavigator() {
                   )}
                 >
                   <span className={cn(!open && "lg:[writing-mode:vertical-rl] lg:rotate-180 lg:rtl:rotate-0")}>
-                    {t(`navigator.tabs.${x.id}`)}
+                    {custom ? pick(custom.name_ar, custom.name_en) : t(`navigator.tabs.${x.id}`)}
                   </span>
                 </button>
                 <div
@@ -72,29 +84,34 @@ export function PathwayNavigator() {
                   className="px-5 pb-6 animate-fade-in lg:min-w-[520px]"
                 >
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                    {x.rows.map((i) => {
-                      const row = matrix[i];
+                    {(custom ? [custom] : x.rows.map((i) => matrix[i]).filter(Boolean)).map((row, i) => {
                       if (!row) return null;
+                      const display = custom ? {
+                        name: pick(custom.name_ar, custom.name_en),
+                        credits: pick(custom.credits_ar, custom.credits_en),
+                        duration: pick(custom.duration_ar, custom.duration_en),
+                        note: pick(custom.note_ar, custom.note_en),
+                      } : row;
                       return (
-                        <article key={i} className="rounded-xl border border-line bg-paper p-5">
-                          <h3 className="text-lg font-bold text-brand-ink">{row.name}</h3>
+                        <article key={custom?.id ?? x.rows[i]} className="relative rounded-xl border border-line bg-paper p-5">
+                          <h3 className="text-lg font-bold text-brand-ink">{display.name}</h3>
                           <dl className="mt-3 space-y-3 text-sm">
                             <div className="flex items-start gap-3">
                               <DualToneIcon icon={Layers3} size="sm" />
                               <div>
                                 <dt className="text-xs text-ink/80">{t("navigator.credits")}</dt>
-                                <dd className="font-semibold text-ink">{row.credits}</dd>
+                                <dd className="font-semibold text-ink">{display.credits}</dd>
                               </div>
                             </div>
                             <div className="flex items-start gap-3">
                               <DualToneIcon icon={Clock3} size="sm" />
                               <div>
                                 <dt className="text-xs text-ink/80">{t("navigator.duration")}</dt>
-                                <dd className="font-semibold text-ink">{row.duration}</dd>
+                                <dd className="font-semibold text-ink">{display.duration}</dd>
                               </div>
                             </div>
                           </dl>
-                          <p className="mt-3 line-clamp-3 text-sm leading-6 text-ink">{row.note}</p>
+                          <p className="mt-3 line-clamp-3 text-sm leading-6 text-ink">{display.note}</p>
                         </article>
                       );
                     })}
