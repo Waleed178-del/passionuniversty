@@ -170,6 +170,14 @@ function NewsCard({
           <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
         </span>
       </div>
-    </Comp>
+  );
+  return onFeature ? (
+    <button type="button" onClick={onFeature} aria-label={title} className={className}>
+      {body}
+    </button>
+  ) : (
+    <Link to="/news" className={className}>
+      {body}
+    </Link>
   );
 }
