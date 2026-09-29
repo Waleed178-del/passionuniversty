@@ -61,7 +61,7 @@ export function NewsStrip() {
   const posts = data ?? [];
   const mediaIds = posts.flatMap((post) => post.featured_media_id ? [post.featured_media_id] : []);
   const { data: coverMedia = {} } = useMediaByIds(mediaIds);
-  const { index, pauseProps } = useAutoCycle(posts.length, 8000);
+  const { index, go, pauseProps } = useAutoCycle(posts.length, 8000);
   if (posts.length === 0) return null;
 
   // Clockwise: each step the next post becomes featured, the old one joins the queue.
@@ -102,8 +102,9 @@ export function NewsStrip() {
           <div className="flex flex-col gap-6 lg:col-span-2">
             {rest.map((post) => {
               const p = localize(post);
+              const postIndex = posts.findIndex((candidate) => candidate.id === post.id);
               return (
-                <NewsCard key={post.id} post={post} imageUrl={post.featured_media_id ? coverMedia[post.featured_media_id]?.url ?? post.featured_image_url : post.featured_image_url} title={p.title} excerpt={p.excerpt} date={post.published_at ? formatDate(post.published_at) : null} more={t("landing.newsReadMore")} />
+                <NewsCard key={post.id} post={post} imageUrl={post.featured_media_id ? coverMedia[post.featured_media_id]?.url ?? post.featured_image_url : post.featured_image_url} title={p.title} excerpt={p.excerpt} date={post.published_at ? formatDate(post.published_at) : null} more={t("landing.newsReadMore")} onFeature={() => go(postIndex)} />
               );
             })}
           </div>
