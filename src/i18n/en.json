@@ -739,6 +739,7 @@
       "title": "Content blocks",
       "add": "Add block",
       "addItem": "Add item",
+      "item": "Item {{n}}",
       "save": "Save blocks",
       "saved": "Blocks saved",
       "empty": "No blocks yet. Add one to build the page.",

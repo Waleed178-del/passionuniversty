@@ -90,9 +90,8 @@ export const heroCarouselBlockSchema = z.object({
   slides: z.array(heroSlideSchema).min(1).max(8),
 });
 
-const studyTrackSchema = z.object({
-  id: z.enum(["diploma", "bachelor", "master", "doctorate"]),
-  media_id: uuid.nullable().optional().default(null),
+const studyTrackItemSchema = z.object({
+  id: uuid,
   name_ar: shortText.min(1, "validation.required"),
   name_en: shortText.min(1, "validation.required"),
   credits_ar: shortText.min(1, "validation.required"),
@@ -101,6 +100,12 @@ const studyTrackSchema = z.object({
   duration_en: shortText.min(1, "validation.required"),
   note_ar: z.string().trim().max(600).optional().default(""),
   note_en: z.string().trim().max(600).optional().default(""),
+});
+
+const studyTrackSchema = z.object({
+  id: z.enum(["diploma", "bachelor", "master", "doctorate"]),
+  media_id: uuid.nullable().optional().default(null),
+  items: z.array(studyTrackItemSchema).min(1).max(6),
 });
 
 export const studyTracksBlockSchema = z.object({
@@ -169,14 +174,7 @@ export function makeBlock(type: CmsBlockType): CmsBlock {
         tracks: (["diploma", "bachelor", "master", "doctorate"] as const).map((track) => ({
           id: track,
           media_id: null,
-          name_ar: "",
-          name_en: "",
-          credits_ar: "",
-          credits_en: "",
-          duration_ar: "",
-          duration_en: "",
-          note_ar: "",
-          note_en: "",
+          items: [{ id: newId(), name_ar: "", name_en: "", credits_ar: "", credits_en: "", duration_ar: "", duration_en: "", note_ar: "", note_en: "" }],
         })),
       };
     case "image":
