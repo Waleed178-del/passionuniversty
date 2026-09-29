@@ -15,6 +15,7 @@ export const cmsPageSchema = z.object({
   excerpt_en: z.string().trim().max(400, "validation.tooLong").optional().or(z.literal("")),
   body_ar: z.string().max(50_000, "validation.tooLong").optional().or(z.literal("")),
   body_en: z.string().max(50_000, "validation.tooLong").optional().or(z.literal("")),
+  featured_media_id: z.string().uuid().nullable().optional(),
   is_published: z.boolean(),
   sort_order: z.coerce.number().int().min(0).max(9999),
 });

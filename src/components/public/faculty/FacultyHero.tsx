@@ -17,12 +17,14 @@ export function FacultyHero({
   name,
   tagline,
   intro,
+  coverUrl,
 }: {
   slug: CollegeSlug;
   profile: FacultyProfile;
   name: string;
   tagline: string;
   intro: string;
+  coverUrl?: string | null;
 }) {
   const { t } = useTranslation();
   const { rtl } = useDirection();
@@ -61,7 +63,7 @@ export function FacultyHero({
           side-by-side small image plus empty column. */}
       <div className="relative isolate flex min-h-[55svh] items-end overflow-hidden bg-brand md:min-h-[50vh] lg:min-h-[60vh]">
         <img
-          src={profile.image}
+          src={coverUrl ?? profile.image}
           alt={name}
           width={1600}
           height={900}

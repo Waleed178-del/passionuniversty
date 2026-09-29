@@ -9,6 +9,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
+import { useMediaByIds } from "@/lib/media";
 
 export type CmsPage = {
   id: string;
@@ -20,6 +21,7 @@ export type CmsPage = {
   excerpt_ar: string | null;
   excerpt_en: string | null;
   featured_image_url: string | null;
+  featured_media_id: string | null;
   published_at: string | null;
   sort_order: number;
   /** Versioned block document; validated by `@/lib/cms-blocks`. */
@@ -27,7 +29,7 @@ export type CmsPage = {
 };
 
 const COLUMNS =
-  "id,slug,title_ar,title_en,body_ar,body_en,excerpt_ar,excerpt_en,featured_image_url,published_at,sort_order,blocks";
+  "id,slug,title_ar,title_en,body_ar,body_en,excerpt_ar,excerpt_en,featured_image_url,featured_media_id,published_at,sort_order,blocks";
 
 /**
  * A CMS body counts as authored only when it contains at least one letter or
@@ -74,6 +76,8 @@ export function useCmsPage(slug: string) {
         : page.excerpt_en || page.excerpt_ar
       : null,
     blocks: page?.blocks ?? null,
+    featuredMediaId: page?.featured_media_id ?? null,
+    legacyCoverUrl: page?.featured_image_url ?? null,
   };
 }
 
@@ -106,5 +110,17 @@ export function useCmsSection(prefix: string) {
       body: isAr ? p.body_ar || p.body_en : p.body_en || p.body_ar,
       excerpt: isAr ? p.excerpt_ar || p.excerpt_en : p.excerpt_en || p.excerpt_ar,
     }),
+  };
+}
+
+/** Resolves a CMS cover without ever persisting its expiring signed URL. */
+export function useCmsCover(page: Pick<CmsPage, "featured_media_id" | "featured_image_url"> | null | undefined) {
+  const id = page?.featured_media_id ?? null;
+  const { data = {} } = useMediaByIds(id ? [id] : []);
+  const asset = id ? data[id] : undefined;
+  return {
+    url: asset?.url ?? page?.featured_image_url ?? null,
+    altAr: asset?.alt_ar ?? "",
+    altEn: asset?.alt_en ?? "",
   };
 }

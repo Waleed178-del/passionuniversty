@@ -501,10 +501,14 @@ export function PublicHero({
   eyebrow,
   title,
   subtitle,
+  imageUrl,
+  imageAlt = "",
 }: {
   eyebrow?: string;
   title: string;
   subtitle?: string;
+  imageUrl?: string | null;
+  imageAlt?: string;
 }) {
   const { t } = useTranslation();
   const { rtl } = useDirection();
@@ -515,20 +519,22 @@ export function PublicHero({
   const Chevron = rtl ? ChevronLeft : ChevronRight;
 
   return (
-    <section className="border-b border-line bg-surface">
+    <section className={cn("relative isolate overflow-hidden border-b border-line", imageUrl ? "bg-brand text-white" : "bg-surface")}>
+      {imageUrl ? <img src={imageUrl} alt={imageAlt} className="absolute inset-0 -z-10 h-full w-full object-cover" /> : null}
+      {imageUrl ? <span aria-hidden className="absolute inset-0 -z-10 bg-brand/75" /> : null}
       <div className="site-container py-16 md:py-24">
         {current && (
           <nav aria-label={t("publicFooter.breadcrumb")} className="mb-5">
-            <ol className="flex flex-wrap items-center gap-1 text-sm text-ink/80">
+            <ol className={cn("flex flex-wrap items-center gap-1 text-sm", imageUrl ? "text-white/80" : "text-ink/80")}>
               <li>
-                <Link to="/" className="hover:text-brand-ink">
+                <Link to="/" className={imageUrl ? "hover:text-white" : "hover:text-brand-ink"}>
                   {t("publicNav.home")}
                 </Link>
               </li>
               <li aria-hidden="true">
                 <Chevron className="h-3.5 w-3.5" />
               </li>
-              <li aria-current="page" className="text-brand-ink">
+              <li aria-current="page" className={imageUrl ? "text-white" : "text-brand-ink"}>
                 {t(current.labelKey)}
               </li>
             </ol>
@@ -543,8 +549,8 @@ export function PublicHero({
           </div>
         )}
 
-        <h1 className="site-h1 text-brand-ink">{title}</h1>
-        {subtitle && <p className="site-body-lg mt-6 max-w-3xl text-ink">{subtitle}</p>}
+        <h1 className={cn("site-h1", imageUrl ? "text-white" : "text-brand-ink")}>{title}</h1>
+        {subtitle && <p className={cn("site-body-lg mt-6 max-w-3xl", imageUrl ? "text-white/90" : "text-ink")}>{subtitle}</p>}
       </div>
     </section>
   );

@@ -54,6 +54,7 @@ function Landing() {
       <HeroSection
         title={cms.title ?? t("landing.hero")}
         subtitle={cms.excerpt ?? t("landing.sub")}
+        blocks={cms.blocks}
       />
 
       <Reveal>
@@ -113,7 +114,7 @@ function Landing() {
       </section>
 
       <Reveal>
-        <PathwayNavigator />
+        <PathwayNavigator blocks={cms.blocks} />
       </Reveal>
       <Reveal>
         <PathwayWizard />

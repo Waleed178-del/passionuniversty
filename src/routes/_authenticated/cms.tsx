@@ -46,6 +46,7 @@ import { Plus, Trash2, Pencil } from "lucide-react";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BlockEditor } from "@/components/cms/BlockEditor";
+import { MediaPicker } from "@/components/cms/MediaPicker";
 
 export const Route = createFileRoute("/_authenticated/cms")({
   errorComponent: RouteError,
@@ -70,6 +71,7 @@ type Page = {
   sort_order: number;
   updated_at: string;
   blocks: unknown;
+  featured_media_id: string | null;
 };
 
 function CmsPage() {
@@ -98,9 +100,10 @@ function CmsPage() {
       const { error } = await db("cms_pages").delete().eq("id", id);
       if (error) throw error;
     },
-    onSuccess: () => {
+    onSuccess: (_result, values) => {
       toast.success(t("cms.deleted"));
       qc.invalidateQueries({ queryKey: ["cms-pages"] });
+      qc.invalidateQueries({ queryKey: ["cms-page"] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -113,7 +116,10 @@ function CmsPage() {
         .eq("id", p.id);
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["cms-pages"] }),
+    onSuccess: () => Promise.all([
+      qc.invalidateQueries({ queryKey: ["cms-pages"] }),
+      qc.invalidateQueries({ queryKey: ["cms-page"] }),
+    ]),
     onError: (e: Error) => toast.error(e.message),
   });
 
@@ -243,6 +249,7 @@ function PageDialog({ page, onDone }: { page: Page | null; onDone: () => void })
       excerpt_en: page?.excerpt_en ?? "",
       body_ar: page?.body_ar ?? "",
       body_en: page?.body_en ?? "",
+      featured_media_id: page?.featured_media_id ?? null,
       is_published: page?.is_published ?? false,
       sort_order: page?.sort_order ?? 0,
     },
@@ -269,6 +276,7 @@ function PageDialog({ page, onDone }: { page: Page | null; onDone: () => void })
         excerpt_en: values.excerpt_en || null,
         body_ar: sanitizeRichText(values.body_ar ?? "") || null,
         body_en: sanitizeRichText(values.body_en ?? "") || null,
+        featured_media_id: values.featured_media_id || null,
         is_published: values.is_published,
         sort_order: values.sort_order,
       };
@@ -283,6 +291,7 @@ function PageDialog({ page, onDone }: { page: Page | null; onDone: () => void })
     onSuccess: () => {
       toast.success(t("cms.updated"));
       qc.invalidateQueries({ queryKey: ["cms-pages"] });
+      qc.invalidateQueries({ queryKey: ["cms-page"] });
       onDone();
     },
     onError: (e: Error) => toast.error(e.message),
@@ -377,6 +386,12 @@ function PageDialog({ page, onDone }: { page: Page | null; onDone: () => void })
               <Textarea id="cms-body-en" rows={5} {...register("body_en")} />
               {err("body_en")}
             </div>
+            <MediaPicker
+              label={t("cms.coverImage")}
+              value={watch("featured_media_id") ?? null}
+              optional
+              onChange={(id) => setValue("featured_media_id", id, { shouldDirty: true })}
+            />
             <div className="flex flex-wrap items-end gap-4">
               <div className="w-32">
                 <Label htmlFor="cms-sort">{t("cms.sortOrder")}</Label>

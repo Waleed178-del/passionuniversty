@@ -739,6 +739,7 @@
       "title": "Content blocks",
       "add": "Add block",
       "addItem": "Add item",
+      "item": "Item {{n}}",
       "save": "Save blocks",
       "saved": "Blocks saved",
       "empty": "No blocks yet. Add one to build the page.",
@@ -746,13 +747,18 @@
       "media": "Image",
       "pickMedia": "Choose an image",
       "noMedia": "No image",
+      "removeMedia": "Remove image",
       "upload": "Upload image",
       "uploaded": "Image added to the library",
       "altRequired": "Arabic and English alt text are required before uploading",
       "moveUp": "Move up",
       "moveDown": "Move down",
+      "slide": "Slide {{n}}",
+      "addSlide": "Add slide",
       "type": {
         "hero": "Hero",
+        "hero_carousel": "Homepage hero slides",
+        "study_tracks": "Homepage study tracks",
         "rich_text": "Rich text",
         "image": "Image",
         "list": "List",
@@ -776,7 +782,13 @@
         "href": "Link",
         "layout": "Layout",
         "altAr": "Alt text (Arabic)",
-        "altEn": "Alt text (English)"
+        "altEn": "Alt text (English)",
+        "creditsAr": "Credits (Arabic)",
+        "creditsEn": "Credits (English)",
+        "durationAr": "Duration (Arabic)",
+        "durationEn": "Duration (English)",
+        "noteAr": "Note (Arabic)",
+        "noteEn": "Note (English)"
       },
       "error": {
         "generic": "Could not save the blocks",
@@ -787,7 +799,8 @@
       }
     },
     "tabDetails": "Details",
-    "tabBlocks": "Blocks"
+    "tabBlocks": "Blocks",
+    "coverImage": "Cover image"
   },
   "notifications": {
     "title": "Notifications",

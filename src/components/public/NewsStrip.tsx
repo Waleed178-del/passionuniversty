@@ -5,6 +5,7 @@ import { ArrowUpRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useFormatDate } from "@/lib/format-date";
 import { useAutoCycle } from "@/hooks/useAutoCycle";
+import { useMediaByIds } from "@/lib/media";
 
 /**
  * Homepage editorial news grid — the newest published `news-*` CMS page is
@@ -22,6 +23,7 @@ type NewsPost = {
   body_ar: string | null;
   body_en: string | null;
   featured_image_url: string | null;
+  featured_media_id: string | null;
   published_at: string | null;
 };
 
@@ -45,7 +47,7 @@ export function NewsStrip() {
       const { data, error } = await supabase
         .from("cms_pages")
         .select(
-          "id, slug, title_ar, title_en, excerpt_ar, excerpt_en, body_ar, body_en, featured_image_url, published_at",
+          "id, slug, title_ar, title_en, excerpt_ar, excerpt_en, body_ar, body_en, featured_image_url, featured_media_id, published_at",
         )
         .eq("is_published", true)
         .like("slug", "news-%")
@@ -57,6 +59,8 @@ export function NewsStrip() {
   });
 
   const posts = data ?? [];
+  const mediaIds = posts.flatMap((post) => post.featured_media_id ? [post.featured_media_id] : []);
+  const { data: coverMedia = {} } = useMediaByIds(mediaIds);
   const { index, pauseProps } = useAutoCycle(posts.length, 8000);
   if (posts.length === 0) return null;
 
@@ -94,12 +98,12 @@ export function NewsStrip() {
         </div>
 
         <div {...pauseProps} className="grid grid-cols-1 gap-6 lg:grid-cols-5">
-          <NewsCard post={featured} big title={f.title} excerpt={f.excerpt} date={featured.published_at ? formatDate(featured.published_at) : null} label={t("newsGrid.featured")} more={t("landing.newsReadMore")} />
+          <NewsCard post={featured} imageUrl={featured.featured_media_id ? coverMedia[featured.featured_media_id]?.url ?? featured.featured_image_url : featured.featured_image_url} big title={f.title} excerpt={f.excerpt} date={featured.published_at ? formatDate(featured.published_at) : null} label={t("newsGrid.featured")} more={t("landing.newsReadMore")} />
           <div className="flex flex-col gap-6 lg:col-span-2">
             {rest.map((post) => {
               const p = localize(post);
               return (
-                <NewsCard key={post.id} post={post} title={p.title} excerpt={p.excerpt} date={post.published_at ? formatDate(post.published_at) : null} more={t("landing.newsReadMore")} />
+                <NewsCard key={post.id} post={post} imageUrl={post.featured_media_id ? coverMedia[post.featured_media_id]?.url ?? post.featured_image_url : post.featured_image_url} title={p.title} excerpt={p.excerpt} date={post.published_at ? formatDate(post.published_at) : null} more={t("landing.newsReadMore")} />
               );
             })}
           </div>
@@ -117,6 +121,7 @@ function NewsCard({
   date,
   label,
   more,
+  imageUrl,
 }: {
   post: NewsPost;
   big?: boolean;
@@ -125,6 +130,7 @@ function NewsCard({
   date: string | null;
   label?: string;
   more: string;
+  imageUrl: string | null;
 }) {
   return (
     <Link
@@ -134,10 +140,10 @@ function NewsCard({
         (big ? "min-h-[440px] p-8 lg:col-span-3" : "min-h-[208px] flex-1 p-6")
       }
     >
-      {post.featured_image_url ? (
+      {imageUrl ? (
         <img
           key={post.id}
-          src={post.featured_image_url}
+          src={imageUrl}
           alt=""
           loading="lazy"
           className="absolute inset-0 h-full w-full animate-fade-in object-cover transition-transform duration-700 group-hover:scale-105"

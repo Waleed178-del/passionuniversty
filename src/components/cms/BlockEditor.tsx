@@ -5,11 +5,11 @@
  * before it will submit, and saves through `saveCmsBlocks` — the server re-parses
  * the payload, so the client is a convenience layer only.
  */
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ArrowDown, ArrowUp, ImagePlus, Loader2, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Loader2, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -32,9 +32,8 @@ import {
   type CmsBlockDocument,
   type CmsBlockType,
 } from "@/lib/cms-blocks";
-import { registerMediaAsset, saveCmsBlocks } from "@/lib/cms-blocks.functions";
-import { CMS_MEDIA_FOLDER, useMediaLibrary } from "@/lib/media";
-import { MEDIA_BUCKET, uploadFile } from "@/lib/storage";
+import { saveCmsBlocks } from "@/lib/cms-blocks.functions";
+import { MediaPicker } from "@/components/cms/MediaPicker";
 
 type Props = { pageId: string; value: unknown };
 
@@ -57,7 +56,10 @@ export function BlockEditor({ pageId, value }: Props) {
     },
     onSuccess: () => {
       toast.success(t("cms.blocks.saved"));
-      void qc.invalidateQueries({ queryKey: ["cms-pages"] });
+      void Promise.all([
+        qc.invalidateQueries({ queryKey: ["cms-pages"] }),
+        qc.invalidateQueries({ queryKey: ["cms-page"] }),
+      ]);
     },
     onError: (e: Error) =>
       toast.error(t(`cms.blocks.error.${e.message}`, t("cms.blocks.error.generic"))),
@@ -252,6 +254,77 @@ function BlockFields({
           />
         </div>
       );
+    case "hero_carousel":
+      return (
+        <div className="space-y-4">
+          {block.slides.map((slide, index) => (
+            <div key={slide.id} className="space-y-3 rounded-md border border-border p-3">
+              <div className="flex items-center justify-between gap-2">
+                <strong className="text-sm">{t("cms.blocks.slide", { n: index + 1 })}</strong>
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="ghost"
+                  disabled={block.slides.length === 1}
+                  onClick={() => onChange({ slides: block.slides.filter((item) => item.id !== slide.id) } as Partial<CmsBlock>)}
+                  aria-label={t("common.delete")}
+                >
+                  <Trash2 className="h-4 w-4 text-destructive" />
+                </Button>
+              </div>
+              <Pair
+                labelAr={t("cms.titleAr")}
+                labelEn={t("cms.titleEn")}
+                ar={slide.title_ar}
+                en={slide.title_en}
+                onAr={(value) => onChange({ slides: block.slides.map((item) => item.id === slide.id ? { ...item, title_ar: value } : item) } as Partial<CmsBlock>)}
+                onEn={(value) => onChange({ slides: block.slides.map((item) => item.id === slide.id ? { ...item, title_en: value } : item) } as Partial<CmsBlock>)}
+              />
+              <Pair
+                labelAr={t("cms.blocks.field.subtitleAr")}
+                labelEn={t("cms.blocks.field.subtitleEn")}
+                ar={slide.subtitle_ar}
+                en={slide.subtitle_en}
+                onAr={(value) => onChange({ slides: block.slides.map((item) => item.id === slide.id ? { ...item, subtitle_ar: value } : item) } as Partial<CmsBlock>)}
+                onEn={(value) => onChange({ slides: block.slides.map((item) => item.id === slide.id ? { ...item, subtitle_en: value } : item) } as Partial<CmsBlock>)}
+                multiline
+              />
+              <MediaPicker value={slide.media_id ?? null} onChange={(mediaId) => onChange({ slides: block.slides.map((item) => item.id === slide.id ? { ...item, media_id: mediaId } : item) } as Partial<CmsBlock>)} />
+            </div>
+          ))}
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={block.slides.length >= 8}
+            onClick={() => onChange({ slides: [...block.slides, { id: crypto.randomUUID(), media_id: null, title_ar: "", title_en: "", subtitle_ar: "", subtitle_en: "" }] } as Partial<CmsBlock>)}
+          >
+            <Plus className="me-2 h-4 w-4" />
+            {t("cms.blocks.addSlide")}
+          </Button>
+        </div>
+      );
+    case "study_tracks":
+      return (
+        <div className="space-y-4">
+          {block.tracks.map((track) => (
+            <div key={track.id} className="space-y-3 rounded-md border border-border p-3">
+              <strong className="text-sm">{t(`navigator.tabs.${track.id}`)}</strong>
+              {track.items.map((entry, entryIndex) => (
+                <div key={entry.id} className="space-y-3 rounded-md border border-border p-3">
+                  <div className="flex items-center justify-between"><span className="text-xs font-semibold">{t("cms.blocks.item", { n: entryIndex + 1 })}</span>{track.items.length > 1 ? <Button type="button" size="icon" variant="ghost" aria-label={t("common.delete")} onClick={() => onChange({ tracks: block.tracks.map((item) => item.id === track.id ? { ...item, items: item.items.filter((candidate) => candidate.id !== entry.id) } : item) } as Partial<CmsBlock>)}><Trash2 className="h-4 w-4" /></Button> : null}</div>
+                  <Pair labelAr={t("cms.titleAr")} labelEn={t("cms.titleEn")} ar={entry.name_ar} en={entry.name_en} onAr={(value) => onChange({ tracks: block.tracks.map((item) => item.id === track.id ? { ...item, items: item.items.map((candidate) => candidate.id === entry.id ? { ...candidate, name_ar: value } : candidate) } : item) } as Partial<CmsBlock>)} onEn={(value) => onChange({ tracks: block.tracks.map((item) => item.id === track.id ? { ...item, items: item.items.map((candidate) => candidate.id === entry.id ? { ...candidate, name_en: value } : candidate) } : item) } as Partial<CmsBlock>)} />
+                  <Pair labelAr={t("cms.blocks.field.creditsAr")} labelEn={t("cms.blocks.field.creditsEn")} ar={entry.credits_ar} en={entry.credits_en} onAr={(value) => onChange({ tracks: block.tracks.map((item) => item.id === track.id ? { ...item, items: item.items.map((candidate) => candidate.id === entry.id ? { ...candidate, credits_ar: value } : candidate) } : item) } as Partial<CmsBlock>)} onEn={(value) => onChange({ tracks: block.tracks.map((item) => item.id === track.id ? { ...item, items: item.items.map((candidate) => candidate.id === entry.id ? { ...candidate, credits_en: value } : candidate) } : item) } as Partial<CmsBlock>)} />
+                  <Pair labelAr={t("cms.blocks.field.durationAr")} labelEn={t("cms.blocks.field.durationEn")} ar={entry.duration_ar} en={entry.duration_en} onAr={(value) => onChange({ tracks: block.tracks.map((item) => item.id === track.id ? { ...item, items: item.items.map((candidate) => candidate.id === entry.id ? { ...candidate, duration_ar: value } : candidate) } : item) } as Partial<CmsBlock>)} onEn={(value) => onChange({ tracks: block.tracks.map((item) => item.id === track.id ? { ...item, items: item.items.map((candidate) => candidate.id === entry.id ? { ...candidate, duration_en: value } : candidate) } : item) } as Partial<CmsBlock>)} />
+                  <Pair labelAr={t("cms.blocks.field.noteAr")} labelEn={t("cms.blocks.field.noteEn")} ar={entry.note_ar} en={entry.note_en} onAr={(value) => onChange({ tracks: block.tracks.map((item) => item.id === track.id ? { ...item, items: item.items.map((candidate) => candidate.id === entry.id ? { ...candidate, note_ar: value } : candidate) } : item) } as Partial<CmsBlock>)} onEn={(value) => onChange({ tracks: block.tracks.map((item) => item.id === track.id ? { ...item, items: item.items.map((candidate) => candidate.id === entry.id ? { ...candidate, note_en: value } : candidate) } : item) } as Partial<CmsBlock>)} multiline />
+                </div>
+              ))}
+              <Button type="button" size="sm" variant="outline" disabled={track.items.length >= 6} onClick={() => onChange({ tracks: block.tracks.map((item) => item.id === track.id ? { ...item, items: [...item.items, { id: crypto.randomUUID(), name_ar: "", name_en: "", credits_ar: "", credits_en: "", duration_ar: "", duration_en: "", note_ar: "", note_en: "" }] } : item) } as Partial<CmsBlock>)}><Plus className="me-2 h-4 w-4" />{t("cms.blocks.addItem")}</Button>
+              <MediaPicker optional value={track.media_id ?? null} onChange={(mediaId) => onChange({ tracks: block.tracks.map((item) => item.id === track.id ? { ...item, media_id: mediaId } : item) } as Partial<CmsBlock>)} />
+            </div>
+          ))}
+        </div>
+      );
     case "rich_text":
       return (
         <div className="space-y-3">
@@ -387,120 +460,4 @@ function BlockFields({
         </div>
       );
   }
-}
-
-/**
- * Media picker + uploader. An upload only becomes selectable once both alt
- * texts are supplied, mirroring the database constraint.
- */
-function MediaPicker({
-  value,
-  onChange,
-  optional,
-}: {
-  value: string | null;
-  onChange: (id: string | null) => void;
-  optional?: boolean;
-}) {
-  const { t } = useTranslation();
-  const qc = useQueryClient();
-  const inputRef = useRef<HTMLInputElement>(null);
-  const { data: library = [] } = useMediaLibrary();
-  const [altAr, setAltAr] = useState("");
-  const [altEn, setAltEn] = useState("");
-  const [busy, setBusy] = useState(false);
-
-  const selected = library.find((a) => a.id === value);
-
-  async function handleFile(file: File | undefined) {
-    if (!file) return;
-    if (!altAr.trim() || !altEn.trim()) {
-      toast.error(t("cms.blocks.altRequired"));
-      return;
-    }
-    setBusy(true);
-    try {
-      const ref = await uploadFile(MEDIA_BUCKET, file, CMS_MEDIA_FOLDER);
-      const asset = await registerMediaAsset({
-        data: {
-          bucket_path: ref,
-          mime_type: file.type || null,
-          bytes: file.size,
-          alt_ar: altAr.trim(),
-          alt_en: altEn.trim(),
-        },
-      });
-      await qc.invalidateQueries({ queryKey: ["media-assets"] });
-      onChange((asset as { id: string }).id);
-      setAltAr("");
-      setAltEn("");
-      toast.success(t("cms.blocks.uploaded"));
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : String(e));
-    } finally {
-      setBusy(false);
-      if (inputRef.current) inputRef.current.value = "";
-    }
-  }
-
-  return (
-    <div className="space-y-2 rounded-md border border-border p-3">
-      <Label>{t("cms.blocks.media")}</Label>
-      <Select value={value ?? "none"} onValueChange={(v) => onChange(v === "none" ? null : v)}>
-        <SelectTrigger>
-          <SelectValue placeholder={t("cms.blocks.pickMedia")} />
-        </SelectTrigger>
-        <SelectContent>
-          {optional ? <SelectItem value="none">{t("cms.blocks.noMedia")}</SelectItem> : null}
-          {library.map((a) => (
-            <SelectItem key={a.id} value={a.id}>
-              {a.alt_en || a.alt_ar}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-      {selected?.url ? (
-        <img
-          src={selected.url}
-          alt={selected.alt_en || selected.alt_ar}
-          className="h-24 w-auto rounded-md object-cover"
-        />
-      ) : null}
-
-      <div className="grid gap-2 md:grid-cols-2">
-        <Input
-          dir="rtl"
-          value={altAr}
-          onChange={(e) => setAltAr(e.target.value)}
-          placeholder={t("cms.blocks.field.altAr")}
-        />
-        <Input
-          value={altEn}
-          onChange={(e) => setAltEn(e.target.value)}
-          placeholder={t("cms.blocks.field.altEn")}
-        />
-      </div>
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/png,image/jpeg,image/webp"
-        className="hidden"
-        onChange={(e) => void handleFile(e.target.files?.[0])}
-      />
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        disabled={busy}
-        onClick={() => inputRef.current?.click()}
-      >
-        {busy ? (
-          <Loader2 className="me-2 h-4 w-4 animate-spin" />
-        ) : (
-          <ImagePlus className="me-2 h-4 w-4" />
-        )}
-        {t("cms.blocks.upload")}
-      </Button>
-    </div>
-  );
 }

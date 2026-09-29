@@ -5,7 +5,7 @@ import { Award, CheckCircle2, Compass, Target } from "lucide-react";
 import { PublicShell, PublicHero } from "@/components/public/PublicShell";
 import { RichText } from "@/components/common/RichText";
 import { CmsBlocks } from "@/components/cms/CmsBlocks";
-import { useCmsPage } from "@/lib/cms";
+import { useCmsCover, useCmsPage } from "@/lib/cms";
 import { Button } from "@/components/ui/button";
 import {
   Accordion,
@@ -48,6 +48,7 @@ function AboutPage() {
   const { t } = useTranslation();
   // CMS wins when an editor has published the page; the bundled copy is the fallback.
   const cms = useCmsPage("about");
+  const cover = useCmsCover(cms.page);
   const missionList = t("piu.about.missionList", { returnObjects: true }) as string[];
   const goalsList = t("piu.about.goalsList", { returnObjects: true }) as string[];
   const accredItems = t("piu.accreditations.items", { returnObjects: true }) as AccredItem[];
@@ -83,6 +84,8 @@ function AboutPage() {
         eyebrow={t("piu.about.eyebrow")}
         title={cms.title ?? t("piu.about.title")}
         subtitle={cms.excerpt ?? t("piu.about.sub")}
+        imageUrl={cover.url}
+        imageAlt={cover.altEn || cover.altAr}
       />
 
       <CmsBlocks value={cms.blocks} />

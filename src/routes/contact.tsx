@@ -12,7 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { RichText } from "@/components/common/RichText";
 import { CmsBlocks } from "@/components/cms/CmsBlocks";
-import { useCmsPage } from "@/lib/cms";
+import { useCmsCover, useCmsPage } from "@/lib/cms";
 import { contactSchema, type ContactValues } from "@/schemas/contact";
 import { submitContactMessage } from "@/lib/contact.functions";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
@@ -46,6 +46,7 @@ function ContactPage() {
   // CMS ("contact" slug) overrides the hero copy and can prepend prose; the
   // department/agent directories and the form stay bundled and functional.
   const cms = useCmsPage("contact");
+  const cover = useCmsCover(cms.page);
   const departments = t("piu.contact.departments", { returnObjects: true }) as Dept[];
   const agents = t("piu.contact.agents", { returnObjects: true }) as Agent[];
 
@@ -80,6 +81,8 @@ function ContactPage() {
         eyebrow={t("publicNav.contact")}
         title={cms.title ?? t("contact.title")}
         subtitle={cms.excerpt ?? t("contact.sub")}
+        imageUrl={cover.url}
+        imageAlt={cover.altEn || cover.altAr}
       />
 
       <CmsBlocks value={cms.blocks} />

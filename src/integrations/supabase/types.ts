@@ -1267,6 +1267,7 @@ export type Database = {
           excerpt_ar: string | null
           excerpt_en: string | null
           featured_image_url: string | null
+          featured_media_id: string | null
           id: string
           is_published: boolean
           meta_description_ar: string | null
@@ -1289,6 +1290,7 @@ export type Database = {
           excerpt_ar?: string | null
           excerpt_en?: string | null
           featured_image_url?: string | null
+          featured_media_id?: string | null
           id?: string
           is_published?: boolean
           meta_description_ar?: string | null
@@ -1311,6 +1313,7 @@ export type Database = {
           excerpt_ar?: string | null
           excerpt_en?: string | null
           featured_image_url?: string | null
+          featured_media_id?: string | null
           id?: string
           is_published?: boolean
           meta_description_ar?: string | null
@@ -1325,7 +1328,15 @@ export type Database = {
           type?: Database["public"]["Enums"]["cms_page_type"]
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "cms_pages_featured_media_id_fkey"
+            columns: ["featured_media_id"]
+            isOneToOne: false
+            referencedRelation: "media_assets"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       contact_messages: {
         Row: {

@@ -55,12 +55,13 @@ export function useMediaLibrary(enabled = true) {
 
 /** Only the assets a block document references, keyed by id. */
 export function useMediaByIds(ids: string[]) {
-  const key = [...ids].sort().join(",");
+  const uniqueIds = Array.from(new Set(ids));
+  const key = [...uniqueIds].sort().join(",");
   return useQuery({
     queryKey: ["media-assets", "by-ids", key],
-    enabled: ids.length > 0,
+    enabled: uniqueIds.length > 0,
     queryFn: async () => {
-      const { data, error } = await supabase.from("media_assets").select(COLUMNS).in("id", ids);
+      const { data, error } = await supabase.from("media_assets").select(COLUMNS).in("id", uniqueIds);
       if (error) throw error;
       const signed = await Promise.all(((data ?? []) as MediaAsset[]).map(signAsset));
       return Object.fromEntries(signed.map((a) => [a.id, a]));

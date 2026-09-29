@@ -11,6 +11,8 @@ import { useFormatDate } from "@/lib/format-date";
 import heroImg from "@/assets/hero-hybrid-learning.jpg?format=webp&w=1920&quality=70&as=url";
 import heroCampusImg from "@/assets/hero-campus-life.jpg?format=webp&w=1920&quality=70&as=url";
 import heroLectureImg from "@/assets/hero-lecture-hall.jpg?format=webp&w=1920&quality=70&as=url";
+import { blockOfType } from "@/lib/cms-blocks";
+import { useMediaByIds } from "@/lib/media";
 
 /**
  * Homepage hero — full-bleed photograph directly under the header, with the
@@ -26,17 +28,24 @@ import heroLectureImg from "@/assets/hero-lecture-hall.jpg?format=webp&w=1920&qu
  * admissions status line are driven by `public-links.ts` and stay hidden or
  * fall back to honest copy while their data is unset.
  */
-export function HeroSection({ title, subtitle }: { title: string; subtitle: string }) {
+export function HeroSection({ title, subtitle, blocks }: { title: string; subtitle: string; blocks?: unknown }) {
   const { t, i18n } = useTranslation();
   const formatDate = useFormatDate();
   const claims = approvedAccreditations();
   const open = isAdmissionsOpen();
-  // Static campus photography only — news images never enter the hero.
-  const slides = [
-    { id: "main", img: heroImg },
-    { id: "campus", img: heroCampusImg },
-    { id: "lecture", img: heroLectureImg },
-  ];
+  const isAr = i18n.language.startsWith("ar");
+  const authored = blockOfType(blocks, "hero_carousel");
+  const mediaIds = authored?.slides.flatMap((slide) => slide.media_id ? [slide.media_id] : []) ?? [];
+  const { data: media = {} } = useMediaByIds(mediaIds);
+  const defaults = [heroImg, heroCampusImg, heroLectureImg];
+  // CMS slides are dedicated campus content; news images never enter the hero.
+  const slides = authored?.slides.map((slide, slideIndex) => ({
+    id: slide.id,
+    img: slide.media_id ? media[slide.media_id]?.url ?? defaults[slideIndex % defaults.length] : defaults[slideIndex % defaults.length],
+    title: (isAr ? slide.title_ar || slide.title_en : slide.title_en || slide.title_ar) || title,
+    subtitle: (isAr ? slide.subtitle_ar || slide.subtitle_en : slide.subtitle_en || slide.subtitle_ar) || subtitle,
+    alt: slide.media_id ? (isAr ? media[slide.media_id]?.alt_ar || media[slide.media_id]?.alt_en : media[slide.media_id]?.alt_en || media[slide.media_id]?.alt_ar) : "",
+  })) ?? defaults.map((img, slideIndex) => ({ id: String(slideIndex), img, title, subtitle, alt: slideIndex === 0 ? t("hero.imageAlt") : "" }));
   const { index, go, next, prev, pauseProps } = useAutoCycle(slides.length, 7000);
 
   return (
@@ -52,7 +61,7 @@ export function HeroSection({ title, subtitle }: { title: string; subtitle: stri
         >
           <img
             src={sl.img}
-            alt={i === 0 ? t("hero.imageAlt") : ""}
+            alt={sl.alt}
             width={1920}
             height={1080}
             loading={i === 0 ? "eager" : "lazy"}
@@ -93,9 +102,9 @@ export function HeroSection({ title, subtitle }: { title: string; subtitle: stri
               </span>
             </span>
           </div>
-          <h1 className="site-h1 hero-rise hero-rise-2 text-white">{title}</h1>
+          <h1 className="site-h1 hero-rise hero-rise-2 text-white">{slides[index]?.title ?? title}</h1>
           <p className="site-body-lg hero-rise hero-rise-3 mt-5 max-w-2xl text-white/95">
-            {subtitle}
+            {slides[index]?.subtitle ?? subtitle}
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">

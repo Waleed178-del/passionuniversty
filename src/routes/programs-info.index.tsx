@@ -14,7 +14,7 @@ import { useState } from "react";
 import { ProgramDetailDialog } from "@/components/public/ProgramDetailDialog";
 import { RichText } from "@/components/common/RichText";
 import { CmsBlocks } from "@/components/cms/CmsBlocks";
-import { useCmsPage } from "@/lib/cms";
+import { useCmsCover, useCmsPage } from "@/lib/cms";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 import {
   COLLEGE_SLUGS,
@@ -66,6 +66,7 @@ function ProgramsPage() {
   // CMS ("programs" slug) overrides the hero copy and can prepend prose; the
   // college cards and degree matrix stay functional regardless.
   const cms = useCmsPage("programs");
+  const cover = useCmsCover(cms.page);
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   // Defensive: unknown values coming from the URL degrade to "no filter".
@@ -103,6 +104,8 @@ function ProgramsPage() {
         eyebrow={t("publicNav.programs")}
         title={cms.title ?? t("piu.programs.title")}
         subtitle={cms.excerpt ?? t("piu.programs.sub")}
+        imageUrl={cover.url}
+        imageAlt={cover.altEn || cover.altAr}
       />
 
       <CmsBlocks value={cms.blocks} />

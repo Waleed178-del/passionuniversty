@@ -75,12 +75,53 @@ export const ctaBlockSchema = z.object({
     .refine((v) => /^(\/|https?:\/\/|mailto:|tel:)/.test(v), "validation.url"),
 });
 
+const heroSlideSchema = z.object({
+  id: uuid,
+  media_id: uuid.nullable().optional().default(null),
+  title_ar: shortText.optional().default(""),
+  title_en: shortText.optional().default(""),
+  subtitle_ar: z.string().trim().max(600).optional().default(""),
+  subtitle_en: z.string().trim().max(600).optional().default(""),
+});
+
+export const heroCarouselBlockSchema = z.object({
+  ...base,
+  type: z.literal("hero_carousel"),
+  slides: z.array(heroSlideSchema).min(1).max(8),
+});
+
+const studyTrackItemSchema = z.object({
+  id: uuid,
+  name_ar: shortText.min(1, "validation.required"),
+  name_en: shortText.min(1, "validation.required"),
+  credits_ar: shortText.min(1, "validation.required"),
+  credits_en: shortText.min(1, "validation.required"),
+  duration_ar: shortText.min(1, "validation.required"),
+  duration_en: shortText.min(1, "validation.required"),
+  note_ar: z.string().trim().max(600).optional().default(""),
+  note_en: z.string().trim().max(600).optional().default(""),
+});
+
+const studyTrackSchema = z.object({
+  id: z.enum(["diploma", "bachelor", "master", "doctorate"]),
+  media_id: uuid.nullable().optional().default(null),
+  items: z.array(studyTrackItemSchema).min(1).max(6),
+});
+
+export const studyTracksBlockSchema = z.object({
+  ...base,
+  type: z.literal("study_tracks"),
+  tracks: z.array(studyTrackSchema).length(4),
+});
+
 export const cmsBlockSchema = z.discriminatedUnion("type", [
   heroBlockSchema,
   richTextBlockSchema,
   imageBlockSchema,
   listBlockSchema,
   ctaBlockSchema,
+  heroCarouselBlockSchema,
+  studyTracksBlockSchema,
 ]);
 
 export const cmsBlockDocumentSchema = z.object({
@@ -92,7 +133,7 @@ export type CmsBlock = z.infer<typeof cmsBlockSchema>;
 export type CmsBlockType = CmsBlock["type"];
 export type CmsBlockDocument = z.infer<typeof cmsBlockDocumentSchema>;
 
-export const BLOCK_TYPES: CmsBlockType[] = ["hero", "rich_text", "image", "list", "cta"];
+export const BLOCK_TYPES: CmsBlockType[] = ["hero", "hero_carousel", "study_tracks", "rich_text", "image", "list", "cta"];
 
 export const EMPTY_DOCUMENT: CmsBlockDocument = { version: BLOCK_VERSION, blocks: [] };
 
@@ -120,6 +161,22 @@ export function makeBlock(type: CmsBlockType): CmsBlock {
       };
     case "rich_text":
       return { id, type: "rich_text", heading_ar: "", heading_en: "", body_ar: "", body_en: "" };
+    case "hero_carousel":
+      return {
+        id,
+        type: "hero_carousel",
+        slides: [{ id: newId(), media_id: null, title_ar: "", title_en: "", subtitle_ar: "", subtitle_en: "" }],
+      };
+    case "study_tracks":
+      return {
+        id,
+        type: "study_tracks",
+        tracks: (["diploma", "bachelor", "master", "doctorate"] as const).map((track) => ({
+          id: track,
+          media_id: null,
+          items: [{ id: newId(), name_ar: "", name_en: "", credits_ar: "", credits_en: "", duration_ar: "", duration_en: "", note_ar: "", note_en: "" }],
+        })),
+      };
     case "image":
       return { id, type: "image", media_id: "", layout: "full" } as CmsBlock;
     case "list":
@@ -149,8 +206,14 @@ export function parseDocument(value: unknown): CmsBlockDocument {
 
 /** Every media asset referenced by a document, in document order. */
 export function referencedMediaIds(doc: CmsBlockDocument): string[] {
-  const ids = doc.blocks
-    .map((b) => ("media_id" in b ? b.media_id : null))
-    .filter((v): v is string => typeof v === "string" && v.length > 0);
+  const ids = doc.blocks.flatMap((block) => {
+    if (block.type === "hero_carousel") return block.slides.map((slide) => slide.media_id);
+    if (block.type === "study_tracks") return block.tracks.map((track) => track.media_id);
+    return "media_id" in block ? [block.media_id] : [];
+  }).filter((value): value is string => typeof value === "string" && value.length > 0);
   return Array.from(new Set(ids));
+}
+
+export function blockOfType<T extends CmsBlockType>(value: unknown, type: T) {
+  return parseDocument(value).blocks.find((block): block is Extract<CmsBlock, { type: T }> => block.type === type);
 }
