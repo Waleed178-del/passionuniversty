@@ -291,7 +291,7 @@ function PageDialog({ page, onDone }: { page: Page | null; onDone: () => void })
     onSuccess: () => {
       toast.success(t("cms.updated"));
       qc.invalidateQueries({ queryKey: ["cms-pages"] });
-      qc.invalidateQueries({ queryKey: ["cms-page", values.slug] });
+      qc.invalidateQueries({ queryKey: ["cms-page"] });
       onDone();
     },
     onError: (e: Error) => toast.error(e.message),
