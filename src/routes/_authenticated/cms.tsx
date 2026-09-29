@@ -103,6 +103,7 @@ function CmsPage() {
     onSuccess: () => {
       toast.success(t("cms.deleted"));
       qc.invalidateQueries({ queryKey: ["cms-pages"] });
+      qc.invalidateQueries({ queryKey: ["cms-page"] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -115,7 +116,10 @@ function CmsPage() {
         .eq("id", p.id);
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["cms-pages"] }),
+    onSuccess: () => Promise.all([
+      qc.invalidateQueries({ queryKey: ["cms-pages"] }),
+      qc.invalidateQueries({ queryKey: ["cms-page"] }),
+    ]),
     onError: (e: Error) => toast.error(e.message),
   });
 
@@ -287,6 +291,7 @@ function PageDialog({ page, onDone }: { page: Page | null; onDone: () => void })
     onSuccess: () => {
       toast.success(t("cms.updated"));
       qc.invalidateQueries({ queryKey: ["cms-pages"] });
+      qc.invalidateQueries({ queryKey: ["cms-page", values.slug] });
       onDone();
     },
     onError: (e: Error) => toast.error(e.message),

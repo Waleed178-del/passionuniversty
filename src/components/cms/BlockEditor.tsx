@@ -56,7 +56,10 @@ export function BlockEditor({ pageId, value }: Props) {
     },
     onSuccess: () => {
       toast.success(t("cms.blocks.saved"));
-      void qc.invalidateQueries({ queryKey: ["cms-pages"] });
+      void Promise.all([
+        qc.invalidateQueries({ queryKey: ["cms-pages"] }),
+        qc.invalidateQueries({ queryKey: ["cms-page", pageSlug] }),
+      ]);
     },
     onError: (e: Error) =>
       toast.error(t(`cms.blocks.error.${e.message}`, t("cms.blocks.error.generic"))),
