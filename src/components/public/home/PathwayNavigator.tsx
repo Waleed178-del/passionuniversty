@@ -84,14 +84,13 @@ export function PathwayNavigator({ blocks }: { blocks?: unknown }) {
                   className="px-5 pb-6 animate-fade-in lg:min-w-[520px]"
                 >
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                    {(custom ? [custom] : x.rows.map((i) => matrix[i]).filter(Boolean)).map((row, i) => {
-                      if (!row) return null;
-                      const display = custom ? {
-                        name: pick(custom.name_ar, custom.name_en),
-                        credits: pick(custom.credits_ar, custom.credits_en),
-                        duration: pick(custom.duration_ar, custom.duration_en),
-                        note: pick(custom.note_ar, custom.note_en),
-                      } : row;
+                    {(custom ? [{
+                      name: pick(custom.name_ar, custom.name_en),
+                      credits: pick(custom.credits_ar, custom.credits_en),
+                      duration: pick(custom.duration_ar, custom.duration_en),
+                      note: pick(custom.note_ar, custom.note_en),
+                    }] : x.rows.map((i) => matrix[i]).filter(Boolean)).map((display, i) => {
+                      if (!display) return null;
                       return (
                         <article key={custom?.id ?? x.rows[i]} className="relative rounded-xl border border-line bg-paper p-5">
                           <h3 className="text-lg font-bold text-brand-ink">{display.name}</h3>
