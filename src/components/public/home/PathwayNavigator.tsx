@@ -88,6 +88,7 @@ export function PathwayNavigator({ blocks }: { blocks?: unknown }) {
                       ? custom.items
                           .filter((item) => (item.name_ar || item.name_en).trim().length > 0)
                           .map((item) => ({
+                            id: item.id,
                             name: pick(item.name_ar, item.name_en),
                             credits: pick(item.credits_ar, item.credits_en),
                             duration: pick(item.duration_ar, item.duration_en),
@@ -96,7 +97,7 @@ export function PathwayNavigator({ blocks }: { blocks?: unknown }) {
                       : x.rows.map((i) => matrix[i]).filter(Boolean)).map((display, i) => {
                       if (!display) return null;
                       return (
-                        <article key={custom?.items[i]?.id ?? x.rows[i]} className="relative rounded-xl border border-line bg-paper p-5">
+                        <article key={custom ? (display as { id?: string }).id ?? i : x.rows[i]} className="relative rounded-xl border border-line bg-paper p-5">
                           <h3 className="text-lg font-bold text-brand-ink">{display.name}</h3>
                           <dl className="mt-3 space-y-3 text-sm">
                             <div className="flex items-start gap-3">
