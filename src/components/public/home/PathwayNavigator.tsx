@@ -84,12 +84,16 @@ export function PathwayNavigator({ blocks }: { blocks?: unknown }) {
                   className="px-5 pb-6 animate-fade-in lg:min-w-[520px]"
                 >
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                    {(custom ? custom.items.map((item) => ({
-                      name: pick(item.name_ar, item.name_en),
-                      credits: pick(item.credits_ar, item.credits_en),
-                      duration: pick(item.duration_ar, item.duration_en),
-                      note: pick(item.note_ar, item.note_en),
-                    })) : x.rows.map((i) => matrix[i]).filter(Boolean)).map((display, i) => {
+                    {(custom
+                      ? custom.items
+                          .filter((item) => (item.name_ar || item.name_en).trim().length > 0)
+                          .map((item) => ({
+                            name: pick(item.name_ar, item.name_en),
+                            credits: pick(item.credits_ar, item.credits_en),
+                            duration: pick(item.duration_ar, item.duration_en),
+                            note: pick(item.note_ar, item.note_en),
+                          }))
+                      : x.rows.map((i) => matrix[i]).filter(Boolean)).map((display, i) => {
                       if (!display) return null;
                       return (
                         <article key={custom?.items[i]?.id ?? x.rows[i]} className="relative rounded-xl border border-line bg-paper p-5">

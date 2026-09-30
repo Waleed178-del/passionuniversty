@@ -90,14 +90,17 @@ export const heroCarouselBlockSchema = z.object({
   slides: z.array(heroSlideSchema).min(1).max(8),
 });
 
+// Item fields are optional so an editor can save a track cover image without
+// retyping every row; the homepage skips items with no name and falls back to
+// the translation matrix when a track has none.
 const studyTrackItemSchema = z.object({
   id: uuid,
-  name_ar: shortText.min(1, "validation.required"),
-  name_en: shortText.min(1, "validation.required"),
-  credits_ar: shortText.min(1, "validation.required"),
-  credits_en: shortText.min(1, "validation.required"),
-  duration_ar: shortText.min(1, "validation.required"),
-  duration_en: shortText.min(1, "validation.required"),
+  name_ar: shortText.optional().default(""),
+  name_en: shortText.optional().default(""),
+  credits_ar: shortText.optional().default(""),
+  credits_en: shortText.optional().default(""),
+  duration_ar: shortText.optional().default(""),
+  duration_en: shortText.optional().default(""),
   note_ar: z.string().trim().max(600).optional().default(""),
   note_en: z.string().trim().max(600).optional().default(""),
 });
