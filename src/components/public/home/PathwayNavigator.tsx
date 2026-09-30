@@ -90,15 +90,13 @@ export function PathwayNavigator({ blocks }: { blocks?: unknown }) {
                 >
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     {(custom
-                      ? custom.items
-                          .filter((item) => (item.name_ar || item.name_en).trim().length > 0)
-                          .map((item) => ({
-                            id: item.id,
-                            name: pick(item.name_ar, item.name_en),
-                            credits: pick(item.credits_ar, item.credits_en),
-                            duration: pick(item.duration_ar, item.duration_en),
-                            note: pick(item.note_ar, item.note_en),
-                          }))
+                      ? custom.map((item) => ({
+                          id: item.id,
+                          name: pick(item.name_ar, item.name_en),
+                          credits: pick(item.credits_ar, item.credits_en),
+                          duration: pick(item.duration_ar, item.duration_en),
+                          note: pick(item.note_ar, item.note_en),
+                        }))
                       : x.rows.map((i) => matrix[i]).filter(Boolean)).map((display, i) => {
                       if (!display) return null;
                       return (
