@@ -49,8 +49,13 @@ export function PathwayNavigator({ blocks }: { blocks?: unknown }) {
         <div className="mt-10 flex flex-col gap-3 lg:h-[420px] lg:flex-row">
           {TABS.map((x) => {
             const open = active === x.id;
-            const custom = authored?.tracks.find((track) => track.id === x.id);
-            const customImage = custom?.media_id ? media[custom.media_id]?.url : null;
+            const customTrack = authored?.tracks.find((track) => track.id === x.id);
+            const customItems = customTrack?.items.filter(
+              (item) => (item.name_ar || item.name_en).trim().length > 0,
+            );
+            // Fall back to the translation matrix when the track has no usable items.
+            const custom = customItems && customItems.length > 0 ? customItems : null;
+            const customImage = customTrack?.media_id ? media[customTrack.media_id]?.url : null;
             return (
               <div
                 key={x.id}
