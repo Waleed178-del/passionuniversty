@@ -49,8 +49,13 @@ export function PathwayNavigator({ blocks }: { blocks?: unknown }) {
         <div className="mt-10 flex flex-col gap-3 lg:h-[420px] lg:flex-row">
           {TABS.map((x) => {
             const open = active === x.id;
-            const custom = authored?.tracks.find((track) => track.id === x.id);
-            const customImage = custom?.media_id ? media[custom.media_id]?.url : null;
+            const customTrack = authored?.tracks.find((track) => track.id === x.id);
+            const customItems = customTrack?.items.filter(
+              (item) => (item.name_ar || item.name_en).trim().length > 0,
+            );
+            // Fall back to the translation matrix when the track has no usable items.
+            const custom = customItems && customItems.length > 0 ? customItems : null;
+            const customImage = customTrack?.media_id ? media[customTrack.media_id]?.url : null;
             return (
               <div
                 key={x.id}
@@ -84,15 +89,18 @@ export function PathwayNavigator({ blocks }: { blocks?: unknown }) {
                   className="px-5 pb-6 animate-fade-in lg:min-w-[520px]"
                 >
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                    {(custom ? custom.items.map((item) => ({
-                      name: pick(item.name_ar, item.name_en),
-                      credits: pick(item.credits_ar, item.credits_en),
-                      duration: pick(item.duration_ar, item.duration_en),
-                      note: pick(item.note_ar, item.note_en),
-                    })) : x.rows.map((i) => matrix[i]).filter(Boolean)).map((display, i) => {
+                    {(custom
+                      ? custom.map((item) => ({
+                          id: item.id,
+                          name: pick(item.name_ar, item.name_en),
+                          credits: pick(item.credits_ar, item.credits_en),
+                          duration: pick(item.duration_ar, item.duration_en),
+                          note: pick(item.note_ar, item.note_en),
+                        }))
+                      : x.rows.map((i) => matrix[i]).filter(Boolean)).map((display, i) => {
                       if (!display) return null;
                       return (
-                        <article key={custom?.items[i]?.id ?? x.rows[i]} className="relative rounded-xl border border-line bg-paper p-5">
+                        <article key={custom ? (display as { id?: string }).id ?? i : x.rows[i]} className="relative rounded-xl border border-line bg-paper p-5">
                           <h3 className="text-lg font-bold text-brand-ink">{display.name}</h3>
                           <dl className="mt-3 space-y-3 text-sm">
                             <div className="flex items-start gap-3">

@@ -289,7 +289,7 @@ function BlockFields({
                 onEn={(value) => onChange({ slides: block.slides.map((item) => item.id === slide.id ? { ...item, subtitle_en: value } : item) } as Partial<CmsBlock>)}
                 multiline
               />
-              <MediaPicker value={slide.media_id ?? null} onChange={(mediaId) => onChange({ slides: block.slides.map((item) => item.id === slide.id ? { ...item, media_id: mediaId } : item) } as Partial<CmsBlock>)} />
+              <MediaPicker optional value={slide.media_id ?? null} onChange={(mediaId) => onChange({ slides: block.slides.map((item) => item.id === slide.id ? { ...item, media_id: mediaId } : item) } as Partial<CmsBlock>)} />
             </div>
           ))}
           <Button
