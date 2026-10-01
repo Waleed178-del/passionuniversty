@@ -339,7 +339,7 @@ export function PublicTopBar() {
           className="flex shrink-0 items-center gap-3 me-1"
           aria-label={t("app.name")}
         >
-          <Logo variant="full" size="md" eager />
+          <Logo variant="full" size="md" eager className="gap-2 xl:max-[1439px]:[&>span:last-child]:hidden" />
         </Link>
 
         <nav
