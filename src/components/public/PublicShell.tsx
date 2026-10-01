@@ -333,7 +333,7 @@ export function PublicTopBar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-paper/95 shadow-[var(--shadow-brand-sm)] backdrop-blur">
-      <div className="mx-auto flex h-16 w-full max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 xl:h-[76px] xl:gap-6 xl:px-8">
+      <div className="mx-auto flex h-16 w-full max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 xl:h-[76px] xl:gap-4 xl:px-6 min-[1440px]:gap-6 min-[1440px]:px-8">
         <Link
           to="/"
           className="flex shrink-0 items-center gap-3 me-1"
@@ -344,7 +344,7 @@ export function PublicTopBar() {
 
         <nav
           aria-label={t("siteHeader.primaryNav")}
-          className="hidden min-w-0 flex-1 items-center justify-center gap-x-5 text-[15px] font-medium text-ink xl:flex 2xl:gap-x-7 2xl:text-base"
+          className="hidden min-w-0 flex-1 items-center justify-center gap-x-3 text-[15px] font-medium text-ink xl:flex min-[1440px]:gap-x-6 2xl:gap-x-8 2xl:text-base"
         >
           {PUBLIC_PRIMARY_NAV.map((entry) => {
             if (isPublicNavDropdown(entry)) {
