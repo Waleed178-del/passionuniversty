@@ -333,7 +333,7 @@ export function PublicTopBar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-paper/95 shadow-[var(--shadow-brand-sm)] backdrop-blur">
-      <div className="site-container flex h-16 items-center justify-between gap-4 xl:h-[72px]">
+      <div className="mx-auto flex h-16 w-full max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 xl:h-[76px] xl:gap-6 xl:px-8">
         <Link
           to="/"
           className="flex shrink-0 items-center gap-3 me-1"
@@ -344,7 +344,7 @@ export function PublicTopBar() {
 
         <nav
           aria-label={t("siteHeader.primaryNav")}
-          className="hidden min-w-0 flex-1 items-center justify-center gap-x-2 text-xs font-medium text-ink xl:flex min-[1800px]:gap-x-3 min-[1800px]:text-[13px]"
+          className="hidden min-w-0 flex-1 items-center justify-center gap-x-5 text-[15px] font-medium text-ink xl:flex 2xl:gap-x-7 2xl:text-base"
         >
           {PUBLIC_PRIMARY_NAV.map((entry) => {
             if (isPublicNavDropdown(entry)) {
@@ -366,11 +366,13 @@ export function PublicTopBar() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-          <SiteSearchButton compact />
+          <div className="hidden xl:block">
+            <SiteSearchButton compact />
+          </div>
           <div className="hidden xl:block">
             <LanguageToggle />
           </div>
-          <div className="hidden sm:block">
+          <div className="hidden xl:block">
             <AccountMenu compact />
           </div>
           {!hasApplied && (
@@ -378,7 +380,7 @@ export function PublicTopBar() {
               asChild
               variant="brand"
               size="sm"
-              className="hidden max-w-[16rem] truncate px-3 md:inline-flex"
+              className="hidden max-w-[16rem] truncate px-3 sm:inline-flex"
             >
               <Link to="/apply">{t("siteHeader.apply")}</Link>
             </Button>
@@ -429,6 +431,7 @@ export function PublicTopBar() {
                 })}
               </nav>
               <div className="space-y-3 border-t border-line p-4">
+                <SiteSearchButton />
                 {!hasApplied && (
                   <SheetClose asChild>
                     <Button asChild variant="brandRed" size="cta" className="w-full">
