@@ -344,7 +344,7 @@ export function PublicTopBar() {
 
         <nav
           aria-label={t("siteHeader.primaryNav")}
-          className="hidden min-w-0 flex-1 items-center justify-center gap-x-3 text-[13px] font-medium text-ink xl:flex 2xl:gap-x-5 2xl:text-[15px]"
+          className="hidden min-w-0 flex-1 items-center justify-center gap-x-2 text-xs font-medium text-ink xl:flex min-[1800px]:gap-x-3 min-[1800px]:text-[13px]"
         >
           {PUBLIC_PRIMARY_NAV.map((entry) => {
             if (isPublicNavDropdown(entry)) {

@@ -21,7 +21,20 @@ async function getServerEntry(): Promise<ServerEntry> {
 
 // h3 swallows in-handler throws into a normal 500 Response with body
 // {"unhandled":true,"message":"HTTPError"} — try/catch alone never fires for those.
-async function normalizeCatastrophicSsrResponse(response: Response): Promise<Response> {
+function isConnectionAbort(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+  const cause = error.cause;
+  return (
+    error.name === "AbortError" ||
+    error.message === "aborted" ||
+    (cause instanceof Error && (cause.name === "AbortError" || cause.message === "aborted"))
+  );
+}
+
+async function normalizeCatastrophicSsrResponse(
+  request: Request,
+  response: Response,
+): Promise<Response> {
   if (response.status < 500) return response;
   const contentType = response.headers.get("content-type") ?? "";
   if (!contentType.includes("application/json")) return response;
@@ -29,7 +42,11 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
   const body = await response.clone().text();
   if (!isH3SwallowedErrorBody(body)) return response;
 
-  console.error(consumeLastCapturedError() ?? new Error(`h3 swallowed SSR error: ${body}`));
+  const capturedError = consumeLastCapturedError();
+  if (request.signal.aborted || isConnectionAbort(capturedError)) {
+    return new Response(null, { status: 499, statusText: "Client Closed Request" });
+  }
+  console.error(capturedError ?? new Error(`h3 swallowed SSR error: ${body}`));
   return new Response(renderErrorPage(), {
     status: 500,
     headers: { "content-type": "text/html; charset=utf-8" },
@@ -122,9 +139,12 @@ export default {
       // becomes a JSON 404/405 envelope. Non-API paths fall through unchanged.
       const guarded = guardMobileApiResponse(request, response);
       if (guarded) return applySecurityHeaders(guarded);
-      const normalized = await normalizeCatastrophicSsrResponse(response);
+      const normalized = await normalizeCatastrophicSsrResponse(request, response);
       return applySecurityHeaders(applyPublicCacheHeaders(request, normalized));
     } catch (error) {
+      if (request.signal.aborted || isConnectionAbort(error)) {
+        return new Response(null, { status: 499, statusText: "Client Closed Request" });
+      }
       console.error(error);
       return new Response(renderErrorPage(), {
         status: 500,
