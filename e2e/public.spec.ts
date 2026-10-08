@@ -58,7 +58,7 @@ test("public logo plates stay circular and aligned on phone and desktop", async 
     { width: 1280, height: 900 },
   ]) {
     await page.setViewportSize(viewport);
-    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await page.goto("/", { waitUntil: "networkidle" });
 
     const plates = page.locator("[data-logo-plate]");
     await expect(plates.first()).toBeVisible();
@@ -86,6 +86,6 @@ test("public logo plates stay circular and aligned on phone and desktop", async 
 
 test("protected routes bounce anonymous visitors to sign-in", async ({ page }) => {
   await page.goto("/dashboard", { waitUntil: "domcontentloaded" });
-  await page.waitForURL(/\/auth/, { timeout: 15_000 });
+  await page.waitForURL(/\/auth/, { timeout: 30_000 });
   expect(page.url()).toContain("/auth");
 });

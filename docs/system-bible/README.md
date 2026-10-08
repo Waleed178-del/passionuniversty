@@ -29,7 +29,7 @@ Under Development.
   **Gap / open question** block instead of a confident sentence — those are your
   interview questions, and several of them are real defects.
 - This pack is task-oriented onboarding. The reference set
-  (`docs/01-architecture.md` … `docs/08-payments-shamcash-frozen.md`) remains
+  (`docs/01-architecture.md` … `docs/08-payments-shamcash.md`) remains
   the per-domain source of truth.
 - Update the relevant chapter in the same PR that changes documented behaviour.
 

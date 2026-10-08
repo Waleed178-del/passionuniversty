@@ -11,3 +11,5 @@
 
 - CMS-managed public imagery references `media_assets.id`; public components resolve signed URLs at render time so expiring URLs are never stored.
 - Homepage hero slides and study-track presentation live in versioned `cms_pages.blocks`; programme catalogue truth remains in `programs` and `faculties`.
+- Online payment providers implement `PaymentGateway` (src/lib/payment-gateways/) and are registered in `registry.server.ts`; checkout/settlement code stays provider-neutral — so new methods need no changes to settlement, UI or mobile endpoints.
+- Online payments are recorded only via `settle_payment_attempt` after the gateway itself confirms the bill; clients and staff can never mark an online attempt paid — prevents forged settlements.

@@ -15,7 +15,7 @@ out of scope.
 | [05 — API contracts](./05-api-contracts.md) | Server functions and HTTP routes: inputs, outputs, error codes |
 | [06 — Frontend, i18n & RTL](./06-frontend-i18n-rtl.md) | Routing, data fetching, design system, bilingual/RTL rules |
 | [07 — Operations](./07-operations.md) | Environments, secrets, tests, CI, deploy, runbooks, observability |
-| [08 — ShamCash freeze](./08-payments-shamcash-frozen.md) | Why online payments are frozen and the exact resume checklist |
+| [08 — ShamCash online payments](./08-payments-shamcash.md) | How ShamCash online payments work and their security guarantees |
 | [Phase 3 contracts](./phase3-domain-contracts.md) | Original schema/API design record for fees, attendance, curriculum, rooms |
 | [System Bible 50 — RAG assistant](./system-bible/50-rag-chatbot.md) | In-project assistant: ingestion, pgvector retrieval, streaming, safety filters |
 

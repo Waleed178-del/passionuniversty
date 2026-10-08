@@ -1727,15 +1727,13 @@
   "pay": {
     "title": "Online payments",
     "payOnline": "Pay online",
-    "description": "You will be redirected to ShamCash to complete the payment. Retrying is safe — the same checkout is re-used.",
+    "description": "You will be taken to ShamCash to pay. The checkout stays open for 10 minutes. Retrying is safe — the same checkout is re-used.",
     "continue": "Continue to ShamCash",
     "started": "Checkout started",
     "resumed": "Existing checkout resumed",
     "resume": "Resume payment",
     "cancelled": "Checkout cancelled",
     "attempts": "Payment attempts",
-    "markPaid": "Mark as paid (sandbox)",
-    "simulated": "Payment settled",
     "reconcile": "Reconcile pending",
     "reconciled": "Pending checkouts reconciled",
     "statuses": {
@@ -1752,8 +1750,20 @@
       "nothing_due": "Nothing left to pay",
       "forbidden": "You cannot pay this invoice",
       "attempt_already_settled": "This checkout was already completed",
-      "internal_error": "Something went wrong"
-    }
+      "internal_error": "Something went wrong",
+      "provider_unavailable": "Online payment is unavailable right now",
+      "unsupported_currency": "This invoice's currency can't be paid online",
+      "checkout_in_progress": "A checkout for this invoice is already open — resume it below",
+      "gateway_error": "ShamCash could not start the payment. Please try again",
+      "still_payable": "This checkout is still open at ShamCash; it closes automatically after 10 minutes",
+      "not_pending": "This checkout is already closed"
+    },
+    "checkStatus": "Check status",
+    "returned": "Checking your payment with ShamCash…",
+    "returnedPaid": "Payment received. Thank you!",
+    "returnedPending": "Payment not completed yet. You can resume it within 10 minutes.",
+    "returnedOther": "This payment was not completed.",
+    "needsReview": "Under finance review"
   },
   "assistant": {
     "title": "PIU Assistant",

@@ -139,4 +139,4 @@ schema, server logic, tests and types alive while every entry point refuses to r
 | --- | --- | --- |
 | `onlinePayments` | **off (frozen)** | `PayInvoiceDialog`, `PaymentAttempts`, `ReconcileButton` on `/fees`; all six payment server functions; the ShamCash webhook route |
 
-See [08 — ShamCash freeze](./08-payments-shamcash-frozen.md).
+See [08 — ShamCash online payments](./08-payments-shamcash.md).

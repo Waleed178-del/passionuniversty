@@ -597,7 +597,16 @@ async function notifySuperAdmins(db: Db, title: string, message: string): Promis
   if (rows.length > 0) await db.from("notifications").insert(rows);
 }
 
+/** Fallback settlement for online checkouts whose webhook never arrived. */
+async function reconcileOnlinePayments(): Promise<number> {
+  const { onlinePaymentsEnabled } = await import("@/lib/feature-flags");
+  if (!onlinePaymentsEnabled) return 0;
+  const { reconcilePendingSystem } = await import("@/lib/payments.server");
+  return (await reconcilePendingSystem()).settled;
+}
+
 export const OPS_JOBS = {
+  payments_reconcile: reconcileOnlinePayments,
   rollup_metrics: rollupMetrics,
   error_rate_watch: checkErrorRate,
   audit_coverage: checkAuditCoverage,
@@ -622,6 +631,7 @@ export const FREQUENT_JOBS: OpsJobName[] = [
   "security_denial_watch",
   "announcement_fanout",
   "alert_escalation_watch",
+  "payments_reconcile",
 ];
 export const DAILY_JOBS: OpsJobName[] = [
   "audit_coverage",
