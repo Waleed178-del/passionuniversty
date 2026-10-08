@@ -29,10 +29,7 @@ export function authRedirectSearch(href: string): { redirect?: string } {
  * Landing target after authentication: stored redirect wins, then the
  * pending-admission flow for brand-new accounts, then the dashboard.
  */
-export function postAuthDestination(
-  redirect: string | null,
-  pendingAdmission: boolean,
-): string {
+export function postAuthDestination(redirect: string | null, pendingAdmission: boolean): string {
   if (redirect) return redirect;
   return pendingAdmission ? "/admissions" : "/dashboard";
 }

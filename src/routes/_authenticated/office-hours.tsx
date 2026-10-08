@@ -64,11 +64,13 @@ export const Route = createFileRoute("/_authenticated/office-hours")({
         content:
           "Book a meeting with a teacher: weekly office-hour availability, one-off slots, instant confirmation and a cancellation window.",
       },
-      { property: "og:title", content: "Office Hours & Meetings | Passion International University" },
+      {
+        property: "og:title",
+        content: "Office Hours & Meetings | Passion International University",
+      },
       {
         property: "og:description",
-        content:
-          "Teacher availability and student meeting booking for the university platform.",
+        content: "Teacher availability and student meeting booking for the university platform.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -268,7 +270,11 @@ function OfficeHoursPage() {
         actions={
           isHost && tab === "mine" ? (
             <div className="flex gap-2">
-              <Button size="sm" variant="outline" onClick={() => setTemplate({ ...EMPTY_TEMPLATE })}>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setTemplate({ ...EMPTY_TEMPLATE })}
+              >
                 <CalendarClock className="me-2 h-4 w-4" />
                 {t("office.newTemplate")}
               </Button>

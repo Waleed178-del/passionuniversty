@@ -27,7 +27,13 @@ export type OfflineCourse = {
 
 /** Text lessons only — a file or video cannot be read without the network. */
 export function readableLessons<
-  T extends { id: string; order: number; title_ar: string; title_en: string | null; body: string | null },
+  T extends {
+    id: string;
+    order: number;
+    title_ar: string;
+    title_en: string | null;
+    body: string | null;
+  },
 >(rows: readonly T[]): OfflineLesson[] {
   return rows
     .filter((r) => (r.body ?? "").trim().length > 0)

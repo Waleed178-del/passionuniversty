@@ -61,7 +61,10 @@ export function useMediaByIds(ids: string[]) {
     queryKey: ["media-assets", "by-ids", key],
     enabled: uniqueIds.length > 0,
     queryFn: async () => {
-      const { data, error } = await supabase.from("media_assets").select(COLUMNS).in("id", uniqueIds);
+      const { data, error } = await supabase
+        .from("media_assets")
+        .select(COLUMNS)
+        .in("id", uniqueIds);
       if (error) throw error;
       const signed = await Promise.all(((data ?? []) as MediaAsset[]).map(signAsset));
       return Object.fromEntries(signed.map((a) => [a.id, a]));

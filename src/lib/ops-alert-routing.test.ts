@@ -37,7 +37,10 @@ describe("alert routing", () => {
   });
 
   it("rejects a malformed group address rather than mailing nowhere", () => {
-    const r = resolveAlertRouting({ groupAddress: "not-an-email", groupMembers: ["a@b.co", "c@d.co"] });
+    const r = resolveAlertRouting({
+      groupAddress: "not-an-email",
+      groupMembers: ["a@b.co", "c@d.co"],
+    });
     expect(r.deliver).toBe(false);
     if (!r.deliver) expect(r.reason).toBe("invalid_group_address");
   });

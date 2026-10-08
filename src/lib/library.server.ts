@@ -56,7 +56,13 @@ async function audit(
 
 export async function searchCatalogue(
   ctx: Ctx,
-  input: { search?: string; subject?: string; availableOnly?: boolean; page: number; pageSize: number },
+  input: {
+    search?: string;
+    subject?: string;
+    availableOnly?: boolean;
+    page: number;
+    pageSize: number;
+  },
 ) {
   const from = (input.page - 1) * input.pageSize;
   let query = ctx.supabase
@@ -114,7 +120,6 @@ export async function searchCatalogue(
       copies_available: available.length,
     };
   });
-
 
   const filtered = input.availableOnly ? rows.filter((r: any) => r.copies_available > 0) : rows;
   return { rows: filtered, total: count ?? filtered.length };

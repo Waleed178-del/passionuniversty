@@ -14,7 +14,6 @@ export type PublicNavLink = {
   indent?: boolean;
 };
 
-
 /** A dropdown group. `id` is used for React keys and aria labels. */
 export type PublicNavDropdown = {
   type: "dropdown";
@@ -61,7 +60,6 @@ export const PUBLIC_PRIMARY_NAV: readonly PublicNavEntry[] = [
   { to: "/about", labelKey: "piu.nav.accreditations", hash: "accreditations" },
   { to: "/news", labelKey: "publicNav.news" },
 ] as const;
-
 
 /** Footer "quick links" column (Brand manual §5.3, column 2). */
 export const PUBLIC_NAV_GROUPS: readonly PublicNavGroup[] = [

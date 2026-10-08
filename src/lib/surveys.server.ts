@@ -9,13 +9,7 @@
  * single respondent unidentifiable.
  */
 import { ErrorCode, fail } from "@/lib/server-errors";
-import {
-  answerIsEmpty,
-  averageRating,
-  canShowResults,
-  isOpen,
-  tally,
-} from "@/lib/surveys.schemas";
+import { answerIsEmpty, averageRating, canShowResults, isOpen, tally } from "@/lib/surveys.schemas";
 
 type Ctx = { supabase: any; userId: string; correlationId?: string | null };
 
@@ -370,7 +364,9 @@ export async function surveyResults(ctx: Ctx, input: { formId: string; courseId?
         answered: mine.length,
         average:
           q.kind === "rating"
-            ? averageRating(mine.map((a: any) => a.rating).filter((r: any) => typeof r === "number"))
+            ? averageRating(
+                mine.map((a: any) => a.rating).filter((r: any) => typeof r === "number"),
+              )
             : null,
         counts:
           q.kind === "single_choice" || q.kind === "multi_choice"
@@ -378,9 +374,7 @@ export async function surveyResults(ctx: Ctx, input: { formId: string; courseId?
             : null,
         comments:
           q.kind === "text"
-            ? mine
-                .map((a: any) => (a.text_value ?? "").trim())
-                .filter((v: string) => v.length > 0)
+            ? mine.map((a: any) => (a.text_value ?? "").trim()).filter((v: string) => v.length > 0)
             : null,
       };
     });

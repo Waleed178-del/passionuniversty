@@ -64,7 +64,7 @@ describe("rowsFromCsv", () => {
 describe("toCsv / csvCell", () => {
   it("quotes cells and neutralises spreadsheet formulas", () => {
     expect(csvCell('a"b')).toBe('"a""b"');
-    expect(csvCell("=SUM(A1)")).toBe("\"'=SUM(A1)\"");
+    expect(csvCell("=SUM(A1)")).toBe('"\'=SUM(A1)"');
     expect(csvCell(null)).toBe("");
     const csv = toCsv(["a", "b"], [["x", "=1+1"]]);
     expect(csv).toBe('a,b\r\n"x","\'=1+1"');

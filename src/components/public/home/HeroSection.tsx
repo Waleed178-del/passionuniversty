@@ -28,28 +28,57 @@ import { useMediaByIds } from "@/lib/media";
  * admissions status line are driven by `public-links.ts` and stay hidden or
  * fall back to honest copy while their data is unset.
  */
-export function HeroSection({ title, subtitle, blocks }: { title: string; subtitle: string; blocks?: unknown }) {
+export function HeroSection({
+  title,
+  subtitle,
+  blocks,
+}: {
+  title: string;
+  subtitle: string;
+  blocks?: unknown;
+}) {
   const { t, i18n } = useTranslation();
   const formatDate = useFormatDate();
   const claims = approvedAccreditations();
   const open = isAdmissionsOpen();
   const isAr = i18n.language.startsWith("ar");
   const authored = blockOfType(blocks, "hero_carousel");
-  const mediaIds = authored?.slides.flatMap((slide) => slide.media_id ? [slide.media_id] : []) ?? [];
+  const mediaIds =
+    authored?.slides.flatMap((slide) => (slide.media_id ? [slide.media_id] : [])) ?? [];
   const { data: media = {} } = useMediaByIds(mediaIds);
   const defaults = [heroImg, heroCampusImg, heroLectureImg];
   // CMS slides are dedicated campus content; news images never enter the hero.
-  const slides = authored?.slides.map((slide, slideIndex) => ({
-    id: slide.id,
-    img: slide.media_id ? media[slide.media_id]?.url ?? defaults[slideIndex % defaults.length] : defaults[slideIndex % defaults.length],
-    title: (isAr ? slide.title_ar || slide.title_en : slide.title_en || slide.title_ar) || title,
-    subtitle: (isAr ? slide.subtitle_ar || slide.subtitle_en : slide.subtitle_en || slide.subtitle_ar) || subtitle,
-    alt: slide.media_id ? (isAr ? media[slide.media_id]?.alt_ar || media[slide.media_id]?.alt_en : media[slide.media_id]?.alt_en || media[slide.media_id]?.alt_ar) : "",
-  })) ?? defaults.map((img, slideIndex) => ({ id: String(slideIndex), img, title, subtitle, alt: slideIndex === 0 ? t("hero.imageAlt") : "" }));
+  const slides =
+    authored?.slides.map((slide, slideIndex) => ({
+      id: slide.id,
+      img: slide.media_id
+        ? (media[slide.media_id]?.url ?? defaults[slideIndex % defaults.length])
+        : defaults[slideIndex % defaults.length],
+      title: (isAr ? slide.title_ar || slide.title_en : slide.title_en || slide.title_ar) || title,
+      subtitle:
+        (isAr ? slide.subtitle_ar || slide.subtitle_en : slide.subtitle_en || slide.subtitle_ar) ||
+        subtitle,
+      alt: slide.media_id
+        ? isAr
+          ? media[slide.media_id]?.alt_ar || media[slide.media_id]?.alt_en
+          : media[slide.media_id]?.alt_en || media[slide.media_id]?.alt_ar
+        : "",
+    })) ??
+    defaults.map((img, slideIndex) => ({
+      id: String(slideIndex),
+      img,
+      title,
+      subtitle,
+      alt: slideIndex === 0 ? t("hero.imageAlt") : "",
+    }));
   const { index, go, next, prev, pauseProps } = useAutoCycle(slides.length, 7000);
 
   return (
-    <section {...pauseProps} aria-roledescription="carousel" className="relative isolate flex min-h-[65svh] items-end overflow-hidden bg-brand sm:min-h-[560px] md:min-h-[600px] lg:min-h-[680px] lg:items-center xl:min-h-[720px] 2xl:min-h-[760px]">
+    <section
+      {...pauseProps}
+      aria-roledescription="carousel"
+      className="relative isolate flex min-h-[65svh] items-end overflow-hidden bg-brand sm:min-h-[560px] md:min-h-[600px] lg:min-h-[680px] lg:items-center xl:min-h-[720px] 2xl:min-h-[760px]"
+    >
       {slides.map((sl, i) => (
         <div
           key={sl.id}
@@ -69,7 +98,9 @@ export function HeroSection({ title, subtitle, blocks }: { title: string; subtit
             decoding="async"
             className={cn(
               "h-full w-full object-cover",
-              i === 0 ? "hero-kenburns object-[center_20%] lg:object-[center_15%]" : "object-center",
+              i === 0
+                ? "hero-kenburns object-[center_20%] lg:object-[center_15%]"
+                : "object-center",
             )}
           />
         </div>
@@ -102,7 +133,9 @@ export function HeroSection({ title, subtitle, blocks }: { title: string; subtit
               </span>
             </span>
           </div>
-          <h1 className="site-h1 hero-rise hero-rise-2 text-white">{slides[index]?.title ?? title}</h1>
+          <h1 className="site-h1 hero-rise hero-rise-2 text-white">
+            {slides[index]?.title ?? title}
+          </h1>
           <p className="site-body-lg hero-rise hero-rise-3 mt-5 max-w-2xl text-white/95">
             {slides[index]?.subtitle ?? subtitle}
           </p>
@@ -148,7 +181,12 @@ export function HeroSection({ title, subtitle, blocks }: { title: string; subtit
 
       {slides.length > 1 && (
         <div className="absolute inset-x-0 bottom-5 flex items-center justify-center gap-3">
-          <button type="button" onClick={prev} aria-label={t("carousel.prev")} className="grid h-9 w-9 place-items-center rounded-full bg-white/15 text-white backdrop-blur transition hover:bg-white/30">
+          <button
+            type="button"
+            onClick={prev}
+            aria-label={t("carousel.prev")}
+            className="grid h-9 w-9 place-items-center rounded-full bg-white/15 text-white backdrop-blur transition hover:bg-white/30"
+          >
             <ChevronLeft className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
           </button>
           {slides.map((sl, i) => (
@@ -158,10 +196,18 @@ export function HeroSection({ title, subtitle, blocks }: { title: string; subtit
               onClick={() => go(i)}
               aria-label={t("carousel.slide", { n: i + 1 })}
               aria-current={i === index}
-              className={cn("h-2 rounded-full transition-all duration-500", i === index ? "w-8 bg-white" : "w-2 bg-white/50 hover:bg-white/80")}
+              className={cn(
+                "h-2 rounded-full transition-all duration-500",
+                i === index ? "w-8 bg-white" : "w-2 bg-white/50 hover:bg-white/80",
+              )}
             />
           ))}
-          <button type="button" onClick={next} aria-label={t("carousel.next")} className="grid h-9 w-9 place-items-center rounded-full bg-white/15 text-white backdrop-blur transition hover:bg-white/30">
+          <button
+            type="button"
+            onClick={next}
+            aria-label={t("carousel.next")}
+            className="grid h-9 w-9 place-items-center rounded-full bg-white/15 text-white backdrop-blur transition hover:bg-white/30"
+          >
             <ChevronRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
           </button>
         </div>

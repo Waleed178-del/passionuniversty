@@ -21,8 +21,7 @@ export const Route = createFileRoute("/degrees/phd/")({
       { property: "og:title", content: "Doctoral Programmes — PIU Syria & Gulf" },
       {
         property: "og:description",
-        content:
-          "Doctoral programmes at PIU: structure, supervision, and admission requirements.",
+        content: "Doctoral programmes at PIU: structure, supervision, and admission requirements.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

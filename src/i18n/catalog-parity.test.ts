@@ -16,8 +16,7 @@ describe("translation catalogues", () => {
   it("hold exactly the same key set in Arabic and English", () => {
     // Plural suffixes legitimately differ: Arabic needs zero/two/few/many
     // forms that English does not.
-    const base = (key: string) =>
-      key.replace(/_(zero|one|two|few|many|other|plural)$/, "");
+    const base = (key: string) => key.replace(/_(zero|one|two|few|many|other|plural)$/, "");
     const arKeys = new Set(paths(ar).map(base));
     const enKeys = new Set(paths(en).map(base));
     const missingInEn = [...arKeys].filter((key) => !enKeys.has(key)).sort();

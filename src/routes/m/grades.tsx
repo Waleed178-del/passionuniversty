@@ -47,7 +47,9 @@ function MobileGrades() {
                   className="flex items-center justify-between gap-3 border-b border-border/60 pb-2 last:border-b-0"
                 >
                   <span className="min-w-0">
-                    <span className="block truncate text-sm text-foreground">{row.courseTitle}</span>
+                    <span className="block truncate text-sm text-foreground">
+                      {row.courseTitle}
+                    </span>
                     <span className="block text-xs text-muted-foreground">
                       {row.courseCode}
                       {row.credits ? ` · ${row.credits} ${t("sis.credits")}` : ""}

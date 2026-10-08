@@ -77,8 +77,9 @@ export function resolveAlertRouting(config: AlertRoutingConfig): AlertRouting {
       detail: `ops_settings.${ALERT_SETTING_KEYS.groupAddress} is not a valid email address`,
     };
   }
-  const members = [...new Set((config.groupMembers ?? []).map(cleanEmail).filter(Boolean))] as
-    string[];
+  const members = [
+    ...new Set((config.groupMembers ?? []).map(cleanEmail).filter(Boolean)),
+  ] as string[];
   if (members.length < MIN_GROUP_MEMBERS) {
     return {
       deliver: false,

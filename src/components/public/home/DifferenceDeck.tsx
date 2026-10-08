@@ -48,7 +48,9 @@ export function DifferenceDeck({ items }: { items: DeckItem[] }) {
               <span className="grid aspect-[4/3] w-2/5 place-items-center rounded-xl bg-surface">
                 <Icon className="h-1/2 w-1/2 text-brand" strokeWidth={1.25} aria-hidden />
               </span>
-              <span className="px-6 text-center text-base font-bold text-brand-ink">{it.title}</span>
+              <span className="px-6 text-center text-base font-bold text-brand-ink">
+                {it.title}
+              </span>
             </button>
           );
         })}
@@ -68,10 +70,22 @@ export function DifferenceDeck({ items }: { items: DeckItem[] }) {
           </Link>
         </div>
         <div className="mt-8 flex items-center gap-3">
-          <Button type="button" variant="brandOutline" size="icon" onClick={prev} aria-label={t("carousel.prev")}>
+          <Button
+            type="button"
+            variant="brandOutline"
+            size="icon"
+            onClick={prev}
+            aria-label={t("carousel.prev")}
+          >
             <ChevronLeft className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
           </Button>
-          <Button type="button" variant="brandOutline" size="icon" onClick={next} aria-label={t("carousel.next")}>
+          <Button
+            type="button"
+            variant="brandOutline"
+            size="icon"
+            onClick={next}
+            aria-label={t("carousel.next")}
+          >
             <ChevronRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
           </Button>
           <div className="flex gap-2">
@@ -82,7 +96,10 @@ export function DifferenceDeck({ items }: { items: DeckItem[] }) {
                 onClick={() => go(i)}
                 aria-label={t("carousel.slide", { n: i + 1 })}
                 aria-current={i === index}
-                className={cn("h-2 rounded-full transition-all duration-500", i === index ? "w-8 bg-brand" : "w-2 bg-line")}
+                className={cn(
+                  "h-2 rounded-full transition-all duration-500",
+                  i === index ? "w-8 bg-brand" : "w-2 bg-line",
+                )}
               />
             ))}
           </div>

@@ -43,7 +43,6 @@ async function admin() {
   return adminForCorrelation(currentJobCorrelationId);
 }
 
-
 /** How long each telemetry class is kept. Retention, not "delete everything". */
 export const RETENTION_DAYS = {
   app_events: 90,
@@ -192,12 +191,14 @@ async function escalateUnacknowledgedAlerts(): Promise<number> {
       },
       link: "/ops",
     });
-    await db.from("alert_state").update({ escalated_at: now } as never).eq("alert_key", row.alert_key);
+    await db
+      .from("alert_state")
+      .update({ escalated_at: now } as never)
+      .eq("alert_key", row.alert_key);
     log({ event: "ops.alert_escalated", level: "error", detail: { alertKey: row.alert_key } });
   }
   return due.length;
 }
-
 
 /* ---------------------------------------------------------------- job body */
 
@@ -703,7 +704,6 @@ export async function runJob(
     currentJobCorrelationId = null;
   }
 }
-
 
 export async function runJobs(names: OpsJobName[], correlationId: string) {
   const results = [];

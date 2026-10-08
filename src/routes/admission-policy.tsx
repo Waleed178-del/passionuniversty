@@ -72,10 +72,7 @@ function AdmissionPolicyPage() {
                   <Reveal delay={i * 60}>
                     <article className="rounded-2xl bg-surface p-6 ring-1 ring-black/5 md:p-8">
                       <div className="flex items-start gap-3">
-                        <GraduationCap
-                          className="mt-0.5 h-5 w-5 shrink-0 text-brand"
-                          aria-hidden
-                        />
+                        <GraduationCap className="mt-0.5 h-5 w-5 shrink-0 text-brand" aria-hidden />
                         <h3 className="text-base font-bold">
                           {t(`academicPrograms.certificates.${code}`)}
                         </h3>
@@ -133,9 +130,7 @@ function AdmissionPolicyPage() {
                     <li>{t("admissionPolicy.documentsPhoto")}</li>
                     <li>{t("admissionPolicy.documentsFormat")}</li>
                   </ul>
-                  <p className="mt-4 text-xs text-ink/70">
-                    {t("academicPrograms.disclaimer")}
-                  </p>
+                  <p className="mt-4 text-xs text-ink/70">{t("academicPrograms.disclaimer")}</p>
                 </div>
               </div>
 

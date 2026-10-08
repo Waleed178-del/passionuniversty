@@ -156,10 +156,7 @@ function MyInvitations({ ar }: { ar: boolean }) {
   );
 }
 
-type AnswerState = Record<
-  string,
-  { rating?: number; choices: string[]; textValue?: string }
->;
+type AnswerState = Record<string, { rating?: number; choices: string[]; textValue?: string }>;
 
 function AnswerForm({
   invitationId,
@@ -308,8 +305,7 @@ function Results({ ar, isOfficer }: { ar: boolean; isOfficer: boolean }) {
   });
   const results = useQuery({
     queryKey: ["survey-results", formId, courseId],
-    queryFn: () =>
-      loadResults({ data: { formId, courseId: courseId || undefined } } as never),
+    queryFn: () => loadResults({ data: { formId, courseId: courseId || undefined } } as never),
     enabled: Boolean(formId) && (isOfficer || Boolean(courseId)),
   });
 
@@ -335,13 +331,14 @@ function Results({ ar, isOfficer }: { ar: boolean; isOfficer: boolean }) {
           <Label>{t("surveys.course")}</Label>
           <Select value={courseId} onValueChange={setCourseId} disabled={!formId}>
             <SelectTrigger>
-              <SelectValue placeholder={isOfficer ? t("surveys.allCourses") : t("surveys.choose")} />
+              <SelectValue
+                placeholder={isOfficer ? t("surveys.allCourses") : t("surveys.choose")}
+              />
             </SelectTrigger>
             <SelectContent>
               {(courses.data ?? []).map((c: any) => (
                 <SelectItem key={c.course_id} value={c.course_id}>
-                  {c.courses?.code} — {ar ? c.courses?.name_ar : c.courses?.name_en} (
-                  {c.responses})
+                  {c.courses?.code} — {ar ? c.courses?.name_ar : c.courses?.name_en} ({c.responses})
                 </SelectItem>
               ))}
             </SelectContent>
@@ -625,7 +622,10 @@ function QuestionEditor({ form, ar }: { form: any; ar: boolean }) {
       <div className="grid gap-3 md:grid-cols-4">
         <div>
           <Label>{t("surveys.questionKind")}</Label>
-          <Select value={draft.kind} onValueChange={(v) => setDraft({ ...draft, kind: v as never })}>
+          <Select
+            value={draft.kind}
+            onValueChange={(v) => setDraft({ ...draft, kind: v as never })}
+          >
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>

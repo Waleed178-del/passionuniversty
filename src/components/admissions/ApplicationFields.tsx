@@ -567,9 +567,7 @@ export function ApplicationFields({
     guardianRelation: underAgeApplicant
       ? textField("guardianRelation", t("crm.guardianRelation"))
       : null,
-    guardianPhone: underAgeApplicant
-      ? textField("guardianPhone", t("crm.guardianPhone"))
-      : null,
+    guardianPhone: underAgeApplicant ? textField("guardianPhone", t("crm.guardianPhone")) : null,
     guardianConsent: underAgeApplicant
       ? field(
           "guardianConsent",

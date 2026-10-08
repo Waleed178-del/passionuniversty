@@ -100,7 +100,12 @@ export function OfflineReading({
               })}
             </Badge>
           )}
-          <Button size="sm" variant="outline" onClick={save} disabled={!courseId || !online || pending}>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={save}
+            disabled={!courseId || !online || pending}
+          >
             <Download className="h-4 w-4 me-1" />
             {current ? t("offline.refresh") : t("offline.save")}
           </Button>

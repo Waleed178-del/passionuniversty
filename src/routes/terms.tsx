@@ -18,8 +18,7 @@ export const Route = createFileRoute("/terms")({
       { property: "og:title", content: "Terms of Service — PIU Syria & Gulf" },
       {
         property: "og:description",
-        content:
-          "Usage terms for the PIU Syria & Gulf website and academic portal.",
+        content: "Usage terms for the PIU Syria & Gulf website and academic portal.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

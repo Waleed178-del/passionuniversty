@@ -15,9 +15,9 @@ const viewer: RealtimeViewer = {
 
 describe("realtime subscription rules", () => {
   it("accepts the app's own channel configuration", () => {
-    expect(
-      evaluateSubscription({ table: "notifications", config: CHANNEL_CONFIG }),
-    ).toEqual({ allowed: true });
+    expect(evaluateSubscription({ table: "notifications", config: CHANNEL_CONFIG })).toEqual({
+      allowed: true,
+    });
   });
 
   it("only allows RLS-protected tables from the allowlist", () => {
@@ -78,16 +78,18 @@ describe("realtime payload authorisation", () => {
   });
 
   it("scopes message rows to the viewer's conversations", () => {
-    expect(
-      isPayloadAuthorized(viewer, { table: "messages", new: { conversation_id: "c1" } }),
-    ).toBe(true);
-    expect(
-      isPayloadAuthorized(viewer, { table: "messages", new: { conversation_id: "c9" } }),
-    ).toBe(false);
+    expect(isPayloadAuthorized(viewer, { table: "messages", new: { conversation_id: "c1" } })).toBe(
+      true,
+    );
+    expect(isPayloadAuthorized(viewer, { table: "messages", new: { conversation_id: "c9" } })).toBe(
+      false,
+    );
   });
 
   it("scopes student-scoped rows to the viewer's own student records", () => {
-    expect(isPayloadAuthorized(viewer, { table: "invoices", new: { student_id: "s1" } })).toBe(true);
+    expect(isPayloadAuthorized(viewer, { table: "invoices", new: { student_id: "s1" } })).toBe(
+      true,
+    );
     expect(isPayloadAuthorized(viewer, { table: "invoices", new: { student_id: "s2" } })).toBe(
       false,
     );
@@ -113,10 +115,13 @@ describe("realtime payload authorisation", () => {
   it("drops empty payloads and lets staff see scoped rows", () => {
     expect(isPayloadAuthorized(viewer, { table: "requests", new: {} })).toBe(false);
     expect(
-      isPayloadAuthorized({ userId: "admin", isStaff: true }, {
-        table: "invoices",
-        new: { student_id: "s9" },
-      }),
+      isPayloadAuthorized(
+        { userId: "admin", isStaff: true },
+        {
+          table: "invoices",
+          new: { student_id: "s9" },
+        },
+      ),
     ).toBe(true);
   });
 });

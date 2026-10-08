@@ -164,9 +164,7 @@ export function getProgram(slug: ProgramSlug): AcademicProgram {
 
 /** Programmes an applicant holding `code` may apply to. */
 export function programsForCertificate(code: CertificateCode): AcademicProgram[] {
-  return ACADEMIC_PROGRAMS.filter((program) =>
-    program.eligibleCertificates.includes(code),
-  );
+  return ACADEMIC_PROGRAMS.filter((program) => program.eligibleCertificates.includes(code));
 }
 
 export function isEligible(slug: ProgramSlug, code: CertificateCode): boolean {

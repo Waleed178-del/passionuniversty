@@ -18,7 +18,12 @@ type MatrixRow = { name: string; credits: string; duration: string; note: string
  * `piu.programs.matrix`. The credit meter is decorative; the numbers are
  * always printed as text.
  */
-const TABS: { id: "diploma" | "bachelor" | "master" | "doctorate"; rows: number[]; level: ProgramLevel; meter: number }[] = [
+const TABS: {
+  id: "diploma" | "bachelor" | "master" | "doctorate";
+  rows: number[];
+  level: ProgramLevel;
+  meter: number;
+}[] = [
   { id: "diploma", rows: [0], level: "undergraduate", meter: 15 },
   { id: "bachelor", rows: [1], level: "undergraduate", meter: 120 },
   { id: "master", rows: [2, 3], level: "masters", meter: 42 },
@@ -31,10 +36,11 @@ export function PathwayNavigator({ blocks }: { blocks?: unknown }) {
   const { rtl } = useDirection();
   const [active, setActive] = useState<(typeof TABS)[number]["id"]>("bachelor");
   const authored = blockOfType(blocks, "study_tracks");
-  const mediaIds = authored?.tracks.flatMap((track) => track.media_id ? [track.media_id] : []) ?? [];
+  const mediaIds =
+    authored?.tracks.flatMap((track) => (track.media_id ? [track.media_id] : [])) ?? [];
   const { data: media = {} } = useMediaByIds(mediaIds);
   const isAr = i18n.language.startsWith("ar");
-  const pick = (ar: string, en: string) => isAr ? ar || en : en || ar;
+  const pick = (ar: string, en: string) => (isAr ? ar || en : en || ar);
 
   return (
     <section aria-labelledby="pathway-heading" className="bg-paper">
@@ -63,11 +69,17 @@ export function PathwayNavigator({ blocks }: { blocks?: unknown }) {
                 onFocus={() => setActive(x.id)}
                 className={cn(
                   "relative min-w-0 overflow-hidden rounded-2xl transition-[flex-grow,background-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none lg:basis-0",
-                  open ? "bg-surface ring-1 ring-line lg:grow-[4] lg:overflow-y-auto" : "bg-brand lg:grow",
+                  open
+                    ? "bg-surface ring-1 ring-line lg:grow-[4] lg:overflow-y-auto"
+                    : "bg-brand lg:grow",
                 )}
               >
                 {customImage ? (
-                  <img src={customImage} alt="" className="absolute inset-0 h-full w-full object-cover opacity-20" />
+                  <img
+                    src={customImage}
+                    alt=""
+                    className="absolute inset-0 h-full w-full object-cover opacity-20"
+                  />
                 ) : null}
                 <button
                   type="button"
@@ -79,7 +91,11 @@ export function PathwayNavigator({ blocks }: { blocks?: unknown }) {
                     open ? "text-brand-ink" : "text-white lg:absolute lg:inset-0 lg:justify-center",
                   )}
                 >
-                  <span className={cn(!open && "lg:[writing-mode:vertical-rl] lg:rotate-180 lg:rtl:rotate-0")}>
+                  <span
+                    className={cn(
+                      !open && "lg:[writing-mode:vertical-rl] lg:rotate-180 lg:rtl:rotate-0",
+                    )}
+                  >
                     {t(`navigator.tabs.${x.id}`)}
                   </span>
                 </button>
@@ -97,10 +113,14 @@ export function PathwayNavigator({ blocks }: { blocks?: unknown }) {
                           duration: pick(item.duration_ar, item.duration_en),
                           note: pick(item.note_ar, item.note_en),
                         }))
-                      : x.rows.map((i) => matrix[i]).filter(Boolean)).map((display, i) => {
+                      : x.rows.map((i) => matrix[i]).filter(Boolean)
+                    ).map((display, i) => {
                       if (!display) return null;
                       return (
-                        <article key={custom ? (display as { id?: string }).id ?? i : x.rows[i]} className="relative rounded-xl border border-line bg-paper p-5">
+                        <article
+                          key={custom ? ((display as { id?: string }).id ?? i) : x.rows[i]}
+                          className="relative rounded-xl border border-line bg-paper p-5"
+                        >
                           <h3 className="text-lg font-bold text-brand-ink">{display.name}</h3>
                           <dl className="mt-3 space-y-3 text-sm">
                             <div className="flex items-start gap-3">
@@ -118,7 +138,9 @@ export function PathwayNavigator({ blocks }: { blocks?: unknown }) {
                               </div>
                             </div>
                           </dl>
-                          <p className="mt-3 line-clamp-3 text-sm leading-6 text-ink">{display.note}</p>
+                          <p className="mt-3 line-clamp-3 text-sm leading-6 text-ink">
+                            {display.note}
+                          </p>
                         </article>
                       );
                     })}
@@ -126,7 +148,9 @@ export function PathwayNavigator({ blocks }: { blocks?: unknown }) {
                   <div className="mt-5 flex flex-wrap items-center gap-3">
                     <span className="me-auto text-2xl font-extrabold tabular-nums text-brand-ink">
                       {new Intl.NumberFormat(rtl ? "ar-SY" : "en-US").format(x.meter)}
-                      <span className="ms-2 text-sm font-semibold text-ink">{t("navigator.creditHours")}</span>
+                      <span className="ms-2 text-sm font-semibold text-ink">
+                        {t("navigator.creditHours")}
+                      </span>
                     </span>
                     <Button asChild variant="brand">
                       <Link to="/programs-info" search={{ level: x.level }}>
@@ -135,7 +159,9 @@ export function PathwayNavigator({ blocks }: { blocks?: unknown }) {
                       </Link>
                     </Button>
                     <Button asChild variant="brandOutline">
-                      <Link to="/apply" search={{ level: x.level }}>{t("landing.applyNow")}</Link>
+                      <Link to="/apply" search={{ level: x.level }}>
+                        {t("landing.applyNow")}
+                      </Link>
                     </Button>
                   </div>
                 </div>

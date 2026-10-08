@@ -2,11 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { BadgeCheck, GraduationCap, Wallet } from "lucide-react";
 import { Reveal } from "@/components/common/Reveal";
-import {
-  formatProgramCost,
-  getProgram,
-  type ProgramSlug,
-} from "@/lib/academic-programs";
+import { formatProgramCost, getProgram, type ProgramSlug } from "@/lib/academic-programs";
 
 /**
  * The key-facts card shown on every public degree page.
@@ -30,9 +26,7 @@ export function DegreeFacts({ slug }: { slug: ProgramSlug }) {
           <div className="flex items-start gap-3">
             <Wallet className="mt-1 h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
             <div>
-              <dt className="text-sm text-muted-foreground">
-                {t("academicPrograms.cost")}
-              </dt>
+              <dt className="text-sm text-muted-foreground">{t("academicPrograms.cost")}</dt>
               <dd className="force-ltr mt-1 text-xl font-bold text-brand-ink">
                 {formatProgramCost(program.totalCostUsd)}
               </dd>
@@ -40,14 +34,9 @@ export function DegreeFacts({ slug }: { slug: ProgramSlug }) {
           </div>
 
           <div className="flex items-start gap-3">
-            <BadgeCheck
-              className="mt-1 h-5 w-5 shrink-0 text-brand"
-              aria-hidden="true"
-            />
+            <BadgeCheck className="mt-1 h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
             <div>
-              <dt className="text-sm text-muted-foreground">
-                {t("academicPrograms.requirement")}
-              </dt>
+              <dt className="text-sm text-muted-foreground">{t("academicPrograms.requirement")}</dt>
               <dd className="mt-1 text-sm font-semibold leading-relaxed">
                 {t(program.requirementKey)}
               </dd>
@@ -56,10 +45,7 @@ export function DegreeFacts({ slug }: { slug: ProgramSlug }) {
 
           {program.eligibleCertificates.length > 0 && (
             <div className="flex items-start gap-3 sm:col-span-2">
-              <GraduationCap
-                className="mt-1 h-5 w-5 shrink-0 text-brand"
-                aria-hidden="true"
-              />
+              <GraduationCap className="mt-1 h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
               <div>
                 <dt className="text-sm text-muted-foreground">
                   {t("academicPrograms.eligibility")}

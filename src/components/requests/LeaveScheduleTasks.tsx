@@ -15,10 +15,7 @@ import { CalendarX2, UserCheck } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  listLeaveScheduleTasks,
-  resolveLeaveScheduleTask,
-} from "@/lib/leave-schedule.functions";
+import { listLeaveScheduleTasks, resolveLeaveScheduleTask } from "@/lib/leave-schedule.functions";
 import { SubstitutePicker, type Candidate } from "@/components/requests/SubstitutePicker";
 
 export function LeaveScheduleTasks({

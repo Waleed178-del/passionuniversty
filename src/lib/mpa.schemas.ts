@@ -49,7 +49,6 @@ export const MpaPayloads = {
   "announcement.broadcast_all": BroadcastAllPayload,
 } as const satisfies Record<MpaActionKey, z.ZodTypeAny>;
 
-
 export const ProposeInput = z.object({
   actionKey: MpaActionKeySchema,
   payload: z.unknown(),
@@ -66,7 +65,13 @@ export const CancelInput = z.object({
   requestId: z.string().uuid(),
 });
 
-export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
+export type JsonValue =
+  | string
+  | number
+  | boolean
+  | null
+  | JsonValue[]
+  | { [key: string]: JsonValue };
 
 export type ApprovalStatus = "pending" | "approved" | "rejected" | "cancelled" | "expired";
 
@@ -87,7 +92,10 @@ export interface ApprovalRequestRow {
 }
 
 /** A request is actionable only while pending and unexpired. */
-export function isActionable(row: Pick<ApprovalRequestRow, "status" | "expires_at">, now = new Date()): boolean {
+export function isActionable(
+  row: Pick<ApprovalRequestRow, "status" | "expires_at">,
+  now = new Date(),
+): boolean {
   return row.status === "pending" && new Date(row.expires_at).getTime() > now.getTime();
 }
 

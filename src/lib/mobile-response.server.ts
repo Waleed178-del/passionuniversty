@@ -56,9 +56,15 @@ const MESSAGES: Record<MobileErrorCode, { ar: string; en: string }> = {
   forbidden: { ar: "لا تملك صلاحية هذا الإجراء.", en: "You are not allowed to do this." },
   not_found: { ar: "العنصر غير موجود.", en: "Not found." },
   invalid_input: { ar: "البيانات المُرسلة غير صحيحة.", en: "The submitted data is not valid." },
-  rate_limited: { ar: "محاولات كثيرة، أعد المحاولة لاحقًا.", en: "Too many attempts, try again later." },
+  rate_limited: {
+    ar: "محاولات كثيرة، أعد المحاولة لاحقًا.",
+    en: "Too many attempts, try again later.",
+  },
   credits_exhausted: { ar: "انتهت الحصة المتاحة.", en: "Quota exhausted." },
-  upstream_failed: { ar: "خدمة خارجية غير متاحة حاليًا.", en: "An external service is unavailable." },
+  upstream_failed: {
+    ar: "خدمة خارجية غير متاحة حاليًا.",
+    en: "An external service is unavailable.",
+  },
   internal_error: { ar: "حدث خطأ غير متوقع.", en: "An unexpected error occurred." },
 };
 

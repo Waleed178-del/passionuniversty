@@ -235,7 +235,6 @@ function StaffView() {
     },
   });
 
-
   const setGrade = useMutation({
     mutationFn: async ({ id, grade }: { id: string; grade: number | null }) => {
       const letter = grade == null ? null : letterForGrade(grade);
@@ -314,101 +313,106 @@ function StaffView() {
       </TabsList>
       <TabsContent value="roster">
         <div className="mt-4 space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <Select value={courseId} onValueChange={setCourseId}>
-          <SelectTrigger className="w-64">
-            <SelectValue placeholder={t("lms.selectCourse")} />
-          </SelectTrigger>
-          <SelectContent>
-            {courses.map((c) => (
-              <SelectItem key={c.id} value={c.id}>
-                {c.code} — {pick(c)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Select value={termId} onValueChange={setTermId}>
-          <SelectTrigger className="w-56">
-            <SelectValue placeholder={t("sis.term")} />
-          </SelectTrigger>
-          <SelectContent>
-            {terms.map((tm) => (
-              <SelectItem key={tm.id} value={tm.id}>
-                {pick(tm)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        {seatsQuery.data && seatsQuery.data.capacity > 0 ? (
-          <Badge variant={seatsQuery.data.taken >= seatsQuery.data.capacity ? "destructive" : "secondary"}>
-            {t("enroll.seats", {
-              taken: seatsQuery.data.taken,
-              capacity: seatsQuery.data.capacity,
-            })}
-          </Badge>
-        ) : null}
-        {canEnroll && courseId && termId && <EnrollDialog courseId={courseId} termId={termId} />}
-
-      </div>
-
-      {!courseId || !termId ? (
-        <EmptyState title={t("enroll.pick")} description="" />
-      ) : roster.length === 0 ? (
-        <EmptyState title={t("enroll.none")} description="" />
-      ) : (
-        <Card>
-          <CardContent className="p-0">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("sis.studentNumber")}</TableHead>
-                  <TableHead>{t("documents.grade")}</TableHead>
-                  <TableHead />
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {roster.map((r) => (
-                  <TableRow key={r.id}>
-                    <TableCell>{r.students?.student_number}</TableCell>
-                    <TableCell className="flex items-center gap-2">
-                      <Input
-                        type="number"
-                        className="w-24"
-                        defaultValue={r.grade ?? ""}
-                        onBlur={(e) => {
-                          const v = e.target.value === "" ? null : Number(e.target.value);
-                          if (v !== (r.grade == null ? null : Number(r.grade))) {
-                            setGrade.mutate({ id: r.id, grade: v });
-                          }
-                        }}
-                      />
-                      {r.grade_letter && <Badge variant="secondary">{r.grade_letter}</Badge>}
-                    </TableCell>
-                    <TableCell className="text-end">
-                      {canEnroll && (
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          className="h-8 w-8"
-                          onClick={() => remove.mutate(r.id)}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      )}
-                    </TableCell>
-                  </TableRow>
+          <div className="flex flex-wrap items-center gap-2">
+            <Select value={courseId} onValueChange={setCourseId}>
+              <SelectTrigger className="w-64">
+                <SelectValue placeholder={t("lms.selectCourse")} />
+              </SelectTrigger>
+              <SelectContent>
+                {courses.map((c) => (
+                  <SelectItem key={c.id} value={c.id}>
+                    {c.code} — {pick(c)}
+                  </SelectItem>
                 ))}
-              </TableBody>
-            </Table>
-            <Pagination
-              meta={rosterQuery.data?.meta}
-              onPageChange={setPage}
-              onLimitChange={setLimit}
-              isFetching={rosterQuery.isFetching}
-            />
-          </CardContent>
-        </Card>
-      )}
+              </SelectContent>
+            </Select>
+            <Select value={termId} onValueChange={setTermId}>
+              <SelectTrigger className="w-56">
+                <SelectValue placeholder={t("sis.term")} />
+              </SelectTrigger>
+              <SelectContent>
+                {terms.map((tm) => (
+                  <SelectItem key={tm.id} value={tm.id}>
+                    {pick(tm)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {seatsQuery.data && seatsQuery.data.capacity > 0 ? (
+              <Badge
+                variant={
+                  seatsQuery.data.taken >= seatsQuery.data.capacity ? "destructive" : "secondary"
+                }
+              >
+                {t("enroll.seats", {
+                  taken: seatsQuery.data.taken,
+                  capacity: seatsQuery.data.capacity,
+                })}
+              </Badge>
+            ) : null}
+            {canEnroll && courseId && termId && (
+              <EnrollDialog courseId={courseId} termId={termId} />
+            )}
+          </div>
+
+          {!courseId || !termId ? (
+            <EmptyState title={t("enroll.pick")} description="" />
+          ) : roster.length === 0 ? (
+            <EmptyState title={t("enroll.none")} description="" />
+          ) : (
+            <Card>
+              <CardContent className="p-0">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>{t("sis.studentNumber")}</TableHead>
+                      <TableHead>{t("documents.grade")}</TableHead>
+                      <TableHead />
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {roster.map((r) => (
+                      <TableRow key={r.id}>
+                        <TableCell>{r.students?.student_number}</TableCell>
+                        <TableCell className="flex items-center gap-2">
+                          <Input
+                            type="number"
+                            className="w-24"
+                            defaultValue={r.grade ?? ""}
+                            onBlur={(e) => {
+                              const v = e.target.value === "" ? null : Number(e.target.value);
+                              if (v !== (r.grade == null ? null : Number(r.grade))) {
+                                setGrade.mutate({ id: r.id, grade: v });
+                              }
+                            }}
+                          />
+                          {r.grade_letter && <Badge variant="secondary">{r.grade_letter}</Badge>}
+                        </TableCell>
+                        <TableCell className="text-end">
+                          {canEnroll && (
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              className="h-8 w-8"
+                              onClick={() => remove.mutate(r.id)}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+                <Pagination
+                  meta={rosterQuery.data?.meta}
+                  onPageChange={setPage}
+                  onLimitChange={setLimit}
+                  isFetching={rosterQuery.isFetching}
+                />
+              </CardContent>
+            </Card>
+          )}
         </div>
       </TabsContent>
       <TabsContent value="all">
@@ -452,7 +456,9 @@ function AllEnrollments() {
         .range(from, to);
       if (error) throw error;
       const rows = (data ?? []) as unknown as Row[];
-      const userIds = [...new Set(rows.map((r) => r.students?.user_id).filter(Boolean))] as string[];
+      const userIds = [
+        ...new Set(rows.map((r) => r.students?.user_id).filter(Boolean)),
+      ] as string[];
       const nameByUserId = new Map<string, string>();
       if (userIds.length > 0) {
         const { data: profs } = await supabase

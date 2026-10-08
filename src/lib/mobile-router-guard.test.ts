@@ -10,9 +10,9 @@ describe("mobile API routing guard", () => {
     expect(classifyMobileRequest("/api/mobile/v1/notifications", "PATCH")).toEqual({
       kind: "known",
     });
-    expect(
-      classifyMobileRequest("/api/mobile/v1/assignments/abc-123/submissions", "POST"),
-    ).toEqual({ kind: "known" });
+    expect(classifyMobileRequest("/api/mobile/v1/assignments/abc-123/submissions", "POST")).toEqual(
+      { kind: "known" },
+    );
   });
 
   it("reports unsupported methods with the allowed set", () => {

@@ -261,9 +261,7 @@ export const IMPORT_HEADERS: Record<ImportEntity, readonly string[]> = {
  * Row validation + templates
  * ------------------------------------------------------------------ */
 
-export type RowCheck<T> =
-  | { ok: true; value: T }
-  | { ok: false; errors: string[] };
+export type RowCheck<T> = { ok: true; value: T } | { ok: false; errors: string[] };
 
 /** Per-row outcome of a committed import, plus the totals. */
 export type BulkRowResult = { row: number; ok: boolean; error?: string };
@@ -274,7 +272,10 @@ export type BulkCommitSummary = {
 };
 
 /** Validates one raw CSV record against an entity schema. */
-export function checkRow<T>(schema: z.ZodType<T, z.ZodTypeDef, unknown>, record: unknown): RowCheck<T> {
+export function checkRow<T>(
+  schema: z.ZodType<T, z.ZodTypeDef, unknown>,
+  record: unknown,
+): RowCheck<T> {
   const parsed = schema.safeParse(record);
   if (parsed.success) return { ok: true, value: parsed.data };
   return {

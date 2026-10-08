@@ -5,17 +5,8 @@ import { Download, FileArchive, Loader2, Mail, RefreshCw } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
-  emailFeeDocument,
-  invoicePdfDocument,
-  receiptPdfDocument,
-} from "@/lib/pdf-docs.functions";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { emailFeeDocument, invoicePdfDocument, receiptPdfDocument } from "@/lib/pdf-docs.functions";
 import { logFeeExport } from "@/lib/fees-exports.functions";
 import { downloadBase64 } from "@/lib/download";
 import { downloadZip, type ZipEntry } from "@/lib/zip";
@@ -91,7 +82,11 @@ export function EmailDocumentButton({
         try {
           const result: any = await emailFeeDocument({ data: { kind, id } });
           const status =
-            result?.status === "sent" ? "success" : result?.status === "skipped" ? "partial" : "failed";
+            result?.status === "sent"
+              ? "success"
+              : result?.status === "skipped"
+                ? "partial"
+                : "failed";
           if (result?.status === "sent") toast.success(t("fees.emailSent"));
           else if (result?.status === "skipped") toast.warning(t("fees.emailSkipped"));
           else toast.error(t("fees.emailFailed"));
@@ -116,11 +111,7 @@ export function EmailDocumentButton({
         }
       }}
     >
-      {busy ? (
-        <Loader2 className="me-2 h-4 w-4 animate-spin" />
-      ) : (
-        <Mail className="me-2 h-4 w-4" />
-      )}
+      {busy ? <Loader2 className="me-2 h-4 w-4 animate-spin" /> : <Mail className="me-2 h-4 w-4" />}
       {label ?? t("fees.emailDocument")}
     </Button>
   );
@@ -219,7 +210,11 @@ export function BulkPdfDownloadButton({
   );
 }
 
-type SendState = { ref: FeeDocRef; status: "pending" | "sending" | "sent" | "skipped" | "failed"; detail?: string };
+type SendState = {
+  ref: FeeDocRef;
+  status: "pending" | "sending" | "sent" | "skipped" | "failed";
+  detail?: string;
+};
 
 /**
  * Emails a whole selection of invoices and receipts to their students, one send
@@ -280,7 +275,10 @@ export function BulkEmailButton({
       scope: targets.length > 0 ? scopeOf(targets) : "fees",
       filters,
       documentIds: targets.map((x) => x.id).slice(0, 500),
-      documentNumbers: targets.map((x) => x.number).filter(Boolean).slice(0, 500) as string[],
+      documentNumbers: targets
+        .map((x) => x.number)
+        .filter(Boolean)
+        .slice(0, 500) as string[],
       documentCount: targets.length,
       succeededCount: sent,
       failedCount: failed,

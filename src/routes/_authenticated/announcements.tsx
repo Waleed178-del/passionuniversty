@@ -113,7 +113,14 @@ function AnnouncementsPage() {
   const { hasAnyRole } = useAuth();
   const qc = useQueryClient();
 
-  const canAuthor = hasAnyRole(["teacher", "trainer", "staff", "registrar", "admin", "super_admin"]);
+  const canAuthor = hasAnyRole([
+    "teacher",
+    "trainer",
+    "staff",
+    "registrar",
+    "admin",
+    "super_admin",
+  ]);
   const [scope, setScope] = useState<"inbox" | "mine">(canAuthor ? "mine" : "inbox");
   const [draft, setDraft] = useState<Draft | null>(null);
 
@@ -213,10 +220,7 @@ function AnnouncementsPage() {
       {list.isPending ? (
         <ListSkeleton rows={4} />
       ) : rows.length === 0 ? (
-        <EmptyState
-          title={t("announce.empty")}
-          description={t("announce.emptyBody")}
-        />
+        <EmptyState title={t("announce.empty")} description={t("announce.emptyBody")} />
       ) : (
         <div className="space-y-3">
           {rows.map((row) => {
@@ -285,7 +289,6 @@ function AnnouncementsPage() {
                       <ReplyBox announcementId={row.id} />
                     ))}
                 </CardContent>
-
               </Card>
             );
           })}

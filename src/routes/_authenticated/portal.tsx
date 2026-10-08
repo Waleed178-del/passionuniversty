@@ -114,7 +114,9 @@ function Broadcasts() {
   if (list.isPending) return <ListSkeleton rows={4} />;
   const rows = list.data ?? [];
   if (!rows.length) {
-    return <EmptyState title={t("portal.noBroadcasts")} description={t("portal.noBroadcastsBody")} />;
+    return (
+      <EmptyState title={t("portal.noBroadcasts")} description={t("portal.noBroadcastsBody")} />
+    );
   }
 
   return (
@@ -259,7 +261,8 @@ function Meetings() {
       toast.success(t("office.booked"));
       refresh();
     },
-    onError: (error: Error) => toast.error(t(`office.errors.${error.message}`, t("office.saveFailed"))),
+    onError: (error: Error) =>
+      toast.error(t(`office.errors.${error.message}`, t("office.saveFailed"))),
   });
 
   const cancelMutation = useMutation({
@@ -268,7 +271,8 @@ function Meetings() {
       toast.success(t("office.cancelled"));
       refresh();
     },
-    onError: (error: Error) => toast.error(t(`office.errors.${error.message}`, t("office.saveFailed"))),
+    onError: (error: Error) =>
+      toast.error(t(`office.errors.${error.message}`, t("office.saveFailed"))),
   });
 
   const mine = (bookings.data ?? []).filter((row) => row.status !== "cancelled");

@@ -208,7 +208,10 @@ export function FacultyGrid() {
                   <ul className="mt-3 space-y-1.5 text-sm text-ink">
                     {detail.highlights.map((h) => (
                       <li key={h} className="flex items-start gap-2">
-                        <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-crimson" />
+                        <span
+                          aria-hidden
+                          className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-crimson"
+                        />
                         {h}
                       </li>
                     ))}

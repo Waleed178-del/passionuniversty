@@ -76,9 +76,7 @@ export function feesCsv(rows: FeesCsvRow[]): string {
 
 /** Triggers a browser download of the CSV text (BOM keeps Arabic readable in Excel). */
 export function downloadCsv(csv: string, filename: string) {
-  const url = URL.createObjectURL(
-    new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8" }),
-  );
+  const url = URL.createObjectURL(new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8" }));
   const link = document.createElement("a");
   link.href = url;
   link.download = filename;

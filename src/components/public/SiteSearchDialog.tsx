@@ -2,12 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { Search } from "lucide-react";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import {
   Command,
   CommandEmpty,
@@ -89,38 +84,40 @@ export function SiteSearchDialog({
         <DialogTitle className="sr-only">{t("publicSearch.open")}</DialogTitle>
         <DialogDescription className="sr-only">{t("publicSearch.placeholder")}</DialogDescription>
         <Command shouldFilter={false}>
-      <CommandInput
-        value={query}
-        onValueChange={setQuery}
-        placeholder={t("publicSearch.placeholder")}
-      />
-      <CommandList>
-        <p className="border-b border-border px-3 py-2 text-xs text-muted-foreground">
-          {t("publicSearch.scope", {
-            defaultValue:
-              "Searches public pages, programs, colleges and FAQs — not student records or dashboards.",
-          })}
-        </p>
-        <CommandEmpty>{t("publicSearch.empty")}</CommandEmpty>
-        {groups.map(({ group, items }) => (
-          <CommandGroup key={group} heading={t(GROUP_LABEL_KEYS[group])}>
-            {items.map((entry) => (
-              <CommandItem
-                key={entry.id}
-                value={`${entry.id} ${entry.title} ${entry.subtitle ?? ""}`}
-                onSelect={() => go(entry)}
-              >
-                <span className="text-start">
-                  <span className="block">{entry.title}</span>
-                  {entry.subtitle && (
-                    <span className="block text-xs text-muted-foreground">{entry.subtitle}</span>
-                  )}
-                </span>
-              </CommandItem>
+          <CommandInput
+            value={query}
+            onValueChange={setQuery}
+            placeholder={t("publicSearch.placeholder")}
+          />
+          <CommandList>
+            <p className="border-b border-border px-3 py-2 text-xs text-muted-foreground">
+              {t("publicSearch.scope", {
+                defaultValue:
+                  "Searches public pages, programs, colleges and FAQs — not student records or dashboards.",
+              })}
+            </p>
+            <CommandEmpty>{t("publicSearch.empty")}</CommandEmpty>
+            {groups.map(({ group, items }) => (
+              <CommandGroup key={group} heading={t(GROUP_LABEL_KEYS[group])}>
+                {items.map((entry) => (
+                  <CommandItem
+                    key={entry.id}
+                    value={`${entry.id} ${entry.title} ${entry.subtitle ?? ""}`}
+                    onSelect={() => go(entry)}
+                  >
+                    <span className="text-start">
+                      <span className="block">{entry.title}</span>
+                      {entry.subtitle && (
+                        <span className="block text-xs text-muted-foreground">
+                          {entry.subtitle}
+                        </span>
+                      )}
+                    </span>
+                  </CommandItem>
+                ))}
+              </CommandGroup>
             ))}
-          </CommandGroup>
-        ))}
-      </CommandList>
+          </CommandList>
         </Command>
       </DialogContent>
     </Dialog>

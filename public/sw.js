@@ -68,9 +68,7 @@ self.addEventListener("fetch", (event) => {
 
   if (request.method !== "GET") {
     // Never queue a write: refuse it plainly when there is no connection.
-    event.respondWith(
-      fetch(request).catch(() => offlineWriteResponse()),
-    );
+    event.respondWith(fetch(request).catch(() => offlineWriteResponse()));
     return;
   }
 
@@ -84,5 +82,4 @@ self.addEventListener("fetch", (event) => {
   if (url.pathname.startsWith("/rest/v1/")) return;
 
   event.respondWith(networkFirst(request));
-
 });

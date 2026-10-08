@@ -177,9 +177,7 @@ export async function myCourses(ctx: MobileCtx, termId: string | null) {
   const studentId = await myStudentId(ctx);
   let q = ctx.supabase
     .from("enrollments")
-    .select(
-      "id,term_id,courses(id,code,title_ar,title_en,credits)",
-    )
+    .select("id,term_id,courses(id,code,title_ar,title_en,credits)")
     .eq("student_id", studentId);
   if (termId) q = q.eq("term_id", termId);
   const { data, error } = await q;
@@ -331,9 +329,7 @@ export async function courseMaterials(ctx: MobileCtx, courseId: string) {
   await assertCourseAccess(ctx, courseId);
   const { data, error } = await ctx.supabase
     .from("course_content")
-    .select(
-      "id,course_id,unit,type,title_ar,title_en,body,file_url,video_url,order,created_at",
-    )
+    .select("id,course_id,unit,type,title_ar,title_en,body,file_url,video_url,order,created_at")
     .eq("course_id", courseId)
     .order("order");
   if (error) throw error;
@@ -360,8 +356,7 @@ export async function courseMaterialDownload(
   if (error) throw error;
   if (!data) throw new MobileError("not_found", "material not found");
   const rawVideo = ((data as any).video_url as string | null) ?? null;
-  const file =
-    ((data as any).file_url as string | null) ?? (parseRef(rawVideo) ? rawVideo : null);
+  const file = ((data as any).file_url as string | null) ?? (parseRef(rawVideo) ? rawVideo : null);
   if (!file) throw new MobileError("not_found", "this material has no file");
 
   const fileName = fileNameOf(file);
@@ -390,7 +385,9 @@ export async function courseMaterialDownload(
     }
     throw new MobileError("forbidden", "file access refused");
   }
-  return { ...base, kind: "signed-url" as const,
+  return {
+    ...base,
+    kind: "signed-url" as const,
     url: signed.signedUrl,
     expiresIn,
     streamable: inline,

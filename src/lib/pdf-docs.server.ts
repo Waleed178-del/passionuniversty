@@ -402,17 +402,33 @@ export async function invoicePdf(
       font: bold,
       color: PIU_BLUE,
     });
-    page.drawText("Student Finance Office", { x: 122, y: 767, size: 9, font: regular, color: MUTED });
+    page.drawText("Student Finance Office", {
+      x: 122,
+      y: 767,
+      size: 9,
+      font: regular,
+      color: MUTED,
+    });
     drawRightText(page, "INVOICE", 545, 786, bold, 22, PIU_BLUE);
     drawRightText(page, latin(invoice.invoice_number) || "-", 545, 764, bold, 11, INK);
-    page.drawLine({ start: { x: 50, y: 738 }, end: { x: 545, y: 738 }, thickness: 0.8, color: RULE });
+    page.drawLine({
+      start: { x: 50, y: 738 },
+      end: { x: 545, y: 738 },
+      thickness: 0.8,
+      color: RULE,
+    });
     y = 702;
   };
 
   const drawFooter = () => {
     const pages = pdf.getPages();
     pages.forEach((pdfPage, index) => {
-      pdfPage.drawLine({ start: { x: 50, y: 48 }, end: { x: 545, y: 48 }, thickness: 0.6, color: RULE });
+      pdfPage.drawLine({
+        start: { x: 50, y: 48 },
+        end: { x: 545, y: 48 },
+        thickness: 0.6,
+        color: RULE,
+      });
       pdfPage.drawText("Passion International University | Computer-generated invoice", {
         x: 50,
         y: 31,
@@ -420,7 +436,15 @@ export async function invoicePdf(
         font: regular,
         color: MUTED,
       });
-      drawRightText(pdfPage, `Generated ${day(new Date().toISOString())} | Page ${index + 1} of ${pages.length}`, 545, 31, regular, 7.5, MUTED);
+      drawRightText(
+        pdfPage,
+        `Generated ${day(new Date().toISOString())} | Page ${index + 1} of ${pages.length}`,
+        545,
+        31,
+        regular,
+        7.5,
+        MUTED,
+      );
     });
   };
 
@@ -441,12 +465,32 @@ export async function invoicePdf(
 
   drawHeader();
   page.drawText("BILL TO", { x: 50, y, size: 7.5, font: bold, color: PIU_RED });
-  page.drawText(fitText(studentName, bold, 260, 13), { x: 50, y: y - 20, size: 13, font: bold, color: INK });
-  page.drawText(`Student number  ${latin(student?.student_number) || "-"}`, { x: 50, y: y - 39, size: 9, font: regular, color: MUTED });
+  page.drawText(fitText(studentName, bold, 260, 13), {
+    x: 50,
+    y: y - 20,
+    size: 13,
+    font: bold,
+    color: INK,
+  });
+  page.drawText(`Student number  ${latin(student?.student_number) || "-"}`, {
+    x: 50,
+    y: y - 39,
+    size: 9,
+    font: regular,
+    color: MUTED,
+  });
   metadata.forEach(([label, value], index) => {
     const rowY = y - index * 20;
     page.drawText(label, { x: 358, y: rowY, size: 7.5, font: bold, color: MUTED });
-    drawRightText(page, value, 545, rowY, index === 2 ? bold : regular, 9, index === 2 ? PIU_BLUE : INK);
+    drawRightText(
+      page,
+      value,
+      545,
+      rowY,
+      index === 2 ? bold : regular,
+      9,
+      index === 2 ? PIU_BLUE : INK,
+    );
   });
   y -= 82;
 
@@ -466,11 +510,22 @@ export async function invoicePdf(
   } else {
     for (const line of lines) {
       ensureSpace(32);
-      page.drawText(fitText(line.description, regular, 276, 9), { x: 62, y, size: 9, font: regular, color: INK });
+      page.drawText(fitText(line.description, regular, 276, 9), {
+        x: 62,
+        y,
+        size: 9,
+        font: regular,
+        color: INK,
+      });
       drawRightText(page, String(line.quantity), 382, y, regular, 9);
       drawRightText(page, money(line.unit_amount), 466, y, regular, 9);
       drawRightText(page, money(line.line_total), 533, y, bold, 9);
-      page.drawLine({ start: { x: 50, y: y - 10 }, end: { x: 545, y: y - 10 }, thickness: 0.45, color: RULE });
+      page.drawLine({
+        start: { x: 50, y: y - 10 },
+        end: { x: 545, y: y - 10 },
+        thickness: 0.45,
+        color: RULE,
+      });
       y -= 27;
     }
   }
@@ -491,8 +546,22 @@ export async function invoicePdf(
       page.drawRectangle({ x: 336, y: rowY - 7, width: 209, height: 25, color: PIU_PALE });
       page.drawRectangle({ x: 336, y: rowY - 7, width: 4, height: 25, color: PIU_RED });
     }
-    page.drawText(label, { x: 350, y: rowY, size: emphasized ? 9.5 : 8.5, font: emphasized ? bold : regular, color: emphasized ? PIU_BLUE : MUTED });
-    drawRightText(page, `${value} ${currency}`, 533, rowY, emphasized ? bold : regular, emphasized ? 10 : 8.5, emphasized ? INK : MUTED);
+    page.drawText(label, {
+      x: 350,
+      y: rowY,
+      size: emphasized ? 9.5 : 8.5,
+      font: emphasized ? bold : regular,
+      color: emphasized ? PIU_BLUE : MUTED,
+    });
+    drawRightText(
+      page,
+      `${value} ${currency}`,
+      533,
+      rowY,
+      emphasized ? bold : regular,
+      emphasized ? 10 : 8.5,
+      emphasized ? INK : MUTED,
+    );
   });
   y -= 126;
 
@@ -503,8 +572,20 @@ export async function invoicePdf(
     for (const payment of payments ?? []) {
       ensureSpace(22);
       page.drawText(day(payment.payment_date), { x: 50, y, size: 8.5, font: regular, color: INK });
-      page.drawText(fitText(payment.payment_method, regular, 120, 8.5), { x: 160, y, size: 8.5, font: regular, color: INK });
-      page.drawText(fitText(payment.status, regular, 90, 8.5), { x: 310, y, size: 8.5, font: regular, color: MUTED });
+      page.drawText(fitText(payment.payment_method, regular, 120, 8.5), {
+        x: 160,
+        y,
+        size: 8.5,
+        font: regular,
+        color: INK,
+      });
+      page.drawText(fitText(payment.status, regular, 90, 8.5), {
+        x: 310,
+        y,
+        size: 8.5,
+        font: regular,
+        color: MUTED,
+      });
       drawRightText(page, `${money(payment.amount)} ${currency}`, 533, y, bold, 8.5);
       y -= 20;
     }
@@ -515,7 +596,13 @@ export async function invoicePdf(
     ensureSpace(54);
     page.drawText("NOTES", { x: 50, y, size: 8, font: bold, color: PIU_RED });
     y -= 18;
-    page.drawText(fitText(invoice.notes, regular, 495, 8.5), { x: 50, y, size: 8.5, font: regular, color: MUTED });
+    page.drawText(fitText(invoice.notes, regular, 495, 8.5), {
+      x: 50,
+      y,
+      size: 8.5,
+      font: regular,
+      color: MUTED,
+    });
   }
 
   drawFooter();

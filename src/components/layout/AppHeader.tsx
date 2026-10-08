@@ -84,7 +84,10 @@ export function AppHeader() {
               <DropdownMenuLabel className="min-w-0">
                 <span className="block truncate text-sm font-medium">{display.label}</span>
                 {display.name && user.email ? (
-                  <span className="block truncate text-xs font-normal text-muted-foreground" dir="ltr">
+                  <span
+                    className="block truncate text-xs font-normal text-muted-foreground"
+                    dir="ltr"
+                  >
                     {user.email}
                   </span>
                 ) : null}

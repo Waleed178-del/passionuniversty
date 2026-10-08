@@ -29,12 +29,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
-import {
-  ragApi,
-  ragErrorMessage,
-  RagApiError,
-  type RagSource,
-} from "@/services/ragApi";
+import { ragApi, ragErrorMessage, RagApiError, type RagSource } from "@/services/ragApi";
 import { Logo } from "@/components/common/Logo";
 
 type Turn = {
@@ -224,7 +219,6 @@ export function AssistantChat({
     return known.includes(code) ? t(`assistant.errors.${code}`) : ragErrorMessage(e);
   }
 
-
   const messagesPane = (
     <Card
       className={cn(
@@ -232,63 +226,63 @@ export function AssistantChat({
         popup ? "h-full min-h-0 border-0 shadow-none" : "order-1 h-[calc(100vh-16rem)] lg:order-2",
       )}
     >
-        <CardContent className="flex h-full flex-col p-0">
-          <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto p-4">
-            {history.isLoading ? (
-              <ListSkeleton rows={3} />
-            ) : history.isError ? (
-              <p className="text-sm text-destructive">{errorText(history.error)}</p>
-            ) : turns.length === 0 ? (
-              <div className="flex h-full flex-col items-center justify-center text-center">
-                <Logo size="lg" className="mb-4" />
-                <p className="text-lg font-medium text-foreground">{t("assistant.empty")}</p>
-                <p className="mt-2 max-w-md text-sm text-muted-foreground">
-                  {t("assistant.emptyHint")}
-                </p>
-              </div>
-            ) : (
-              turns.map((turn, i) => (
-                <TurnBubble
-                  key={i}
-                  turn={turn}
-                  streaming={streaming && i === turns.length - 1}
-                  onRegenerate={regenerate}
-                />
-              ))
-            )}
-          </div>
+      <CardContent className="flex h-full flex-col p-0">
+        <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto p-4">
+          {history.isLoading ? (
+            <ListSkeleton rows={3} />
+          ) : history.isError ? (
+            <p className="text-sm text-destructive">{errorText(history.error)}</p>
+          ) : turns.length === 0 ? (
+            <div className="flex h-full flex-col items-center justify-center text-center">
+              <Logo size="lg" className="mb-4" />
+              <p className="text-lg font-medium text-foreground">{t("assistant.empty")}</p>
+              <p className="mt-2 max-w-md text-sm text-muted-foreground">
+                {t("assistant.emptyHint")}
+              </p>
+            </div>
+          ) : (
+            turns.map((turn, i) => (
+              <TurnBubble
+                key={i}
+                turn={turn}
+                streaming={streaming && i === turns.length - 1}
+                onRegenerate={regenerate}
+              />
+            ))
+          )}
+        </div>
 
-          <div className="flex items-end gap-2 border-t border-border p-3">
-            <Textarea
-              ref={textareaRef}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder={t("assistant.placeholder")}
-              className="min-h-[44px] resize-none"
-              rows={1}
-              disabled={streaming}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
-                  e.preventDefault();
-                  send();
-                }
-              }}
-            />
-            {streaming ? (
-              <Button
-                variant="outline"
-                onClick={() => abortRef.current?.abort()}
-                aria-label={t("assistant.stop")}
-              >
-                <Square className="h-4 w-4" />
-              </Button>
-            ) : (
-              <Button onClick={send} disabled={!input.trim()} aria-label={t("assistant.send")}>
-                <Send className="h-4 w-4" />
-              </Button>
-            )}
-          </div>
-        </CardContent>
+        <div className="flex items-end gap-2 border-t border-border p-3">
+          <Textarea
+            ref={textareaRef}
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder={t("assistant.placeholder")}
+            className="min-h-[44px] resize-none"
+            rows={1}
+            disabled={streaming}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                send();
+              }
+            }}
+          />
+          {streaming ? (
+            <Button
+              variant="outline"
+              onClick={() => abortRef.current?.abort()}
+              aria-label={t("assistant.stop")}
+            >
+              <Square className="h-4 w-4" />
+            </Button>
+          ) : (
+            <Button onClick={send} disabled={!input.trim()} aria-label={t("assistant.send")}>
+              <Send className="h-4 w-4" />
+            </Button>
+          )}
+        </div>
+      </CardContent>
     </Card>
   );
 
@@ -311,7 +305,10 @@ export function AssistantChat({
             onValueChange={(id) => openConversation(id)}
             disabled={!conversations.data?.length}
           >
-            <SelectTrigger className="h-8 min-w-0 flex-1 text-xs" aria-label={t("assistant.history")}>
+            <SelectTrigger
+              className="h-8 min-w-0 flex-1 text-xs"
+              aria-label={t("assistant.history")}
+            >
               <SelectValue placeholder={t("assistant.history")} />
             </SelectTrigger>
             <SelectContent>
@@ -342,9 +339,7 @@ export function AssistantChat({
             {conversations.isLoading ? (
               <p className="px-2 py-1 text-xs text-muted-foreground">{t("common.loading")}</p>
             ) : conversations.isError ? (
-              <p className="px-2 py-1 text-xs text-destructive">
-                {errorText(conversations.error)}
-              </p>
+              <p className="px-2 py-1 text-xs text-destructive">{errorText(conversations.error)}</p>
             ) : conversations.data?.length === 0 ? (
               <p className="px-2 py-1 text-xs text-muted-foreground">
                 {t("assistant.noConversations")}

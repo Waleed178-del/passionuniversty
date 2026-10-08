@@ -70,7 +70,6 @@ function seedBase() {
       national_id_last4: "0001",
     },
   ];
-
 }
 
 beforeEach(async () => {
@@ -165,9 +164,7 @@ describe("executeErasure", () => {
 
   it("refuses requests that are not approved yet", async () => {
     const created = await requestErasure(ctx(USER));
-    await expect(executeErasure(ctx(STAFF_USER), created!.id)).rejects.toThrow(
-      ErrorCode.FORBIDDEN,
-    );
+    await expect(executeErasure(ctx(STAFF_USER), created!.id)).rejects.toThrow(ErrorCode.FORBIDDEN);
   });
 
   it("refuses non-erasure requests", async () => {
@@ -246,7 +243,6 @@ describe("executeErasure", () => {
   });
 
   it("cannot be executed twice", async () => {
-
     const id = await approvedErasure();
     await executeErasure(ctx(STAFF_USER), id);
     await expect(executeErasure(ctx(STAFF_USER), id)).rejects.toThrow(ErrorCode.INVALID_INPUT);

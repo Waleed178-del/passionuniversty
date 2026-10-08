@@ -42,7 +42,9 @@ function matches(row: any, filters: Filter[]): boolean {
         return actual <= f.value;
       case "like":
       case "ilike": {
-        const pattern = String(f.value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/%/g, ".*");
+        const pattern = String(f.value)
+          .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+          .replace(/%/g, ".*");
         return new RegExp(`^${pattern}$`, f.op === "ilike" ? "i" : "").test(String(actual ?? ""));
       }
       default:
@@ -136,7 +138,11 @@ class Query implements PromiseLike<{ data: any; error: any; count?: number }> {
   private run(): { data: any; error: any; count: number } {
     if (this.mode === "insert") {
       const list = Array.isArray(this.payload) ? this.payload : [this.payload];
-      const created = list.map((r) => ({ id: r.id ?? nextId(), created_at: new Date().toISOString(), ...r }));
+      const created = list.map((r) => ({
+        id: r.id ?? nextId(),
+        created_at: new Date().toISOString(),
+        ...r,
+      }));
       this.rows.push(...created);
       return { data: created, error: null, count: created.length };
     }

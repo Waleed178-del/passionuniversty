@@ -126,7 +126,12 @@ function AssignmentsPage() {
     onError: (e: Error) => toast.error(e.message),
   });
 
-  if (cLoading) return <div className="p-4"><ListSkeleton /></div>;
+  if (cLoading)
+    return (
+      <div className="p-4">
+        <ListSkeleton />
+      </div>
+    );
 
   return (
     <>
@@ -164,7 +169,9 @@ function AssignmentsPage() {
       {!courseId ? (
         <CourseGateMessage courses={courses} courseId={courseId} />
       ) : isLoading ? (
-        <div className="p-4"><ListSkeleton rows={3} /></div>
+        <div className="p-4">
+          <ListSkeleton rows={3} />
+        </div>
       ) : assignments.length === 0 ? (
         <EmptyState title={t("lms.noAssignments")} />
       ) : (

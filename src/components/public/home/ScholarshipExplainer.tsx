@@ -32,7 +32,11 @@ export function ScholarshipExplainer() {
             <ul className="mt-6 space-y-2 text-sm text-ink">
               {factors.map((f) => (
                 <li key={f} className="flex items-start gap-2">
-                  <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-brand-ink" strokeWidth={1.5} aria-hidden />
+                  <CheckCircle2
+                    className="mt-1 h-4 w-4 shrink-0 text-brand-ink"
+                    strokeWidth={1.5}
+                    aria-hidden
+                  />
                   <span>{f}</span>
                 </li>
               ))}
@@ -47,10 +51,7 @@ export function ScholarshipExplainer() {
           <div>
             <ol className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {tiers.map((tier) => (
-                <li
-                  key={tier.name}
-                  className="rounded-xl border border-line bg-surface p-6"
-                >
+                <li key={tier.name} className="rounded-xl border border-line bg-surface p-6">
                   <div className="text-xs font-semibold uppercase tracking-[0.2em] text-crimson">
                     {tier.name}
                   </div>

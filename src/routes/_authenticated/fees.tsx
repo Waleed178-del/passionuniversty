@@ -265,7 +265,6 @@ function FinanceView() {
     reset();
   };
 
-
   return (
     <div className="mt-4 space-y-4">
       <OnsiteConfirmationsQueue />
@@ -800,7 +799,10 @@ function RecordPaymentDialog({
           </div>
         </div>
         <DialogFooter>
-          <Button onClick={() => save.mutate()} disabled={save.isPending || !(Number(amount) > 0) || Number(amount) > outstanding}>
+          <Button
+            onClick={() => save.mutate()}
+            disabled={save.isPending || !(Number(amount) > 0) || Number(amount) > outstanding}
+          >
             {t("common.save")}
           </Button>
         </DialogFooter>
@@ -1242,9 +1244,7 @@ export function MyFeesView({ studentId: forced }: { studentId?: string } = {}) {
                           {t(`fees.statuses.${i.status}`)}
                         </Badge>
                       </TableCell>
-                      <TableCell>
-                        {formatDate(i.due_at)}
-                      </TableCell>
+                      <TableCell>{formatDate(i.due_at)}</TableCell>
                       <TableCell>{money(i.total_amount, i.currency)}</TableCell>
                       <TableCell>{money(due, i.currency)}</TableCell>
                       <TableCell className="text-end">
@@ -1327,7 +1327,9 @@ export function MyFeesView({ studentId: forced }: { studentId?: string } = {}) {
                       <PdfPreviewButton
                         label={t("documents.preview")}
                         title={p.receipts[0].receipt_number}
-                        fetchPdf={() => receiptPdfDocument({ data: { receiptId: p.receipts[0].id } })}
+                        fetchPdf={() =>
+                          receiptPdfDocument({ data: { receiptId: p.receipts[0].id } })
+                        }
                       />
                     ) : null}
                     {p.receipts?.[0]?.id ? (

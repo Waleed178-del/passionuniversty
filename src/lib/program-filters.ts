@@ -29,12 +29,7 @@ export const COLLEGE_NAMES_EN: Record<CollegeSlug, string> = {
   "islamic-studies": "Developmental Islamic Studies",
 };
 
-export const PROGRAM_LEVELS = [
-  "undergraduate",
-  "masters",
-  "doctorate",
-  "certificates",
-] as const;
+export const PROGRAM_LEVELS = ["undergraduate", "masters", "doctorate", "certificates"] as const;
 
 export type ProgramLevel = (typeof PROGRAM_LEVELS)[number];
 

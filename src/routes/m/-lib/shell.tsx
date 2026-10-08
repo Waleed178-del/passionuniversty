@@ -102,9 +102,7 @@ export function MCard({
       data-slot="card"
       className={cn("rounded-xl border border-border bg-card p-4 text-card-foreground", className)}
     >
-      {title ? (
-        <h2 className="mb-3 text-sm font-semibold text-muted-foreground">{title}</h2>
-      ) : null}
+      {title ? <h2 className="mb-3 text-sm font-semibold text-muted-foreground">{title}</h2> : null}
       {children}
     </div>
   );

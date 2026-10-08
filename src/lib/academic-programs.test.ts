@@ -16,9 +16,7 @@ function lookup(catalog: unknown, path: string): unknown {
     .split(".")
     .reduce<unknown>(
       (node, key) =>
-        node && typeof node === "object"
-          ? (node as Record<string, unknown>)[key]
-          : undefined,
+        node && typeof node === "object" ? (node as Record<string, unknown>)[key] : undefined,
       catalog,
     );
 }

@@ -63,7 +63,8 @@ export type SubscriptionDecision =
   | { allowed: false; reason: SubscriptionDenyReason };
 
 export function evaluateSubscription(req: SubscriptionRequest): SubscriptionDecision {
-  if ((req.schema ?? "public") !== "public") return { allowed: false, reason: "schema_not_allowed" };
+  if ((req.schema ?? "public") !== "public")
+    return { allowed: false, reason: "schema_not_allowed" };
   if (!(REALTIME_TABLES as readonly string[]).includes(req.table)) {
     return { allowed: false, reason: "table_not_allowed" };
   }

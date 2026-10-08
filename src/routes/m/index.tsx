@@ -45,10 +45,15 @@ function MobileHome() {
                 {t("m.admission.title")}
               </span>
               <span className="block text-xs text-muted-foreground">
-                {p?.admissionStatus ? t(`admissionStatus.${p.admissionStatus}`) : t("m.state.empty")}
+                {p?.admissionStatus
+                  ? t(`admissionStatus.${p.admissionStatus}`)
+                  : t("m.state.empty")}
               </span>
             </span>
-            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground rtl:rotate-180" aria-hidden />
+            <ChevronRight
+              className="h-4 w-4 shrink-0 text-muted-foreground rtl:rotate-180"
+              aria-hidden
+            />
           </MCard>
         </Link>
 

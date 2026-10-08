@@ -25,7 +25,6 @@ const LEVEL_TO_DEGREE_ROUTE: Record<ProgramLevel, string> = {
   certificates: "/degrees/preparatory-diploma",
 };
 
-
 export type FacultyCopy = {
   tagline: string;
   overview: string;
@@ -73,10 +72,7 @@ export function FacultyAbout({ copy }: { copy: FacultyCopy }) {
             <ul className="mt-4 space-y-2">
               {list(copy.outcomes).map((o) => (
                 <li key={o} className="flex items-start gap-2 text-sm text-ink">
-                  <span
-                    aria-hidden
-                    className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-crimson"
-                  />
+                  <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-crimson" />
                   <span>{o}</span>
                 </li>
               ))}
@@ -154,7 +150,6 @@ export function FacultyPrograms({ slug, copy }: { slug: CollegeSlug; copy: Facul
                         {t("piu.faculty.degrees.explore")}
                       </Link>
                     </div>
-
                   </Reveal>
                 ),
               )}
@@ -195,9 +190,7 @@ export function FacultyPrograms({ slug, copy }: { slug: CollegeSlug; copy: Facul
                       <h3 className="mt-2 text-base font-bold leading-snug text-brand-ink">
                         {label(p)}
                       </h3>
-                      <p className="mt-2 text-xs text-ink/80">
-                        {isAr ? p.name_en : p.name_ar}
-                      </p>
+                      <p className="mt-2 text-xs text-ink/80">{isAr ? p.name_en : p.name_ar}</p>
                     </div>
                   </Reveal>
                 )),

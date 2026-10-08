@@ -266,7 +266,11 @@ function BlockFields({
                   size="icon"
                   variant="ghost"
                   disabled={block.slides.length === 1}
-                  onClick={() => onChange({ slides: block.slides.filter((item) => item.id !== slide.id) } as Partial<CmsBlock>)}
+                  onClick={() =>
+                    onChange({
+                      slides: block.slides.filter((item) => item.id !== slide.id),
+                    } as Partial<CmsBlock>)
+                  }
                   aria-label={t("common.delete")}
                 >
                   <Trash2 className="h-4 w-4 text-destructive" />
@@ -277,19 +281,53 @@ function BlockFields({
                 labelEn={t("cms.titleEn")}
                 ar={slide.title_ar}
                 en={slide.title_en}
-                onAr={(value) => onChange({ slides: block.slides.map((item) => item.id === slide.id ? { ...item, title_ar: value } : item) } as Partial<CmsBlock>)}
-                onEn={(value) => onChange({ slides: block.slides.map((item) => item.id === slide.id ? { ...item, title_en: value } : item) } as Partial<CmsBlock>)}
+                onAr={(value) =>
+                  onChange({
+                    slides: block.slides.map((item) =>
+                      item.id === slide.id ? { ...item, title_ar: value } : item,
+                    ),
+                  } as Partial<CmsBlock>)
+                }
+                onEn={(value) =>
+                  onChange({
+                    slides: block.slides.map((item) =>
+                      item.id === slide.id ? { ...item, title_en: value } : item,
+                    ),
+                  } as Partial<CmsBlock>)
+                }
               />
               <Pair
                 labelAr={t("cms.blocks.field.subtitleAr")}
                 labelEn={t("cms.blocks.field.subtitleEn")}
                 ar={slide.subtitle_ar}
                 en={slide.subtitle_en}
-                onAr={(value) => onChange({ slides: block.slides.map((item) => item.id === slide.id ? { ...item, subtitle_ar: value } : item) } as Partial<CmsBlock>)}
-                onEn={(value) => onChange({ slides: block.slides.map((item) => item.id === slide.id ? { ...item, subtitle_en: value } : item) } as Partial<CmsBlock>)}
+                onAr={(value) =>
+                  onChange({
+                    slides: block.slides.map((item) =>
+                      item.id === slide.id ? { ...item, subtitle_ar: value } : item,
+                    ),
+                  } as Partial<CmsBlock>)
+                }
+                onEn={(value) =>
+                  onChange({
+                    slides: block.slides.map((item) =>
+                      item.id === slide.id ? { ...item, subtitle_en: value } : item,
+                    ),
+                  } as Partial<CmsBlock>)
+                }
                 multiline
               />
-              <MediaPicker optional value={slide.media_id ?? null} onChange={(mediaId) => onChange({ slides: block.slides.map((item) => item.id === slide.id ? { ...item, media_id: mediaId } : item) } as Partial<CmsBlock>)} />
+              <MediaPicker
+                optional
+                value={slide.media_id ?? null}
+                onChange={(mediaId) =>
+                  onChange({
+                    slides: block.slides.map((item) =>
+                      item.id === slide.id ? { ...item, media_id: mediaId } : item,
+                    ),
+                  } as Partial<CmsBlock>)
+                }
+              />
             </div>
           ))}
           <Button
@@ -297,7 +335,21 @@ function BlockFields({
             size="sm"
             variant="outline"
             disabled={block.slides.length >= 8}
-            onClick={() => onChange({ slides: [...block.slides, { id: crypto.randomUUID(), media_id: null, title_ar: "", title_en: "", subtitle_ar: "", subtitle_en: "" }] } as Partial<CmsBlock>)}
+            onClick={() =>
+              onChange({
+                slides: [
+                  ...block.slides,
+                  {
+                    id: crypto.randomUUID(),
+                    media_id: null,
+                    title_ar: "",
+                    title_en: "",
+                    subtitle_ar: "",
+                    subtitle_en: "",
+                  },
+                ],
+              } as Partial<CmsBlock>)
+            }
           >
             <Plus className="me-2 h-4 w-4" />
             {t("cms.blocks.addSlide")}
@@ -312,15 +364,235 @@ function BlockFields({
               <strong className="text-sm">{t(`navigator.tabs.${track.id}`)}</strong>
               {track.items.map((entry, entryIndex) => (
                 <div key={entry.id} className="space-y-3 rounded-md border border-border p-3">
-                  <div className="flex items-center justify-between"><span className="text-xs font-semibold">{t("cms.blocks.item", { n: entryIndex + 1 })}</span>{track.items.length > 1 ? <Button type="button" size="icon" variant="ghost" aria-label={t("common.delete")} onClick={() => onChange({ tracks: block.tracks.map((item) => item.id === track.id ? { ...item, items: item.items.filter((candidate) => candidate.id !== entry.id) } : item) } as Partial<CmsBlock>)}><Trash2 className="h-4 w-4" /></Button> : null}</div>
-                  <Pair labelAr={t("cms.titleAr")} labelEn={t("cms.titleEn")} ar={entry.name_ar} en={entry.name_en} onAr={(value) => onChange({ tracks: block.tracks.map((item) => item.id === track.id ? { ...item, items: item.items.map((candidate) => candidate.id === entry.id ? { ...candidate, name_ar: value } : candidate) } : item) } as Partial<CmsBlock>)} onEn={(value) => onChange({ tracks: block.tracks.map((item) => item.id === track.id ? { ...item, items: item.items.map((candidate) => candidate.id === entry.id ? { ...candidate, name_en: value } : candidate) } : item) } as Partial<CmsBlock>)} />
-                  <Pair labelAr={t("cms.blocks.field.creditsAr")} labelEn={t("cms.blocks.field.creditsEn")} ar={entry.credits_ar} en={entry.credits_en} onAr={(value) => onChange({ tracks: block.tracks.map((item) => item.id === track.id ? { ...item, items: item.items.map((candidate) => candidate.id === entry.id ? { ...candidate, credits_ar: value } : candidate) } : item) } as Partial<CmsBlock>)} onEn={(value) => onChange({ tracks: block.tracks.map((item) => item.id === track.id ? { ...item, items: item.items.map((candidate) => candidate.id === entry.id ? { ...candidate, credits_en: value } : candidate) } : item) } as Partial<CmsBlock>)} />
-                  <Pair labelAr={t("cms.blocks.field.durationAr")} labelEn={t("cms.blocks.field.durationEn")} ar={entry.duration_ar} en={entry.duration_en} onAr={(value) => onChange({ tracks: block.tracks.map((item) => item.id === track.id ? { ...item, items: item.items.map((candidate) => candidate.id === entry.id ? { ...candidate, duration_ar: value } : candidate) } : item) } as Partial<CmsBlock>)} onEn={(value) => onChange({ tracks: block.tracks.map((item) => item.id === track.id ? { ...item, items: item.items.map((candidate) => candidate.id === entry.id ? { ...candidate, duration_en: value } : candidate) } : item) } as Partial<CmsBlock>)} />
-                  <Pair labelAr={t("cms.blocks.field.noteAr")} labelEn={t("cms.blocks.field.noteEn")} ar={entry.note_ar} en={entry.note_en} onAr={(value) => onChange({ tracks: block.tracks.map((item) => item.id === track.id ? { ...item, items: item.items.map((candidate) => candidate.id === entry.id ? { ...candidate, note_ar: value } : candidate) } : item) } as Partial<CmsBlock>)} onEn={(value) => onChange({ tracks: block.tracks.map((item) => item.id === track.id ? { ...item, items: item.items.map((candidate) => candidate.id === entry.id ? { ...candidate, note_en: value } : candidate) } : item) } as Partial<CmsBlock>)} multiline />
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold">
+                      {t("cms.blocks.item", { n: entryIndex + 1 })}
+                    </span>
+                    {track.items.length > 1 ? (
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="ghost"
+                        aria-label={t("common.delete")}
+                        onClick={() =>
+                          onChange({
+                            tracks: block.tracks.map((item) =>
+                              item.id === track.id
+                                ? {
+                                    ...item,
+                                    items: item.items.filter(
+                                      (candidate) => candidate.id !== entry.id,
+                                    ),
+                                  }
+                                : item,
+                            ),
+                          } as Partial<CmsBlock>)
+                        }
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    ) : null}
+                  </div>
+                  <Pair
+                    labelAr={t("cms.titleAr")}
+                    labelEn={t("cms.titleEn")}
+                    ar={entry.name_ar}
+                    en={entry.name_en}
+                    onAr={(value) =>
+                      onChange({
+                        tracks: block.tracks.map((item) =>
+                          item.id === track.id
+                            ? {
+                                ...item,
+                                items: item.items.map((candidate) =>
+                                  candidate.id === entry.id
+                                    ? { ...candidate, name_ar: value }
+                                    : candidate,
+                                ),
+                              }
+                            : item,
+                        ),
+                      } as Partial<CmsBlock>)
+                    }
+                    onEn={(value) =>
+                      onChange({
+                        tracks: block.tracks.map((item) =>
+                          item.id === track.id
+                            ? {
+                                ...item,
+                                items: item.items.map((candidate) =>
+                                  candidate.id === entry.id
+                                    ? { ...candidate, name_en: value }
+                                    : candidate,
+                                ),
+                              }
+                            : item,
+                        ),
+                      } as Partial<CmsBlock>)
+                    }
+                  />
+                  <Pair
+                    labelAr={t("cms.blocks.field.creditsAr")}
+                    labelEn={t("cms.blocks.field.creditsEn")}
+                    ar={entry.credits_ar}
+                    en={entry.credits_en}
+                    onAr={(value) =>
+                      onChange({
+                        tracks: block.tracks.map((item) =>
+                          item.id === track.id
+                            ? {
+                                ...item,
+                                items: item.items.map((candidate) =>
+                                  candidate.id === entry.id
+                                    ? { ...candidate, credits_ar: value }
+                                    : candidate,
+                                ),
+                              }
+                            : item,
+                        ),
+                      } as Partial<CmsBlock>)
+                    }
+                    onEn={(value) =>
+                      onChange({
+                        tracks: block.tracks.map((item) =>
+                          item.id === track.id
+                            ? {
+                                ...item,
+                                items: item.items.map((candidate) =>
+                                  candidate.id === entry.id
+                                    ? { ...candidate, credits_en: value }
+                                    : candidate,
+                                ),
+                              }
+                            : item,
+                        ),
+                      } as Partial<CmsBlock>)
+                    }
+                  />
+                  <Pair
+                    labelAr={t("cms.blocks.field.durationAr")}
+                    labelEn={t("cms.blocks.field.durationEn")}
+                    ar={entry.duration_ar}
+                    en={entry.duration_en}
+                    onAr={(value) =>
+                      onChange({
+                        tracks: block.tracks.map((item) =>
+                          item.id === track.id
+                            ? {
+                                ...item,
+                                items: item.items.map((candidate) =>
+                                  candidate.id === entry.id
+                                    ? { ...candidate, duration_ar: value }
+                                    : candidate,
+                                ),
+                              }
+                            : item,
+                        ),
+                      } as Partial<CmsBlock>)
+                    }
+                    onEn={(value) =>
+                      onChange({
+                        tracks: block.tracks.map((item) =>
+                          item.id === track.id
+                            ? {
+                                ...item,
+                                items: item.items.map((candidate) =>
+                                  candidate.id === entry.id
+                                    ? { ...candidate, duration_en: value }
+                                    : candidate,
+                                ),
+                              }
+                            : item,
+                        ),
+                      } as Partial<CmsBlock>)
+                    }
+                  />
+                  <Pair
+                    labelAr={t("cms.blocks.field.noteAr")}
+                    labelEn={t("cms.blocks.field.noteEn")}
+                    ar={entry.note_ar}
+                    en={entry.note_en}
+                    onAr={(value) =>
+                      onChange({
+                        tracks: block.tracks.map((item) =>
+                          item.id === track.id
+                            ? {
+                                ...item,
+                                items: item.items.map((candidate) =>
+                                  candidate.id === entry.id
+                                    ? { ...candidate, note_ar: value }
+                                    : candidate,
+                                ),
+                              }
+                            : item,
+                        ),
+                      } as Partial<CmsBlock>)
+                    }
+                    onEn={(value) =>
+                      onChange({
+                        tracks: block.tracks.map((item) =>
+                          item.id === track.id
+                            ? {
+                                ...item,
+                                items: item.items.map((candidate) =>
+                                  candidate.id === entry.id
+                                    ? { ...candidate, note_en: value }
+                                    : candidate,
+                                ),
+                              }
+                            : item,
+                        ),
+                      } as Partial<CmsBlock>)
+                    }
+                    multiline
+                  />
                 </div>
               ))}
-              <Button type="button" size="sm" variant="outline" disabled={track.items.length >= 6} onClick={() => onChange({ tracks: block.tracks.map((item) => item.id === track.id ? { ...item, items: [...item.items, { id: crypto.randomUUID(), name_ar: "", name_en: "", credits_ar: "", credits_en: "", duration_ar: "", duration_en: "", note_ar: "", note_en: "" }] } : item) } as Partial<CmsBlock>)}><Plus className="me-2 h-4 w-4" />{t("cms.blocks.addItem")}</Button>
-              <MediaPicker optional value={track.media_id ?? null} onChange={(mediaId) => onChange({ tracks: block.tracks.map((item) => item.id === track.id ? { ...item, media_id: mediaId } : item) } as Partial<CmsBlock>)} />
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={track.items.length >= 6}
+                onClick={() =>
+                  onChange({
+                    tracks: block.tracks.map((item) =>
+                      item.id === track.id
+                        ? {
+                            ...item,
+                            items: [
+                              ...item.items,
+                              {
+                                id: crypto.randomUUID(),
+                                name_ar: "",
+                                name_en: "",
+                                credits_ar: "",
+                                credits_en: "",
+                                duration_ar: "",
+                                duration_en: "",
+                                note_ar: "",
+                                note_en: "",
+                              },
+                            ],
+                          }
+                        : item,
+                    ),
+                  } as Partial<CmsBlock>)
+                }
+              >
+                <Plus className="me-2 h-4 w-4" />
+                {t("cms.blocks.addItem")}
+              </Button>
+              <MediaPicker
+                optional
+                value={track.media_id ?? null}
+                onChange={(mediaId) =>
+                  onChange({
+                    tracks: block.tracks.map((item) =>
+                      item.id === track.id ? { ...item, media_id: mediaId } : item,
+                    ),
+                  } as Partial<CmsBlock>)
+                }
+              />
             </div>
           ))}
         </div>

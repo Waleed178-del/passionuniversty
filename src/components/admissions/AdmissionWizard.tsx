@@ -153,9 +153,11 @@ export function AdmissionWizard({ userId }: { userId: string }) {
       // user already has an active application — show the status view instead.
       if ((e as { code?: string }).code === "23505") {
         qc.invalidateQueries({ queryKey: ["my-application-active"] });
-        toast.info(t("confirmation.alreadyApplied", {
-          defaultValue: "You already have an active application.",
-        }));
+        toast.info(
+          t("confirmation.alreadyApplied", {
+            defaultValue: "You already have an active application.",
+          }),
+        );
         return;
       }
       toast.error(e.message);
@@ -183,7 +185,6 @@ export function AdmissionWizard({ userId }: { userId: string }) {
       </p>
     );
   };
-
 
   return (
     <Card>

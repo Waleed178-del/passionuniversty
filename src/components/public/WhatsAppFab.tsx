@@ -33,7 +33,7 @@ export function WhatsAppFab() {
       aria-label={label}
       title={label}
       className={cn(
-        "group fixed end-5 z-40 flex items-center justify-center rounded-full bg-[#25D366] p-3.5 text-white shadow-lg shadow-black/20 ring-1 ring-black/5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366]/60 focus-visible:ring-offset-2 sm:end-6 motion-safe:animate-[pulse_3s_ease-in-out_infinite] hover:motion-safe:animate-none [html[data-assistant-open]_&]:hidden",
+        "group fixed end-5 z-40 flex items-center justify-center rounded-full bg-whatsapp p-3.5 text-white shadow-lg shadow-black/20 ring-1 ring-black/5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-whatsapp/60 focus-visible:ring-offset-2 sm:end-6 motion-safe:animate-[pulse_3s_ease-in-out_infinite] hover:motion-safe:animate-none [html[data-assistant-open]_&]:hidden",
         withAssistant
           ? "bottom-[5.5rem] [html[data-sticky-bar]_&]:bottom-[9.25rem] sm:bottom-[5.75rem] sm:[html[data-sticky-bar]_&]:bottom-[5.75rem]"
           : "bottom-5 [html[data-sticky-bar]_&]:bottom-[4.75rem] sm:bottom-6 sm:[html[data-sticky-bar]_&]:bottom-6",

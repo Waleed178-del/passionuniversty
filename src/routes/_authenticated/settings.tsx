@@ -58,7 +58,9 @@ function SettingsPage() {
         <TabsList>
           <TabsTrigger value="profile">{t("settings.profile")}</TabsTrigger>
           <TabsTrigger value="prefs">{t("settings.preferences")}</TabsTrigger>
-          <TabsTrigger value="app">{t("settings.mobileApp", { defaultValue: "Mobile app" })}</TabsTrigger>
+          <TabsTrigger value="app">
+            {t("settings.mobileApp", { defaultValue: "Mobile app" })}
+          </TabsTrigger>
           {isAdmin && <TabsTrigger value="terms">{t("settings.terms")}</TabsTrigger>}
         </TabsList>
         <TabsContent value="profile" className="mt-4">
@@ -242,11 +244,7 @@ function PrivacyCard() {
             <p className="text-sm font-medium">{t("privacy.exportTitle")}</p>
             <p className="text-xs text-muted-foreground">{t("privacy.exportHint")}</p>
           </div>
-          <Button
-            variant="outline"
-            onClick={() => download.mutate()}
-            disabled={download.isPending}
-          >
+          <Button variant="outline" onClick={() => download.mutate()} disabled={download.isPending}>
             {t("privacy.exportTitle")}
           </Button>
         </div>

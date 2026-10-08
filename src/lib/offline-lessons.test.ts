@@ -37,7 +37,12 @@ describe("offline reading", () => {
   });
 
   it("keeps only written lessons, in reading order", () => {
-    const rows = [lesson("b", 2, "second"), lesson("f", 3, null), lesson("a", 1, "first"), lesson("e", 4, "   ")];
+    const rows = [
+      lesson("b", 2, "second"),
+      lesson("f", 3, null),
+      lesson("a", 1, "first"),
+      lesson("e", 4, "   "),
+    ];
     expect(readableLessons(rows).map((l) => l.id)).toEqual(["a", "b"]);
   });
 
@@ -55,8 +60,18 @@ describe("offline reading", () => {
   });
 
   it("clears everything on sign out", () => {
-    saveOfflineCourse({ courseId: "c1", courseLabel: "A", savedAt: new Date().toISOString(), lessons: [] });
-    saveOfflineCourse({ courseId: "c2", courseLabel: "B", savedAt: new Date().toISOString(), lessons: [] });
+    saveOfflineCourse({
+      courseId: "c1",
+      courseLabel: "A",
+      savedAt: new Date().toISOString(),
+      lessons: [],
+    });
+    saveOfflineCourse({
+      courseId: "c2",
+      courseLabel: "B",
+      savedAt: new Date().toISOString(),
+      lessons: [],
+    });
     clearOfflineCourses();
     expect(listOfflineCourses()).toEqual([]);
   });

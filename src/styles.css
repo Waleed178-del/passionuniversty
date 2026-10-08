@@ -14,6 +14,7 @@
 @theme inline {
   --font-sans: "Cairo", "Roboto", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Cairo", "Roboto", sans-serif;
+  --color-whatsapp: oklch(0.77 0.19 150);
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);

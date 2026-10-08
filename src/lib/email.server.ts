@@ -116,7 +116,6 @@ async function send(
   }
 }
 
-
 /**
  * Renders, records and (when possible) sends one transactional email.
  * Returns the outbox status; never throws.
@@ -136,7 +135,6 @@ export async function dispatchEmail(
      */
     attachments?: EmailAttachment[];
   },
-
 ): Promise<{ status: "sent" | "skipped" | "failed"; reason?: string }> {
   try {
     const to = await resolveRecipient(admin, args.to);

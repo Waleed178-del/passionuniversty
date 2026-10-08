@@ -38,11 +38,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  getTeachingLoad,
-  listMyLeaveRequests,
-  submitLeaveRequest,
-} from "@/lib/teaching.functions";
+import { getTeachingLoad, listMyLeaveRequests, submitLeaveRequest } from "@/lib/teaching.functions";
 
 export const Route = createFileRoute("/_authenticated/teaching")({
   errorComponent: RouteError,
@@ -124,9 +120,21 @@ function TeachingPage() {
       />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <SummaryCard label={t("teach.totalCourses")} value={String(totals?.courses ?? 0)} icon={GraduationCap} />
-        <SummaryCard label={t("teach.totalStudents")} value={String(totals?.students ?? 0)} icon={Users} />
-        <SummaryCard label={t("teach.totalCredits")} value={String(totals?.credits ?? 0)} icon={GraduationCap} />
+        <SummaryCard
+          label={t("teach.totalCourses")}
+          value={String(totals?.courses ?? 0)}
+          icon={GraduationCap}
+        />
+        <SummaryCard
+          label={t("teach.totalStudents")}
+          value={String(totals?.students ?? 0)}
+          icon={Users}
+        />
+        <SummaryCard
+          label={t("teach.totalCredits")}
+          value={String(totals?.credits ?? 0)}
+          icon={GraduationCap}
+        />
         <SummaryCard
           label={t("teach.weeklyHours")}
           value={hours(totals?.weeklyMinutes ?? 0, t("teach.hoursSuffix"))}
@@ -168,7 +176,9 @@ function TeachingPage() {
                   <Badge variant="outline">
                     {row.sessionsPerWeek} {t("teach.sessionsPerWeek")}
                   </Badge>
-                  <Badge variant="outline">{hours(row.weeklyMinutes, t("teach.hoursSuffix"))}</Badge>
+                  <Badge variant="outline">
+                    {hours(row.weeklyMinutes, t("teach.hoursSuffix"))}
+                  </Badge>
                 </div>
               </div>
             ))
@@ -202,7 +212,11 @@ function TeachingPage() {
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Badge variant="outline">{String(t(`teach.stage.${row.current_stage}`, { defaultValue: row.current_stage }))}</Badge>
+                  <Badge variant="outline">
+                    {String(
+                      t(`teach.stage.${row.current_stage}`, { defaultValue: row.current_stage }),
+                    )}
+                  </Badge>
                   <Badge variant={row.status === "approved" ? "default" : "secondary"}>
                     {String(t(`requests.status.${row.status}`, { defaultValue: row.status }))}
                   </Badge>
@@ -270,7 +284,10 @@ function TeachingPage() {
             </Button>
             <Button
               disabled={
-                submit.isPending || !draft.startDate || !draft.endDate || draft.reason.trim().length < 3
+                submit.isPending ||
+                !draft.startDate ||
+                !draft.endDate ||
+                draft.reason.trim().length < 3
               }
               onClick={() => submit.mutate(draft)}
             >

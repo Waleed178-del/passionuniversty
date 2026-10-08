@@ -150,7 +150,8 @@ function EventDetails({
             <SheetHeader>
               <SheetTitle className="break-words">{row.action}</SheetTitle>
               <SheetDescription>
-                {new Date(row.created_at).toLocaleString()} · {row.actor_name ?? t("securityAudit.systemActor")}
+                {new Date(row.created_at).toLocaleString()} ·{" "}
+                {row.actor_name ?? t("securityAudit.systemActor")}
               </SheetDescription>
             </SheetHeader>
 
@@ -202,10 +203,7 @@ function EventDetails({
                         placeholder={t("securityAudit.notePlaceholder")}
                         onChange={(e) => setNote(e.target.value)}
                       />
-                      <Button
-                        disabled={acknowledging}
-                        onClick={() => onAcknowledge(row.id, note)}
-                      >
+                      <Button disabled={acknowledging} onClick={() => onAcknowledge(row.id, note)}>
                         {t("securityAudit.acknowledge")}
                       </Button>
                     </>
@@ -298,12 +296,16 @@ function SecurityAuditPage() {
           </CardHeader>
           <CardContent className="min-w-0">
             <Suspense
-              fallback={<div className="h-[240px] w-full animate-pulse rounded-md bg-muted" aria-busy="true" />}
+              fallback={
+                <div
+                  className="h-[240px] w-full animate-pulse rounded-md bg-muted"
+                  aria-busy="true"
+                />
+              }
             >
               <AuditActivityChart series={summary?.series ?? []} />
             </Suspense>
           </CardContent>
-
         </Card>
 
         <Card>
@@ -394,7 +396,12 @@ function SecurityAuditPage() {
           </div>
           <div className="w-full min-w-0 sm:w-40">
             <Label htmlFor="sa-from">{t("securityAudit.from")}</Label>
-            <Input id="sa-from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+            <Input
+              id="sa-from"
+              type="date"
+              value={from}
+              onChange={(e) => setFrom(e.target.value)}
+            />
           </div>
           <div className="w-full min-w-0 sm:w-40">
             <Label htmlFor="sa-to">{t("securityAudit.to")}</Label>
@@ -437,11 +444,7 @@ function SecurityAuditPage() {
                 </TableHeader>
                 <TableBody>
                   {rows.map((r) => (
-                    <TableRow
-                      key={r.id}
-                      className="cursor-pointer"
-                      onClick={() => setSelected(r)}
-                    >
+                    <TableRow key={r.id} className="cursor-pointer" onClick={() => setSelected(r)}>
                       <TableCell className="whitespace-nowrap text-sm">
                         {new Date(r.created_at).toLocaleString()}
                       </TableCell>

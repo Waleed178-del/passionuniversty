@@ -22,8 +22,7 @@ export const Route = createFileRoute("/degrees/preparatory-diploma")({
       { property: "og:title", content: "Preparatory Diploma — PIU Syria & Gulf" },
       {
         property: "og:description",
-        content:
-          "Preparatory diploma programme at PIU: requirements, structure, and next steps.",
+        content: "Preparatory diploma programme at PIU: requirements, structure, and next steps.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

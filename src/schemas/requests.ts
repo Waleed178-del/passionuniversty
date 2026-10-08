@@ -43,7 +43,6 @@ export const requestSubmissionSchema = z
 
 export type RequestSubmissionValues = z.infer<typeof requestSubmissionSchema>;
 
-
 export const requestDecisionSchema = z.object({
   decision: z.enum(["approve", "reject", "return", "comment"]),
   note: z.string().trim().max(2000, "validation.tooLong").optional().or(z.literal("")),

@@ -9,7 +9,8 @@ export const Route = createFileRoute("/api/mobile/v1/courses")({
         const url = new URL(request.url);
         const scope = url.searchParams.get("scope") ?? "current";
         const term = await activeTerm(ctx);
-        const termId = scope === "all" ? null : (url.searchParams.get("termId") ?? term?.id ?? null);
+        const termId =
+          scope === "all" ? null : (url.searchParams.get("termId") ?? term?.id ?? null);
         return { term: mapTerm(ctx.locale, term), items: await myCourses(ctx, termId) };
       }),
     },

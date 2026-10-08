@@ -263,9 +263,12 @@ export function AdmissionsCrm() {
     queryKey: ["terms-lite"],
     queryFn: async () =>
       ((
-        await supabase.from("academic_terms").select("id,name_ar,name_en,start_date").order("start_date", {
-          ascending: false,
-        })
+        await supabase
+          .from("academic_terms")
+          .select("id,name_ar,name_en,start_date")
+          .order("start_date", {
+            ascending: false,
+          })
       ).data ?? []) as Named[],
   });
 

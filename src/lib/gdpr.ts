@@ -82,7 +82,12 @@ export const EXPORT_SECTIONS: ExportSection[] = [
   { key: "payment_records", table: "payment_records", ownerColumn: "student_id", scope: "student" },
   { key: "receipts", table: "receipts", ownerColumn: "student_id", scope: "student" },
   { key: "requests", table: "requests", ownerColumn: "requester_id", scope: "user" },
-  { key: "data_change_requests", table: "data_change_requests", ownerColumn: "user_id", scope: "user" },
+  {
+    key: "data_change_requests",
+    table: "data_change_requests",
+    ownerColumn: "user_id",
+    scope: "user",
+  },
   { key: "support_tickets", table: "support_tickets", ownerColumn: "requester_id", scope: "user" },
   { key: "notifications", table: "notifications", ownerColumn: "user_id", scope: "user" },
   { key: "ai_usage", table: "ai_usage", ownerColumn: "user_id", scope: "user" },

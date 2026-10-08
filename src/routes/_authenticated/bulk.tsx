@@ -305,9 +305,7 @@ function ImportPanel() {
               onClick={() => commit.mutate()}
             >
               <Upload className="h-4 w-4" />
-              {commit.isPending
-                ? t("bulk.committing")
-                : t("bulk.commit", { count: validCount })}
+              {commit.isPending ? t("bulk.committing") : t("bulk.commit", { count: validCount })}
             </Button>
           </CardContent>
         </Card>
@@ -365,10 +363,11 @@ function ExportPanel() {
 
   const targets = useQuery({
     queryKey: ["bulk-export-targets"],
-    queryFn: () => bulkExportTargets() as Promise<{
-      terms: { id: string; name_en: string; name_ar: string }[];
-      courses: { id: string; code: string; title_en: string; title_ar: string }[];
-    }>,
+    queryFn: () =>
+      bulkExportTargets() as Promise<{
+        terms: { id: string; name_en: string; name_ar: string }[];
+        courses: { id: string; code: string; title_en: string; title_ar: string }[];
+      }>,
   });
 
   const exporter = useMutation({

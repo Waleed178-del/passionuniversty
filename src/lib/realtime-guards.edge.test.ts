@@ -82,9 +82,7 @@ describe("realtime edge cases", () => {
       old: { id: "n1", user_id: "someone-else" },
     };
     expect(isPayloadAuthorized(viewer, del)).toBe(false);
-    expect(
-      isPayloadAuthorized(viewer, { ...del, old: { id: "n2", user_id: "me" } }),
-    ).toBe(true);
+    expect(isPayloadAuthorized(viewer, { ...del, old: { id: "n2", user_id: "me" } })).toBe(true);
   });
 
   it("an empty payload (RLS-masked row) is never rendered", () => {

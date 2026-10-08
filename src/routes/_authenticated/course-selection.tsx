@@ -146,7 +146,8 @@ function StudentPanel({ lang }: { lang: string }) {
       toast.success(t("mufadala.saved"));
       invalidate();
     },
-    onError: (error: Error) => toast.error(t(`mufadala.errors.${error.message}`, t("common.error"))),
+    onError: (error: Error) =>
+      toast.error(t(`mufadala.errors.${error.message}`, t("common.error"))),
   });
 
   const submitMutation = useMutation({
@@ -155,7 +156,8 @@ function StudentPanel({ lang }: { lang: string }) {
       toast.success(t("mufadala.submitted"));
       invalidate();
     },
-    onError: (error: Error) => toast.error(t(`mufadala.errors.${error.message}`, t("common.error"))),
+    onError: (error: Error) =>
+      toast.error(t(`mufadala.errors.${error.message}`, t("common.error"))),
   });
 
   const withdrawMutation = useMutation({
@@ -164,7 +166,8 @@ function StudentPanel({ lang }: { lang: string }) {
       toast.success(t("mufadala.withdrawn"));
       invalidate();
     },
-    onError: (error: Error) => toast.error(t(`mufadala.errors.${error.message}`, t("common.error"))),
+    onError: (error: Error) =>
+      toast.error(t(`mufadala.errors.${error.message}`, t("common.error"))),
   });
 
   if (view.isLoading) return <ListSkeleton />;
@@ -401,7 +404,8 @@ function OfficerPanel({ lang }: { lang: string }) {
       toast.success(t("mufadala.roundUpdated"));
       invalidate();
     },
-    onError: (error: Error) => toast.error(t(`mufadala.errors.${error.message}`, t("common.error"))),
+    onError: (error: Error) =>
+      toast.error(t(`mufadala.errors.${error.message}`, t("common.error"))),
   });
 
   const allocateMutation = useMutation({
@@ -412,7 +416,8 @@ function OfficerPanel({ lang }: { lang: string }) {
       );
       invalidate();
     },
-    onError: (error: Error) => toast.error(t(`mufadala.errors.${error.message}`, t("common.error"))),
+    onError: (error: Error) =>
+      toast.error(t(`mufadala.errors.${error.message}`, t("common.error"))),
   });
 
   const decideMutation = useMutation({
@@ -421,7 +426,8 @@ function OfficerPanel({ lang }: { lang: string }) {
       toast.success(t("mufadala.decided"));
       invalidate();
     },
-    onError: (error: Error) => toast.error(t(`mufadala.errors.${error.message}`, t("common.error"))),
+    onError: (error: Error) =>
+      toast.error(t(`mufadala.errors.${error.message}`, t("common.error"))),
   });
 
   if (roundsQuery.isLoading) return <ListSkeleton />;

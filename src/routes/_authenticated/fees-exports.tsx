@@ -129,7 +129,14 @@ function FeesExportHistoryPage() {
           </Select>
         </div>
         <div className="flex items-center gap-2 pb-2">
-          <Switch id="mine" checked={mine} onCheckedChange={(v) => { setMine(v); reset(); }} />
+          <Switch
+            id="mine"
+            checked={mine}
+            onCheckedChange={(v) => {
+              setMine(v);
+              reset();
+            }}
+          />
           <Label htmlFor="mine">{t("fees.onlyMine")}</Label>
         </div>
       </div>

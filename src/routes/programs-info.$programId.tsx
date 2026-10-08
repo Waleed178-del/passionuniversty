@@ -43,9 +43,7 @@ export const Route = createFileRoute("/programs-info/$programId")({
   },
   head: ({ params }) => {
     // head() runs outside the i18n tree, so the stable English names map is used.
-    const name = isFacultySlug(params.programId)
-      ? COLLEGE_NAMES_EN[params.programId]
-      : "Faculty";
+    const name = isFacultySlug(params.programId) ? COLLEGE_NAMES_EN[params.programId] : "Faculty";
     return {
       meta: [
         { title: `College of ${name} — PIU Syria & Gulf` },

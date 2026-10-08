@@ -48,9 +48,7 @@ export const NATIONAL_ID_MIN_LENGTH = 6;
 export const NATIONAL_ID_MAX_LENGTH = 20;
 
 export function isPlausibleNationalId(normalized: string): boolean {
-  return (
-    normalized.length >= NATIONAL_ID_MIN_LENGTH && normalized.length <= NATIONAL_ID_MAX_LENGTH
-  );
+  return normalized.length >= NATIONAL_ID_MIN_LENGTH && normalized.length <= NATIONAL_ID_MAX_LENGTH;
 }
 
 export function lastFour(normalized: string): string {

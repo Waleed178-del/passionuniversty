@@ -52,7 +52,6 @@ export const AdmissionDocumentsSchema = z.object({
   lastCertification: z.string().trim().min(1, "validation.documentRequired"),
 });
 
-
 export const AdmissionApplicationSchema =
   ComprehensiveAdmissionSchema.merge(AdmissionDocumentsSchema);
 

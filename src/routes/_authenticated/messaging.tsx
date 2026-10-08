@@ -372,7 +372,10 @@ function NewConversationDialog({ onCreated }: { onCreated: (id: string) => void 
           const p = res?.participant;
           setFound(
             p
-              ? { id: p.id as string, label: (p.full_name_ar || p.full_name_en || p.email) as string }
+              ? {
+                  id: p.id as string,
+                  label: (p.full_name_ar || p.full_name_en || p.email) as string,
+                }
               : null,
           );
         })

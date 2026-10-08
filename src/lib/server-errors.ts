@@ -49,7 +49,6 @@ export function parseServerError(error: unknown): {
   return { code: known ?? ErrorCode.INTERNAL, correlationId: correlationId?.trim() || null };
 }
 
-
 /**
  * True for a refusal — the caller was denied, as opposed to a read that simply
  * found nothing or a transport failure. Screens escalate these to the route

@@ -114,7 +114,9 @@ function ReportsPage() {
     return (
       <>
         <PageHeader title={t("reports.title")} description={t("reports.subtitle")} />
-        <div className="p-6"><CardSkeleton count={3} /></div>
+        <div className="p-6">
+          <CardSkeleton count={3} />
+        </div>
       </>
     );
 

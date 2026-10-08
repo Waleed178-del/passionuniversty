@@ -83,7 +83,12 @@ export function parseWorkflowInput<T extends z.ZodTypeAny>(
 export const RequiredId = z.string().uuid();
 
 /** Optional free text that may legitimately be absent, never `undefined` sneaking in as text. */
-const OptionalText = (max: number) => z.string().max(max).nullish().transform((v) => v ?? null);
+const OptionalText = (max: number) =>
+  z
+    .string()
+    .max(max)
+    .nullish()
+    .transform((v) => v ?? null);
 
 export const SlotIdSchema = RequiredId;
 export const InterviewIdSchema = RequiredId;

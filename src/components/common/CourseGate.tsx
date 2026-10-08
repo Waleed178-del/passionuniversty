@@ -86,17 +86,7 @@ export function CourseGateMessage({
   const { t } = useTranslation();
   if (courseId) return null;
   if (courses.length === 0) {
-    return (
-      <EmptyState
-        title={t("lms.notEnrolledTitle")}
-        description={t("lms.notEnrolledBody")}
-      />
-    );
+    return <EmptyState title={t("lms.notEnrolledTitle")} description={t("lms.notEnrolledBody")} />;
   }
-  return (
-    <EmptyState
-      title={t("lms.chooseCoursePrompt")}
-      description={t("lms.chooseCourseBody")}
-    />
-  );
+  return <EmptyState title={t("lms.chooseCoursePrompt")} description={t("lms.chooseCourseBody")} />;
 }

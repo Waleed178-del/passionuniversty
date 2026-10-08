@@ -41,7 +41,6 @@ const FULL_WIDTH = new Set([
   "staff_ops_summary",
 ]);
 
-
 const QUICK_ACTIONS: Record<
   string,
   Array<{ to: string; key: string; search?: Record<string, string> }>

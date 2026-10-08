@@ -136,7 +136,15 @@ export type CmsBlock = z.infer<typeof cmsBlockSchema>;
 export type CmsBlockType = CmsBlock["type"];
 export type CmsBlockDocument = z.infer<typeof cmsBlockDocumentSchema>;
 
-export const BLOCK_TYPES: CmsBlockType[] = ["hero", "hero_carousel", "study_tracks", "rich_text", "image", "list", "cta"];
+export const BLOCK_TYPES: CmsBlockType[] = [
+  "hero",
+  "hero_carousel",
+  "study_tracks",
+  "rich_text",
+  "image",
+  "list",
+  "cta",
+];
 
 export const EMPTY_DOCUMENT: CmsBlockDocument = { version: BLOCK_VERSION, blocks: [] };
 
@@ -168,7 +176,16 @@ export function makeBlock(type: CmsBlockType): CmsBlock {
       return {
         id,
         type: "hero_carousel",
-        slides: [{ id: newId(), media_id: null, title_ar: "", title_en: "", subtitle_ar: "", subtitle_en: "" }],
+        slides: [
+          {
+            id: newId(),
+            media_id: null,
+            title_ar: "",
+            title_en: "",
+            subtitle_ar: "",
+            subtitle_en: "",
+          },
+        ],
       };
     case "study_tracks":
       return {
@@ -177,7 +194,19 @@ export function makeBlock(type: CmsBlockType): CmsBlock {
         tracks: (["diploma", "bachelor", "master", "doctorate"] as const).map((track) => ({
           id: track,
           media_id: null,
-          items: [{ id: newId(), name_ar: "", name_en: "", credits_ar: "", credits_en: "", duration_ar: "", duration_en: "", note_ar: "", note_en: "" }],
+          items: [
+            {
+              id: newId(),
+              name_ar: "",
+              name_en: "",
+              credits_ar: "",
+              credits_en: "",
+              duration_ar: "",
+              duration_en: "",
+              note_ar: "",
+              note_en: "",
+            },
+          ],
         })),
       };
     case "image":
@@ -209,14 +238,18 @@ export function parseDocument(value: unknown): CmsBlockDocument {
 
 /** Every media asset referenced by a document, in document order. */
 export function referencedMediaIds(doc: CmsBlockDocument): string[] {
-  const ids = doc.blocks.flatMap((block) => {
-    if (block.type === "hero_carousel") return block.slides.map((slide) => slide.media_id);
-    if (block.type === "study_tracks") return block.tracks.map((track) => track.media_id);
-    return "media_id" in block ? [block.media_id] : [];
-  }).filter((value): value is string => typeof value === "string" && value.length > 0);
+  const ids = doc.blocks
+    .flatMap((block) => {
+      if (block.type === "hero_carousel") return block.slides.map((slide) => slide.media_id);
+      if (block.type === "study_tracks") return block.tracks.map((track) => track.media_id);
+      return "media_id" in block ? [block.media_id] : [];
+    })
+    .filter((value): value is string => typeof value === "string" && value.length > 0);
   return Array.from(new Set(ids));
 }
 
 export function blockOfType<T extends CmsBlockType>(value: unknown, type: T) {
-  return parseDocument(value).blocks.find((block): block is Extract<CmsBlock, { type: T }> => block.type === type);
+  return parseDocument(value).blocks.find(
+    (block): block is Extract<CmsBlock, { type: T }> => block.type === type,
+  );
 }

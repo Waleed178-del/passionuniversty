@@ -16,8 +16,7 @@ export const Route = createFileRoute("/degrees/phd/academic")({
       { title: "Academic Doctorate — PIU Syria & Gulf" },
       {
         name: "description",
-        content:
-          "The academic doctorate track at Passion International University Syria and Gulf.",
+        content: "The academic doctorate track at Passion International University Syria and Gulf.",
       },
       { property: "og:title", content: "Academic Doctorate — PIU Syria & Gulf" },
       { property: "og:description", content: "Academic doctorate track at PIU." },

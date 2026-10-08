@@ -66,7 +66,8 @@ export function AlertRoutingCard() {
       ),
   });
 
-  const fmt = (iso: string) => new Date(iso).toLocaleString(i18n.language === "ar" ? "ar" : "en-GB");
+  const fmt = (iso: string) =>
+    new Date(iso).toLocaleString(i18n.language === "ar" ? "ar" : "en-GB");
   const routing = data?.routing;
   const delivering = routing?.deliver === true;
 

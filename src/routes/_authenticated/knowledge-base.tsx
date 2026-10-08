@@ -69,7 +69,8 @@ const MAX_BYTES = 20 * 1024 * 1024;
 function KnowledgeBasePage() {
   const { t } = useTranslation();
   const { hasRole } = useAuth();
-  const allowed = hasRole("staff") || hasRole("super_admin") || hasRole("teacher") || hasRole("trainer");
+  const allowed =
+    hasRole("staff") || hasRole("super_admin") || hasRole("teacher") || hasRole("trainer");
 
   if (!allowed) {
     return (
@@ -82,10 +83,7 @@ function KnowledgeBasePage() {
 
   return (
     <>
-      <PageHeader
-        title={t("kb.title")}
-        description={t("kb.subtitle")}
-      />
+      <PageHeader title={t("kb.title")} description={t("kb.subtitle")} />
       <Tabs defaultValue="files" className="mt-4">
         <TabsList>
           <TabsTrigger value="files">{t("kb.tabFiles")}</TabsTrigger>
@@ -338,7 +336,9 @@ function DocumentsTable() {
           </Button>
         </div>
         {docs.isLoading ? (
-          <div className="p-4"><ListSkeleton rows={3} /></div>
+          <div className="p-4">
+            <ListSkeleton rows={3} />
+          </div>
         ) : docs.isError ? (
           <p className="p-4 text-sm text-destructive">{ragErrorMessage(docs.error)}</p>
         ) : (docs.data ?? []).length === 0 ? (

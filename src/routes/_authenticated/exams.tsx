@@ -134,7 +134,12 @@ function ExamsPage() {
   const { data: courses = [], isLoading: cLoading } = useAccessibleCourses();
   useAutoSelectSingleCourse(courses, courseId, setCourseId);
 
-  if (cLoading) return <div className="p-4"><ListSkeleton /></div>;
+  if (cLoading)
+    return (
+      <div className="p-4">
+        <ListSkeleton />
+      </div>
+    );
 
   return (
     <>

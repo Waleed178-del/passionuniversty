@@ -12,7 +12,7 @@ export const CHUNK_OVERLAP = 300;
 /** Collapses control characters and excess blank space without losing paragraphs. */
 export function normalizeDocumentText(input: string): string {
   return input
-    .replace(/\u0000/g, "")
+    .replace(/\u0000/g, "") // eslint-disable-line no-control-regex
     .replace(/\r\n?/g, "\n")
     .replace(/[\u200b-\u200f\u202a-\u202e\ufeff]/g, "")
     .replace(/[ \t]+/g, " ")
@@ -24,11 +24,7 @@ export function normalizeDocumentText(input: string): string {
  * Splits text on paragraph boundaries where possible, falling back to a hard
  * cut, and carries an overlap so a sentence spanning two chunks stays findable.
  */
-export function chunkText(
-  input: string,
-  size = CHUNK_CHARS,
-  overlap = CHUNK_OVERLAP,
-): string[] {
+export function chunkText(input: string, size = CHUNK_CHARS, overlap = CHUNK_OVERLAP): string[] {
   const text = normalizeDocumentText(input);
   if (!text) return [];
   if (text.length <= size) return [text];

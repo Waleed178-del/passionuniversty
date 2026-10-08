@@ -562,9 +562,7 @@ export function WidgetView({ widget }: { widget: Widget }) {
                     {r.expired ? (
                       <Badge variant="destructive">{t("dash.expiredRequest")}</Badge>
                     ) : (
-                      <Badge variant="outline">
-                        {new Date(r.createdAt).toLocaleDateString()}
-                      </Badge>
+                      <Badge variant="outline">{new Date(r.createdAt).toLocaleDateString()}</Badge>
                     )}
                   </div>
                   <div className="text-xs text-muted-foreground">
@@ -594,9 +592,7 @@ export function WidgetView({ widget }: { widget: Widget }) {
               {d.map((b: any) => (
                 <li key={b.id} className="py-2 text-sm">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-medium">
-                      {new Date(b.startsAt).toLocaleString()}
-                    </span>
+                    <span className="font-medium">{new Date(b.startsAt).toLocaleString()}</span>
                     <span className="flex flex-wrap gap-1 text-xs">
                       {b.courseCode && <Badge variant="outline">{b.courseCode}</Badge>}
                       <Badge variant="secondary">{String(b.mode)}</Badge>
@@ -652,4 +648,3 @@ export function WidgetView({ widget }: { widget: Widget }) {
       return null;
   }
 }
-

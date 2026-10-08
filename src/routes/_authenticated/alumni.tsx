@@ -403,10 +403,7 @@ function NewAlumnus({ onSaved }: { onSaved: () => void }) {
           <Label htmlFor="consent">{t("alumni.consentLabel")}</Label>
         </div>
         <div className="flex items-end gap-2">
-          <Button
-            onClick={() => mutation.mutate()}
-            disabled={!studentId || mutation.isPending}
-          >
+          <Button onClick={() => mutation.mutate()} disabled={!studentId || mutation.isPending}>
             {t("common.save")}
           </Button>
           <Button variant="ghost" onClick={() => setOpen(false)}>
@@ -517,7 +514,10 @@ function ManagePanel({
           size="sm"
           onClick={() => studyMutation.mutate()}
           disabled={
-            !study.institution || !study.qualification || !study.startedOn || studyMutation.isPending
+            !study.institution ||
+            !study.qualification ||
+            !study.startedOn ||
+            studyMutation.isPending
           }
         >
           {t("common.save")}
@@ -526,9 +526,7 @@ function ManagePanel({
 
       <div className="space-y-2">
         <p className="text-sm font-medium">{t("alumni.addOutreach")}</p>
-        {!canContact && (
-          <p className="text-sm text-destructive">{t("alumni.consentBlocked")}</p>
-        )}
+        {!canContact && <p className="text-sm text-destructive">{t("alumni.consentBlocked")}</p>}
         <Select
           value={reach.channel}
           onValueChange={(v) => setReach({ ...reach, channel: v as never })}

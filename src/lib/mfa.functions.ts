@@ -264,15 +264,12 @@ export const unlockExamAttempt = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     // A blanket teaching role must never be enough: the caller must either hold
     // an institution-wide role or actually teach the attempt's course.
-    const { assertCourseGrader, courseIdForAttempt } = await import(
-      "@/lib/course-access.server"
-    );
+    const { assertCourseGrader, courseIdForAttempt } = await import("@/lib/course-access.server");
     try {
       await assertCourseGrader(context.userId, await courseIdForAttempt(data.attemptId));
     } catch {
       deny(ErrorCode.FORBIDDEN, context);
     }
-
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin

@@ -88,7 +88,11 @@ export function ScholarshipsAdmin({ canDecide }: { canDecide: boolean }) {
   const { data: students = [] } = useQuery({
     queryKey: ["scholarship-students", studentSearch],
     queryFn: async () => {
-      let q = supabase.from("students").select("id,student_number").order("student_number").limit(20);
+      let q = supabase
+        .from("students")
+        .select("id,student_number")
+        .order("student_number")
+        .limit(20);
       if (studentSearch) q = q.ilike("student_number", `%${studentSearch}%`);
       const { data, error } = await q;
       if (error) throw error;
@@ -331,10 +335,7 @@ export function ScholarshipsAdmin({ canDecide }: { canDecide: boolean }) {
             <Button
               size="sm"
               disabled={
-                !draft.studentId ||
-                !draft.programmeId ||
-                !draft.termId ||
-                proposeMutation.isPending
+                !draft.studentId || !draft.programmeId || !draft.termId || proposeMutation.isPending
               }
               onClick={() => proposeMutation.mutate()}
             >
@@ -446,7 +447,9 @@ export function ScholarshipsAdmin({ canDecide }: { canDecide: boolean }) {
                       <Button
                         size="sm"
                         disabled={appealMutation.isPending || !(reason[ap.id] ?? "").trim()}
-                        onClick={() => appealMutation.mutate({ appealId: ap.id, outcome: "upheld" })}
+                        onClick={() =>
+                          appealMutation.mutate({ appealId: ap.id, outcome: "upheld" })
+                        }
                       >
                         {t("scholarships.uphold")}
                       </Button>
@@ -454,7 +457,9 @@ export function ScholarshipsAdmin({ canDecide }: { canDecide: boolean }) {
                         size="sm"
                         variant="outline"
                         disabled={appealMutation.isPending || !(reason[ap.id] ?? "").trim()}
-                        onClick={() => appealMutation.mutate({ appealId: ap.id, outcome: "denied" })}
+                        onClick={() =>
+                          appealMutation.mutate({ appealId: ap.id, outcome: "denied" })
+                        }
                       >
                         {t("scholarships.deny")}
                       </Button>

@@ -22,9 +22,7 @@ export const Route = createFileRoute("/auth")({
   // `?mode=signup` lets public "Apply now" CTAs open the create-account form
   // directly instead of the sign-in form. `?redirect=` carries the gated page
   // the visitor was heading for, so sign-in returns them there.
-  validateSearch: (
-    search: Record<string, unknown>,
-  ): { mode?: "signup"; redirect?: string } => ({
+  validateSearch: (search: Record<string, unknown>): { mode?: "signup"; redirect?: string } => ({
     ...(search.mode === "signup" ? { mode: "signup" as const } : {}),
     ...(typeof search.redirect === "string" ? { redirect: search.redirect } : {}),
   }),
@@ -33,9 +31,15 @@ export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
       { title: "Sign in — Passion International University" },
-      { name: "description", content: "Secure access to the Passion International University digital portal." },
+      {
+        name: "description",
+        content: "Secure access to the Passion International University digital portal.",
+      },
       { property: "og:title", content: "PIU secure portal sign in" },
-      { property: "og:description", content: "Sign in to the Passion International University digital portal." },
+      {
+        property: "og:description",
+        content: "Sign in to the Passion International University digital portal.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -67,7 +71,6 @@ function takePendingAdmission() {
     return false;
   }
 }
-
 
 type Mode = "signin" | "signup" | "forgot" | "magic";
 
@@ -114,7 +117,10 @@ function AuthPage() {
    * Back button never returns to the sign-in screen.
    */
   function goAfterAuth() {
-    const destination = postAuthDestination(safeRedirectPath(search.redirect), takePendingAdmission());
+    const destination = postAuthDestination(
+      safeRedirectPath(search.redirect),
+      takePendingAdmission(),
+    );
     navigate({ to: destination as "/dashboard", replace: true });
   }
 
@@ -130,7 +136,6 @@ function AuthPage() {
     }
   }, [user, mfaChallengeRequired, navigate, search.redirect]);
 
-
   // Creating an account is a full admissions flow, not just an extra name box:
   // send the applicant to the dedicated /apply page.
   useEffect(() => {
@@ -145,7 +150,6 @@ function AuthPage() {
     clearErrors();
     setMode(next);
   }
-
 
   /** Translates a schema message key; falls back to the raw text. */
   const msg = (key?: string) => (key ? t(key, { defaultValue: key }) : null);
@@ -185,7 +189,6 @@ function AuthPage() {
         // not usable until the emailed link is clicked.
         if (data.session) {
           goAfterAuth();
-
         } else {
           setSent("verify");
           toast.success(t("auth.checkEmail"));
@@ -368,7 +371,13 @@ function AuthPage() {
                   ) : null}
                 </div>
               )}
-              <Button type="submit" variant="brand" size="cta" className="mt-2 w-full" disabled={isSubmitting}>
+              <Button
+                type="submit"
+                variant="brand"
+                size="cta"
+                className="mt-2 w-full"
+                disabled={isSubmitting}
+              >
                 {isSubmitting ? t("common.loading") : t("auth.submit")}
               </Button>
             </form>

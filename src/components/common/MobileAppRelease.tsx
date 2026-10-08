@@ -164,7 +164,11 @@ export function MobileAppReleaseAdmin() {
           </div>
           <div className="space-y-1">
             <Label>{L("رقم الإصدار", "Version")}</Label>
-            <Input value={version} onChange={(e) => setVersion(e.target.value)} placeholder="1.0.0" />
+            <Input
+              value={version}
+              onChange={(e) => setVersion(e.target.value)}
+              placeholder="1.0.0"
+            />
           </div>
           <div className="space-y-1">
             <Label>{L("ملاحظات الإصدار (اختياري)", "Release notes (optional)")}</Label>

@@ -102,7 +102,12 @@ export async function saveProgramme(ctx: Ctx, input: SaveProgrammeValue) {
         .single();
   const { data, error } = await query;
   if (error) fail(ErrorCode.INVALID_INPUT, error.message);
-  await audit(input.id ? "scholarship.programme_updated" : "scholarship.programme_created", ctx, data.id, row);
+  await audit(
+    input.id ? "scholarship.programme_updated" : "scholarship.programme_created",
+    ctx,
+    data.id,
+    row,
+  );
   return data;
 }
 
@@ -202,8 +207,7 @@ export async function proposeAward(ctx: Ctx, input: ProposeAwardValue) {
   if (!programme.is_active) fail(ErrorCode.INVALID_INPUT, "programme_inactive");
 
   const tuition = await tuitionFor(db, input.studentId, input.termId);
-  const amount =
-    input.amount ?? awardAmount(programme.kind, Number(programme.value ?? 0), tuition);
+  const amount = input.amount ?? awardAmount(programme.kind, Number(programme.value ?? 0), tuition);
 
   const { data, error } = await db
     .from("scholarship_awards")

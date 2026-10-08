@@ -24,7 +24,11 @@ export async function buildMe(ctx: Ctx): Promise<MobileMe> {
       .eq("id", ctx.userId)
       .maybeSingle(),
     ctx.supabase.from("user_roles").select("role").eq("user_id", ctx.userId),
-    ctx.supabase.from("students").select("national_id_last4").eq("user_id", ctx.userId).maybeSingle(),
+    ctx.supabase
+      .from("students")
+      .select("national_id_last4")
+      .eq("user_id", ctx.userId)
+      .maybeSingle(),
   ]);
 
   const roles = (roleRows ?? []).map((r: { role: string }) => r.role);
