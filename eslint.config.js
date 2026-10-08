@@ -138,7 +138,6 @@ export default tseslint.config(
     files: [
       "src/components/public/**/*.{ts,tsx}",
       "src/components/common/**/*.{ts,tsx}",
-      "src/components/ui/**/*.{ts,tsx}",
       "src/routes/index.tsx",
     ],
     ignores: ["src/components/ui/chart.tsx"],
