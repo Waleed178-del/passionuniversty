@@ -312,8 +312,19 @@ async function drawCards(items: CardListItem[]): Promise<Uint8Array> {
     const displayName = latin(item.full_name_en) || latin(item.full_name_ar) || "Student";
     let nameSize = 10.5;
     while (nameSize > 7.5 && bold.widthOfTextAtSize(displayName, nameSize) > 155) nameSize -= 0.5;
-    page.drawText(clip(displayName, 40), { x: 16, y: CARD_H - 63, size: nameSize, font: bold, color: INK });
-    page.drawLine({ start: { x: 16, y: CARD_H - 69 }, end: { x: 171, y: CARD_H - 69 }, thickness: 0.7, color: ACCENT });
+    page.drawText(clip(displayName, 40), {
+      x: 16,
+      y: CARD_H - 63,
+      size: nameSize,
+      font: bold,
+      color: INK,
+    });
+    page.drawLine({
+      start: { x: 16, y: CARD_H - 69 },
+      end: { x: 171, y: CARD_H - 69 },
+      thickness: 0.7,
+      color: ACCENT,
+    });
 
     const program = clip(latin(item.program_name_en) || latin(item.program_code), 28) || "-";
     const lines: [string, string][] = [
@@ -345,10 +356,28 @@ async function drawCards(items: CardListItem[]): Promise<Uint8Array> {
       color: BRAND,
     });
     page.drawText("ISSUED", { x: CARD_W - 61, y: 21, size: 4.6, font: bold, color: MUTED });
-    page.drawText(day(item.issued_at), { x: CARD_W - 39, y: 21, size: 5.2, font: regular, color: INK });
+    page.drawText(day(item.issued_at), {
+      x: CARD_W - 39,
+      y: 21,
+      size: 5.2,
+      font: regular,
+      color: INK,
+    });
     page.drawText("EXPIRES", { x: CARD_W - 61, y: 12, size: 4.6, font: bold, color: MUTED });
-    page.drawText(day(item.expires_at), { x: CARD_W - 36, y: 12, size: 5.2, font: bold, color: ACCENT });
-    page.drawText("University property | Return if found", { x: 16, y: 9, size: 4.8, font: regular, color: MUTED });
+    page.drawText(day(item.expires_at), {
+      x: CARD_W - 36,
+      y: 12,
+      size: 5.2,
+      font: bold,
+      color: ACCENT,
+    });
+    page.drawText("University property | Return if found", {
+      x: 16,
+      y: 9,
+      size: 4.8,
+      font: regular,
+      color: MUTED,
+    });
   }
 
   return pdf.save();

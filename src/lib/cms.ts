@@ -40,7 +40,6 @@ function meaningful(value: string | null | undefined): string | null {
   return /[\p{L}\p{N}]/u.test(value) ? value : null;
 }
 
-
 /** One published page by slug (null when unpublished or absent). */
 export function useCmsPage(slug: string) {
   const { i18n } = useTranslation();
@@ -68,7 +67,8 @@ export function useCmsPage(slug: string) {
     /** Localised title with fallback to the other language. */
     title: page ? (isAr ? page.title_ar || page.title_en : page.title_en || page.title_ar) : null,
     body: page
-      ? meaningful(isAr ? page.body_ar : page.body_en) ?? meaningful(isAr ? page.body_en : page.body_ar)
+      ? (meaningful(isAr ? page.body_ar : page.body_en) ??
+        meaningful(isAr ? page.body_en : page.body_ar))
       : null,
     excerpt: page
       ? isAr
@@ -114,7 +114,9 @@ export function useCmsSection(prefix: string) {
 }
 
 /** Resolves a CMS cover without ever persisting its expiring signed URL. */
-export function useCmsCover(page: Pick<CmsPage, "featured_media_id" | "featured_image_url"> | null | undefined) {
+export function useCmsCover(
+  page: Pick<CmsPage, "featured_media_id" | "featured_image_url"> | null | undefined,
+) {
   const id = page?.featured_media_id ?? null;
   const { data = {} } = useMediaByIds(id ? [id] : []);
   const asset = id ? data[id] : undefined;

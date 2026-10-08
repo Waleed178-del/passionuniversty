@@ -53,6 +53,8 @@ describe("office hours policies", () => {
   });
 
   it("lets signed-in teaching staff evaluate the teaching-staff check", () => {
-    expect(sql).toContain("grant execute on function private.is_teaching_staff(uuid) to authenticated");
+    expect(sql).toContain(
+      "grant execute on function private.is_teaching_staff(uuid) to authenticated",
+    );
   });
 });

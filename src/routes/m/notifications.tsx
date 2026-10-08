@@ -47,7 +47,9 @@ function MobileNotifications() {
                     <span className="min-w-0">
                       <span className="block text-sm font-semibold text-foreground">{n.title}</span>
                       {n.message ? (
-                        <span className="mt-1 block text-sm text-muted-foreground">{n.message}</span>
+                        <span className="mt-1 block text-sm text-muted-foreground">
+                          {n.message}
+                        </span>
                       ) : null}
                       <span className="mt-1 block text-xs text-muted-foreground">
                         {new Date(n.createdAt).toLocaleString()}

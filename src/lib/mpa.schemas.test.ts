@@ -31,7 +31,9 @@ describe("approval state", () => {
   });
 
   it("forbids deciding an expired request even by another user", () => {
-    expect(canDecide({ status: "pending", expires_at: past, initiator_id: "u1" }, "u2")).toBe(false);
+    expect(canDecide({ status: "pending", expires_at: past, initiator_id: "u1" }, "u2")).toBe(
+      false,
+    );
   });
 });
 
@@ -41,7 +43,9 @@ describe("payload schemas", () => {
   });
 
   it("bounds bulk role grants", () => {
-    expect(MpaPayloads["role.bulk_grant"].safeParse({ userIds: [], role: "staff" }).success).toBe(false);
+    expect(MpaPayloads["role.bulk_grant"].safeParse({ userIds: [], role: "staff" }).success).toBe(
+      false,
+    );
     expect(
       MpaPayloads["role.bulk_grant"].safeParse({
         userIds: Array.from({ length: 201 }, () => crypto.randomUUID()),
@@ -81,7 +85,9 @@ describe("input contracts", () => {
   });
 
   it("validates decisions", () => {
-    expect(DecideInput.safeParse({ requestId: crypto.randomUUID(), approve: true }).success).toBe(true);
+    expect(DecideInput.safeParse({ requestId: crypto.randomUUID(), approve: true }).success).toBe(
+      true,
+    );
     expect(DecideInput.safeParse({ requestId: "x", approve: true }).success).toBe(false);
   });
 

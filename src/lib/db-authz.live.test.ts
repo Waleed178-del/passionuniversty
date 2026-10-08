@@ -96,10 +96,7 @@ describe.skipIf(!READY || !STUDENT_EMAIL || !STUDENT_PASSWORD)(
         .eq("id", userId)
         .maybeSingle();
 
-      await client
-        .from("profiles")
-        .update({ full_name_en: "FORGED NAME" })
-        .eq("id", userId);
+      await client.from("profiles").update({ full_name_en: "FORGED NAME" }).eq("id", userId);
 
       const { data: after } = await client
         .from("profiles")

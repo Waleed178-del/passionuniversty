@@ -41,17 +41,16 @@ function MobileAdmission() {
             </Badge>
           </div>
           <MRow label={t("m.admission.applicationNo")} value={a?.applicationNo ?? "—"} />
-          <MRow label={t("sis.program")} value={a?.programName ?? profile.data?.programName ?? "—"} />
+          <MRow
+            label={t("sis.program")}
+            value={a?.programName ?? profile.data?.programName ?? "—"}
+          />
           <MRow
             label={t("m.admission.decisionDate")}
             value={a?.decisionDate ? new Date(a.decisionDate).toLocaleDateString() : "—"}
           />
-          {a?.conditions ? (
-            <MRow label={t("m.admission.conditions")} value={a.conditions} />
-          ) : null}
-          {a?.decisionReason ? (
-            <MRow label={t("sis.notes")} value={a.decisionReason} />
-          ) : null}
+          {a?.conditions ? <MRow label={t("m.admission.conditions")} value={a.conditions} /> : null}
+          {a?.decisionReason ? <MRow label={t("sis.notes")} value={a.decisionReason} /> : null}
         </MCard>
 
         <MCard title={t("m.admission.meaning")}>

@@ -23,7 +23,10 @@ describe("leave is fully processed only when nothing is pending", () => {
   });
 
   it("stays pending while one class is unresolved", async () => {
-    const state = await leaveResolutionState(db([{ status: "cancelled" }, { status: "pending" }]), uuid);
+    const state = await leaveResolutionState(
+      db([{ status: "cancelled" }, { status: "pending" }]),
+      uuid,
+    );
     expect(state).toMatchObject({ pending: 1, resolved: 1, fullyProcessed: false });
   });
 

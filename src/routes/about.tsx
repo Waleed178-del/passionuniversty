@@ -105,9 +105,7 @@ function AboutPage() {
                   <Compass className="h-6 w-6" />
                 </div>
                 <h2 className="text-2xl font-bold">{t("piu.about.visionTitle")}</h2>
-                <p className="mt-3 leading-relaxed text-ink">
-                  {t("piu.about.visionBody")}
-                </p>
+                <p className="mt-3 leading-relaxed text-ink">{t("piu.about.visionBody")}</p>
               </div>
               <div className="rounded-2xl bg-surface p-8 ring-1 ring-black/5">
                 <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-lg bg-crimson text-white">
@@ -158,9 +156,7 @@ function AboutPage() {
             <span className="h-px w-10 bg-crimson" />
           </div>
           <h2 className="site-h2">{t("piu.accreditations.title")}</h2>
-          <p className="mt-4 max-w-3xl leading-relaxed text-ink">
-            {t("piu.accreditations.sub")}
-          </p>
+          <p className="mt-4 max-w-3xl leading-relaxed text-ink">{t("piu.accreditations.sub")}</p>
           <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
             {accredItems.map((i) => (
               <div key={i.name} className="rounded-2xl bg-surface p-6 ring-1 ring-black/5">

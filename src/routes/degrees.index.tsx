@@ -21,8 +21,7 @@ export const Route = createFileRoute("/degrees/")({
       { property: "og:title", content: "Degrees — PIU Syria & Gulf" },
       {
         property: "og:description",
-        content:
-          "Preparatory diploma, bachelor, master, and doctoral programmes at PIU.",
+        content: "Preparatory diploma, bachelor, master, and doctoral programmes at PIU.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

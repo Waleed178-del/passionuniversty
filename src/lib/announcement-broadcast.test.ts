@@ -87,9 +87,7 @@ describe("execution attributes the broadcast to the requester", () => {
 describe("the teacher-facing save path", () => {
   it("routes a non-admin campus-wide draft to approval instead of refusing", () => {
     expect(announcements).toContain("requestBroadcastApproval");
-    expect(announcements).toMatch(
-      /if \(input\.audience === "all_students" && !input\.id\)/,
-    );
+    expect(announcements).toMatch(/if \(input\.audience === "all_students" && !input\.id\)/);
     expect(announcements).toContain("announcements.broadcast_requested");
   });
 
@@ -115,6 +113,6 @@ describe("a proposer can follow their own pending broadcast", () => {
 
   it("lets the proposer withdraw but never decide their own row", () => {
     expect(queue).toContain("cancel.mutate(row.id)");
-    expect(queue).toContain('const mine = row.initiator_id === user?.id');
+    expect(queue).toContain("const mine = row.initiator_id === user?.id");
   });
 });

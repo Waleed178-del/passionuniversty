@@ -35,7 +35,10 @@ export const Route = createFileRoute("/apply")({
     return {
       ...(level ? { level } : {}),
       ...(college ? { college } : {}),
-    } as { level?: ReturnType<typeof parseProgramLevel>; college?: ReturnType<typeof parseCollegeSlug> };
+    } as {
+      level?: ReturnType<typeof parseProgramLevel>;
+      college?: ReturnType<typeof parseCollegeSlug>;
+    };
   },
   head: () => ({
     meta: [
@@ -149,22 +152,22 @@ function ApplyPage() {
           t("apply.stepReview", { defaultValue: "Admin review" }),
         ]
       : role === "instructor"
-      ? [
-          t("apply.stepAccount", { defaultValue: "Account" }),
-          t("intake.steps.personal"),
-          t("intake.steps.required"),
-          t("intake.steps.optional"),
-          t("intake.steps.competencies"),
-          t("intake.steps.review"),
-        ]
-      : [
-          t("apply.stepAccount", { defaultValue: "Account" }),
-          t("admissionsWizard.step.program", { defaultValue: "Program & term" }),
-          t("admissionsWizard.step.biographic", { defaultValue: "Legal & biographic" }),
-          t("admissionsWizard.step.emergency", { defaultValue: "Emergency contact" }),
-          t("admissionsWizard.step.academic", { defaultValue: "Academic history" }),
-          t("admissionsWizard.step.documents", { defaultValue: "Documents" }),
-        ];
+        ? [
+            t("apply.stepAccount", { defaultValue: "Account" }),
+            t("intake.steps.personal"),
+            t("intake.steps.required"),
+            t("intake.steps.optional"),
+            t("intake.steps.competencies"),
+            t("intake.steps.review"),
+          ]
+        : [
+            t("apply.stepAccount", { defaultValue: "Account" }),
+            t("admissionsWizard.step.program", { defaultValue: "Program & term" }),
+            t("admissionsWizard.step.biographic", { defaultValue: "Legal & biographic" }),
+            t("admissionsWizard.step.emergency", { defaultValue: "Emergency contact" }),
+            t("admissionsWizard.step.academic", { defaultValue: "Academic history" }),
+            t("admissionsWizard.step.documents", { defaultValue: "Documents" }),
+          ];
 
   const signedIn = !!user && !mfaChallengeRequired;
 
@@ -173,185 +176,182 @@ function ApplyPage() {
       eyebrow={t("siteHeader.apply", { defaultValue: "Admissions portal" })}
       title={t("apply.title", { defaultValue: "Admissions application" })}
       description={t("apply.subtitle", {
-        defaultValue: "Create your applicant account, then complete every section of the application.",
+        defaultValue:
+          "Create your applicant account, then complete every section of the application.",
       })}
       steps={steps.map((label, index) => ({
         label,
         state: (signedIn ? index > 0 : index === 0) ? "current" : "upcoming",
       }))}
     >
-        <div className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1" role="tablist">
-          {(["student", "instructor", "staff"] as const).map((r) => (
-            <Button
-              key={r}
-              type="button"
-              variant="ghost"
-              role="tab"
-              aria-selected={role === r}
-              onClick={() => setRole(r)}
-              className={`min-h-11 w-full px-2 text-sm transition-colors sm:px-4 ${
-                role === r
-                  ? "bg-card text-brand-ink shadow-sm hover:bg-card"
-                  : "text-muted-foreground"
-              }`}
-            >
-              {t(`intake.role.${r}`)}
-            </Button>
-          ))}
-        </div>
+      <div className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1" role="tablist">
+        {(["student", "instructor", "staff"] as const).map((r) => (
+          <Button
+            key={r}
+            type="button"
+            variant="ghost"
+            role="tab"
+            aria-selected={role === r}
+            onClick={() => setRole(r)}
+            className={`min-h-11 w-full px-2 text-sm transition-colors sm:px-4 ${
+              role === r
+                ? "bg-card text-brand-ink shadow-sm hover:bg-card"
+                : "text-muted-foreground"
+            }`}
+          >
+            {t(`intake.role.${r}`)}
+          </Button>
+        ))}
+      </div>
 
-        <div className="mt-7">
-          {signedIn ? (
-            role === "staff" ? (
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base">
-                    {t("account.pendingTitle", { defaultValue: "Application under review" })}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3 text-sm text-muted-foreground">
-                  <p>
-                    {t("account.pendingBody", {
-                      defaultValue:
-                        "Your account has been created and is waiting for an administrator to approve it. You will get access as soon as it is reviewed.",
-                    })}
-                  </p>
-                  <Button variant="outline" onClick={() => navigate({ to: "/pending" })}>
-                    {t("account.viewStatus", { defaultValue: "View status" })}
-                  </Button>
-                </CardContent>
-              </Card>
-            ) : role === "instructor" ? (
-              <InstructorIntakeForm userId={user.id} />
-            ) : hasActiveApplication ? (
-              <ApplicationConfirmation userId={user.id} />
-            ) : (
-              <AdmissionWizard userId={user.id} />
-            )
-          ) : awaitingEmail ? (
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">{t("auth.checkEmail")}</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2 text-sm text-muted-foreground">
-                <p>{getValues("email")}</p>
-                <p>
-                  {t("apply.afterConfirm", {
-                    defaultValue: "Confirm your email, then return here to finish the application.",
-                  })}
-                </p>
-              </CardContent>
-            </Card>
-          ) : role === "student" && quickApply ? (
-            <div className="space-y-4">
-              <PublicApplicationForm />
-              <Button
-                type="button"
-                variant="ghost"
-                className="w-full text-muted-foreground"
-                onClick={() => setQuickApply(false)}
-              >
-                {t("crm.preferAccount")}
-              </Button>
-            </div>
-          ) : (
+      <div className="mt-7">
+        {signedIn ? (
+          role === "staff" ? (
             <Card>
               <CardHeader>
                 <CardTitle className="text-base">
-                  {t("apply.stepAccount", { defaultValue: "Account" })}
+                  {t("account.pendingTitle", { defaultValue: "Application under review" })}
                 </CardTitle>
               </CardHeader>
-              <CardContent>
-                <form onSubmit={submit} className="space-y-3" noValidate>
-                  <div className="space-y-1">
-                    <Label htmlFor="fullName">{t("common.fullName")}</Label>
-                    <Input
-                      id="fullName"
-                      aria-invalid={!!errors.fullName}
-                      {...register("fullName")}
-                    />
-                    {errors.fullName ? (
-                      <p className="text-xs text-destructive">{msg(errors.fullName.message)}</p>
-                    ) : null}
-                  </div>
-                  <div className="space-y-1">
-                    <Label htmlFor="email">{t("common.email")}</Label>
-                    <Input
-                      id="email"
-                      type="email"
-                      autoComplete="email"
-                      aria-invalid={!!errors.email}
-                      {...register("email")}
-                    />
-                    {errors.email ? (
-                      <p className="text-xs text-destructive">{msg(errors.email.message)}</p>
-                    ) : null}
-                  </div>
-                  <div className="space-y-1">
-                    <Label htmlFor="password">{t("common.password")}</Label>
-                    <Input
-                      id="password"
-                      type="password"
-                      autoComplete="new-password"
-                      aria-invalid={!!errors.password}
-                      {...register("password")}
-                    />
-                    {errors.password ? (
-                      <p className="text-xs text-destructive">{msg(errors.password.message)}</p>
-                    ) : null}
-                  </div>
-                  {role === "staff" ? (
-                    <>
-                      <div className="space-y-1">
-                        <Label htmlFor="department">
-                          {t("account.department", { defaultValue: "Department" })}
-                        </Label>
-                        <select
-                          id="department"
-                          className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
-                          {...register("department")}
-                        >
-                          {STAFF_DEPARTMENTS.map((d) => (
-                            <option key={d} value={d}>
-                              {t(`account.departments.${d}`, { defaultValue: d })}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                      <div className="space-y-1">
-                        <Label htmlFor="employeeId">
-                          {t("account.employeeId", { defaultValue: "Employee ID" })}
-                        </Label>
-                        <Input id="employeeId" {...register("employeeId")} />
-                      </div>
-                      <div className="space-y-1">
-                        <Label htmlFor="jobTitle">
-                          {t("account.jobTitle", { defaultValue: "Job title" })}
-                        </Label>
-                        <Input id="jobTitle" {...register("jobTitle")} />
-                      </div>
-                    </>
-                  ) : null}
-                  <Button type="submit" className="w-full" disabled={isSubmitting}>
-                    {isSubmitting
-                      ? t("common.loading")
-                      : t("apply.createAndContinue", {
-                          defaultValue: "Create account & continue",
-                        })}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    className="w-full text-muted-foreground"
-                    onClick={() => navigate({ to: "/auth" })}
-                  >
-                    {t("auth.toggleToSignIn")}
-                  </Button>
-                </form>
+              <CardContent className="space-y-3 text-sm text-muted-foreground">
+                <p>
+                  {t("account.pendingBody", {
+                    defaultValue:
+                      "Your account has been created and is waiting for an administrator to approve it. You will get access as soon as it is reviewed.",
+                  })}
+                </p>
+                <Button variant="outline" onClick={() => navigate({ to: "/pending" })}>
+                  {t("account.viewStatus", { defaultValue: "View status" })}
+                </Button>
               </CardContent>
             </Card>
-          )}
-        </div>
+          ) : role === "instructor" ? (
+            <InstructorIntakeForm userId={user.id} />
+          ) : hasActiveApplication ? (
+            <ApplicationConfirmation userId={user.id} />
+          ) : (
+            <AdmissionWizard userId={user.id} />
+          )
+        ) : awaitingEmail ? (
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">{t("auth.checkEmail")}</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2 text-sm text-muted-foreground">
+              <p>{getValues("email")}</p>
+              <p>
+                {t("apply.afterConfirm", {
+                  defaultValue: "Confirm your email, then return here to finish the application.",
+                })}
+              </p>
+            </CardContent>
+          </Card>
+        ) : role === "student" && quickApply ? (
+          <div className="space-y-4">
+            <PublicApplicationForm />
+            <Button
+              type="button"
+              variant="ghost"
+              className="w-full text-muted-foreground"
+              onClick={() => setQuickApply(false)}
+            >
+              {t("crm.preferAccount")}
+            </Button>
+          </div>
+        ) : (
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">
+                {t("apply.stepAccount", { defaultValue: "Account" })}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={submit} className="space-y-3" noValidate>
+                <div className="space-y-1">
+                  <Label htmlFor="fullName">{t("common.fullName")}</Label>
+                  <Input id="fullName" aria-invalid={!!errors.fullName} {...register("fullName")} />
+                  {errors.fullName ? (
+                    <p className="text-xs text-destructive">{msg(errors.fullName.message)}</p>
+                  ) : null}
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="email">{t("common.email")}</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    autoComplete="email"
+                    aria-invalid={!!errors.email}
+                    {...register("email")}
+                  />
+                  {errors.email ? (
+                    <p className="text-xs text-destructive">{msg(errors.email.message)}</p>
+                  ) : null}
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="password">{t("common.password")}</Label>
+                  <Input
+                    id="password"
+                    type="password"
+                    autoComplete="new-password"
+                    aria-invalid={!!errors.password}
+                    {...register("password")}
+                  />
+                  {errors.password ? (
+                    <p className="text-xs text-destructive">{msg(errors.password.message)}</p>
+                  ) : null}
+                </div>
+                {role === "staff" ? (
+                  <>
+                    <div className="space-y-1">
+                      <Label htmlFor="department">
+                        {t("account.department", { defaultValue: "Department" })}
+                      </Label>
+                      <select
+                        id="department"
+                        className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                        {...register("department")}
+                      >
+                        {STAFF_DEPARTMENTS.map((d) => (
+                          <option key={d} value={d}>
+                            {t(`account.departments.${d}`, { defaultValue: d })}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="employeeId">
+                        {t("account.employeeId", { defaultValue: "Employee ID" })}
+                      </Label>
+                      <Input id="employeeId" {...register("employeeId")} />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="jobTitle">
+                        {t("account.jobTitle", { defaultValue: "Job title" })}
+                      </Label>
+                      <Input id="jobTitle" {...register("jobTitle")} />
+                    </div>
+                  </>
+                ) : null}
+                <Button type="submit" className="w-full" disabled={isSubmitting}>
+                  {isSubmitting
+                    ? t("common.loading")
+                    : t("apply.createAndContinue", {
+                        defaultValue: "Create account & continue",
+                      })}
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="w-full text-muted-foreground"
+                  onClick={() => navigate({ to: "/auth" })}
+                >
+                  {t("auth.toggleToSignIn")}
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
+        )}
+      </div>
     </AdmissionsPortalFrame>
   );
 }

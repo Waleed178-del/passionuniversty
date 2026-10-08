@@ -29,10 +29,7 @@ import { CompetencyRegisters } from "@/components/admin/CompetencyRegisters";
 import { COMPETENCY_CURATOR_ROLES } from "@/lib/competency-roles";
 import { ScholarshipsAdmin } from "@/components/admin/ScholarshipsAdmin";
 import { MobileAppReleaseAdmin } from "@/components/common/MobileAppRelease";
-import {
-  SCHOLARSHIP_FINANCE_ROLES,
-  SCHOLARSHIP_OFFICER_ROLES,
-} from "@/lib/scholarship-roles";
+import { SCHOLARSHIP_FINANCE_ROLES, SCHOLARSHIP_OFFICER_ROLES } from "@/lib/scholarship-roles";
 
 import {
   Table,
@@ -111,14 +108,14 @@ function AdministrationPage() {
           <TabsTrigger value="changes">{t("dcr.queue")}</TabsTrigger>
           <TabsTrigger value="approvals">{t("mpa.queue")}</TabsTrigger>
           <TabsTrigger value="intake">{t("intake.review.title")}</TabsTrigger>
-          {isCurator && (
-            <TabsTrigger value="competencies">{t("competencies.tab")}</TabsTrigger>
-          )}
+          {isCurator && <TabsTrigger value="competencies">{t("competencies.tab")}</TabsTrigger>}
           {isScholarshipOfficer && (
             <TabsTrigger value="scholarships">{t("scholarships.tab")}</TabsTrigger>
           )}
           {isAccountAdmin && (
-            <TabsTrigger value="mobile-app">{t("admin.mobileApp", { defaultValue: "Mobile app" })}</TabsTrigger>
+            <TabsTrigger value="mobile-app">
+              {t("admin.mobileApp", { defaultValue: "Mobile app" })}
+            </TabsTrigger>
           )}
         </TabsList>
         {isAccountAdmin && (
@@ -253,8 +250,8 @@ function UsersTab() {
               </TableRow>
             </TableHeader>
             <TableBody>
-               {isLoading && <TableSkeleton columns={ROLES.length + 2} />}
-               {rows.map((u) => (
+              {isLoading && <TableSkeleton columns={ROLES.length + 2} />}
+              {rows.map((u) => (
                 <TableRow key={u.id}>
                   <TableCell className="text-xs">{u.email}</TableCell>
                   <TableCell className="text-xs">

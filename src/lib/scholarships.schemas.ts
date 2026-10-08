@@ -25,11 +25,7 @@ export type AwardStatus = (typeof AWARD_STATUSES)[number];
 export const APPEAL_WINDOW_DAYS = 14;
 
 /** What a programme is worth against one term's tuition. Never negative. */
-export function awardAmount(
-  kind: ScholarshipKindValue,
-  value: number,
-  tuition: number,
-): number {
+export function awardAmount(kind: ScholarshipKindValue, value: number, tuition: number): number {
   const safeTuition = Math.max(0, Number(tuition) || 0);
   const safeValue = Math.max(0, Number(value) || 0);
   const raw =

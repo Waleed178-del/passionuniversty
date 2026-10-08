@@ -301,8 +301,6 @@ export async function setApplicationReview(ctx: Ctx, input: SetReviewValue) {
   return data;
 }
 
-
-
 /** Hard-deletes a junk lead. Provisioned applications are never deletable. */
 export async function deleteApplication(ctx: Ctx, applicationId: string) {
   await requireOfficer(ctx);

@@ -4,12 +4,7 @@ import { useTranslation } from "react-i18next";
 import { ArrowUpRight, Compass, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DualToneIcon } from "@/components/public/DualToneIcon";
-import {
-  needsGoalStep,
-  resolvePathway,
-  type Goal,
-  type Qualification,
-} from "@/lib/pathway-rules";
+import { needsGoalStep, resolvePathway, type Goal, type Qualification } from "@/lib/pathway-rules";
 import { cn } from "@/lib/utils";
 
 type MatrixRow = { name: string; credits: string; duration: string; note: string };
@@ -128,7 +123,9 @@ export function PathwayWizard() {
                   {t("wizard.resultEyebrow")}
                 </div>
                 <h3 className="site-h3 mt-2 text-brand-ink">{row.name}</h3>
-                <p className="mt-3 text-sm leading-7 text-ink">{t(`wizard.results.${result.key}`)}</p>
+                <p className="mt-3 text-sm leading-7 text-ink">
+                  {t(`wizard.results.${result.key}`)}
+                </p>
                 <dl className="mt-5 grid grid-cols-2 gap-4 rounded-xl bg-surface p-4 text-sm">
                   <div>
                     <dt className="text-xs text-ink/80">{t("navigator.credits")}</dt>

@@ -189,7 +189,11 @@ export const ApplicationCreateSchema = ApplicationDraftSchema.superRefine((value
   const level = value.priorCertificateLevel;
   if (level && level !== "basic_education_9" && level !== "general_secondary") {
     if (!value.priorCertificateCollege)
-      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["priorCertificateCollege"], message: "required" });
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["priorCertificateCollege"],
+        message: "required",
+      });
     if (!value.priorCertificateSpecialization)
       ctx.addIssue({
         code: z.ZodIssueCode.custom,

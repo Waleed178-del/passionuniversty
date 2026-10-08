@@ -109,7 +109,6 @@ const ACTIONS: Record<MpaActionKey, ActionDefinition> = {
   },
 };
 
-
 export function actionDefinition(key: MpaActionKey): ActionDefinition {
   return ACTIONS[key];
 }
@@ -138,7 +137,6 @@ export async function assertActionRole(
   const roles = await rolesOf(userId);
   if (!roles.some((role) => allowed.includes(role))) throw new Error(ErrorCode.FORBIDDEN);
 }
-
 
 async function audit(actorId: string, action: string, requestId: string, metadata: unknown) {
   const db = await admin();
@@ -232,7 +230,6 @@ export async function decideAction(
     request.initiator_id,
   );
 
-
   const { data: executed } = await db
     .from("approval_requests")
     .update({ executed_at: new Date().toISOString(), execution_result: result as never })
@@ -295,4 +292,3 @@ export async function listActionable(userId: string): Promise<ApprovalRequestRow
 
   return (data ?? []) as unknown as ApprovalRequestRow[];
 }
-

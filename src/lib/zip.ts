@@ -51,7 +51,9 @@ export function buildZip(entries: ZipEntry[]): Uint8Array {
 
 export function downloadZip(entries: ZipEntry[], filename: string) {
   const bytes = buildZip(entries);
-  const url = URL.createObjectURL(new Blob([bytes as unknown as BlobPart], { type: "application/zip" }));
+  const url = URL.createObjectURL(
+    new Blob([bytes as unknown as BlobPart], { type: "application/zip" }),
+  );
   const link = document.createElement("a");
   link.href = url;
   link.download = filename;

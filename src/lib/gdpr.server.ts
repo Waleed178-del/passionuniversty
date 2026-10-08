@@ -20,7 +20,6 @@ import {
 import {
   DPO_EMAIL,
   RETENTION_MATRIX,
-
   TRANSCRIPT_REFUSAL,
   classifySubject,
   decideIdentifierErasure,
@@ -266,7 +265,6 @@ export async function ownRetentionOutcome(ctx: Ctx) {
     created_at: string;
   })[];
 
-
   return {
     state: decision.state,
     identifier: decision.identifier,
@@ -285,8 +283,6 @@ export async function ownRetentionOutcome(ctx: Ctx) {
     })),
   };
 }
-
-
 
 /**
  * Executes an approved erasure: anonymises the identity, removes behavioural
@@ -360,7 +356,6 @@ export async function executeErasure(ctx: Ctx, requestId: string) {
       refused.push("student_national_id");
     }
   }
-
 
   // Application-side identity data with no retention basis: travel document
   // number and the guardian contact recorded for an under-age applicant.

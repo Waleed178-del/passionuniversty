@@ -12,13 +12,7 @@ export const LOAN_RULES = {
 export const OVERDUE_GRACE_DAYS = 3;
 export const HOLD_DAYS = 7;
 
-export const COPY_CONDITIONS = [
-  "good",
-  "worn",
-  "damaged",
-  "missing",
-  "withdrawn",
-] as const;
+export const COPY_CONDITIONS = ["good", "worn", "damaged", "missing", "withdrawn"] as const;
 export type CopyCondition = (typeof COPY_CONDITIONS)[number];
 
 export const LENDABLE_CONDITIONS: readonly CopyCondition[] = ["good", "worn"];

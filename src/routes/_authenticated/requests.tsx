@@ -78,13 +78,7 @@ export const Route = createFileRoute("/_authenticated/requests")({
   component: RequestsPage,
 });
 
-type RequestType =
-  | "document"
-  | "grade_objection"
-  | "grievance"
-  | "scholarship"
-  | "leave"
-  | "other";
+type RequestType = "document" | "grade_objection" | "grievance" | "scholarship" | "leave" | "other";
 type RequestStatus = "open" | "in_review" | "approved" | "rejected" | "closed";
 
 type RequestRow = {
@@ -924,20 +918,23 @@ function RequestDetailsDialog({ request }: { request: RequestRow }) {
         {request.type === "leave" && (
           <LeaveScheduleTasks
             requestId={request.id}
-            canResolve={["registrar", "super_admin", "admin", "staff", "department_head", "dean"].some(
-              (r) => roles.includes(r),
-            )}
+            canResolve={[
+              "registrar",
+              "super_admin",
+              "admin",
+              "staff",
+              "department_head",
+              "dean",
+            ].some((r) => roles.includes(r))}
             candidates={assignees
               .filter((a) => a.roles.some((r) => r === "teacher" || r === "trainer"))
               .map((a) => ({
                 id: a.id,
-                label:
-                  (a.profile ? pick(a.profile) : "") || a.profile?.email || a.id.slice(0, 8),
+                label: (a.profile ? pick(a.profile) : "") || a.profile?.email || a.id.slice(0, 8),
               }))}
           />
         )}
         {attachment && <FileLink value={attachment}>{t("requests.attachmentUrl")}</FileLink>}
-
 
         <StageTimeline
           chain={chain}

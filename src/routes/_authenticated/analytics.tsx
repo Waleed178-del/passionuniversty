@@ -33,8 +33,6 @@ const AnalyticsCharts = lazy(() =>
   import("@/components/analytics/AnalyticsCharts").then((m) => ({ default: m.AnalyticsCharts })),
 );
 
-
-
 async function countRows(table: string, filter?: (q: ReturnType<typeof supabase.from>) => unknown) {
   let q = supabase.from(table as never).select("*", { count: "exact", head: true });
   if (filter) q = filter(q as never) as never;
@@ -221,7 +219,9 @@ function AnalyticsPage() {
     return (
       <>
         <PageHeader title={t("analytics.title")} description={t("analytics.subtitle")} />
-        <div className="p-6"><CardSkeleton count={3} /></div>
+        <div className="p-6">
+          <CardSkeleton count={3} />
+        </div>
       </>
     );
 

@@ -107,9 +107,7 @@ export function ApplicantInterviews({
       (s: any) =>
         s.is_available && !s.booked_by_student_id && new Date(s.starts_at).getTime() > now,
     )
-    .sort(
-      (a: any, b: any) => new Date(a.starts_at).getTime() - new Date(b.starts_at).getTime(),
-    );
+    .sort((a: any, b: any) => new Date(a.starts_at).getTime() - new Date(b.starts_at).getTime());
   const hasScheduled = interviews.some((i: any) => i.status === "scheduled");
 
   return (

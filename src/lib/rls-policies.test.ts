@@ -41,7 +41,9 @@ const SQL = migrationSql().toLowerCase();
 /** Tables created in `public` and never dropped again. */
 function publicTables(sql: string): string[] {
   const created = new Set<string>();
-  for (const m of sql.matchAll(/create\s+table\s+(?:if\s+not\s+exists\s+)?public\.("?)([a-z0-9_]+)\1/g)) {
+  for (const m of sql.matchAll(
+    /create\s+table\s+(?:if\s+not\s+exists\s+)?public\.("?)([a-z0-9_]+)\1/g,
+  )) {
     created.add(m[2]!);
   }
   for (const m of sql.matchAll(/drop\s+table\s+(?:if\s+exists\s+)?public\.("?)([a-z0-9_]+)\1/g)) {
@@ -63,16 +65,26 @@ describe("public schema RLS contract", () => {
 
   it.each(TABLES)("%s enables row level security", (table) => {
     expect(
-      has(new RegExp(`alter\\s+table\\s+(?:only\\s+)?public\\.("?)${table}\\1[\\s\\S]{0,80}?enable\\s+row\\s+level\\s+security`)),
+      has(
+        new RegExp(
+          `alter\\s+table\\s+(?:only\\s+)?public\\.("?)${table}\\1[\\s\\S]{0,80}?enable\\s+row\\s+level\\s+security`,
+        ),
+      ),
     ).toBe(true);
   });
 
   it.each(TABLES)("%s has a policy or is declared service-role-only", (table) => {
-    const hasPolicy = has(new RegExp(`create\\s+policy[\\s\\S]{0,200}?on\\s+public\\.("?)${table}\\1[^a-z0-9_]`));
+    const hasPolicy = has(
+      new RegExp(`create\\s+policy[\\s\\S]{0,200}?on\\s+public\\.("?)${table}\\1[^a-z0-9_]`),
+    );
     expect(hasPolicy || SERVICE_ROLE_ONLY.has(table)).toBe(true);
   });
 
   it.each(TABLES)("%s grants privileges explicitly", (table) => {
-    expect(has(new RegExp(`grant[\\s\\S]{0,120}?on\\s+(?:table\\s+)?public\\.("?)${table}\\1[^a-z0-9_]`))).toBe(true);
+    expect(
+      has(
+        new RegExp(`grant[\\s\\S]{0,120}?on\\s+(?:table\\s+)?public\\.("?)${table}\\1[^a-z0-9_]`),
+      ),
+    ).toBe(true);
   });
 });

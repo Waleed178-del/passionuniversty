@@ -19,8 +19,20 @@ function seedRows(extra?: Record<string, Row[]>): Rows {
   return {
     user_roles: [{ user_id: FINANCE, role: "finance_staff", revoked_at: null }],
     students: [
-      { id: "s-1", user_id: STUDENT, student_number: "PIU-0001", faculty_id: null, national_id: null },
-      { id: "s-2", user_id: OTHER, student_number: "PIU-0002", faculty_id: null, national_id: null },
+      {
+        id: "s-1",
+        user_id: STUDENT,
+        student_number: "PIU-0001",
+        faculty_id: null,
+        national_id: null,
+      },
+      {
+        id: "s-2",
+        user_id: OTHER,
+        student_number: "PIU-0002",
+        faculty_id: null,
+        national_id: null,
+      },
     ],
     invoices: [
       {
@@ -32,8 +44,22 @@ function seedRows(extra?: Record<string, Row[]>): Rows {
         total_amount: 1000,
         paid_amount: 200,
       },
-      { id: "inv-draft", student_id: "s-1", status: "draft", currency: "SYP", total_amount: 500, paid_amount: 0 },
-      { id: "inv-paid", student_id: "s-1", status: "paid", currency: "SYP", total_amount: 500, paid_amount: 500 },
+      {
+        id: "inv-draft",
+        student_id: "s-1",
+        status: "draft",
+        currency: "SYP",
+        total_amount: 500,
+        paid_amount: 0,
+      },
+      {
+        id: "inv-paid",
+        student_id: "s-1",
+        status: "paid",
+        currency: "SYP",
+        total_amount: 500,
+        paid_amount: 500,
+      },
     ],
     ...extra,
   };
@@ -123,7 +149,15 @@ describe("on-site payment declarations", () => {
   it("refuses a second pending claim on the same invoice (fast path)", async () => {
     const { ctx } = seedCtx(STUDENT, {
       payment_records: [
-        { id: "pay-1", invoice_id: "inv-1", student_id: "s-1", amount: 100, currency: "SYP", payment_method: "cash", status: "pending" },
+        {
+          id: "pay-1",
+          invoice_id: "inv-1",
+          student_id: "s-1",
+          amount: 100,
+          currency: "SYP",
+          payment_method: "cash",
+          status: "pending",
+        },
       ],
     });
     const { deps } = spies();
@@ -174,7 +208,15 @@ describe("on-site withdrawal", () => {
   it("student withdraws their own pending claim", async () => {
     const { ctx, rows } = seedCtx(STUDENT, {
       payment_records: [
-        { id: "pay-1", invoice_id: "inv-1", student_id: "s-1", amount: 100, currency: "SYP", payment_method: "cash", status: "pending" },
+        {
+          id: "pay-1",
+          invoice_id: "inv-1",
+          student_id: "s-1",
+          amount: 100,
+          currency: "SYP",
+          payment_method: "cash",
+          status: "pending",
+        },
       ],
     });
     const { deps, calls } = spies();
@@ -186,7 +228,15 @@ describe("on-site withdrawal", () => {
   it("cannot withdraw a claim that is no longer pending", async () => {
     const { ctx } = seedCtx(STUDENT, {
       payment_records: [
-        { id: "pay-1", invoice_id: "inv-1", student_id: "s-1", amount: 100, currency: "SYP", payment_method: "cash", status: "confirmed" },
+        {
+          id: "pay-1",
+          invoice_id: "inv-1",
+          student_id: "s-1",
+          amount: 100,
+          currency: "SYP",
+          payment_method: "cash",
+          status: "confirmed",
+        },
       ],
     });
     const { deps } = spies();
@@ -215,7 +265,15 @@ describe("finance queue and attestation", () => {
       payment_records: [
         // Clone: the fake client mutates row objects in place across calls.
         { ...pendingClaim },
-        { id: "pay-old", invoice_id: "inv-1", student_id: "s-1", amount: 200, currency: "SYP", payment_method: "cash", status: "confirmed" },
+        {
+          id: "pay-old",
+          invoice_id: "inv-1",
+          student_id: "s-1",
+          amount: 200,
+          currency: "SYP",
+          payment_method: "cash",
+          status: "confirmed",
+        },
         ...extraClaims,
       ],
       profiles: [{ id: STUDENT, full_name_en: "Ahmad Khalil", full_name_ar: null }],
@@ -299,9 +357,17 @@ describe("finance queue and attestation", () => {
     ).resolves.toEqual({ ok: false, reason: "forbidden" });
 
     const { ctx } = financeCtx();
-    const first = await confirmOnsitePayment(ctx, { paymentId: "pay-1", confirmedAmount: 300 }, deps);
+    const first = await confirmOnsitePayment(
+      ctx,
+      { paymentId: "pay-1", confirmedAmount: 300 },
+      deps,
+    );
     expect(first.ok).toBe(true);
-    const second = await confirmOnsitePayment(ctx, { paymentId: "pay-1", confirmedAmount: 300 }, deps);
+    const second = await confirmOnsitePayment(
+      ctx,
+      { paymentId: "pay-1", confirmedAmount: 300 },
+      deps,
+    );
     expect(second).toEqual({ ok: false, reason: "not_pending" });
   });
 
@@ -316,9 +382,7 @@ describe("finance queue and attestation", () => {
     expect(result).toEqual({ ok: true });
     const claim = rows["payment_records"]?.find((r: any) => r.id === "pay-1");
     expect(claim).toMatchObject({ status: "cancelled", failure_reason: "No transfer received" });
-    expect(calls.notify).toEqual([
-      expect.objectContaining({ userId: STUDENT, link: "/fees" }),
-    ]);
+    expect(calls.notify).toEqual([expect.objectContaining({ userId: STUDENT, link: "/fees" })]);
     // Terminal: cannot reject or confirm again.
     await expect(
       rejectOnsitePayment(ctx, { paymentId: "pay-1", reason: "again" }, deps),

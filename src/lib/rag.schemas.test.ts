@@ -65,7 +65,9 @@ describe("ChatMessageInput", () => {
   });
 
   it("rejects a non-uuid conversation id", () => {
-    expect(ChatMessageInput.safeParse({ message: "hi", conversationId: "abc" }).success).toBe(false);
+    expect(ChatMessageInput.safeParse({ message: "hi", conversationId: "abc" }).success).toBe(
+      false,
+    );
   });
 
   it("strips null bytes", () => {

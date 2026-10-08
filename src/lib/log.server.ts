@@ -46,7 +46,6 @@ function instanceIdOf(): string {
   return instanceId;
 }
 
-
 function minuteOf(date = new Date()): string {
   const d = new Date(date);
   d.setUTCSeconds(0, 0);

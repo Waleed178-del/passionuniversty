@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  CHUNK_CHARS,
-  chunkText,
-  isSupportedTextType,
-  normalizeDocumentText,
-} from "./rag-chunk";
+import { CHUNK_CHARS, chunkText, isSupportedTextType, normalizeDocumentText } from "./rag-chunk";
 
 describe("normalizeDocumentText", () => {
   it("strips control and bidi characters and collapses blank runs", () => {

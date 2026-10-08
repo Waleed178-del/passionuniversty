@@ -224,7 +224,9 @@ function MyShelf({ ar }: { ar: boolean }) {
                     </p>
                     <p className="text-sm text-muted-foreground">
                       {t("library.due", { date: formatDate(loan.due_on) })}
-                      {loan.renewals > 0 ? ` · ${t("library.renewals", { count: loan.renewals })}` : ""}
+                      {loan.renewals > 0
+                        ? ` · ${t("library.renewals", { count: loan.renewals })}`
+                        : ""}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -373,7 +375,8 @@ function Desk({ ar }: { ar: boolean }) {
                 <div>
                   <p className="font-medium">{titleOf(loan.library_copies?.library_titles, ar)}</p>
                   <p className="text-sm text-muted-foreground">
-                    {loan.library_copies?.barcode} · {t("library.due", { date: formatDate(loan.due_on) })}
+                    {loan.library_copies?.barcode} ·{" "}
+                    {t("library.due", { date: formatDate(loan.due_on) })}
                   </p>
                 </div>
                 {isOverdueDate(loan.due_on) && (

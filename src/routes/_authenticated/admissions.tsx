@@ -92,13 +92,7 @@ function AdmissionsPage() {
   const { user, hasAnyRole } = useAuth();
   // The admissions desk sees the CRM triage board; other staff keep the
   // interview scheduling surface only.
-  const isOfficer = hasAnyRole([
-    "super_admin",
-    "admin",
-    "registrar",
-    "student_affairs",
-    "staff",
-  ]);
+  const isOfficer = hasAnyRole(["super_admin", "admin", "registrar", "student_affairs", "staff"]);
 
   // Every reviewer gets both surfaces: the CRM triage board covers account-free
   // leads, while the review list below keeps the document/decision workflow for

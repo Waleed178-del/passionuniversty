@@ -2,7 +2,13 @@ import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import type { FacultyCopy } from "@/components/public/faculty/FacultyAcademics";
 import type { CollegeSlug } from "@/lib/program-filters";
 
@@ -21,11 +27,14 @@ export function ProgramDetailDialog({
     ? (t(`piu.programs.details.${slug}`, { returnObjects: true }) as Partial<FacultyCopy>)
     : {};
   const empty = <p className="text-sm text-ink/70">{t("programModal.notPublished")}</p>;
-  const text = (v?: string) => (typeof v === "string" && v.trim() ? <p className="text-sm leading-7 text-ink">{v}</p> : empty);
+  const text = (v?: string) =>
+    typeof v === "string" && v.trim() ? <p className="text-sm leading-7 text-ink">{v}</p> : empty;
   const list = (v?: string[]) =>
     Array.isArray(v) && v.length ? (
       <ul className="list-disc space-y-1.5 ps-5 text-sm leading-7 text-ink">
-        {v.map((x) => <li key={x}>{x}</li>)}
+        {v.map((x) => (
+          <li key={x}>{x}</li>
+        ))}
       </ul>
     ) : (
       empty
@@ -35,7 +44,10 @@ export function ProgramDetailDialog({
     { id: "overview", body: text(copy.overview) },
     { id: "careers", body: text(copy.careers) },
     { id: "curriculum", body: list(copy.highlights) },
-    { id: "admission", body: <p className="text-sm leading-7 text-ink">{t("programModal.admissionBody")}</p> },
+    {
+      id: "admission",
+      body: <p className="text-sm leading-7 text-ink">{t("programModal.admissionBody")}</p>,
+    },
   ];
 
   return (
@@ -58,7 +70,9 @@ export function ProgramDetailDialog({
         {slug ? (
           <div className="mt-2 flex flex-wrap gap-3">
             <Button asChild variant="brand">
-              <Link to="/apply" search={{ college: slug }}>{t("landing.applyNow")}</Link>
+              <Link to="/apply" search={{ college: slug }}>
+                {t("landing.applyNow")}
+              </Link>
             </Button>
             <Button asChild variant="brandOutline">
               <Link to="/programs-info/$programId" params={{ programId: slug }}>

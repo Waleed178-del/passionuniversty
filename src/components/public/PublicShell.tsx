@@ -72,7 +72,6 @@ export function PublicShell({ children }: { children: ReactNode }) {
       <StickyApplyBar />
       <AssistantLauncher />
       <WhatsAppFab />
-
     </div>
   );
 }
@@ -324,7 +323,6 @@ function NavDropdown({ entry }: { entry: PublicNavDropdown }) {
   );
 }
 
-
 export function PublicTopBar() {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -334,12 +332,13 @@ export function PublicTopBar() {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-paper/95 shadow-[var(--shadow-brand-sm)] backdrop-blur">
       <div className="mx-auto flex h-16 w-full max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 xl:h-[76px] xl:gap-4 xl:px-6 min-[1440px]:gap-6 min-[1440px]:px-8">
-        <Link
-          to="/"
-          className="flex shrink-0 items-center gap-3 me-1"
-          aria-label={t("app.name")}
-        >
-          <Logo variant="full" size="md" eager className="gap-2 xl:max-[1439px]:[&>span:last-child]:hidden" />
+        <Link to="/" className="flex shrink-0 items-center gap-3 me-1" aria-label={t("app.name")}>
+          <Logo
+            variant="full"
+            size="md"
+            eager
+            className="gap-2 xl:max-[1439px]:[&>span:last-child]:hidden"
+          />
         </Link>
 
         <nav
@@ -522,13 +521,29 @@ export function PublicHero({
   const Chevron = rtl ? ChevronLeft : ChevronRight;
 
   return (
-    <section className={cn("relative isolate overflow-hidden border-b border-line", imageUrl ? "bg-brand text-white" : "bg-surface")}>
-      {imageUrl ? <img src={imageUrl} alt={imageAlt} className="absolute inset-0 -z-10 h-full w-full object-cover" /> : null}
+    <section
+      className={cn(
+        "relative isolate overflow-hidden border-b border-line",
+        imageUrl ? "bg-brand text-white" : "bg-surface",
+      )}
+    >
+      {imageUrl ? (
+        <img
+          src={imageUrl}
+          alt={imageAlt}
+          className="absolute inset-0 -z-10 h-full w-full object-cover"
+        />
+      ) : null}
       {imageUrl ? <span aria-hidden className="absolute inset-0 -z-10 bg-brand/75" /> : null}
       <div className="site-container py-16 md:py-24">
         {current && (
           <nav aria-label={t("publicFooter.breadcrumb")} className="mb-5">
-            <ol className={cn("flex flex-wrap items-center gap-1 text-sm", imageUrl ? "text-white/80" : "text-ink/80")}>
+            <ol
+              className={cn(
+                "flex flex-wrap items-center gap-1 text-sm",
+                imageUrl ? "text-white/80" : "text-ink/80",
+              )}
+            >
               <li>
                 <Link to="/" className={imageUrl ? "hover:text-white" : "hover:text-brand-ink"}>
                   {t("publicNav.home")}
@@ -553,7 +568,11 @@ export function PublicHero({
         )}
 
         <h1 className={cn("site-h1", imageUrl ? "text-white" : "text-brand-ink")}>{title}</h1>
-        {subtitle && <p className={cn("site-body-lg mt-6 max-w-3xl", imageUrl ? "text-white/90" : "text-ink")}>{subtitle}</p>}
+        {subtitle && (
+          <p className={cn("site-body-lg mt-6 max-w-3xl", imageUrl ? "text-white/90" : "text-ink")}>
+            {subtitle}
+          </p>
+        )}
       </div>
     </section>
   );

@@ -370,9 +370,8 @@ async function campusOpsWidgets(ctx: Ctx, termId: string | null): Promise<Widget
       pendingBroadcasts: pendingRows.length,
       expiringBroadcasts: pendingRows.filter((r) => r.expired).length,
       upcomingBookings: upcoming.length,
-      unassignedCourses: Array.from(enrolByCourse.keys()).filter(
-        (id) => !assignedCourseIds.has(id),
-      ).length,
+      unassignedCourses: Array.from(enrolByCourse.keys()).filter((id) => !assignedCourseIds.has(id))
+        .length,
       instructorsAssigned: loadByTeacher.size,
     }),
     widget("pending_broadcasts", pendingRows),
@@ -382,7 +381,6 @@ async function campusOpsWidgets(ctx: Ctx, termId: string | null): Promise<Widget
 }
 
 /* --------------------------- registrar/staff --------------------------- */
-
 
 async function registrarWidgets(ctx: Ctx, termId: string | null): Promise<Widget[]> {
   const [students, enrol, attendance, balances, requests, stageDefs, admissions] =
@@ -632,9 +630,12 @@ export async function buildDashboard(
   if (role === "student") widgets = await studentWidgets(ctx, termId);
   else if (role === "teacher") widgets = await teacherWidgets(ctx, termId);
   else if (role === "dean" || role === "department_head")
-    widgets = [...(await campusOpsWidgets(ctx, termId)), ...(await leadershipWidgets(ctx, termId, scope))];
-  else widgets = [...(await campusOpsWidgets(ctx, termId)), ...(await registrarWidgets(ctx, termId))];
-
+    widgets = [
+      ...(await campusOpsWidgets(ctx, termId)),
+      ...(await leadershipWidgets(ctx, termId, scope)),
+    ];
+  else
+    widgets = [...(await campusOpsWidgets(ctx, termId)), ...(await registrarWidgets(ctx, termId))];
 
   return { role, availableRoles: dashboardRolesFor(roles), term, widgets };
 }

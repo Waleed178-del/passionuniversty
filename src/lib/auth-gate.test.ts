@@ -33,7 +33,9 @@ describe("authenticated layout gate (structural)", () => {
   });
 
   it("bounces unauthenticated visitors with replace (no history entry to go Back to)", () => {
-    expect(layoutSrc).toContain('navigate({ to: "/auth", search: authRedirectSearch(href), replace: true })');
+    expect(layoutSrc).toContain(
+      'navigate({ to: "/auth", search: authRedirectSearch(href), replace: true })',
+    );
   });
 
   it("does not re-fire the bounce once the router is already heading to /auth", () => {

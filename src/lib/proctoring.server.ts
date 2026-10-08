@@ -11,7 +11,15 @@ import { severityFor, type ViolationKind } from "@/lib/exam-integrity";
 
 type Ctx = { supabase: { from: (t: string) => any }; userId: string };
 
-const STAFF_ROLES = ["teacher", "trainer", "staff", "registrar", "dean", "department_head", "super_admin"];
+const STAFF_ROLES = [
+  "teacher",
+  "trainer",
+  "staff",
+  "registrar",
+  "dean",
+  "department_head",
+  "super_admin",
+];
 const INSTITUTION_ROLES = ["staff", "registrar", "dean", "department_head", "super_admin"];
 
 /**

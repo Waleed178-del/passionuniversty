@@ -22,8 +22,7 @@ export const Route = createFileRoute("/degrees/master/")({
       { property: "og:title", content: "Master Programmes — PIU Syria & Gulf" },
       {
         property: "og:description",
-        content:
-          "Qualifying-and-specialisation master and academic master tracks at PIU.",
+        content: "Qualifying-and-specialisation master and academic master tracks at PIU.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

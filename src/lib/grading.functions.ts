@@ -142,7 +142,11 @@ export const gradeAssignmentSubmission = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     {
       const { courseIdForSubmission } = await import("@/lib/course-access.server");
-      await assertGradesCourse(context.userId, await courseIdForSubmission(data.submissionId), context);
+      await assertGradesCourse(
+        context.userId,
+        await courseIdForSubmission(data.submissionId),
+        context,
+      );
     }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 

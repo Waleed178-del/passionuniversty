@@ -283,9 +283,14 @@ export async function decideOutreach(
     .select()
     .single();
   if (error) fail(ErrorCode.INVALID_INPUT, error);
-  await audit(input.approve ? "alumni.outreach.approved" : "alumni.outreach.rejected", ctx, data.id, {
-    alumni_id: data.alumni_id,
-  });
+  await audit(
+    input.approve ? "alumni.outreach.approved" : "alumni.outreach.rejected",
+    ctx,
+    data.id,
+    {
+      alumni_id: data.alumni_id,
+    },
+  );
   return data;
 }
 

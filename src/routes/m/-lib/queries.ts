@@ -319,20 +319,24 @@ export function useMobileGrades() {
 
       const rows = (data ?? []).map((row: any) => ({
         id: row.id as string,
-        termName: ((isAr ? row.academic_terms?.name_ar : row.academic_terms?.name_en) ??
-          null) as string | null,
+        termName: ((isAr ? row.academic_terms?.name_ar : row.academic_terms?.name_en) ?? null) as
+          | string
+          | null,
         termStart: (row.academic_terms?.start_date ?? "") as string,
         courseCode: (row.courses?.code ?? "") as string,
         courseTitle: ((isAr ? row.courses?.title_ar : row.courses?.title_en) ||
           row.courses?.title_en ||
           "") as string,
         credits: (row.courses?.credits ?? null) as number | null,
-        grade: row.final_released ? ((row.grade ?? row.computed_total ?? null) as number | null) : null,
+        grade: row.final_released
+          ? ((row.grade ?? row.computed_total ?? null) as number | null)
+          : null,
         letter: row.final_released ? ((row.grade_letter ?? null) as string | null) : null,
         released: Boolean(row.final_released),
       }));
       rows.sort(
-        (a, b) => b.termStart.localeCompare(a.termStart) || a.courseCode.localeCompare(b.courseCode),
+        (a, b) =>
+          b.termStart.localeCompare(a.termStart) || a.courseCode.localeCompare(b.courseCode),
       );
       return rows.map(({ termStart: _t, ...rest }) => rest);
     },

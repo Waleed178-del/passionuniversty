@@ -21,8 +21,7 @@ export const Route = createFileRoute("/scholarships")({
       { property: "og:title", content: "Scholarships — PIU Syria & Gulf" },
       {
         property: "og:description",
-        content:
-          "Scholarship opportunities and eligibility guidance at PIU.",
+        content: "Scholarship opportunities and eligibility guidance at PIU.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

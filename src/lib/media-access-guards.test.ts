@@ -61,19 +61,21 @@ describe("media uploads", () => {
   });
 
   it("refuses unknown folders and malformed course paths", () => {
-    expect(evaluateMediaAccess("insert", teacher, { bucket: "media", path: "loose/x.png" })).toEqual(
-      { allowed: false, reason: "unknown_folder" },
-    );
+    expect(
+      evaluateMediaAccess("insert", teacher, { bucket: "media", path: "loose/x.png" }),
+    ).toEqual({ allowed: false, reason: "unknown_folder" });
     expect(
       evaluateMediaAccess("insert", teacher, { bucket: "media", path: "course/abc/x.png" }),
     ).toEqual({ allowed: false, reason: "invalid_course_path" });
   });
 
   it("refuses objects outside the media bucket", () => {
-    expect(evaluateMediaAccess("insert", staff, { bucket: "private-docs", path: "cms/a" })).toEqual({
-      allowed: false,
-      reason: "wrong_bucket",
-    });
+    expect(evaluateMediaAccess("insert", staff, { bucket: "private-docs", path: "cms/a" })).toEqual(
+      {
+        allowed: false,
+        reason: "wrong_bucket",
+      },
+    );
   });
 });
 

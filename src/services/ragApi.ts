@@ -23,7 +23,6 @@ export * from "./ragApi.types";
  */
 const BASE_URL = "/api/rag";
 
-
 async function authHeaders(): Promise<Record<string, string>> {
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;

@@ -86,6 +86,7 @@ export function cataloguePairs(
   programs: readonly CatalogueProgram[],
 ): Array<{ college: CollegeSlug; level: ProgramLevel }> {
   const seen = new Map<string, { college: CollegeSlug; level: ProgramLevel }>();
-  for (const p of programs) seen.set(`${p.college}|${p.level}`, { college: p.college, level: p.level });
+  for (const p of programs)
+    seen.set(`${p.college}|${p.level}`, { college: p.college, level: p.level });
   return Array.from(seen.values());
 }

@@ -299,7 +299,6 @@ async function noteRevealBurst(
   );
 }
 
-
 /**
  * Records a bulk reveal (export, print run) as one row with its subject count.
  * Above `BULK_REVEAL_THRESHOLD` it also raises an operator alert: a hundred

@@ -92,7 +92,15 @@ export function ApplicationReviewDialog({
   const level = s("prior_certificate_level");
   const wa = whatsappUrl(s("applicant_phone"));
 
-  const Item = ({ label, value, wide }: { label: string; value: React.ReactNode; wide?: boolean }) => (
+  const Item = ({
+    label,
+    value,
+    wide,
+  }: {
+    label: string;
+    value: React.ReactNode;
+    wide?: boolean;
+  }) => (
     <div className={wide ? "sm:col-span-2" : undefined}>
       <dt className="text-xs text-muted-foreground">{label}</dt>
       <dd className="text-sm font-medium break-words">{value ?? "—"}</dd>
@@ -118,42 +126,112 @@ export function ApplicationReviewDialog({
         {row ? (
           <div className="space-y-6">
             <Section title={t("crm.review.personal")}>
-              <Item label={t("crm.review.nameAr")} value={[s("first_name_ar"), s("father_name_ar"), s("last_name_ar")].filter(Boolean).join(" ") || null} />
-              <Item label={t("crm.review.nameEn")} value={[s("first_name_en"), s("father_name_en"), s("last_name_en")].filter(Boolean).join(" ") || null} />
-              <Item label={t("crm.review.motherName")} value={[s("mother_name_ar"), s("mother_name_en")].filter(Boolean).join(" / ") || null} />
-              <Item label={t("crm.dateOfBirth", { defaultValue: "Date of birth" })} value={s("date_of_birth")} />
-              <Item label={t("crm.gender")} value={s("gender") ? t(`crm.gender_${s("gender")}`, { defaultValue: s("gender")! }) : null} />
-              <Item label={t("crm.nationality", { defaultValue: "Nationality" })} value={s("nationality")} />
-              <Item label={t("crm.review.nationalId")} value={s("applicant_national_id_last4") ? `•••• ${s("applicant_national_id_last4")}` : null} />
+              <Item
+                label={t("crm.review.nameAr")}
+                value={
+                  [s("first_name_ar"), s("father_name_ar"), s("last_name_ar")]
+                    .filter(Boolean)
+                    .join(" ") || null
+                }
+              />
+              <Item
+                label={t("crm.review.nameEn")}
+                value={
+                  [s("first_name_en"), s("father_name_en"), s("last_name_en")]
+                    .filter(Boolean)
+                    .join(" ") || null
+                }
+              />
+              <Item
+                label={t("crm.review.motherName")}
+                value={
+                  [s("mother_name_ar"), s("mother_name_en")].filter(Boolean).join(" / ") || null
+                }
+              />
+              <Item
+                label={t("crm.dateOfBirth", { defaultValue: "Date of birth" })}
+                value={s("date_of_birth")}
+              />
+              <Item
+                label={t("crm.gender")}
+                value={
+                  s("gender")
+                    ? t(`crm.gender_${s("gender")}`, { defaultValue: s("gender")! })
+                    : null
+                }
+              />
+              <Item
+                label={t("crm.nationality", { defaultValue: "Nationality" })}
+                value={s("nationality")}
+              />
+              <Item
+                label={t("crm.review.nationalId")}
+                value={
+                  s("applicant_national_id_last4")
+                    ? `•••• ${s("applicant_national_id_last4")}`
+                    : null
+                }
+              />
               <Item label={t("crm.review.passport")} value={s("passport_no")} />
               {s("guardian_full_name") ? (
-                <Item wide label={t("crm.guardianName")} value={`${s("guardian_full_name")} — ${s("guardian_relation") ?? ""} — ${s("guardian_phone") ?? ""}`} />
+                <Item
+                  wide
+                  label={t("crm.guardianName")}
+                  value={`${s("guardian_full_name")} — ${s("guardian_relation") ?? ""} — ${s("guardian_phone") ?? ""}`}
+                />
               ) : null}
             </Section>
 
             <Section title={t("crm.review.contact")}>
               <Item
                 label={t("crm.review.phone")}
-                value={s("applicant_phone") ? <a className="underline" href={`tel:${s("applicant_phone")}`} dir="ltr">{s("applicant_phone")}</a> : null}
+                value={
+                  s("applicant_phone") ? (
+                    <a className="underline" href={`tel:${s("applicant_phone")}`} dir="ltr">
+                      {s("applicant_phone")}
+                    </a>
+                  ) : null
+                }
               />
               <Item
                 label="WhatsApp"
-                value={wa ? <a className="underline" href={wa} target="_blank" rel="noopener noreferrer">{t("crm.review.openWhatsapp")}</a> : null}
+                value={
+                  wa ? (
+                    <a className="underline" href={wa} target="_blank" rel="noopener noreferrer">
+                      {t("crm.review.openWhatsapp")}
+                    </a>
+                  ) : null
+                }
               />
               <Item
                 label={t("crm.review.email")}
-                value={s("applicant_email") ? <a className="underline" href={`mailto:${s("applicant_email")}`}>{s("applicant_email")}</a> : null}
+                value={
+                  s("applicant_email") ? (
+                    <a className="underline" href={`mailto:${s("applicant_email")}`}>
+                      {s("applicant_email")}
+                    </a>
+                  ) : null
+                }
               />
               <Item wide label={t("crm.address")} value={s("physical_address")} />
             </Section>
 
             <Section title={t("crm.review.academic")}>
-              <Item label={t("crm.priorCertificate")} value={level ? t(`crm.priorCertificate_${level}`, { defaultValue: level }) : null} />
+              <Item
+                label={t("crm.priorCertificate")}
+                value={level ? t(`crm.priorCertificate_${level}`, { defaultValue: level }) : null}
+              />
               <Item label={t("crm.certificateIssuer")} value={s("prior_certificate_issuer")} />
               {level && priorCertificateNeedsCollege(level) ? (
                 <>
-                  <Item label={t("crm.certificateCollege")} value={s("prior_certificate_college")} />
-                  <Item label={t("crm.certificateSpecialization")} value={s("prior_certificate_specialization")} />
+                  <Item
+                    label={t("crm.certificateCollege")}
+                    value={s("prior_certificate_college")}
+                  />
+                  <Item
+                    label={t("crm.certificateSpecialization")}
+                    value={s("prior_certificate_specialization")}
+                  />
                 </>
               ) : null}
               <Item label={t("crm.certificateDate")} value={s("prior_certificate_date")} />
@@ -163,13 +241,27 @@ export function ApplicationReviewDialog({
 
             <Section title={t("crm.review.target")}>
               <Item label={t("crm.term")} value={termLabel} />
-              <Item label={t("crm.review.degree")} value={s("target_degree_level") ? t(`crm.targetDegree_${s("target_degree_level")}`, { defaultValue: s("target_degree_level")! }) : null} />
+              <Item
+                label={t("crm.review.degree")}
+                value={
+                  s("target_degree_level")
+                    ? t(`crm.targetDegree_${s("target_degree_level")}`, {
+                        defaultValue: s("target_degree_level")!,
+                      })
+                    : null
+                }
+              />
               <Item label={t("crm.review.college")} value={facultyLabel} />
-              <Item label={t("crm.program")} value={programLabel ?? s("target_specialization_other")} />
+              <Item
+                label={t("crm.program")}
+                value={programLabel ?? s("target_specialization_other")}
+              />
             </Section>
 
             <section className="space-y-3">
-              <h3 className="border-b border-border pb-1 text-sm font-bold">{t("crm.review.documents")}</h3>
+              <h3 className="border-b border-border pb-1 text-sm font-bold">
+                {t("crm.review.documents")}
+              </h3>
               {paths.length === 0 ? (
                 <p className="text-sm text-muted-foreground">{t("crm.review.noDocuments")}</p>
               ) : (
@@ -177,22 +269,37 @@ export function ApplicationReviewDialog({
                   {paths.map((d) => {
                     const link = signed[d.key];
                     return (
-                      <li key={d.key} className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border p-3">
+                      <li
+                        key={d.key}
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border p-3"
+                      >
                         <span className="flex items-center gap-2 text-sm font-medium">
                           <FileText className="h-4 w-4" aria-hidden />
                           {t(d.label)}
                         </span>
                         {link?.error ? (
-                          <span className="text-xs text-destructive">{t("crm.review.docError")}</span>
+                          <span className="text-xs text-destructive">
+                            {t("crm.review.docError")}
+                          </span>
                         ) : (
                           <span className="flex gap-2">
-                            <Button asChild size="sm" variant="outline" disabled={isLoading || !link?.view}>
+                            <Button
+                              asChild
+                              size="sm"
+                              variant="outline"
+                              disabled={isLoading || !link?.view}
+                            >
                               <a href={link?.view ?? "#"} target="_blank" rel="noopener noreferrer">
                                 <Eye className="h-4 w-4" aria-hidden />
                                 {t("crm.review.view")}
                               </a>
                             </Button>
-                            <Button asChild size="sm" variant="outline" disabled={isLoading || !link?.download}>
+                            <Button
+                              asChild
+                              size="sm"
+                              variant="outline"
+                              disabled={isLoading || !link?.download}
+                            >
                               <a href={link?.download ?? "#"}>
                                 <Download className="h-4 w-4" aria-hidden />
                                 {t("crm.review.download")}

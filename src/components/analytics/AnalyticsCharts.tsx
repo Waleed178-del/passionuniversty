@@ -95,7 +95,13 @@ export function AnalyticsCharts({ data }: { data: AnalyticsChartData }) {
         ) : (
           <ResponsiveContainer width="100%" height={260}>
             <PieChart>
-              <Pie data={data.admissionsChart} dataKey="value" nameKey="name" outerRadius={90} label>
+              <Pie
+                data={data.admissionsChart}
+                dataKey="value"
+                nameKey="name"
+                outerRadius={90}
+                label
+              >
                 {data.admissionsChart.map((_, i) => (
                   <Cell key={i} fill={COLORS[i % COLORS.length]} />
                 ))}

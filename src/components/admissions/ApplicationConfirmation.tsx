@@ -2,13 +2,7 @@ import { ListSkeleton } from "@/components/common/DataState";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import {
-  CheckCircle2,
-  Circle,
-  FileText,
-  LayoutDashboard,
-  Wallet,
-} from "lucide-react";
+import { CheckCircle2, Circle, FileText, LayoutDashboard, Wallet } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLocaleName } from "@/lib/sis";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -127,7 +121,10 @@ export function ApplicationConfirmation({ userId }: { userId: string }) {
             </p>
           </div>
 
-          <ol className="space-y-2" aria-label={t("confirmation.progress", { defaultValue: "Application progress" })}>
+          <ol
+            className="space-y-2"
+            aria-label={t("confirmation.progress", { defaultValue: "Application progress" })}
+          >
             {STATUS_ORDER.map((s, i) => {
               const done = i < current;
               const active = i === current;
@@ -167,10 +164,26 @@ export function ApplicationConfirmation({ userId }: { userId: string }) {
               {t("confirmation.nextTitle", { defaultValue: "What happens next" })}
             </p>
             <ul className="mt-2 list-inside list-disc space-y-1 text-muted-foreground">
-              <li>{t("confirmation.next1", { defaultValue: "Admissions reviews your application and documents." })}</li>
-              <li>{t("confirmation.next2", { defaultValue: "You may be invited to book an interview slot." })}</li>
-              <li>{t("confirmation.next3", { defaultValue: "Once accepted, an invoice is issued and appears under Fees." })}</li>
-              <li>{t("confirmation.next4", { defaultValue: "Pay on site and the finance office confirms your payment." })}</li>
+              <li>
+                {t("confirmation.next1", {
+                  defaultValue: "Admissions reviews your application and documents.",
+                })}
+              </li>
+              <li>
+                {t("confirmation.next2", {
+                  defaultValue: "You may be invited to book an interview slot.",
+                })}
+              </li>
+              <li>
+                {t("confirmation.next3", {
+                  defaultValue: "Once accepted, an invoice is issued and appears under Fees.",
+                })}
+              </li>
+              <li>
+                {t("confirmation.next4", {
+                  defaultValue: "Pay on site and the finance office confirms your payment.",
+                })}
+              </li>
             </ul>
           </div>
 
@@ -224,7 +237,9 @@ export function ApplicationConfirmation({ userId }: { userId: string }) {
                     className="flex flex-wrap items-center gap-2 rounded-lg border border-border p-3 text-sm"
                   >
                     <span className="font-mono font-medium">{inv.invoice_number}</span>
-                    <Badge variant="outline">{t(`fees.status.${inv.status}`, { defaultValue: inv.status })}</Badge>
+                    <Badge variant="outline">
+                      {t(`fees.status.${inv.status}`, { defaultValue: inv.status })}
+                    </Badge>
                     {pendingClaim ? (
                       <Badge variant="secondary">
                         {t("confirmation.paymentPending", {

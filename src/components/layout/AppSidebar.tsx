@@ -39,7 +39,6 @@ import {
   IdCard,
   Megaphone,
   ShieldCheck,
-
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {

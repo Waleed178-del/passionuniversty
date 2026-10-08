@@ -43,8 +43,7 @@ export function CompetencyRegisters() {
     void qc.invalidateQueries({ queryKey: ["competency-registers"] });
     void qc.invalidateQueries({ queryKey: ["substitute-suggestions"] });
   };
-  const onError = (e: Error) =>
-    toast.error(t(`errors.${e.message}`, { defaultValue: e.message }));
+  const onError = (e: Error) => toast.error(t(`errors.${e.message}`, { defaultValue: e.message }));
 
   const instructorMutation = useMutation({
     mutationFn: (input: { userId: string; competencies: string[] }) =>

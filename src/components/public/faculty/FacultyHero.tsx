@@ -56,7 +56,6 @@ export function FacultyHero({
             </li>
           </ol>
         </nav>
-
       </div>
 
       {/* Full-bleed college banner: the photograph carries the copy, no

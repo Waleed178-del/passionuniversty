@@ -11,7 +11,6 @@ import { imagetools } from "vite-imagetools";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
-
 export default defineConfig({
   // Perf: build-time AVIF/WebP variants for the bundled photography, so the
   // marketing pages ship a fraction of the original JPEG weight.
@@ -43,4 +42,3 @@ export default defineConfig({
     },
   },
 });
-

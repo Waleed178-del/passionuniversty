@@ -24,11 +24,7 @@ export function normalizeDocumentText(input: string): string {
  * Splits text on paragraph boundaries where possible, falling back to a hard
  * cut, and carries an overlap so a sentence spanning two chunks stays findable.
  */
-export function chunkText(
-  input: string,
-  size = CHUNK_CHARS,
-  overlap = CHUNK_OVERLAP,
-): string[] {
+export function chunkText(input: string, size = CHUNK_CHARS, overlap = CHUNK_OVERLAP): string[] {
   const text = normalizeDocumentText(input);
   if (!text) return [];
   if (text.length <= size) return [text];

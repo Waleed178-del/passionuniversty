@@ -94,10 +94,7 @@ export function MyScholarships() {
               )}
 
               {appealable && (
-                <Dialog
-                  open={openFor === a.id}
-                  onOpenChange={(o) => setOpenFor(o ? a.id : null)}
-                >
+                <Dialog open={openFor === a.id} onOpenChange={(o) => setOpenFor(o ? a.id : null)}>
                   <DialogTrigger asChild>
                     <Button size="sm" variant="outline" className="mt-2">
                       {t("scholarships.appeal")}

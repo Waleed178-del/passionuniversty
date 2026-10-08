@@ -64,9 +64,7 @@ function AutoReveal({
           el.classList.add("reveal-in");
           // Drop the classes once the transition is done so no lingering
           // transform interferes with descendants (dropdowns, sticky bars).
-          timers.push(
-            window.setTimeout(() => el.classList.remove("reveal", "reveal-in"), 800),
-          );
+          timers.push(window.setTimeout(() => el.classList.remove("reveal", "reveal-in"), 800));
         }, delay),
       );
     };

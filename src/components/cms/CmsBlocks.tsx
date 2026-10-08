@@ -66,9 +66,7 @@ function Block({
                   {pick(block.eyebrow_ar, block.eyebrow_en, isAr)}
                 </p>
               ) : null}
-              <h2 className="mt-3 site-h2">
-                {pick(block.title_ar, block.title_en, isAr)}
-              </h2>
+              <h2 className="mt-3 site-h2">{pick(block.title_ar, block.title_en, isAr)}</h2>
               {block.subtitle_ar || block.subtitle_en ? (
                 <p className="mt-4 text-base leading-relaxed text-white/80">
                   {pick(block.subtitle_ar, block.subtitle_en, isAr)}

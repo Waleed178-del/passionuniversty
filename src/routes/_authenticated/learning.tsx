@@ -110,7 +110,11 @@ function LearningPage() {
 
   const { data: studentId } = useStudentId();
   const { data: courseContentIds = [] } = useCourseContentIds(courseId || null);
-  const myProgress = useMyCourseProgress(courseId || null, courseContentIds, isStudent && !!studentId);
+  const myProgress = useMyCourseProgress(
+    courseId || null,
+    courseContentIds,
+    isStudent && !!studentId,
+  );
   const saveProgress = useSaveLessonProgress(courseId || null);
   const roster = useRosterProgress(courseId || null, canManage && !!courseId);
   const completedCount = courseContentIds.filter(
@@ -162,7 +166,12 @@ function LearningPage() {
     onError: (e: Error) => toast.error(e.message),
   });
 
-  if (coursesLoading) return <div className="p-4"><ListSkeleton /></div>;
+  if (coursesLoading)
+    return (
+      <div className="p-4">
+        <ListSkeleton />
+      </div>
+    );
   if (courses.length === 0)
     return (
       <>
@@ -243,7 +252,9 @@ function LearningPage() {
       {!courseId ? (
         <EmptyState title={t("lms.selectCourse")} />
       ) : isLoading ? (
-        <div className="p-4"><ListSkeleton rows={3} /></div>
+        <div className="p-4">
+          <ListSkeleton rows={3} />
+        </div>
       ) : content.length === 0 ? (
         <EmptyState title={t("lms.noContent")} />
       ) : (
@@ -264,9 +275,7 @@ function LearningPage() {
                   studentId,
                   contentId: c.id,
                   state:
-                    myProgress.data?.[c.id]?.state === "completed"
-                      ? "in_progress"
-                      : "completed",
+                    myProgress.data?.[c.id]?.state === "completed" ? "in_progress" : "completed",
                 });
               }}
               onVideoProgress={(positionSeconds) => {
@@ -374,9 +383,7 @@ function ContentCard({
               <span>
                 {t(`contentType.${item.type}`)} · #{item.order}
               </span>
-              {isStudent && progress?.state === "completed" && (
-                <Badge>{t("lms.completed")}</Badge>
-              )}
+              {isStudent && progress?.state === "completed" && <Badge>{t("lms.completed")}</Badge>}
               {isStudent && progress?.state === "in_progress" && (
                 <Badge variant="outline">{t("lms.inProgress")}</Badge>
               )}

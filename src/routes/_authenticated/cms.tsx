@@ -94,7 +94,6 @@ function CmsPage() {
     },
   });
 
-
   const remove = useMutation({
     mutationFn: async (id: string) => {
       const { error } = await db("cms_pages").delete().eq("id", id);
@@ -116,10 +115,11 @@ function CmsPage() {
         .eq("id", p.id);
       if (error) throw error;
     },
-    onSuccess: () => Promise.all([
-      qc.invalidateQueries({ queryKey: ["cms-pages"] }),
-      qc.invalidateQueries({ queryKey: ["cms-page"] }),
-    ]),
+    onSuccess: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: ["cms-pages"] }),
+        qc.invalidateQueries({ queryKey: ["cms-page"] }),
+      ]),
     onError: (e: Error) => toast.error(e.message),
   });
 
@@ -133,7 +133,6 @@ function CmsPage() {
   }
 
   return (
-
     <>
       <PageHeader
         title={t("cms.pages")}

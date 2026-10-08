@@ -201,8 +201,6 @@ export async function saveAnnouncement(ctx: Ctx, input: SaveAnnouncementValue) {
 
   const columns = columnsOf(input, ctx.userId);
 
-
-
   const { data, error } = input.id
     ? await ctx.supabase
         .from("announcements")
@@ -540,7 +538,10 @@ async function namesOfAuthors(ids: string[]): Promise<Map<string, string>> {
   const unique = [...new Set(ids.filter(Boolean))];
   if (!unique.length) return new Map();
   const db = await admin();
-  const { data } = await db.from("profiles").select("id,full_name_ar,full_name_en").in("id", unique);
+  const { data } = await db
+    .from("profiles")
+    .select("id,full_name_ar,full_name_en")
+    .in("id", unique);
   return new Map(
     (data ?? []).map((row) => [row.id, row.full_name_en || row.full_name_ar || ""] as const),
   );

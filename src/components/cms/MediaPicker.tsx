@@ -79,7 +79,10 @@ export function MediaPicker({
           </Button>
         ) : null}
       </div>
-      <Select value={value ?? "none"} onValueChange={(next) => onChange(next === "none" ? null : next)}>
+      <Select
+        value={value ?? "none"}
+        onValueChange={(next) => onChange(next === "none" ? null : next)}
+      >
         <SelectTrigger>
           <SelectValue placeholder={t("cms.blocks.pickMedia")} />
         </SelectTrigger>
@@ -100,12 +103,37 @@ export function MediaPicker({
         />
       ) : null}
       <div className="grid gap-2 md:grid-cols-2">
-        <Input dir="rtl" value={altAr} onChange={(event) => setAltAr(event.target.value)} placeholder={t("cms.blocks.field.altAr")} />
-        <Input value={altEn} onChange={(event) => setAltEn(event.target.value)} placeholder={t("cms.blocks.field.altEn")} />
+        <Input
+          dir="rtl"
+          value={altAr}
+          onChange={(event) => setAltAr(event.target.value)}
+          placeholder={t("cms.blocks.field.altAr")}
+        />
+        <Input
+          value={altEn}
+          onChange={(event) => setAltEn(event.target.value)}
+          placeholder={t("cms.blocks.field.altEn")}
+        />
       </div>
-      <input ref={inputRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(event) => void handleFile(event.target.files?.[0])} />
-      <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => inputRef.current?.click()}>
-        {busy ? <Loader2 className="me-2 h-4 w-4 animate-spin" /> : <ImagePlus className="me-2 h-4 w-4" />}
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/png,image/jpeg,image/webp"
+        className="hidden"
+        onChange={(event) => void handleFile(event.target.files?.[0])}
+      />
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        disabled={busy}
+        onClick={() => inputRef.current?.click()}
+      >
+        {busy ? (
+          <Loader2 className="me-2 h-4 w-4 animate-spin" />
+        ) : (
+          <ImagePlus className="me-2 h-4 w-4" />
+        )}
         {t("cms.blocks.upload")}
       </Button>
     </div>

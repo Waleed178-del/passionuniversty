@@ -59,7 +59,9 @@ export function NewsStrip() {
   });
 
   const posts = data ?? [];
-  const mediaIds = posts.flatMap((post) => post.featured_media_id ? [post.featured_media_id] : []);
+  const mediaIds = posts.flatMap((post) =>
+    post.featured_media_id ? [post.featured_media_id] : [],
+  );
   const { data: coverMedia = {} } = useMediaByIds(mediaIds);
   const { index, go, pauseProps } = useAutoCycle(posts.length, 8000);
   if (posts.length === 0) return null;
@@ -98,13 +100,39 @@ export function NewsStrip() {
         </div>
 
         <div {...pauseProps} className="grid grid-cols-1 gap-6 lg:grid-cols-5">
-          <NewsCard post={featured} imageUrl={featured.featured_media_id ? coverMedia[featured.featured_media_id]?.url ?? featured.featured_image_url : featured.featured_image_url} big title={f.title} excerpt={f.excerpt} date={featured.published_at ? formatDate(featured.published_at) : null} label={t("newsGrid.featured")} more={t("landing.newsReadMore")} />
+          <NewsCard
+            post={featured}
+            imageUrl={
+              featured.featured_media_id
+                ? (coverMedia[featured.featured_media_id]?.url ?? featured.featured_image_url)
+                : featured.featured_image_url
+            }
+            big
+            title={f.title}
+            excerpt={f.excerpt}
+            date={featured.published_at ? formatDate(featured.published_at) : null}
+            label={t("newsGrid.featured")}
+            more={t("landing.newsReadMore")}
+          />
           <div className="flex flex-col gap-6 lg:col-span-2">
             {rest.map((post) => {
               const p = localize(post);
               const postIndex = posts.findIndex((candidate) => candidate.id === post.id);
               return (
-                <NewsCard key={post.id} post={post} imageUrl={post.featured_media_id ? coverMedia[post.featured_media_id]?.url ?? post.featured_image_url : post.featured_image_url} title={p.title} excerpt={p.excerpt} date={post.published_at ? formatDate(post.published_at) : null} more={t("landing.newsReadMore")} onFeature={() => go(postIndex)} />
+                <NewsCard
+                  key={post.id}
+                  post={post}
+                  imageUrl={
+                    post.featured_media_id
+                      ? (coverMedia[post.featured_media_id]?.url ?? post.featured_image_url)
+                      : post.featured_image_url
+                  }
+                  title={p.title}
+                  excerpt={p.excerpt}
+                  date={post.published_at ? formatDate(post.published_at) : null}
+                  more={t("landing.newsReadMore")}
+                  onFeature={() => go(postIndex)}
+                />
               );
             })}
           </div>
@@ -150,9 +178,15 @@ function NewsCard({
           className="absolute inset-0 h-full w-full animate-fade-in object-cover transition-transform duration-700 group-hover:scale-105"
         />
       ) : (
-        <span aria-hidden className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,var(--brand-deep),transparent_60%),repeating-linear-gradient(135deg,transparent_0_18px,color-mix(in_oklab,var(--paper)_6%,transparent)_18px_19px)]" />
+        <span
+          aria-hidden
+          className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,var(--brand-deep),transparent_60%),repeating-linear-gradient(135deg,transparent_0_18px,color-mix(in_oklab,var(--paper)_6%,transparent)_18px_19px)]"
+        />
       )}
-      <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-brand via-brand/75 to-brand/10" />
+      <span
+        aria-hidden
+        className="absolute inset-0 bg-gradient-to-t from-brand via-brand/75 to-brand/10"
+      />
       <div key={post.id} className="relative animate-fade-in">
         <div className="flex min-h-6 items-center justify-between gap-3">
           {label ? (
@@ -160,12 +194,24 @@ function NewsCard({
               {label}
             </span>
           ) : null}
-          {date ? <time className="text-xs text-white/85" dateTime={post.published_at ?? undefined}>{date}</time> : null}
+          {date ? (
+            <time className="text-xs text-white/85" dateTime={post.published_at ?? undefined}>
+              {date}
+            </time>
+          ) : null}
         </div>
-        <h3 className={big ? "mt-5 line-clamp-3 text-2xl font-bold leading-snug md:text-3xl" : "mt-3 line-clamp-2 text-lg font-bold leading-snug"}>
+        <h3
+          className={
+            big
+              ? "mt-5 line-clamp-3 text-2xl font-bold leading-snug md:text-3xl"
+              : "mt-3 line-clamp-2 text-lg font-bold leading-snug"
+          }
+        >
           {title}
         </h3>
-        {excerpt && big ? <p className="mt-3 line-clamp-3 text-base leading-7 text-white/85">{excerpt}</p> : null}
+        {excerpt && big ? (
+          <p className="mt-3 line-clamp-3 text-base leading-7 text-white/85">{excerpt}</p>
+        ) : null}
         <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-crimson-soft group-hover:underline">
           {more}
           <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />

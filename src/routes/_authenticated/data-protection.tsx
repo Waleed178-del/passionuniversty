@@ -48,7 +48,10 @@ export const Route = createFileRoute("/_authenticated/data-protection")({
         content:
           "Download a copy of your personal data, ask for your record to be deleted, and see the retention period the University must keep it for.",
       },
-      { property: "og:title", content: "Data Protection Office | Passion International University" },
+      {
+        property: "og:title",
+        content: "Data Protection Office | Passion International University",
+      },
       {
         property: "og:description",
         content:

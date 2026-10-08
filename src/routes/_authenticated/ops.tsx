@@ -146,11 +146,7 @@ function OpsPage() {
               <RefreshCw className="me-2 h-4 w-4" />
               {t("ops.refresh")}
             </Button>
-            <Button
-              size="sm"
-              disabled={run.isPending}
-              onClick={() => run.mutate("frequent")}
-            >
+            <Button size="sm" disabled={run.isPending} onClick={() => run.mutate("frequent")}>
               <PlayCircle className="me-2 h-4 w-4" />
               {t("ops.runFrequent")}
             </Button>
@@ -180,9 +176,7 @@ function OpsPage() {
             />
             <Metric
               label={t("ops.metrics.latency")}
-              value={
-                summary?.avgLatencyMs == null ? "—" : `${Math.round(summary.avgLatencyMs)} ms`
-              }
+              value={summary?.avgLatencyMs == null ? "—" : `${Math.round(summary.avgLatencyMs)} ms`}
             />
             <Metric
               label={t("ops.metrics.authzDenied")}

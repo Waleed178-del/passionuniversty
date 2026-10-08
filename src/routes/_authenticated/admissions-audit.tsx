@@ -30,7 +30,11 @@ import {
 } from "@/components/ui/table";
 import { Pagination } from "@/components/common/Pagination";
 import { paginationMeta, usePagination } from "@/hooks/usePagination";
-import { AUDIT_ACTIONS, AUDIT_OUTCOMES, listAdmissionsAudit } from "@/lib/admissions-audit.functions";
+import {
+  AUDIT_ACTIONS,
+  AUDIT_OUTCOMES,
+  listAdmissionsAudit,
+} from "@/lib/admissions-audit.functions";
 
 export const Route = createFileRoute("/_authenticated/admissions-audit")({
   errorComponent: RouteError,
@@ -43,10 +47,14 @@ export const Route = createFileRoute("/_authenticated/admissions-audit")({
         content:
           "Every admissions decision, conditional-offer response and interview-slot claim, with the actor, outcome and timestamp behind it.",
       },
-      { property: "og:title", content: "Admissions Audit Trail | Passion International University" },
+      {
+        property: "og:title",
+        content: "Admissions Audit Trail | Passion International University",
+      },
       {
         property: "og:description",
-        content: "Filter admissions workflow audit entries by student, decision type, actor and time range.",
+        content:
+          "Filter admissions workflow audit entries by student, decision type, actor and time range.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -207,7 +215,12 @@ function AdmissionsAuditPage() {
           </div>
           <div className="w-full min-w-0 sm:w-40">
             <Label htmlFor="aa-from">{t("admissionsAudit.from")}</Label>
-            <Input id="aa-from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+            <Input
+              id="aa-from"
+              type="date"
+              value={from}
+              onChange={(e) => setFrom(e.target.value)}
+            />
           </div>
           <div className="w-full min-w-0 sm:w-40">
             <Label htmlFor="aa-to">{t("admissionsAudit.to")}</Label>

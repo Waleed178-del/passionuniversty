@@ -54,11 +54,7 @@ type Row = Record<string, unknown>;
  * reaches a database call is a programming error, not a user error, so this
  * throws the stable internal code instead of writing `null` to a column.
  */
-export function requireValue<T>(
-  value: T | null | undefined,
-  label: string,
-  entityId: string,
-): T {
+export function requireValue<T>(value: T | null | undefined, label: string, entityId: string): T {
   if (value === null || value === undefined)
     fail(ErrorCode.INTERNAL, `missing ${label} for ${entityId}`);
   return value;
@@ -81,8 +77,7 @@ export function protectedFieldViolations(
 ): string[] {
   return fields.filter(
     (field) =>
-      Object.prototype.hasOwnProperty.call(patch, field) &&
-      differs(stored[field], patch[field]),
+      Object.prototype.hasOwnProperty.call(patch, field) && differs(stored[field], patch[field]),
   );
 }
 

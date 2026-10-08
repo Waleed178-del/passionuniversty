@@ -84,7 +84,6 @@ export function buildSearchIndex(t: TFunction): SearchEntry[] {
     });
   });
 
-
   return entries;
 }
 
@@ -167,36 +166,96 @@ function skeleton(value: string): string {
 const ALIASES: Array<[string[], string[]]> = [
   [["الرئيسية", "الصفحة الرئيسية"], ["home"]],
   [["عن", "من نحن", "حول"], ["about"]],
-  [["البرامج", "برنامج", "تخصص", "التخصصات"], ["programs", "program", "specialization"]],
-  [["القبول", "التسجيل", "تقديم", "التقديم"], ["admissions", "apply", "application", "register"]],
-  [["الأسئلة الشائعة", "اسئلة", "استفسارات"], ["faq", "faqs", "questions"]],
-  [["الاعتمادات", "اعتماد"], ["accreditations", "accreditation"]],
+  [
+    ["البرامج", "برنامج", "تخصص", "التخصصات"],
+    ["programs", "program", "specialization"],
+  ],
+  [
+    ["القبول", "التسجيل", "تقديم", "التقديم"],
+    ["admissions", "apply", "application", "register"],
+  ],
+  [
+    ["الأسئلة الشائعة", "اسئلة", "استفسارات"],
+    ["faq", "faqs", "questions"],
+  ],
+  [
+    ["الاعتمادات", "اعتماد"],
+    ["accreditations", "accreditation"],
+  ],
   [["الأخبار", "اخبار"], ["news"]],
   [["اتصل", "تواصل", "التواصل"], ["contact"]],
-  [["بكالوريوس", "اجازة"], ["bachelor", "bachelors", "undergraduate"]],
-  [["الدرجات العلمية", "البرامج الأكاديمية", "درجة علمية"], ["degrees", "programs", "programmes"]],
+  [
+    ["بكالوريوس", "اجازة"],
+    ["bachelor", "bachelors", "undergraduate"],
+  ],
+  [
+    ["الدرجات العلمية", "البرامج الأكاديمية", "درجة علمية"],
+    ["degrees", "programs", "programmes"],
+  ],
   [["ماجستير"], ["master", "masters"]],
-  [["دكتوراه", "دكتوراة", "الدكتوراه", "الدكتوراة"], ["phd", "doctorate", "doctoral"]],
+  [
+    ["دكتوراه", "دكتوراة", "الدكتوراه", "الدكتوراة"],
+    ["phd", "doctorate", "doctoral"],
+  ],
   [["فخرية", "الدكتوراه الفخرية"], ["honorary"]],
   [["تحضيري", "الدبلوم التحضيري"], ["preparatory"]],
   [["دبلوم"], ["diploma"]],
-  [["دورة", "دورات", "تدريب"], ["course", "courses", "training"]],
-  [["كلية", "كليات"], ["college", "colleges", "faculty"]],
-  [["طب", "الطب"], ["medicine", "medical"]],
+  [
+    ["دورة", "دورات", "تدريب"],
+    ["course", "courses", "training"],
+  ],
+  [
+    ["كلية", "كليات"],
+    ["college", "colleges", "faculty"],
+  ],
+  [
+    ["طب", "الطب"],
+    ["medicine", "medical"],
+  ],
   [["صيدلة"], ["pharmacy"]],
   [["هندسة"], ["engineering"]],
-  [["شريعة", "الشريعة"], ["sharia", "islamic"]],
+  [
+    ["شريعة", "الشريعة"],
+    ["sharia", "islamic"],
+  ],
   [["حقوق", "قانون"], ["law"]],
-  [["اقتصاد", "ادارة", "اعمال"], ["economics", "business", "management"]],
+  [
+    ["اقتصاد", "ادارة", "اعمال"],
+    ["economics", "business", "management"],
+  ],
   [["تربية", "تعليم"], ["education"]],
-  [["حاسوب", "معلوماتية", "برمجة"], ["computer", "informatics", "it", "software"]],
-  [["رسوم", "اقساط", "دفع"], ["fees", "tuition", "installments", "payment"]],
-  [["منح", "منحة"], ["scholarship", "scholarships"]],
-  [["امتحان", "امتحانات"], ["exam", "exams", "examination"]],
-  [["شهادة", "شهادات", "وثيقة"], ["certificate", "certificates", "document", "documents"]],
-  [["طالب", "طلاب"], ["student", "students"]],
-  [["مدرس", "مدرب", "معلم"], ["teacher", "instructor", "trainer"]],
-  [["دعم", "مساعدة"], ["support", "help"]],
+  [
+    ["حاسوب", "معلوماتية", "برمجة"],
+    ["computer", "informatics", "it", "software"],
+  ],
+  [
+    ["رسوم", "اقساط", "دفع"],
+    ["fees", "tuition", "installments", "payment"],
+  ],
+  [
+    ["منح", "منحة"],
+    ["scholarship", "scholarships"],
+  ],
+  [
+    ["امتحان", "امتحانات"],
+    ["exam", "exams", "examination"],
+  ],
+  [
+    ["شهادة", "شهادات", "وثيقة"],
+    ["certificate", "certificates", "document", "documents"],
+  ],
+  [
+    ["طالب", "طلاب"],
+    ["student", "students"],
+  ],
+  [
+    ["مدرس", "مدرب", "معلم"],
+    ["teacher", "instructor", "trainer"],
+  ],
+  [
+    ["دعم", "مساعدة"],
+    ["support", "help"],
+  ],
 ];
 
 function aliasTerms(value: string): string[] {
@@ -212,9 +271,9 @@ function aliasTerms(value: string): string[] {
 function keys(value: string): string[] {
   const n = normalize(value);
   const tr = transliterateArabic(value);
-  return Array.from(
-    new Set([n, tr, skeleton(tr), skeleton(n), ...aliasTerms(value)]),
-  ).filter(Boolean);
+  return Array.from(new Set([n, tr, skeleton(tr), skeleton(n), ...aliasTerms(value)])).filter(
+    Boolean,
+  );
 }
 
 /** True when `query` matches `haystack` across Arabic/English scripts. */
@@ -226,10 +285,8 @@ export function searchMatches(haystack: string, query: string): boolean {
   return queryKeys.some((qk) => qk.length > 1 && hayKeys.some((hk) => hk.includes(qk)));
 }
 
-
 export function filterSearchIndex(entries: SearchEntry[], query: string): SearchEntry[] {
   const q = normalize(query);
   if (!q) return entries;
   return entries.filter((entry) => searchMatches(`${entry.title} ${entry.subtitle ?? ""}`, query));
 }
-

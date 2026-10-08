@@ -93,10 +93,12 @@ describe("driftDecision", () => {
 
   it("keeps demanding the step-up until it is satisfied", () => {
     const pending = { ...stored, status: "step_up_required" };
-    expect(driftDecision(pending, { uaHash: "ua", ipPrefix: "10.1.2.0/24" }, "privileged")).toEqual({
-      outcome: "step_up",
-      reason: "ip_drift",
-    });
+    expect(driftDecision(pending, { uaHash: "ua", ipPrefix: "10.1.2.0/24" }, "privileged")).toEqual(
+      {
+        outcome: "step_up",
+        reason: "ip_drift",
+      },
+    );
   });
 
   it("refuses a revoked session", () => {

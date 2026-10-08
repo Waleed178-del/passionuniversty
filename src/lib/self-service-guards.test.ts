@@ -31,9 +31,9 @@ describe("admissions_applicant_self_edit_status_window", () => {
 
   it("keeps the decision columns immutable for self-service edits", () => {
     for (const field of PROTECTED_ADMISSION_FIELDS) {
-      expect(protectedFieldViolations(stored, { [field]: "tampered" }, PROTECTED_ADMISSION_FIELDS)).toEqual([
-        field,
-      ]);
+      expect(
+        protectedFieldViolations(stored, { [field]: "tampered" }, PROTECTED_ADMISSION_FIELDS),
+      ).toEqual([field]);
     }
   });
 
@@ -132,9 +132,9 @@ describe("students_update_own_pending_record_status_escalation", () => {
 
   it("locks identity, status and uniqueness columns", () => {
     for (const field of PROTECTED_STUDENT_FIELDS) {
-      expect(protectedFieldViolations(stored, { [field]: "tampered" }, PROTECTED_STUDENT_FIELDS)).toEqual(
-        [field],
-      );
+      expect(
+        protectedFieldViolations(stored, { [field]: "tampered" }, PROTECTED_STUDENT_FIELDS),
+      ).toEqual([field]);
     }
   });
 
@@ -189,7 +189,11 @@ describe("null-input handling in the workflow helpers", () => {
       protectedFieldViolations(stored, { status: "final_accept" }, PROTECTED_ADMISSION_FIELDS),
     ).toEqual(["status"]);
     expect(
-      protectedFieldViolations({ status: "submitted" }, { status: null }, PROTECTED_ADMISSION_FIELDS),
+      protectedFieldViolations(
+        { status: "submitted" },
+        { status: null },
+        PROTECTED_ADMISSION_FIELDS,
+      ),
     ).toEqual(["status"]);
   });
 });
