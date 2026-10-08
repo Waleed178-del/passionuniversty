@@ -11,7 +11,7 @@ export const ChatMessageInput = z.object({
   conversationId: z.string().uuid().nullish(),
   message: z
     .string()
-    .transform((v) => v.replace(/\u0000/g, "").trim())
+    .transform((v) => v.replace(/\u0000/g, "").trim()) // eslint-disable-line no-control-regex
     .refine((v) => v.length >= 1, { message: "empty" })
     .refine((v) => v.length <= RAG_MESSAGE_MAX, { message: "too_long" }),
   locale: z.enum(["ar", "en"]).default("en"),
