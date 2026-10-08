@@ -9,210 +9,139 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as TermsRouteImport } from './routes/terms'
-import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as ScholarshipsRouteImport } from './routes/scholarships'
-import { Route as ResetPasswordRouteImport } from './routes/reset-password'
-import { Route as ProgramsInfoRouteImport } from './routes/programs-info'
-import { Route as PrivacyRouteImport } from './routes/privacy'
-import { Route as PendingRouteImport } from './routes/pending'
-import { Route as NewsRouteImport } from './routes/news'
-import { Route as LibraryInfoRouteImport } from './routes/library-info'
-import { Route as FaqsRouteImport } from './routes/faqs'
-import { Route as ContactRouteImport } from './routes/contact'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as ApplyRouteImport } from './routes/apply'
-import { Route as AdmissionsInfoRouteImport } from './routes/admissions-info'
-import { Route as AdmissionPolicyRouteImport } from './routes/admission-policy'
-import { Route as AccreditationsRouteImport } from './routes/accreditations'
-import { Route as AboutRouteImport } from './routes/about'
-import { Route as MRouteRouteImport } from './routes/m/route'
-import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as ProgramsInfoIndexRouteImport } from './routes/programs-info.index'
-import { Route as MIndexRouteImport } from './routes/m/index'
-import { Route as DegreesIndexRouteImport } from './routes/degrees.index'
-import { Route as ProgramsInfoProgramIdRouteImport } from './routes/programs-info.$programId'
-import { Route as MNotificationsRouteImport } from './routes/m/notifications'
-import { Route as MMoreRouteImport } from './routes/m/more'
-import { Route as MGradesRouteImport } from './routes/m/grades'
-import { Route as MAdmissionRouteImport } from './routes/m/admission'
-import { Route as DegreesPreparatoryDiplomaRouteImport } from './routes/degrees.preparatory-diploma'
-import { Route as DegreesPhdRouteImport } from './routes/degrees.phd'
-import { Route as DegreesMasterRouteImport } from './routes/degrees.master'
-import { Route as DegreesHonoraryRouteImport } from './routes/degrees.honorary'
-import { Route as DegreesBachelorRouteImport } from './routes/degrees.bachelor'
-import { Route as AuthenticatedTimetableRouteImport } from './routes/_authenticated/timetable'
-import { Route as AuthenticatedTeachingRouteImport } from './routes/_authenticated/teaching'
-import { Route as AuthenticatedTeachersRouteImport } from './routes/_authenticated/teachers'
-import { Route as AuthenticatedSurveysRouteImport } from './routes/_authenticated/surveys'
-import { Route as AuthenticatedSupportRouteImport } from './routes/_authenticated/support'
-import { Route as AuthenticatedStudentsRouteImport } from './routes/_authenticated/students'
-import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
-import { Route as AuthenticatedSecurityAuditRouteImport } from './routes/_authenticated/security-audit'
-import { Route as AuthenticatedRequestsRouteImport } from './routes/_authenticated/requests'
-import { Route as AuthenticatedReportsRouteImport } from './routes/_authenticated/reports'
-import { Route as AuthenticatedProgramsRouteImport } from './routes/_authenticated/programs'
-import { Route as AuthenticatedProctoringRouteImport } from './routes/_authenticated/proctoring'
-import { Route as AuthenticatedPortalRouteImport } from './routes/_authenticated/portal'
-import { Route as AuthenticatedOpsRouteImport } from './routes/_authenticated/ops'
-import { Route as AuthenticatedOfficeHoursRouteImport } from './routes/_authenticated/office-hours'
-import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
-import { Route as AuthenticatedMessagingRouteImport } from './routes/_authenticated/messaging'
-import { Route as AuthenticatedLibraryRouteImport } from './routes/_authenticated/library'
-import { Route as AuthenticatedLearningRouteImport } from './routes/_authenticated/learning'
-import { Route as AuthenticatedKnowledgeBaseRouteImport } from './routes/_authenticated/knowledge-base'
-import { Route as AuthenticatedIdCardsRouteImport } from './routes/_authenticated/id-cards'
-import { Route as AuthenticatedIdCardRouteImport } from './routes/_authenticated/id-card'
-import { Route as AuthenticatedGradingRouteImport } from './routes/_authenticated/grading'
-import { Route as AuthenticatedGradebookRouteImport } from './routes/_authenticated/gradebook'
-import { Route as AuthenticatedFeesExportsRouteImport } from './routes/_authenticated/fees-exports'
-import { Route as AuthenticatedFeesRouteImport } from './routes/_authenticated/fees'
-import { Route as AuthenticatedFacultiesRouteImport } from './routes/_authenticated/faculties'
-import { Route as AuthenticatedExamsRouteImport } from './routes/_authenticated/exams'
-import { Route as AuthenticatedEnrollmentsRouteImport } from './routes/_authenticated/enrollments'
-import { Route as AuthenticatedDocumentsRouteImport } from './routes/_authenticated/documents'
-import { Route as AuthenticatedDataProtectionRouteImport } from './routes/_authenticated/data-protection'
-import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
-import { Route as AuthenticatedCurriculumRouteImport } from './routes/_authenticated/curriculum'
-import { Route as AuthenticatedCoursesRouteImport } from './routes/_authenticated/courses'
-import { Route as AuthenticatedCourseSelectionRouteImport } from './routes/_authenticated/course-selection'
-import { Route as AuthenticatedCmsRouteImport } from './routes/_authenticated/cms'
-import { Route as AuthenticatedCalendarRouteImport } from './routes/_authenticated/calendar'
-import { Route as AuthenticatedBulkRouteImport } from './routes/_authenticated/bulk'
-import { Route as AuthenticatedAttendanceRouteImport } from './routes/_authenticated/attendance'
-import { Route as AuthenticatedAssignmentsRouteImport } from './routes/_authenticated/assignments'
-import { Route as AuthenticatedAnnouncementsRouteImport } from './routes/_authenticated/announcements'
-import { Route as AuthenticatedAnalyticsRouteImport } from './routes/_authenticated/analytics'
-import { Route as AuthenticatedAlumniRouteImport } from './routes/_authenticated/alumni'
-import { Route as AuthenticatedAdmissionsAuditRouteImport } from './routes/_authenticated/admissions-audit'
-import { Route as AuthenticatedAdmissionsRouteImport } from './routes/_authenticated/admissions'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as AccreditationsRouteImport } from './routes/accreditations'
+import { Route as AdmissionPolicyRouteImport } from './routes/admission-policy'
+import { Route as AdmissionsInfoRouteImport } from './routes/admissions-info'
+import { Route as ApplyRouteImport } from './routes/apply'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as FaqsRouteImport } from './routes/faqs'
+import { Route as LibraryInfoRouteImport } from './routes/library-info'
+import { Route as MRouteRouteImport } from './routes/m/route'
+import { Route as NewsRouteImport } from './routes/news'
+import { Route as PendingRouteImport } from './routes/pending'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as ProgramsInfoRouteImport } from './routes/programs-info'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as ScholarshipsRouteImport } from './routes/scholarships'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedAdministrationRouteImport } from './routes/_authenticated/administration'
-import { Route as MCoursesIndexRouteImport } from './routes/m/courses.index'
-import { Route as DegreesPhdIndexRouteImport } from './routes/degrees.phd.index'
-import { Route as DegreesMasterIndexRouteImport } from './routes/degrees.master.index'
-import { Route as AuthenticatedStudentsIndexRouteImport } from './routes/_authenticated/students.index'
-import { Route as AuthenticatedCoursesIndexRouteImport } from './routes/_authenticated/courses.index'
-import { Route as AuthenticatedAssistantIndexRouteImport } from './routes/_authenticated/assistant/index'
-import { Route as MCoursesCourseIdRouteImport } from './routes/m/courses.$courseId'
-import { Route as DegreesPhdQualifyingRouteImport } from './routes/degrees.phd.qualifying'
-import { Route as DegreesPhdAcademicRouteImport } from './routes/degrees.phd.academic'
-import { Route as DegreesMasterSpecialisationRouteImport } from './routes/degrees.master.specialisation'
-import { Route as DegreesMasterQualifyingRouteImport } from './routes/degrees.master.qualifying'
-import { Route as DegreesMasterAcademicRouteImport } from './routes/degrees.master.academic'
-import { Route as ApiRagSplatRouteImport } from './routes/api/rag.$'
-import { Route as AuthenticatedStudentsStudentIdRouteImport } from './routes/_authenticated/students.$studentId'
-import { Route as AuthenticatedCoursesCourseIdRouteImport } from './routes/_authenticated/courses.$courseId'
-import { Route as AuthenticatedAssistantConversationIdRouteImport } from './routes/_authenticated/assistant/$conversationId'
-import { Route as AuthenticatedAdminProgramsRouteImport } from './routes/_authenticated/admin.programs'
+import { Route as AuthenticatedAdmissionsRouteImport } from './routes/_authenticated/admissions'
+import { Route as AuthenticatedAdmissionsAuditRouteImport } from './routes/_authenticated/admissions-audit'
+import { Route as AuthenticatedAlumniRouteImport } from './routes/_authenticated/alumni'
+import { Route as AuthenticatedAnalyticsRouteImport } from './routes/_authenticated/analytics'
+import { Route as AuthenticatedAnnouncementsRouteImport } from './routes/_authenticated/announcements'
+import { Route as AuthenticatedAssignmentsRouteImport } from './routes/_authenticated/assignments'
+import { Route as AuthenticatedAttendanceRouteImport } from './routes/_authenticated/attendance'
+import { Route as AuthenticatedBulkRouteImport } from './routes/_authenticated/bulk'
+import { Route as AuthenticatedCalendarRouteImport } from './routes/_authenticated/calendar'
+import { Route as AuthenticatedCmsRouteImport } from './routes/_authenticated/cms'
+import { Route as AuthenticatedCourseSelectionRouteImport } from './routes/_authenticated/course-selection'
+import { Route as AuthenticatedCoursesRouteImport } from './routes/_authenticated/courses'
+import { Route as AuthenticatedCurriculumRouteImport } from './routes/_authenticated/curriculum'
+import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedDataProtectionRouteImport } from './routes/_authenticated/data-protection'
+import { Route as AuthenticatedDocumentsRouteImport } from './routes/_authenticated/documents'
+import { Route as AuthenticatedEnrollmentsRouteImport } from './routes/_authenticated/enrollments'
+import { Route as AuthenticatedExamsRouteImport } from './routes/_authenticated/exams'
+import { Route as AuthenticatedFacultiesRouteImport } from './routes/_authenticated/faculties'
+import { Route as AuthenticatedFeesRouteImport } from './routes/_authenticated/fees'
+import { Route as AuthenticatedFeesExportsRouteImport } from './routes/_authenticated/fees-exports'
+import { Route as AuthenticatedGradebookRouteImport } from './routes/_authenticated/gradebook'
+import { Route as AuthenticatedGradingRouteImport } from './routes/_authenticated/grading'
+import { Route as AuthenticatedIdCardRouteImport } from './routes/_authenticated/id-card'
+import { Route as AuthenticatedIdCardsRouteImport } from './routes/_authenticated/id-cards'
+import { Route as AuthenticatedKnowledgeBaseRouteImport } from './routes/_authenticated/knowledge-base'
+import { Route as AuthenticatedLearningRouteImport } from './routes/_authenticated/learning'
+import { Route as AuthenticatedLibraryRouteImport } from './routes/_authenticated/library'
+import { Route as AuthenticatedMessagingRouteImport } from './routes/_authenticated/messaging'
+import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
+import { Route as AuthenticatedOfficeHoursRouteImport } from './routes/_authenticated/office-hours'
+import { Route as AuthenticatedOpsRouteImport } from './routes/_authenticated/ops'
+import { Route as AuthenticatedPortalRouteImport } from './routes/_authenticated/portal'
+import { Route as AuthenticatedProctoringRouteImport } from './routes/_authenticated/proctoring'
+import { Route as AuthenticatedProgramsRouteImport } from './routes/_authenticated/programs'
+import { Route as AuthenticatedReportsRouteImport } from './routes/_authenticated/reports'
+import { Route as AuthenticatedRequestsRouteImport } from './routes/_authenticated/requests'
+import { Route as AuthenticatedSecurityAuditRouteImport } from './routes/_authenticated/security-audit'
+import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
+import { Route as AuthenticatedStudentsRouteImport } from './routes/_authenticated/students'
+import { Route as AuthenticatedSupportRouteImport } from './routes/_authenticated/support'
+import { Route as AuthenticatedSurveysRouteImport } from './routes/_authenticated/surveys'
+import { Route as AuthenticatedTeachersRouteImport } from './routes/_authenticated/teachers'
+import { Route as AuthenticatedTeachingRouteImport } from './routes/_authenticated/teaching'
+import { Route as AuthenticatedTimetableRouteImport } from './routes/_authenticated/timetable'
+import { Route as DegreesIndexRouteImport } from './routes/degrees.index'
+import { Route as DegreesBachelorRouteImport } from './routes/degrees.bachelor'
+import { Route as DegreesHonoraryRouteImport } from './routes/degrees.honorary'
+import { Route as DegreesMasterRouteImport } from './routes/degrees.master'
+import { Route as DegreesPhdRouteImport } from './routes/degrees.phd'
+import { Route as DegreesPreparatoryDiplomaRouteImport } from './routes/degrees.preparatory-diploma'
+import { Route as MIndexRouteImport } from './routes/m/index'
+import { Route as MAdmissionRouteImport } from './routes/m/admission'
+import { Route as MGradesRouteImport } from './routes/m/grades'
+import { Route as MMoreRouteImport } from './routes/m/more'
+import { Route as MNotificationsRouteImport } from './routes/m/notifications'
+import { Route as ProgramsInfoIndexRouteImport } from './routes/programs-info.index'
+import { Route as ProgramsInfoProgramIdRouteImport } from './routes/programs-info.$programId'
 import { Route as AuthenticatedAdminFacultiesRouteImport } from './routes/_authenticated/admin.faculties'
-import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
-import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
-import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
-import { Route as ApiPublicPaymentsShamcashRouteImport } from './routes/api/public/payments/shamcash'
-import { Route as ApiPublicOpsCronRouteImport } from './routes/api/public/ops/cron'
-import { Route as ApiMobileV1TimetableRouteImport } from './routes/api/mobile/v1/timetable'
-import { Route as ApiMobileV1RequestsRouteImport } from './routes/api/mobile/v1/requests'
-import { Route as ApiMobileV1ProfileChangesRouteImport } from './routes/api/mobile/v1/profile-changes'
-import { Route as ApiMobileV1NotificationsRouteImport } from './routes/api/mobile/v1/notifications'
-import { Route as ApiMobileV1MeRouteImport } from './routes/api/mobile/v1/me'
-import { Route as ApiMobileV1IdCardRouteImport } from './routes/api/mobile/v1/id-card'
-import { Route as ApiMobileV1GradesRouteImport } from './routes/api/mobile/v1/grades'
-import { Route as ApiMobileV1FeesRouteImport } from './routes/api/mobile/v1/fees'
-import { Route as ApiMobileV1DashboardRouteImport } from './routes/api/mobile/v1/dashboard'
-import { Route as ApiMobileV1CoursesRouteImport } from './routes/api/mobile/v1/courses'
+import { Route as AuthenticatedAdminProgramsRouteImport } from './routes/_authenticated/admin.programs'
+import { Route as AuthenticatedAssistantIndexRouteImport } from './routes/_authenticated/assistant/index'
+import { Route as AuthenticatedAssistantConversationIdRouteImport } from './routes/_authenticated/assistant/$conversationId'
+import { Route as AuthenticatedCoursesIndexRouteImport } from './routes/_authenticated/courses.index'
+import { Route as AuthenticatedCoursesCourseIdRouteImport } from './routes/_authenticated/courses.$courseId'
+import { Route as AuthenticatedStudentsIndexRouteImport } from './routes/_authenticated/students.index'
+import { Route as AuthenticatedStudentsStudentIdRouteImport } from './routes/_authenticated/students.$studentId'
+import { Route as ApiRagSplatRouteImport } from './routes/api/rag.$'
+import { Route as DegreesMasterIndexRouteImport } from './routes/degrees.master.index'
+import { Route as DegreesMasterAcademicRouteImport } from './routes/degrees.master.academic'
+import { Route as DegreesMasterQualifyingRouteImport } from './routes/degrees.master.qualifying'
+import { Route as DegreesMasterSpecialisationRouteImport } from './routes/degrees.master.specialisation'
+import { Route as DegreesPhdIndexRouteImport } from './routes/degrees.phd.index'
+import { Route as DegreesPhdAcademicRouteImport } from './routes/degrees.phd.academic'
+import { Route as DegreesPhdQualifyingRouteImport } from './routes/degrees.phd.qualifying'
+import { Route as MCoursesIndexRouteImport } from './routes/m/courses.index'
+import { Route as MCoursesCourseIdRouteImport } from './routes/m/courses.$courseId'
 import { Route as ApiMobileV1AttendanceRouteImport } from './routes/api/mobile/v1/attendance'
-import { Route as ApiMobileV1SupportTicketsRouteImport } from './routes/api/mobile/v1/support.tickets'
-import { Route as ApiMobileV1ProfileChangesRequestIdRouteImport } from './routes/api/mobile/v1/profile-changes.$requestId'
-import { Route as ApiMobileV1PaymentsOnsiteRouteImport } from './routes/api/mobile/v1/payments.onsite'
-import { Route as ApiMobileV1DocumentsTranscriptRouteImport } from './routes/api/mobile/v1/documents.transcript'
+import { Route as ApiMobileV1CoursesRouteImport } from './routes/api/mobile/v1/courses'
+import { Route as ApiMobileV1DashboardRouteImport } from './routes/api/mobile/v1/dashboard'
+import { Route as ApiMobileV1FeesRouteImport } from './routes/api/mobile/v1/fees'
+import { Route as ApiMobileV1GradesRouteImport } from './routes/api/mobile/v1/grades'
+import { Route as ApiMobileV1IdCardRouteImport } from './routes/api/mobile/v1/id-card'
+import { Route as ApiMobileV1MeRouteImport } from './routes/api/mobile/v1/me'
+import { Route as ApiMobileV1NotificationsRouteImport } from './routes/api/mobile/v1/notifications'
+import { Route as ApiMobileV1ProfileChangesRouteImport } from './routes/api/mobile/v1/profile-changes'
+import { Route as ApiMobileV1RequestsRouteImport } from './routes/api/mobile/v1/requests'
+import { Route as ApiMobileV1TimetableRouteImport } from './routes/api/mobile/v1/timetable'
+import { Route as ApiPublicOpsCronRouteImport } from './routes/api/public/ops/cron'
+import { Route as ApiPublicPaymentsShamcashRouteImport } from './routes/api/public/payments/shamcash'
+import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
+import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
+import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 import { Route as ApiMobileV1CoursesCourseIdRouteImport } from './routes/api/mobile/v1/courses.$courseId'
-import { Route as ApiMobileV1SupportTicketsTicketIdRouteImport } from './routes/api/mobile/v1/support.tickets.$ticketId'
-import { Route as ApiMobileV1FeesInvoicesInvoiceIdRouteImport } from './routes/api/mobile/v1/fees.invoices.$invoiceId'
-import { Route as ApiMobileV1DocumentsReceiptsReceiptIdRouteImport } from './routes/api/mobile/v1/documents.receipts.$receiptId'
-import { Route as ApiMobileV1DocumentsInvoicesInvoiceIdRouteImport } from './routes/api/mobile/v1/documents.invoices.$invoiceId'
-import { Route as ApiMobileV1CoursesCourseIdMaterialsRouteImport } from './routes/api/mobile/v1/courses.$courseId.materials'
+import { Route as ApiMobileV1DocumentsTranscriptRouteImport } from './routes/api/mobile/v1/documents.transcript'
+import { Route as ApiMobileV1PaymentsOnsiteRouteImport } from './routes/api/mobile/v1/payments.onsite'
+import { Route as ApiMobileV1ProfileChangesRequestIdRouteImport } from './routes/api/mobile/v1/profile-changes.$requestId'
+import { Route as ApiMobileV1SupportTicketsRouteImport } from './routes/api/mobile/v1/support.tickets'
 import { Route as ApiMobileV1AssignmentsAssignmentIdSubmissionsRouteImport } from './routes/api/mobile/v1/assignments.$assignmentId.submissions'
+import { Route as ApiMobileV1CoursesCourseIdMaterialsRouteImport } from './routes/api/mobile/v1/courses.$courseId.materials'
+import { Route as ApiMobileV1DocumentsInvoicesInvoiceIdRouteImport } from './routes/api/mobile/v1/documents.invoices.$invoiceId'
+import { Route as ApiMobileV1DocumentsReceiptsReceiptIdRouteImport } from './routes/api/mobile/v1/documents.receipts.$receiptId'
+import { Route as ApiMobileV1FeesInvoicesInvoiceIdRouteImport } from './routes/api/mobile/v1/fees.invoices.$invoiceId'
+import { Route as ApiMobileV1SupportTicketsTicketIdRouteImport } from './routes/api/mobile/v1/support.tickets.$ticketId'
 import { Route as ApiMobileV1CoursesCourseIdMaterialsContentIdDownloadRouteImport } from './routes/api/mobile/v1/courses.$courseId.materials.$contentId.download'
 
-const TermsRoute = TermsRouteImport.update({
-  id: '/terms',
-  path: '/terms',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
-  id: '/sitemap.xml',
-  path: '/sitemap.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ScholarshipsRoute = ScholarshipsRouteImport.update({
-  id: '/scholarships',
-  path: '/scholarships',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ResetPasswordRoute = ResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProgramsInfoRoute = ProgramsInfoRouteImport.update({
-  id: '/programs-info',
-  path: '/programs-info',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PrivacyRoute = PrivacyRouteImport.update({
-  id: '/privacy',
-  path: '/privacy',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PendingRoute = PendingRouteImport.update({
-  id: '/pending',
-  path: '/pending',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const NewsRoute = NewsRouteImport.update({
-  id: '/news',
-  path: '/news',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LibraryInfoRoute = LibraryInfoRouteImport.update({
-  id: '/library-info',
-  path: '/library-info',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FaqsRoute = FaqsRouteImport.update({
-  id: '/faqs',
-  path: '/faqs',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ContactRoute = ContactRouteImport.update({
-  id: '/contact',
-  path: '/contact',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthRoute = AuthRouteImport.update({
-  id: '/auth',
-  path: '/auth',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApplyRoute = ApplyRouteImport.update({
-  id: '/apply',
-  path: '/apply',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdmissionsInfoRoute = AdmissionsInfoRouteImport.update({
-  id: '/admissions-info',
-  path: '/admissions-info',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdmissionPolicyRoute = AdmissionPolicyRouteImport.update({
-  id: '/admission-policy',
-  path: '/admission-policy',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AccreditationsRoute = AccreditationsRouteImport.update({
-  id: '/accreditations',
-  path: '/accreditations',
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -220,309 +149,100 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AccreditationsRoute = AccreditationsRouteImport.update({
+  id: '/accreditations',
+  path: '/accreditations',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdmissionPolicyRoute = AdmissionPolicyRouteImport.update({
+  id: '/admission-policy',
+  path: '/admission-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdmissionsInfoRoute = AdmissionsInfoRouteImport.update({
+  id: '/admissions-info',
+  path: '/admissions-info',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApplyRoute = ApplyRouteImport.update({
+  id: '/apply',
+  path: '/apply',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaqsRoute = FaqsRouteImport.update({
+  id: '/faqs',
+  path: '/faqs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LibraryInfoRoute = LibraryInfoRouteImport.update({
+  id: '/library-info',
+  path: '/library-info',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MRouteRoute = MRouteRouteImport.update({
   id: '/m',
   path: '/m',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
-  id: '/_authenticated',
+const NewsRoute = NewsRouteImport.update({
+  id: '/news',
+  path: '/news',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const PendingRoute = PendingRouteImport.update({
+  id: '/pending',
+  path: '/pending',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ProgramsInfoIndexRoute = ProgramsInfoIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => ProgramsInfoRoute,
-} as any)
-const MIndexRoute = MIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => MRouteRoute,
-} as any)
-const DegreesIndexRoute = DegreesIndexRouteImport.update({
-  id: '/degrees/',
-  path: '/degrees/',
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ProgramsInfoProgramIdRoute = ProgramsInfoProgramIdRouteImport.update({
-  id: '/$programId',
-  path: '/$programId',
-  getParentRoute: () => ProgramsInfoRoute,
-} as any)
-const MNotificationsRoute = MNotificationsRouteImport.update({
-  id: '/notifications',
-  path: '/notifications',
-  getParentRoute: () => MRouteRoute,
-} as any)
-const MMoreRoute = MMoreRouteImport.update({
-  id: '/more',
-  path: '/more',
-  getParentRoute: () => MRouteRoute,
-} as any)
-const MGradesRoute = MGradesRouteImport.update({
-  id: '/grades',
-  path: '/grades',
-  getParentRoute: () => MRouteRoute,
-} as any)
-const MAdmissionRoute = MAdmissionRouteImport.update({
-  id: '/admission',
-  path: '/admission',
-  getParentRoute: () => MRouteRoute,
-} as any)
-const DegreesPreparatoryDiplomaRoute =
-  DegreesPreparatoryDiplomaRouteImport.update({
-    id: '/degrees/preparatory-diploma',
-    path: '/degrees/preparatory-diploma',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const DegreesPhdRoute = DegreesPhdRouteImport.update({
-  id: '/degrees/phd',
-  path: '/degrees/phd',
+const ProgramsInfoRoute = ProgramsInfoRouteImport.update({
+  id: '/programs-info',
+  path: '/programs-info',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DegreesMasterRoute = DegreesMasterRouteImport.update({
-  id: '/degrees/master',
-  path: '/degrees/master',
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DegreesHonoraryRoute = DegreesHonoraryRouteImport.update({
-  id: '/degrees/honorary',
-  path: '/degrees/honorary',
+const ScholarshipsRoute = ScholarshipsRouteImport.update({
+  id: '/scholarships',
+  path: '/scholarships',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DegreesBachelorRoute = DegreesBachelorRouteImport.update({
-  id: '/degrees/bachelor',
-  path: '/degrees/bachelor',
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedTimetableRoute = AuthenticatedTimetableRouteImport.update({
-  id: '/timetable',
-  path: '/timetable',
-  getParentRoute: () => AuthenticatedRouteRoute,
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedTeachingRoute = AuthenticatedTeachingRouteImport.update({
-  id: '/teaching',
-  path: '/teaching',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedTeachersRoute = AuthenticatedTeachersRouteImport.update({
-  id: '/teachers',
-  path: '/teachers',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedSurveysRoute = AuthenticatedSurveysRouteImport.update({
-  id: '/surveys',
-  path: '/surveys',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedSupportRoute = AuthenticatedSupportRouteImport.update({
-  id: '/support',
-  path: '/support',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedStudentsRoute = AuthenticatedStudentsRouteImport.update({
-  id: '/students',
-  path: '/students',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedSecurityAuditRoute =
-  AuthenticatedSecurityAuditRouteImport.update({
-    id: '/security-audit',
-    path: '/security-audit',
+const AuthenticatedAdministrationRoute =
+  AuthenticatedAdministrationRouteImport.update({
+    id: '/administration',
+    path: '/administration',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedRequestsRoute = AuthenticatedRequestsRouteImport.update({
-  id: '/requests',
-  path: '/requests',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedReportsRoute = AuthenticatedReportsRouteImport.update({
-  id: '/reports',
-  path: '/reports',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedProgramsRoute = AuthenticatedProgramsRouteImport.update({
-  id: '/programs',
-  path: '/programs',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedProctoringRoute = AuthenticatedProctoringRouteImport.update({
-  id: '/proctoring',
-  path: '/proctoring',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedPortalRoute = AuthenticatedPortalRouteImport.update({
-  id: '/portal',
-  path: '/portal',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedOpsRoute = AuthenticatedOpsRouteImport.update({
-  id: '/ops',
-  path: '/ops',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedOfficeHoursRoute =
-  AuthenticatedOfficeHoursRouteImport.update({
-    id: '/office-hours',
-    path: '/office-hours',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedNotificationsRoute =
-  AuthenticatedNotificationsRouteImport.update({
-    id: '/notifications',
-    path: '/notifications',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedMessagingRoute = AuthenticatedMessagingRouteImport.update({
-  id: '/messaging',
-  path: '/messaging',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedLibraryRoute = AuthenticatedLibraryRouteImport.update({
-  id: '/library',
-  path: '/library',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedLearningRoute = AuthenticatedLearningRouteImport.update({
-  id: '/learning',
-  path: '/learning',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedKnowledgeBaseRoute =
-  AuthenticatedKnowledgeBaseRouteImport.update({
-    id: '/knowledge-base',
-    path: '/knowledge-base',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedIdCardsRoute = AuthenticatedIdCardsRouteImport.update({
-  id: '/id-cards',
-  path: '/id-cards',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedIdCardRoute = AuthenticatedIdCardRouteImport.update({
-  id: '/id-card',
-  path: '/id-card',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedGradingRoute = AuthenticatedGradingRouteImport.update({
-  id: '/grading',
-  path: '/grading',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedGradebookRoute = AuthenticatedGradebookRouteImport.update({
-  id: '/gradebook',
-  path: '/gradebook',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedFeesExportsRoute =
-  AuthenticatedFeesExportsRouteImport.update({
-    id: '/fees-exports',
-    path: '/fees-exports',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedFeesRoute = AuthenticatedFeesRouteImport.update({
-  id: '/fees',
-  path: '/fees',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedFacultiesRoute = AuthenticatedFacultiesRouteImport.update({
-  id: '/faculties',
-  path: '/faculties',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedExamsRoute = AuthenticatedExamsRouteImport.update({
-  id: '/exams',
-  path: '/exams',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedEnrollmentsRoute =
-  AuthenticatedEnrollmentsRouteImport.update({
-    id: '/enrollments',
-    path: '/enrollments',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedDocumentsRoute = AuthenticatedDocumentsRouteImport.update({
-  id: '/documents',
-  path: '/documents',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedDataProtectionRoute =
-  AuthenticatedDataProtectionRouteImport.update({
-    id: '/data-protection',
-    path: '/data-protection',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedCurriculumRoute = AuthenticatedCurriculumRouteImport.update({
-  id: '/curriculum',
-  path: '/curriculum',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedCoursesRoute = AuthenticatedCoursesRouteImport.update({
-  id: '/courses',
-  path: '/courses',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedCourseSelectionRoute =
-  AuthenticatedCourseSelectionRouteImport.update({
-    id: '/course-selection',
-    path: '/course-selection',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedCmsRoute = AuthenticatedCmsRouteImport.update({
-  id: '/cms',
-  path: '/cms',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedCalendarRoute = AuthenticatedCalendarRouteImport.update({
-  id: '/calendar',
-  path: '/calendar',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedBulkRoute = AuthenticatedBulkRouteImport.update({
-  id: '/bulk',
-  path: '/bulk',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedAttendanceRoute = AuthenticatedAttendanceRouteImport.update({
-  id: '/attendance',
-  path: '/attendance',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedAssignmentsRoute =
-  AuthenticatedAssignmentsRouteImport.update({
-    id: '/assignments',
-    path: '/assignments',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAnnouncementsRoute =
-  AuthenticatedAnnouncementsRouteImport.update({
-    id: '/announcements',
-    path: '/announcements',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAnalyticsRoute = AuthenticatedAnalyticsRouteImport.update({
-  id: '/analytics',
-  path: '/analytics',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedAlumniRoute = AuthenticatedAlumniRouteImport.update({
-  id: '/alumni',
-  path: '/alumni',
+const AuthenticatedAdmissionsRoute = AuthenticatedAdmissionsRouteImport.update({
+  id: '/admissions',
+  path: '/admissions',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedAdmissionsAuditRoute =
@@ -531,102 +251,301 @@ const AuthenticatedAdmissionsAuditRoute =
     path: '/admissions-audit',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedAdmissionsRoute = AuthenticatedAdmissionsRouteImport.update({
-  id: '/admissions',
-  path: '/admissions',
+const AuthenticatedAlumniRoute = AuthenticatedAlumniRouteImport.update({
+  id: '/alumni',
+  path: '/alumni',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedAdministrationRoute =
-  AuthenticatedAdministrationRouteImport.update({
-    id: '/administration',
-    path: '/administration',
+const AuthenticatedAnalyticsRoute = AuthenticatedAnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAnnouncementsRoute =
+  AuthenticatedAnnouncementsRouteImport.update({
+    id: '/announcements',
+    path: '/announcements',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const MCoursesIndexRoute = MCoursesIndexRouteImport.update({
-  id: '/courses/',
-  path: '/courses/',
-  getParentRoute: () => MRouteRoute,
-} as any)
-const DegreesPhdIndexRoute = DegreesPhdIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => DegreesPhdRoute,
-} as any)
-const DegreesMasterIndexRoute = DegreesMasterIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => DegreesMasterRoute,
-} as any)
-const AuthenticatedStudentsIndexRoute =
-  AuthenticatedStudentsIndexRouteImport.update({
-    id: '/',
-    path: '/',
-    getParentRoute: () => AuthenticatedStudentsRoute,
-  } as any)
-const AuthenticatedCoursesIndexRoute =
-  AuthenticatedCoursesIndexRouteImport.update({
-    id: '/',
-    path: '/',
-    getParentRoute: () => AuthenticatedCoursesRoute,
-  } as any)
-const AuthenticatedAssistantIndexRoute =
-  AuthenticatedAssistantIndexRouteImport.update({
-    id: '/assistant/',
-    path: '/assistant/',
+const AuthenticatedAssignmentsRoute =
+  AuthenticatedAssignmentsRouteImport.update({
+    id: '/assignments',
+    path: '/assignments',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const MCoursesCourseIdRoute = MCoursesCourseIdRouteImport.update({
-  id: '/courses/$courseId',
-  path: '/courses/$courseId',
-  getParentRoute: () => MRouteRoute,
+const AuthenticatedAttendanceRoute = AuthenticatedAttendanceRouteImport.update({
+  id: '/attendance',
+  path: '/attendance',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const DegreesPhdQualifyingRoute = DegreesPhdQualifyingRouteImport.update({
-  id: '/qualifying',
-  path: '/qualifying',
-  getParentRoute: () => DegreesPhdRoute,
+const AuthenticatedBulkRoute = AuthenticatedBulkRouteImport.update({
+  id: '/bulk',
+  path: '/bulk',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const DegreesPhdAcademicRoute = DegreesPhdAcademicRouteImport.update({
-  id: '/academic',
-  path: '/academic',
-  getParentRoute: () => DegreesPhdRoute,
+const AuthenticatedCalendarRoute = AuthenticatedCalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const DegreesMasterSpecialisationRoute =
-  DegreesMasterSpecialisationRouteImport.update({
-    id: '/specialisation',
-    path: '/specialisation',
-    getParentRoute: () => DegreesMasterRoute,
+const AuthenticatedCmsRoute = AuthenticatedCmsRouteImport.update({
+  id: '/cms',
+  path: '/cms',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedCourseSelectionRoute =
+  AuthenticatedCourseSelectionRouteImport.update({
+    id: '/course-selection',
+    path: '/course-selection',
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const DegreesMasterQualifyingRoute = DegreesMasterQualifyingRouteImport.update({
-  id: '/qualifying',
-  path: '/qualifying',
-  getParentRoute: () => DegreesMasterRoute,
+const AuthenticatedCoursesRoute = AuthenticatedCoursesRouteImport.update({
+  id: '/courses',
+  path: '/courses',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const DegreesMasterAcademicRoute = DegreesMasterAcademicRouteImport.update({
-  id: '/academic',
-  path: '/academic',
-  getParentRoute: () => DegreesMasterRoute,
+const AuthenticatedCurriculumRoute = AuthenticatedCurriculumRouteImport.update({
+  id: '/curriculum',
+  path: '/curriculum',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const ApiRagSplatRoute = ApiRagSplatRouteImport.update({
-  id: '/api/rag/$',
-  path: '/api/rag/$',
+const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedDataProtectionRoute =
+  AuthenticatedDataProtectionRouteImport.update({
+    id: '/data-protection',
+    path: '/data-protection',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDocumentsRoute = AuthenticatedDocumentsRouteImport.update({
+  id: '/documents',
+  path: '/documents',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedEnrollmentsRoute =
+  AuthenticatedEnrollmentsRouteImport.update({
+    id: '/enrollments',
+    path: '/enrollments',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedExamsRoute = AuthenticatedExamsRouteImport.update({
+  id: '/exams',
+  path: '/exams',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedFacultiesRoute = AuthenticatedFacultiesRouteImport.update({
+  id: '/faculties',
+  path: '/faculties',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedFeesRoute = AuthenticatedFeesRouteImport.update({
+  id: '/fees',
+  path: '/fees',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedFeesExportsRoute =
+  AuthenticatedFeesExportsRouteImport.update({
+    id: '/fees-exports',
+    path: '/fees-exports',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedGradebookRoute = AuthenticatedGradebookRouteImport.update({
+  id: '/gradebook',
+  path: '/gradebook',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedGradingRoute = AuthenticatedGradingRouteImport.update({
+  id: '/grading',
+  path: '/grading',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedIdCardRoute = AuthenticatedIdCardRouteImport.update({
+  id: '/id-card',
+  path: '/id-card',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedIdCardsRoute = AuthenticatedIdCardsRouteImport.update({
+  id: '/id-cards',
+  path: '/id-cards',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedKnowledgeBaseRoute =
+  AuthenticatedKnowledgeBaseRouteImport.update({
+    id: '/knowledge-base',
+    path: '/knowledge-base',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedLearningRoute = AuthenticatedLearningRouteImport.update({
+  id: '/learning',
+  path: '/learning',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedLibraryRoute = AuthenticatedLibraryRouteImport.update({
+  id: '/library',
+  path: '/library',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedMessagingRoute = AuthenticatedMessagingRouteImport.update({
+  id: '/messaging',
+  path: '/messaging',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedNotificationsRoute =
+  AuthenticatedNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedOfficeHoursRoute =
+  AuthenticatedOfficeHoursRouteImport.update({
+    id: '/office-hours',
+    path: '/office-hours',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedOpsRoute = AuthenticatedOpsRouteImport.update({
+  id: '/ops',
+  path: '/ops',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPortalRoute = AuthenticatedPortalRouteImport.update({
+  id: '/portal',
+  path: '/portal',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedProctoringRoute = AuthenticatedProctoringRouteImport.update({
+  id: '/proctoring',
+  path: '/proctoring',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedProgramsRoute = AuthenticatedProgramsRouteImport.update({
+  id: '/programs',
+  path: '/programs',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedReportsRoute = AuthenticatedReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedRequestsRoute = AuthenticatedRequestsRouteImport.update({
+  id: '/requests',
+  path: '/requests',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedSecurityAuditRoute =
+  AuthenticatedSecurityAuditRouteImport.update({
+    id: '/security-audit',
+    path: '/security-audit',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedStudentsRoute = AuthenticatedStudentsRouteImport.update({
+  id: '/students',
+  path: '/students',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedSupportRoute = AuthenticatedSupportRouteImport.update({
+  id: '/support',
+  path: '/support',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedSurveysRoute = AuthenticatedSurveysRouteImport.update({
+  id: '/surveys',
+  path: '/surveys',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedTeachersRoute = AuthenticatedTeachersRouteImport.update({
+  id: '/teachers',
+  path: '/teachers',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedTeachingRoute = AuthenticatedTeachingRouteImport.update({
+  id: '/teaching',
+  path: '/teaching',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedTimetableRoute = AuthenticatedTimetableRouteImport.update({
+  id: '/timetable',
+  path: '/timetable',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const DegreesIndexRoute = DegreesIndexRouteImport.update({
+  id: '/degrees/',
+  path: '/degrees/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedStudentsStudentIdRoute =
-  AuthenticatedStudentsStudentIdRouteImport.update({
-    id: '/$studentId',
-    path: '/$studentId',
-    getParentRoute: () => AuthenticatedStudentsRoute,
+const DegreesBachelorRoute = DegreesBachelorRouteImport.update({
+  id: '/degrees/bachelor',
+  path: '/degrees/bachelor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DegreesHonoraryRoute = DegreesHonoraryRouteImport.update({
+  id: '/degrees/honorary',
+  path: '/degrees/honorary',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DegreesMasterRoute = DegreesMasterRouteImport.update({
+  id: '/degrees/master',
+  path: '/degrees/master',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DegreesPhdRoute = DegreesPhdRouteImport.update({
+  id: '/degrees/phd',
+  path: '/degrees/phd',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DegreesPreparatoryDiplomaRoute =
+  DegreesPreparatoryDiplomaRouteImport.update({
+    id: '/degrees/preparatory-diploma',
+    path: '/degrees/preparatory-diploma',
+    getParentRoute: () => rootRouteImport,
   } as any)
-const AuthenticatedCoursesCourseIdRoute =
-  AuthenticatedCoursesCourseIdRouteImport.update({
-    id: '/$courseId',
-    path: '/$courseId',
-    getParentRoute: () => AuthenticatedCoursesRoute,
-  } as any)
-const AuthenticatedAssistantConversationIdRoute =
-  AuthenticatedAssistantConversationIdRouteImport.update({
-    id: '/assistant/$conversationId',
-    path: '/assistant/$conversationId',
+const MIndexRoute = MIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => MRouteRoute,
+} as any)
+const MAdmissionRoute = MAdmissionRouteImport.update({
+  id: '/admission',
+  path: '/admission',
+  getParentRoute: () => MRouteRoute,
+} as any)
+const MGradesRoute = MGradesRouteImport.update({
+  id: '/grades',
+  path: '/grades',
+  getParentRoute: () => MRouteRoute,
+} as any)
+const MMoreRoute = MMoreRouteImport.update({
+  id: '/more',
+  path: '/more',
+  getParentRoute: () => MRouteRoute,
+} as any)
+const MNotificationsRoute = MNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => MRouteRoute,
+} as any)
+const ProgramsInfoIndexRoute = ProgramsInfoIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ProgramsInfoRoute,
+} as any)
+const ProgramsInfoProgramIdRoute = ProgramsInfoProgramIdRouteImport.update({
+  id: '/$programId',
+  path: '/$programId',
+  getParentRoute: () => ProgramsInfoRoute,
+} as any)
+const AuthenticatedAdminFacultiesRoute =
+  AuthenticatedAdminFacultiesRouteImport.update({
+    id: '/admin/faculties',
+    path: '/admin/faculties',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedAdminProgramsRoute =
@@ -635,26 +554,153 @@ const AuthenticatedAdminProgramsRoute =
     path: '/admin/programs',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedAdminFacultiesRoute =
-  AuthenticatedAdminFacultiesRouteImport.update({
-    id: '/admin/faculties',
-    path: '/admin/faculties',
+const AuthenticatedAssistantIndexRoute =
+  AuthenticatedAssistantIndexRouteImport.update({
+    id: '/assistant/',
+    path: '/assistant/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const LovableEmailTransactionalPreviewRoute =
-  LovableEmailTransactionalPreviewRouteImport.update({
-    id: '/lovable/email/transactional/preview',
-    path: '/lovable/email/transactional/preview',
-    getParentRoute: () => rootRouteImport,
+const AuthenticatedAssistantConversationIdRoute =
+  AuthenticatedAssistantConversationIdRouteImport.update({
+    id: '/assistant/$conversationId',
+    path: '/assistant/$conversationId',
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const LovableEmailAuthWebhookRoute = LovableEmailAuthWebhookRouteImport.update({
-  id: '/lovable/email/auth/webhook',
-  path: '/lovable/email/auth/webhook',
+const AuthenticatedCoursesIndexRoute =
+  AuthenticatedCoursesIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedCoursesRoute,
+  } as any)
+const AuthenticatedCoursesCourseIdRoute =
+  AuthenticatedCoursesCourseIdRouteImport.update({
+    id: '/$courseId',
+    path: '/$courseId',
+    getParentRoute: () => AuthenticatedCoursesRoute,
+  } as any)
+const AuthenticatedStudentsIndexRoute =
+  AuthenticatedStudentsIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedStudentsRoute,
+  } as any)
+const AuthenticatedStudentsStudentIdRoute =
+  AuthenticatedStudentsStudentIdRouteImport.update({
+    id: '/$studentId',
+    path: '/$studentId',
+    getParentRoute: () => AuthenticatedStudentsRoute,
+  } as any)
+const ApiRagSplatRoute = ApiRagSplatRouteImport.update({
+  id: '/api/rag/$',
+  path: '/api/rag/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
-  id: '/lovable/email/auth/preview',
-  path: '/lovable/email/auth/preview',
+const DegreesMasterIndexRoute = DegreesMasterIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DegreesMasterRoute,
+} as any)
+const DegreesMasterAcademicRoute = DegreesMasterAcademicRouteImport.update({
+  id: '/academic',
+  path: '/academic',
+  getParentRoute: () => DegreesMasterRoute,
+} as any)
+const DegreesMasterQualifyingRoute = DegreesMasterQualifyingRouteImport.update({
+  id: '/qualifying',
+  path: '/qualifying',
+  getParentRoute: () => DegreesMasterRoute,
+} as any)
+const DegreesMasterSpecialisationRoute =
+  DegreesMasterSpecialisationRouteImport.update({
+    id: '/specialisation',
+    path: '/specialisation',
+    getParentRoute: () => DegreesMasterRoute,
+  } as any)
+const DegreesPhdIndexRoute = DegreesPhdIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DegreesPhdRoute,
+} as any)
+const DegreesPhdAcademicRoute = DegreesPhdAcademicRouteImport.update({
+  id: '/academic',
+  path: '/academic',
+  getParentRoute: () => DegreesPhdRoute,
+} as any)
+const DegreesPhdQualifyingRoute = DegreesPhdQualifyingRouteImport.update({
+  id: '/qualifying',
+  path: '/qualifying',
+  getParentRoute: () => DegreesPhdRoute,
+} as any)
+const MCoursesIndexRoute = MCoursesIndexRouteImport.update({
+  id: '/courses/',
+  path: '/courses/',
+  getParentRoute: () => MRouteRoute,
+} as any)
+const MCoursesCourseIdRoute = MCoursesCourseIdRouteImport.update({
+  id: '/courses/$courseId',
+  path: '/courses/$courseId',
+  getParentRoute: () => MRouteRoute,
+} as any)
+const ApiMobileV1AttendanceRoute = ApiMobileV1AttendanceRouteImport.update({
+  id: '/api/mobile/v1/attendance',
+  path: '/api/mobile/v1/attendance',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMobileV1CoursesRoute = ApiMobileV1CoursesRouteImport.update({
+  id: '/api/mobile/v1/courses',
+  path: '/api/mobile/v1/courses',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMobileV1DashboardRoute = ApiMobileV1DashboardRouteImport.update({
+  id: '/api/mobile/v1/dashboard',
+  path: '/api/mobile/v1/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMobileV1FeesRoute = ApiMobileV1FeesRouteImport.update({
+  id: '/api/mobile/v1/fees',
+  path: '/api/mobile/v1/fees',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMobileV1GradesRoute = ApiMobileV1GradesRouteImport.update({
+  id: '/api/mobile/v1/grades',
+  path: '/api/mobile/v1/grades',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMobileV1IdCardRoute = ApiMobileV1IdCardRouteImport.update({
+  id: '/api/mobile/v1/id-card',
+  path: '/api/mobile/v1/id-card',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMobileV1MeRoute = ApiMobileV1MeRouteImport.update({
+  id: '/api/mobile/v1/me',
+  path: '/api/mobile/v1/me',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMobileV1NotificationsRoute =
+  ApiMobileV1NotificationsRouteImport.update({
+    id: '/api/mobile/v1/notifications',
+    path: '/api/mobile/v1/notifications',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiMobileV1ProfileChangesRoute =
+  ApiMobileV1ProfileChangesRouteImport.update({
+    id: '/api/mobile/v1/profile-changes',
+    path: '/api/mobile/v1/profile-changes',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiMobileV1RequestsRoute = ApiMobileV1RequestsRouteImport.update({
+  id: '/api/mobile/v1/requests',
+  path: '/api/mobile/v1/requests',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMobileV1TimetableRoute = ApiMobileV1TimetableRouteImport.update({
+  id: '/api/mobile/v1/timetable',
+  path: '/api/mobile/v1/timetable',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicOpsCronRoute = ApiPublicOpsCronRouteImport.update({
+  id: '/api/public/ops/cron',
+  path: '/api/public/ops/cron',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicPaymentsShamcashRoute =
@@ -663,90 +709,20 @@ const ApiPublicPaymentsShamcashRoute =
     path: '/api/public/payments/shamcash',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicOpsCronRoute = ApiPublicOpsCronRouteImport.update({
-  id: '/api/public/ops/cron',
-  path: '/api/public/ops/cron',
+const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
+  id: '/lovable/email/auth/preview',
+  path: '/lovable/email/auth/preview',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiMobileV1TimetableRoute = ApiMobileV1TimetableRouteImport.update({
-  id: '/api/mobile/v1/timetable',
-  path: '/api/mobile/v1/timetable',
+const LovableEmailAuthWebhookRoute = LovableEmailAuthWebhookRouteImport.update({
+  id: '/lovable/email/auth/webhook',
+  path: '/lovable/email/auth/webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiMobileV1RequestsRoute = ApiMobileV1RequestsRouteImport.update({
-  id: '/api/mobile/v1/requests',
-  path: '/api/mobile/v1/requests',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiMobileV1ProfileChangesRoute =
-  ApiMobileV1ProfileChangesRouteImport.update({
-    id: '/api/mobile/v1/profile-changes',
-    path: '/api/mobile/v1/profile-changes',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiMobileV1NotificationsRoute =
-  ApiMobileV1NotificationsRouteImport.update({
-    id: '/api/mobile/v1/notifications',
-    path: '/api/mobile/v1/notifications',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiMobileV1MeRoute = ApiMobileV1MeRouteImport.update({
-  id: '/api/mobile/v1/me',
-  path: '/api/mobile/v1/me',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiMobileV1IdCardRoute = ApiMobileV1IdCardRouteImport.update({
-  id: '/api/mobile/v1/id-card',
-  path: '/api/mobile/v1/id-card',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiMobileV1GradesRoute = ApiMobileV1GradesRouteImport.update({
-  id: '/api/mobile/v1/grades',
-  path: '/api/mobile/v1/grades',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiMobileV1FeesRoute = ApiMobileV1FeesRouteImport.update({
-  id: '/api/mobile/v1/fees',
-  path: '/api/mobile/v1/fees',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiMobileV1DashboardRoute = ApiMobileV1DashboardRouteImport.update({
-  id: '/api/mobile/v1/dashboard',
-  path: '/api/mobile/v1/dashboard',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiMobileV1CoursesRoute = ApiMobileV1CoursesRouteImport.update({
-  id: '/api/mobile/v1/courses',
-  path: '/api/mobile/v1/courses',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiMobileV1AttendanceRoute = ApiMobileV1AttendanceRouteImport.update({
-  id: '/api/mobile/v1/attendance',
-  path: '/api/mobile/v1/attendance',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiMobileV1SupportTicketsRoute =
-  ApiMobileV1SupportTicketsRouteImport.update({
-    id: '/api/mobile/v1/support/tickets',
-    path: '/api/mobile/v1/support/tickets',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiMobileV1ProfileChangesRequestIdRoute =
-  ApiMobileV1ProfileChangesRequestIdRouteImport.update({
-    id: '/$requestId',
-    path: '/$requestId',
-    getParentRoute: () => ApiMobileV1ProfileChangesRoute,
-  } as any)
-const ApiMobileV1PaymentsOnsiteRoute =
-  ApiMobileV1PaymentsOnsiteRouteImport.update({
-    id: '/api/mobile/v1/payments/onsite',
-    path: '/api/mobile/v1/payments/onsite',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiMobileV1DocumentsTranscriptRoute =
-  ApiMobileV1DocumentsTranscriptRouteImport.update({
-    id: '/api/mobile/v1/documents/transcript',
-    path: '/api/mobile/v1/documents/transcript',
+const LovableEmailTransactionalPreviewRoute =
+  LovableEmailTransactionalPreviewRouteImport.update({
+    id: '/lovable/email/transactional/preview',
+    path: '/lovable/email/transactional/preview',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiMobileV1CoursesCourseIdRoute =
@@ -755,28 +731,34 @@ const ApiMobileV1CoursesCourseIdRoute =
     path: '/$courseId',
     getParentRoute: () => ApiMobileV1CoursesRoute,
   } as any)
-const ApiMobileV1SupportTicketsTicketIdRoute =
-  ApiMobileV1SupportTicketsTicketIdRouteImport.update({
-    id: '/$ticketId',
-    path: '/$ticketId',
-    getParentRoute: () => ApiMobileV1SupportTicketsRoute,
-  } as any)
-const ApiMobileV1FeesInvoicesInvoiceIdRoute =
-  ApiMobileV1FeesInvoicesInvoiceIdRouteImport.update({
-    id: '/invoices/$invoiceId',
-    path: '/invoices/$invoiceId',
-    getParentRoute: () => ApiMobileV1FeesRoute,
-  } as any)
-const ApiMobileV1DocumentsReceiptsReceiptIdRoute =
-  ApiMobileV1DocumentsReceiptsReceiptIdRouteImport.update({
-    id: '/api/mobile/v1/documents/receipts/$receiptId',
-    path: '/api/mobile/v1/documents/receipts/$receiptId',
+const ApiMobileV1DocumentsTranscriptRoute =
+  ApiMobileV1DocumentsTranscriptRouteImport.update({
+    id: '/api/mobile/v1/documents/transcript',
+    path: '/api/mobile/v1/documents/transcript',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiMobileV1DocumentsInvoicesInvoiceIdRoute =
-  ApiMobileV1DocumentsInvoicesInvoiceIdRouteImport.update({
-    id: '/api/mobile/v1/documents/invoices/$invoiceId',
-    path: '/api/mobile/v1/documents/invoices/$invoiceId',
+const ApiMobileV1PaymentsOnsiteRoute =
+  ApiMobileV1PaymentsOnsiteRouteImport.update({
+    id: '/api/mobile/v1/payments/onsite',
+    path: '/api/mobile/v1/payments/onsite',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiMobileV1ProfileChangesRequestIdRoute =
+  ApiMobileV1ProfileChangesRequestIdRouteImport.update({
+    id: '/$requestId',
+    path: '/$requestId',
+    getParentRoute: () => ApiMobileV1ProfileChangesRoute,
+  } as any)
+const ApiMobileV1SupportTicketsRoute =
+  ApiMobileV1SupportTicketsRouteImport.update({
+    id: '/api/mobile/v1/support/tickets',
+    path: '/api/mobile/v1/support/tickets',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiMobileV1AssignmentsAssignmentIdSubmissionsRoute =
+  ApiMobileV1AssignmentsAssignmentIdSubmissionsRouteImport.update({
+    id: '/api/mobile/v1/assignments/$assignmentId/submissions',
+    path: '/api/mobile/v1/assignments/$assignmentId/submissions',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiMobileV1CoursesCourseIdMaterialsRoute =
@@ -785,11 +767,29 @@ const ApiMobileV1CoursesCourseIdMaterialsRoute =
     path: '/materials',
     getParentRoute: () => ApiMobileV1CoursesCourseIdRoute,
   } as any)
-const ApiMobileV1AssignmentsAssignmentIdSubmissionsRoute =
-  ApiMobileV1AssignmentsAssignmentIdSubmissionsRouteImport.update({
-    id: '/api/mobile/v1/assignments/$assignmentId/submissions',
-    path: '/api/mobile/v1/assignments/$assignmentId/submissions',
+const ApiMobileV1DocumentsInvoicesInvoiceIdRoute =
+  ApiMobileV1DocumentsInvoicesInvoiceIdRouteImport.update({
+    id: '/api/mobile/v1/documents/invoices/$invoiceId',
+    path: '/api/mobile/v1/documents/invoices/$invoiceId',
     getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiMobileV1DocumentsReceiptsReceiptIdRoute =
+  ApiMobileV1DocumentsReceiptsReceiptIdRouteImport.update({
+    id: '/api/mobile/v1/documents/receipts/$receiptId',
+    path: '/api/mobile/v1/documents/receipts/$receiptId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiMobileV1FeesInvoicesInvoiceIdRoute =
+  ApiMobileV1FeesInvoicesInvoiceIdRouteImport.update({
+    id: '/invoices/$invoiceId',
+    path: '/invoices/$invoiceId',
+    getParentRoute: () => ApiMobileV1FeesRoute,
+  } as any)
+const ApiMobileV1SupportTicketsTicketIdRoute =
+  ApiMobileV1SupportTicketsTicketIdRouteImport.update({
+    id: '/$ticketId',
+    path: '/$ticketId',
+    getParentRoute: () => ApiMobileV1SupportTicketsRoute,
   } as any)
 const ApiMobileV1CoursesCourseIdMaterialsContentIdDownloadRoute =
   ApiMobileV1CoursesCourseIdMaterialsContentIdDownloadRouteImport.update({
@@ -1602,130 +1602,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/terms': {
-      id: '/terms'
-      path: '/terms'
-      fullPath: '/terms'
-      preLoaderRoute: typeof TermsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sitemap.xml': {
-      id: '/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/scholarships': {
-      id: '/scholarships'
-      path: '/scholarships'
-      fullPath: '/scholarships'
-      preLoaderRoute: typeof ScholarshipsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/reset-password': {
-      id: '/reset-password'
-      path: '/reset-password'
-      fullPath: '/reset-password'
-      preLoaderRoute: typeof ResetPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/programs-info': {
-      id: '/programs-info'
-      path: '/programs-info'
-      fullPath: '/programs-info'
-      preLoaderRoute: typeof ProgramsInfoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/privacy': {
-      id: '/privacy'
-      path: '/privacy'
-      fullPath: '/privacy'
-      preLoaderRoute: typeof PrivacyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/pending': {
-      id: '/pending'
-      path: '/pending'
-      fullPath: '/pending'
-      preLoaderRoute: typeof PendingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/news': {
-      id: '/news'
-      path: '/news'
-      fullPath: '/news'
-      preLoaderRoute: typeof NewsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/library-info': {
-      id: '/library-info'
-      path: '/library-info'
-      fullPath: '/library-info'
-      preLoaderRoute: typeof LibraryInfoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/faqs': {
-      id: '/faqs'
-      path: '/faqs'
-      fullPath: '/faqs'
-      preLoaderRoute: typeof FaqsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/contact': {
-      id: '/contact'
-      path: '/contact'
-      fullPath: '/contact'
-      preLoaderRoute: typeof ContactRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/apply': {
-      id: '/apply'
-      path: '/apply'
-      fullPath: '/apply'
-      preLoaderRoute: typeof ApplyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admissions-info': {
-      id: '/admissions-info'
-      path: '/admissions-info'
-      fullPath: '/admissions-info'
-      preLoaderRoute: typeof AdmissionsInfoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admission-policy': {
-      id: '/admission-policy'
-      path: '/admission-policy'
-      fullPath: '/admission-policy'
-      preLoaderRoute: typeof AdmissionPolicyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/accreditations': {
-      id: '/accreditations'
-      path: '/accreditations'
-      fullPath: '/accreditations'
-      preLoaderRoute: typeof AccreditationsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/about': {
-      id: '/about'
-      path: '/about'
-      fullPath: '/about'
-      preLoaderRoute: typeof AboutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/m': {
-      id: '/m'
-      path: '/m'
-      fullPath: '/m'
-      preLoaderRoute: typeof MRouteRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -1735,410 +1616,137 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/programs-info/': {
-      id: '/programs-info/'
-      path: '/'
-      fullPath: '/programs-info/'
-      preLoaderRoute: typeof ProgramsInfoIndexRouteImport
-      parentRoute: typeof ProgramsInfoRoute
-    }
-    '/m/': {
-      id: '/m/'
-      path: '/'
-      fullPath: '/m/'
-      preLoaderRoute: typeof MIndexRouteImport
-      parentRoute: typeof MRouteRoute
-    }
-    '/degrees/': {
-      id: '/degrees/'
-      path: '/degrees'
-      fullPath: '/degrees/'
-      preLoaderRoute: typeof DegreesIndexRouteImport
+    '/accreditations': {
+      id: '/accreditations'
+      path: '/accreditations'
+      fullPath: '/accreditations'
+      preLoaderRoute: typeof AccreditationsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/programs-info/$programId': {
-      id: '/programs-info/$programId'
-      path: '/$programId'
-      fullPath: '/programs-info/$programId'
-      preLoaderRoute: typeof ProgramsInfoProgramIdRouteImport
-      parentRoute: typeof ProgramsInfoRoute
-    }
-    '/m/notifications': {
-      id: '/m/notifications'
-      path: '/notifications'
-      fullPath: '/m/notifications'
-      preLoaderRoute: typeof MNotificationsRouteImport
-      parentRoute: typeof MRouteRoute
-    }
-    '/m/more': {
-      id: '/m/more'
-      path: '/more'
-      fullPath: '/m/more'
-      preLoaderRoute: typeof MMoreRouteImport
-      parentRoute: typeof MRouteRoute
-    }
-    '/m/grades': {
-      id: '/m/grades'
-      path: '/grades'
-      fullPath: '/m/grades'
-      preLoaderRoute: typeof MGradesRouteImport
-      parentRoute: typeof MRouteRoute
-    }
-    '/m/admission': {
-      id: '/m/admission'
-      path: '/admission'
-      fullPath: '/m/admission'
-      preLoaderRoute: typeof MAdmissionRouteImport
-      parentRoute: typeof MRouteRoute
-    }
-    '/degrees/preparatory-diploma': {
-      id: '/degrees/preparatory-diploma'
-      path: '/degrees/preparatory-diploma'
-      fullPath: '/degrees/preparatory-diploma'
-      preLoaderRoute: typeof DegreesPreparatoryDiplomaRouteImport
+    '/admission-policy': {
+      id: '/admission-policy'
+      path: '/admission-policy'
+      fullPath: '/admission-policy'
+      preLoaderRoute: typeof AdmissionPolicyRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/degrees/phd': {
-      id: '/degrees/phd'
-      path: '/degrees/phd'
-      fullPath: '/degrees/phd'
-      preLoaderRoute: typeof DegreesPhdRouteImport
+    '/admissions-info': {
+      id: '/admissions-info'
+      path: '/admissions-info'
+      fullPath: '/admissions-info'
+      preLoaderRoute: typeof AdmissionsInfoRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/degrees/master': {
-      id: '/degrees/master'
-      path: '/degrees/master'
-      fullPath: '/degrees/master'
-      preLoaderRoute: typeof DegreesMasterRouteImport
+    '/apply': {
+      id: '/apply'
+      path: '/apply'
+      fullPath: '/apply'
+      preLoaderRoute: typeof ApplyRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/degrees/honorary': {
-      id: '/degrees/honorary'
-      path: '/degrees/honorary'
-      fullPath: '/degrees/honorary'
-      preLoaderRoute: typeof DegreesHonoraryRouteImport
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/degrees/bachelor': {
-      id: '/degrees/bachelor'
-      path: '/degrees/bachelor'
-      fullPath: '/degrees/bachelor'
-      preLoaderRoute: typeof DegreesBachelorRouteImport
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/timetable': {
-      id: '/_authenticated/timetable'
-      path: '/timetable'
-      fullPath: '/timetable'
-      preLoaderRoute: typeof AuthenticatedTimetableRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/faqs': {
+      id: '/faqs'
+      path: '/faqs'
+      fullPath: '/faqs'
+      preLoaderRoute: typeof FaqsRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/teaching': {
-      id: '/_authenticated/teaching'
-      path: '/teaching'
-      fullPath: '/teaching'
-      preLoaderRoute: typeof AuthenticatedTeachingRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/library-info': {
+      id: '/library-info'
+      path: '/library-info'
+      fullPath: '/library-info'
+      preLoaderRoute: typeof LibraryInfoRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/teachers': {
-      id: '/_authenticated/teachers'
-      path: '/teachers'
-      fullPath: '/teachers'
-      preLoaderRoute: typeof AuthenticatedTeachersRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/m': {
+      id: '/m'
+      path: '/m'
+      fullPath: '/m'
+      preLoaderRoute: typeof MRouteRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/surveys': {
-      id: '/_authenticated/surveys'
-      path: '/surveys'
-      fullPath: '/surveys'
-      preLoaderRoute: typeof AuthenticatedSurveysRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/news': {
+      id: '/news'
+      path: '/news'
+      fullPath: '/news'
+      preLoaderRoute: typeof NewsRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/support': {
-      id: '/_authenticated/support'
-      path: '/support'
-      fullPath: '/support'
-      preLoaderRoute: typeof AuthenticatedSupportRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/pending': {
+      id: '/pending'
+      path: '/pending'
+      fullPath: '/pending'
+      preLoaderRoute: typeof PendingRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/students': {
-      id: '/_authenticated/students'
-      path: '/students'
-      fullPath: '/students'
-      preLoaderRoute: typeof AuthenticatedStudentsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/settings': {
-      id: '/_authenticated/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof AuthenticatedSettingsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/programs-info': {
+      id: '/programs-info'
+      path: '/programs-info'
+      fullPath: '/programs-info'
+      preLoaderRoute: typeof ProgramsInfoRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/security-audit': {
-      id: '/_authenticated/security-audit'
-      path: '/security-audit'
-      fullPath: '/security-audit'
-      preLoaderRoute: typeof AuthenticatedSecurityAuditRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/requests': {
-      id: '/_authenticated/requests'
-      path: '/requests'
-      fullPath: '/requests'
-      preLoaderRoute: typeof AuthenticatedRequestsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/scholarships': {
+      id: '/scholarships'
+      path: '/scholarships'
+      fullPath: '/scholarships'
+      preLoaderRoute: typeof ScholarshipsRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/reports': {
-      id: '/_authenticated/reports'
-      path: '/reports'
-      fullPath: '/reports'
-      preLoaderRoute: typeof AuthenticatedReportsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/programs': {
-      id: '/_authenticated/programs'
-      path: '/programs'
-      fullPath: '/programs'
-      preLoaderRoute: typeof AuthenticatedProgramsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/proctoring': {
-      id: '/_authenticated/proctoring'
-      path: '/proctoring'
-      fullPath: '/proctoring'
-      preLoaderRoute: typeof AuthenticatedProctoringRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/portal': {
-      id: '/_authenticated/portal'
-      path: '/portal'
-      fullPath: '/portal'
-      preLoaderRoute: typeof AuthenticatedPortalRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/ops': {
-      id: '/_authenticated/ops'
-      path: '/ops'
-      fullPath: '/ops'
-      preLoaderRoute: typeof AuthenticatedOpsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/office-hours': {
-      id: '/_authenticated/office-hours'
-      path: '/office-hours'
-      fullPath: '/office-hours'
-      preLoaderRoute: typeof AuthenticatedOfficeHoursRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/notifications': {
-      id: '/_authenticated/notifications'
-      path: '/notifications'
-      fullPath: '/notifications'
-      preLoaderRoute: typeof AuthenticatedNotificationsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/messaging': {
-      id: '/_authenticated/messaging'
-      path: '/messaging'
-      fullPath: '/messaging'
-      preLoaderRoute: typeof AuthenticatedMessagingRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/library': {
-      id: '/_authenticated/library'
-      path: '/library'
-      fullPath: '/library'
-      preLoaderRoute: typeof AuthenticatedLibraryRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/learning': {
-      id: '/_authenticated/learning'
-      path: '/learning'
-      fullPath: '/learning'
-      preLoaderRoute: typeof AuthenticatedLearningRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/knowledge-base': {
-      id: '/_authenticated/knowledge-base'
-      path: '/knowledge-base'
-      fullPath: '/knowledge-base'
-      preLoaderRoute: typeof AuthenticatedKnowledgeBaseRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/id-cards': {
-      id: '/_authenticated/id-cards'
-      path: '/id-cards'
-      fullPath: '/id-cards'
-      preLoaderRoute: typeof AuthenticatedIdCardsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/id-card': {
-      id: '/_authenticated/id-card'
-      path: '/id-card'
-      fullPath: '/id-card'
-      preLoaderRoute: typeof AuthenticatedIdCardRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/grading': {
-      id: '/_authenticated/grading'
-      path: '/grading'
-      fullPath: '/grading'
-      preLoaderRoute: typeof AuthenticatedGradingRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/gradebook': {
-      id: '/_authenticated/gradebook'
-      path: '/gradebook'
-      fullPath: '/gradebook'
-      preLoaderRoute: typeof AuthenticatedGradebookRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/fees-exports': {
-      id: '/_authenticated/fees-exports'
-      path: '/fees-exports'
-      fullPath: '/fees-exports'
-      preLoaderRoute: typeof AuthenticatedFeesExportsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/fees': {
-      id: '/_authenticated/fees'
-      path: '/fees'
-      fullPath: '/fees'
-      preLoaderRoute: typeof AuthenticatedFeesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/faculties': {
-      id: '/_authenticated/faculties'
-      path: '/faculties'
-      fullPath: '/faculties'
-      preLoaderRoute: typeof AuthenticatedFacultiesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/exams': {
-      id: '/_authenticated/exams'
-      path: '/exams'
-      fullPath: '/exams'
-      preLoaderRoute: typeof AuthenticatedExamsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/enrollments': {
-      id: '/_authenticated/enrollments'
-      path: '/enrollments'
-      fullPath: '/enrollments'
-      preLoaderRoute: typeof AuthenticatedEnrollmentsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/documents': {
-      id: '/_authenticated/documents'
-      path: '/documents'
-      fullPath: '/documents'
-      preLoaderRoute: typeof AuthenticatedDocumentsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/data-protection': {
-      id: '/_authenticated/data-protection'
-      path: '/data-protection'
-      fullPath: '/data-protection'
-      preLoaderRoute: typeof AuthenticatedDataProtectionRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/dashboard': {
-      id: '/_authenticated/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/curriculum': {
-      id: '/_authenticated/curriculum'
-      path: '/curriculum'
-      fullPath: '/curriculum'
-      preLoaderRoute: typeof AuthenticatedCurriculumRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/courses': {
-      id: '/_authenticated/courses'
-      path: '/courses'
-      fullPath: '/courses'
-      preLoaderRoute: typeof AuthenticatedCoursesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/course-selection': {
-      id: '/_authenticated/course-selection'
-      path: '/course-selection'
-      fullPath: '/course-selection'
-      preLoaderRoute: typeof AuthenticatedCourseSelectionRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/cms': {
-      id: '/_authenticated/cms'
-      path: '/cms'
-      fullPath: '/cms'
-      preLoaderRoute: typeof AuthenticatedCmsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/calendar': {
-      id: '/_authenticated/calendar'
-      path: '/calendar'
-      fullPath: '/calendar'
-      preLoaderRoute: typeof AuthenticatedCalendarRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/bulk': {
-      id: '/_authenticated/bulk'
-      path: '/bulk'
-      fullPath: '/bulk'
-      preLoaderRoute: typeof AuthenticatedBulkRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/attendance': {
-      id: '/_authenticated/attendance'
-      path: '/attendance'
-      fullPath: '/attendance'
-      preLoaderRoute: typeof AuthenticatedAttendanceRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/assignments': {
-      id: '/_authenticated/assignments'
-      path: '/assignments'
-      fullPath: '/assignments'
-      preLoaderRoute: typeof AuthenticatedAssignmentsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/announcements': {
-      id: '/_authenticated/announcements'
-      path: '/announcements'
-      fullPath: '/announcements'
-      preLoaderRoute: typeof AuthenticatedAnnouncementsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/analytics': {
-      id: '/_authenticated/analytics'
-      path: '/analytics'
-      fullPath: '/analytics'
-      preLoaderRoute: typeof AuthenticatedAnalyticsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/alumni': {
-      id: '/_authenticated/alumni'
-      path: '/alumni'
-      fullPath: '/alumni'
-      preLoaderRoute: typeof AuthenticatedAlumniRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/admissions-audit': {
-      id: '/_authenticated/admissions-audit'
-      path: '/admissions-audit'
-      fullPath: '/admissions-audit'
-      preLoaderRoute: typeof AuthenticatedAdmissionsAuditRouteImport
+    '/_authenticated/administration': {
+      id: '/_authenticated/administration'
+      path: '/administration'
+      fullPath: '/administration'
+      preLoaderRoute: typeof AuthenticatedAdministrationRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/admissions': {
@@ -2148,123 +1756,410 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdmissionsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/administration': {
-      id: '/_authenticated/administration'
-      path: '/administration'
-      fullPath: '/administration'
-      preLoaderRoute: typeof AuthenticatedAdministrationRouteImport
+    '/_authenticated/admissions-audit': {
+      id: '/_authenticated/admissions-audit'
+      path: '/admissions-audit'
+      fullPath: '/admissions-audit'
+      preLoaderRoute: typeof AuthenticatedAdmissionsAuditRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/m/courses/': {
-      id: '/m/courses/'
+    '/_authenticated/alumni': {
+      id: '/_authenticated/alumni'
+      path: '/alumni'
+      fullPath: '/alumni'
+      preLoaderRoute: typeof AuthenticatedAlumniRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/analytics': {
+      id: '/_authenticated/analytics'
+      path: '/analytics'
+      fullPath: '/analytics'
+      preLoaderRoute: typeof AuthenticatedAnalyticsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/announcements': {
+      id: '/_authenticated/announcements'
+      path: '/announcements'
+      fullPath: '/announcements'
+      preLoaderRoute: typeof AuthenticatedAnnouncementsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/assignments': {
+      id: '/_authenticated/assignments'
+      path: '/assignments'
+      fullPath: '/assignments'
+      preLoaderRoute: typeof AuthenticatedAssignmentsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/attendance': {
+      id: '/_authenticated/attendance'
+      path: '/attendance'
+      fullPath: '/attendance'
+      preLoaderRoute: typeof AuthenticatedAttendanceRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/bulk': {
+      id: '/_authenticated/bulk'
+      path: '/bulk'
+      fullPath: '/bulk'
+      preLoaderRoute: typeof AuthenticatedBulkRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/calendar': {
+      id: '/_authenticated/calendar'
+      path: '/calendar'
+      fullPath: '/calendar'
+      preLoaderRoute: typeof AuthenticatedCalendarRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/cms': {
+      id: '/_authenticated/cms'
+      path: '/cms'
+      fullPath: '/cms'
+      preLoaderRoute: typeof AuthenticatedCmsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/course-selection': {
+      id: '/_authenticated/course-selection'
+      path: '/course-selection'
+      fullPath: '/course-selection'
+      preLoaderRoute: typeof AuthenticatedCourseSelectionRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/courses': {
+      id: '/_authenticated/courses'
       path: '/courses'
-      fullPath: '/m/courses/'
-      preLoaderRoute: typeof MCoursesIndexRouteImport
-      parentRoute: typeof MRouteRoute
-    }
-    '/degrees/phd/': {
-      id: '/degrees/phd/'
-      path: '/'
-      fullPath: '/degrees/phd/'
-      preLoaderRoute: typeof DegreesPhdIndexRouteImport
-      parentRoute: typeof DegreesPhdRoute
-    }
-    '/degrees/master/': {
-      id: '/degrees/master/'
-      path: '/'
-      fullPath: '/degrees/master/'
-      preLoaderRoute: typeof DegreesMasterIndexRouteImport
-      parentRoute: typeof DegreesMasterRoute
-    }
-    '/_authenticated/students/': {
-      id: '/_authenticated/students/'
-      path: '/'
-      fullPath: '/students/'
-      preLoaderRoute: typeof AuthenticatedStudentsIndexRouteImport
-      parentRoute: typeof AuthenticatedStudentsRoute
-    }
-    '/_authenticated/courses/': {
-      id: '/_authenticated/courses/'
-      path: '/'
-      fullPath: '/courses/'
-      preLoaderRoute: typeof AuthenticatedCoursesIndexRouteImport
-      parentRoute: typeof AuthenticatedCoursesRoute
-    }
-    '/_authenticated/assistant/': {
-      id: '/_authenticated/assistant/'
-      path: '/assistant'
-      fullPath: '/assistant/'
-      preLoaderRoute: typeof AuthenticatedAssistantIndexRouteImport
+      fullPath: '/courses'
+      preLoaderRoute: typeof AuthenticatedCoursesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/m/courses/$courseId': {
-      id: '/m/courses/$courseId'
-      path: '/courses/$courseId'
-      fullPath: '/m/courses/$courseId'
-      preLoaderRoute: typeof MCoursesCourseIdRouteImport
-      parentRoute: typeof MRouteRoute
+    '/_authenticated/curriculum': {
+      id: '/_authenticated/curriculum'
+      path: '/curriculum'
+      fullPath: '/curriculum'
+      preLoaderRoute: typeof AuthenticatedCurriculumRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/degrees/phd/qualifying': {
-      id: '/degrees/phd/qualifying'
-      path: '/qualifying'
-      fullPath: '/degrees/phd/qualifying'
-      preLoaderRoute: typeof DegreesPhdQualifyingRouteImport
-      parentRoute: typeof DegreesPhdRoute
+    '/_authenticated/dashboard': {
+      id: '/_authenticated/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/degrees/phd/academic': {
-      id: '/degrees/phd/academic'
-      path: '/academic'
-      fullPath: '/degrees/phd/academic'
-      preLoaderRoute: typeof DegreesPhdAcademicRouteImport
-      parentRoute: typeof DegreesPhdRoute
+    '/_authenticated/data-protection': {
+      id: '/_authenticated/data-protection'
+      path: '/data-protection'
+      fullPath: '/data-protection'
+      preLoaderRoute: typeof AuthenticatedDataProtectionRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/degrees/master/specialisation': {
-      id: '/degrees/master/specialisation'
-      path: '/specialisation'
-      fullPath: '/degrees/master/specialisation'
-      preLoaderRoute: typeof DegreesMasterSpecialisationRouteImport
-      parentRoute: typeof DegreesMasterRoute
+    '/_authenticated/documents': {
+      id: '/_authenticated/documents'
+      path: '/documents'
+      fullPath: '/documents'
+      preLoaderRoute: typeof AuthenticatedDocumentsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/degrees/master/qualifying': {
-      id: '/degrees/master/qualifying'
-      path: '/qualifying'
-      fullPath: '/degrees/master/qualifying'
-      preLoaderRoute: typeof DegreesMasterQualifyingRouteImport
-      parentRoute: typeof DegreesMasterRoute
+    '/_authenticated/enrollments': {
+      id: '/_authenticated/enrollments'
+      path: '/enrollments'
+      fullPath: '/enrollments'
+      preLoaderRoute: typeof AuthenticatedEnrollmentsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/degrees/master/academic': {
-      id: '/degrees/master/academic'
-      path: '/academic'
-      fullPath: '/degrees/master/academic'
-      preLoaderRoute: typeof DegreesMasterAcademicRouteImport
-      parentRoute: typeof DegreesMasterRoute
+    '/_authenticated/exams': {
+      id: '/_authenticated/exams'
+      path: '/exams'
+      fullPath: '/exams'
+      preLoaderRoute: typeof AuthenticatedExamsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/api/rag/$': {
-      id: '/api/rag/$'
-      path: '/api/rag/$'
-      fullPath: '/api/rag/$'
-      preLoaderRoute: typeof ApiRagSplatRouteImport
+    '/_authenticated/faculties': {
+      id: '/_authenticated/faculties'
+      path: '/faculties'
+      fullPath: '/faculties'
+      preLoaderRoute: typeof AuthenticatedFacultiesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/fees': {
+      id: '/_authenticated/fees'
+      path: '/fees'
+      fullPath: '/fees'
+      preLoaderRoute: typeof AuthenticatedFeesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/fees-exports': {
+      id: '/_authenticated/fees-exports'
+      path: '/fees-exports'
+      fullPath: '/fees-exports'
+      preLoaderRoute: typeof AuthenticatedFeesExportsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/gradebook': {
+      id: '/_authenticated/gradebook'
+      path: '/gradebook'
+      fullPath: '/gradebook'
+      preLoaderRoute: typeof AuthenticatedGradebookRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/grading': {
+      id: '/_authenticated/grading'
+      path: '/grading'
+      fullPath: '/grading'
+      preLoaderRoute: typeof AuthenticatedGradingRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/id-card': {
+      id: '/_authenticated/id-card'
+      path: '/id-card'
+      fullPath: '/id-card'
+      preLoaderRoute: typeof AuthenticatedIdCardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/id-cards': {
+      id: '/_authenticated/id-cards'
+      path: '/id-cards'
+      fullPath: '/id-cards'
+      preLoaderRoute: typeof AuthenticatedIdCardsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/knowledge-base': {
+      id: '/_authenticated/knowledge-base'
+      path: '/knowledge-base'
+      fullPath: '/knowledge-base'
+      preLoaderRoute: typeof AuthenticatedKnowledgeBaseRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/learning': {
+      id: '/_authenticated/learning'
+      path: '/learning'
+      fullPath: '/learning'
+      preLoaderRoute: typeof AuthenticatedLearningRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/library': {
+      id: '/_authenticated/library'
+      path: '/library'
+      fullPath: '/library'
+      preLoaderRoute: typeof AuthenticatedLibraryRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/messaging': {
+      id: '/_authenticated/messaging'
+      path: '/messaging'
+      fullPath: '/messaging'
+      preLoaderRoute: typeof AuthenticatedMessagingRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/notifications': {
+      id: '/_authenticated/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof AuthenticatedNotificationsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/office-hours': {
+      id: '/_authenticated/office-hours'
+      path: '/office-hours'
+      fullPath: '/office-hours'
+      preLoaderRoute: typeof AuthenticatedOfficeHoursRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/ops': {
+      id: '/_authenticated/ops'
+      path: '/ops'
+      fullPath: '/ops'
+      preLoaderRoute: typeof AuthenticatedOpsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/portal': {
+      id: '/_authenticated/portal'
+      path: '/portal'
+      fullPath: '/portal'
+      preLoaderRoute: typeof AuthenticatedPortalRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/proctoring': {
+      id: '/_authenticated/proctoring'
+      path: '/proctoring'
+      fullPath: '/proctoring'
+      preLoaderRoute: typeof AuthenticatedProctoringRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/programs': {
+      id: '/_authenticated/programs'
+      path: '/programs'
+      fullPath: '/programs'
+      preLoaderRoute: typeof AuthenticatedProgramsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/reports': {
+      id: '/_authenticated/reports'
+      path: '/reports'
+      fullPath: '/reports'
+      preLoaderRoute: typeof AuthenticatedReportsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/requests': {
+      id: '/_authenticated/requests'
+      path: '/requests'
+      fullPath: '/requests'
+      preLoaderRoute: typeof AuthenticatedRequestsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/security-audit': {
+      id: '/_authenticated/security-audit'
+      path: '/security-audit'
+      fullPath: '/security-audit'
+      preLoaderRoute: typeof AuthenticatedSecurityAuditRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/settings': {
+      id: '/_authenticated/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AuthenticatedSettingsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/students': {
+      id: '/_authenticated/students'
+      path: '/students'
+      fullPath: '/students'
+      preLoaderRoute: typeof AuthenticatedStudentsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/support': {
+      id: '/_authenticated/support'
+      path: '/support'
+      fullPath: '/support'
+      preLoaderRoute: typeof AuthenticatedSupportRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/surveys': {
+      id: '/_authenticated/surveys'
+      path: '/surveys'
+      fullPath: '/surveys'
+      preLoaderRoute: typeof AuthenticatedSurveysRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/teachers': {
+      id: '/_authenticated/teachers'
+      path: '/teachers'
+      fullPath: '/teachers'
+      preLoaderRoute: typeof AuthenticatedTeachersRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/teaching': {
+      id: '/_authenticated/teaching'
+      path: '/teaching'
+      fullPath: '/teaching'
+      preLoaderRoute: typeof AuthenticatedTeachingRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/timetable': {
+      id: '/_authenticated/timetable'
+      path: '/timetable'
+      fullPath: '/timetable'
+      preLoaderRoute: typeof AuthenticatedTimetableRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/degrees/': {
+      id: '/degrees/'
+      path: '/degrees'
+      fullPath: '/degrees/'
+      preLoaderRoute: typeof DegreesIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/students/$studentId': {
-      id: '/_authenticated/students/$studentId'
-      path: '/$studentId'
-      fullPath: '/students/$studentId'
-      preLoaderRoute: typeof AuthenticatedStudentsStudentIdRouteImport
-      parentRoute: typeof AuthenticatedStudentsRoute
+    '/degrees/bachelor': {
+      id: '/degrees/bachelor'
+      path: '/degrees/bachelor'
+      fullPath: '/degrees/bachelor'
+      preLoaderRoute: typeof DegreesBachelorRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/courses/$courseId': {
-      id: '/_authenticated/courses/$courseId'
-      path: '/$courseId'
-      fullPath: '/courses/$courseId'
-      preLoaderRoute: typeof AuthenticatedCoursesCourseIdRouteImport
-      parentRoute: typeof AuthenticatedCoursesRoute
+    '/degrees/honorary': {
+      id: '/degrees/honorary'
+      path: '/degrees/honorary'
+      fullPath: '/degrees/honorary'
+      preLoaderRoute: typeof DegreesHonoraryRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/assistant/$conversationId': {
-      id: '/_authenticated/assistant/$conversationId'
-      path: '/assistant/$conversationId'
-      fullPath: '/assistant/$conversationId'
-      preLoaderRoute: typeof AuthenticatedAssistantConversationIdRouteImport
+    '/degrees/master': {
+      id: '/degrees/master'
+      path: '/degrees/master'
+      fullPath: '/degrees/master'
+      preLoaderRoute: typeof DegreesMasterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/degrees/phd': {
+      id: '/degrees/phd'
+      path: '/degrees/phd'
+      fullPath: '/degrees/phd'
+      preLoaderRoute: typeof DegreesPhdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/degrees/preparatory-diploma': {
+      id: '/degrees/preparatory-diploma'
+      path: '/degrees/preparatory-diploma'
+      fullPath: '/degrees/preparatory-diploma'
+      preLoaderRoute: typeof DegreesPreparatoryDiplomaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/m/': {
+      id: '/m/'
+      path: '/'
+      fullPath: '/m/'
+      preLoaderRoute: typeof MIndexRouteImport
+      parentRoute: typeof MRouteRoute
+    }
+    '/m/admission': {
+      id: '/m/admission'
+      path: '/admission'
+      fullPath: '/m/admission'
+      preLoaderRoute: typeof MAdmissionRouteImport
+      parentRoute: typeof MRouteRoute
+    }
+    '/m/grades': {
+      id: '/m/grades'
+      path: '/grades'
+      fullPath: '/m/grades'
+      preLoaderRoute: typeof MGradesRouteImport
+      parentRoute: typeof MRouteRoute
+    }
+    '/m/more': {
+      id: '/m/more'
+      path: '/more'
+      fullPath: '/m/more'
+      preLoaderRoute: typeof MMoreRouteImport
+      parentRoute: typeof MRouteRoute
+    }
+    '/m/notifications': {
+      id: '/m/notifications'
+      path: '/notifications'
+      fullPath: '/m/notifications'
+      preLoaderRoute: typeof MNotificationsRouteImport
+      parentRoute: typeof MRouteRoute
+    }
+    '/programs-info/': {
+      id: '/programs-info/'
+      path: '/'
+      fullPath: '/programs-info/'
+      preLoaderRoute: typeof ProgramsInfoIndexRouteImport
+      parentRoute: typeof ProgramsInfoRoute
+    }
+    '/programs-info/$programId': {
+      id: '/programs-info/$programId'
+      path: '/$programId'
+      fullPath: '/programs-info/$programId'
+      preLoaderRoute: typeof ProgramsInfoProgramIdRouteImport
+      parentRoute: typeof ProgramsInfoRoute
+    }
+    '/_authenticated/admin/faculties': {
+      id: '/_authenticated/admin/faculties'
+      path: '/admin/faculties'
+      fullPath: '/admin/faculties'
+      preLoaderRoute: typeof AuthenticatedAdminFacultiesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/admin/programs': {
@@ -2274,109 +2169,123 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminProgramsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/admin/faculties': {
-      id: '/_authenticated/admin/faculties'
-      path: '/admin/faculties'
-      fullPath: '/admin/faculties'
-      preLoaderRoute: typeof AuthenticatedAdminFacultiesRouteImport
+    '/_authenticated/assistant/': {
+      id: '/_authenticated/assistant/'
+      path: '/assistant'
+      fullPath: '/assistant/'
+      preLoaderRoute: typeof AuthenticatedAssistantIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/lovable/email/transactional/preview': {
-      id: '/lovable/email/transactional/preview'
-      path: '/lovable/email/transactional/preview'
-      fullPath: '/lovable/email/transactional/preview'
-      preLoaderRoute: typeof LovableEmailTransactionalPreviewRouteImport
+    '/_authenticated/assistant/$conversationId': {
+      id: '/_authenticated/assistant/$conversationId'
+      path: '/assistant/$conversationId'
+      fullPath: '/assistant/$conversationId'
+      preLoaderRoute: typeof AuthenticatedAssistantConversationIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/courses/': {
+      id: '/_authenticated/courses/'
+      path: '/'
+      fullPath: '/courses/'
+      preLoaderRoute: typeof AuthenticatedCoursesIndexRouteImport
+      parentRoute: typeof AuthenticatedCoursesRoute
+    }
+    '/_authenticated/courses/$courseId': {
+      id: '/_authenticated/courses/$courseId'
+      path: '/$courseId'
+      fullPath: '/courses/$courseId'
+      preLoaderRoute: typeof AuthenticatedCoursesCourseIdRouteImport
+      parentRoute: typeof AuthenticatedCoursesRoute
+    }
+    '/_authenticated/students/': {
+      id: '/_authenticated/students/'
+      path: '/'
+      fullPath: '/students/'
+      preLoaderRoute: typeof AuthenticatedStudentsIndexRouteImport
+      parentRoute: typeof AuthenticatedStudentsRoute
+    }
+    '/_authenticated/students/$studentId': {
+      id: '/_authenticated/students/$studentId'
+      path: '/$studentId'
+      fullPath: '/students/$studentId'
+      preLoaderRoute: typeof AuthenticatedStudentsStudentIdRouteImport
+      parentRoute: typeof AuthenticatedStudentsRoute
+    }
+    '/api/rag/$': {
+      id: '/api/rag/$'
+      path: '/api/rag/$'
+      fullPath: '/api/rag/$'
+      preLoaderRoute: typeof ApiRagSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/lovable/email/auth/webhook': {
-      id: '/lovable/email/auth/webhook'
-      path: '/lovable/email/auth/webhook'
-      fullPath: '/lovable/email/auth/webhook'
-      preLoaderRoute: typeof LovableEmailAuthWebhookRouteImport
-      parentRoute: typeof rootRouteImport
+    '/degrees/master/': {
+      id: '/degrees/master/'
+      path: '/'
+      fullPath: '/degrees/master/'
+      preLoaderRoute: typeof DegreesMasterIndexRouteImport
+      parentRoute: typeof DegreesMasterRoute
     }
-    '/lovable/email/auth/preview': {
-      id: '/lovable/email/auth/preview'
-      path: '/lovable/email/auth/preview'
-      fullPath: '/lovable/email/auth/preview'
-      preLoaderRoute: typeof LovableEmailAuthPreviewRouteImport
-      parentRoute: typeof rootRouteImport
+    '/degrees/master/academic': {
+      id: '/degrees/master/academic'
+      path: '/academic'
+      fullPath: '/degrees/master/academic'
+      preLoaderRoute: typeof DegreesMasterAcademicRouteImport
+      parentRoute: typeof DegreesMasterRoute
     }
-    '/api/public/payments/shamcash': {
-      id: '/api/public/payments/shamcash'
-      path: '/api/public/payments/shamcash'
-      fullPath: '/api/public/payments/shamcash'
-      preLoaderRoute: typeof ApiPublicPaymentsShamcashRouteImport
-      parentRoute: typeof rootRouteImport
+    '/degrees/master/qualifying': {
+      id: '/degrees/master/qualifying'
+      path: '/qualifying'
+      fullPath: '/degrees/master/qualifying'
+      preLoaderRoute: typeof DegreesMasterQualifyingRouteImport
+      parentRoute: typeof DegreesMasterRoute
     }
-    '/api/public/ops/cron': {
-      id: '/api/public/ops/cron'
-      path: '/api/public/ops/cron'
-      fullPath: '/api/public/ops/cron'
-      preLoaderRoute: typeof ApiPublicOpsCronRouteImport
-      parentRoute: typeof rootRouteImport
+    '/degrees/master/specialisation': {
+      id: '/degrees/master/specialisation'
+      path: '/specialisation'
+      fullPath: '/degrees/master/specialisation'
+      preLoaderRoute: typeof DegreesMasterSpecialisationRouteImport
+      parentRoute: typeof DegreesMasterRoute
     }
-    '/api/mobile/v1/timetable': {
-      id: '/api/mobile/v1/timetable'
-      path: '/api/mobile/v1/timetable'
-      fullPath: '/api/mobile/v1/timetable'
-      preLoaderRoute: typeof ApiMobileV1TimetableRouteImport
-      parentRoute: typeof rootRouteImport
+    '/degrees/phd/': {
+      id: '/degrees/phd/'
+      path: '/'
+      fullPath: '/degrees/phd/'
+      preLoaderRoute: typeof DegreesPhdIndexRouteImport
+      parentRoute: typeof DegreesPhdRoute
     }
-    '/api/mobile/v1/requests': {
-      id: '/api/mobile/v1/requests'
-      path: '/api/mobile/v1/requests'
-      fullPath: '/api/mobile/v1/requests'
-      preLoaderRoute: typeof ApiMobileV1RequestsRouteImport
-      parentRoute: typeof rootRouteImport
+    '/degrees/phd/academic': {
+      id: '/degrees/phd/academic'
+      path: '/academic'
+      fullPath: '/degrees/phd/academic'
+      preLoaderRoute: typeof DegreesPhdAcademicRouteImport
+      parentRoute: typeof DegreesPhdRoute
     }
-    '/api/mobile/v1/profile-changes': {
-      id: '/api/mobile/v1/profile-changes'
-      path: '/api/mobile/v1/profile-changes'
-      fullPath: '/api/mobile/v1/profile-changes'
-      preLoaderRoute: typeof ApiMobileV1ProfileChangesRouteImport
-      parentRoute: typeof rootRouteImport
+    '/degrees/phd/qualifying': {
+      id: '/degrees/phd/qualifying'
+      path: '/qualifying'
+      fullPath: '/degrees/phd/qualifying'
+      preLoaderRoute: typeof DegreesPhdQualifyingRouteImport
+      parentRoute: typeof DegreesPhdRoute
     }
-    '/api/mobile/v1/notifications': {
-      id: '/api/mobile/v1/notifications'
-      path: '/api/mobile/v1/notifications'
-      fullPath: '/api/mobile/v1/notifications'
-      preLoaderRoute: typeof ApiMobileV1NotificationsRouteImport
-      parentRoute: typeof rootRouteImport
+    '/m/courses/': {
+      id: '/m/courses/'
+      path: '/courses'
+      fullPath: '/m/courses/'
+      preLoaderRoute: typeof MCoursesIndexRouteImport
+      parentRoute: typeof MRouteRoute
     }
-    '/api/mobile/v1/me': {
-      id: '/api/mobile/v1/me'
-      path: '/api/mobile/v1/me'
-      fullPath: '/api/mobile/v1/me'
-      preLoaderRoute: typeof ApiMobileV1MeRouteImport
-      parentRoute: typeof rootRouteImport
+    '/m/courses/$courseId': {
+      id: '/m/courses/$courseId'
+      path: '/courses/$courseId'
+      fullPath: '/m/courses/$courseId'
+      preLoaderRoute: typeof MCoursesCourseIdRouteImport
+      parentRoute: typeof MRouteRoute
     }
-    '/api/mobile/v1/id-card': {
-      id: '/api/mobile/v1/id-card'
-      path: '/api/mobile/v1/id-card'
-      fullPath: '/api/mobile/v1/id-card'
-      preLoaderRoute: typeof ApiMobileV1IdCardRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/mobile/v1/grades': {
-      id: '/api/mobile/v1/grades'
-      path: '/api/mobile/v1/grades'
-      fullPath: '/api/mobile/v1/grades'
-      preLoaderRoute: typeof ApiMobileV1GradesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/mobile/v1/fees': {
-      id: '/api/mobile/v1/fees'
-      path: '/api/mobile/v1/fees'
-      fullPath: '/api/mobile/v1/fees'
-      preLoaderRoute: typeof ApiMobileV1FeesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/mobile/v1/dashboard': {
-      id: '/api/mobile/v1/dashboard'
-      path: '/api/mobile/v1/dashboard'
-      fullPath: '/api/mobile/v1/dashboard'
-      preLoaderRoute: typeof ApiMobileV1DashboardRouteImport
+    '/api/mobile/v1/attendance': {
+      id: '/api/mobile/v1/attendance'
+      path: '/api/mobile/v1/attendance'
+      fullPath: '/api/mobile/v1/attendance'
+      preLoaderRoute: typeof ApiMobileV1AttendanceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/mobile/v1/courses': {
@@ -2386,39 +2295,102 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiMobileV1CoursesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/mobile/v1/attendance': {
-      id: '/api/mobile/v1/attendance'
-      path: '/api/mobile/v1/attendance'
-      fullPath: '/api/mobile/v1/attendance'
-      preLoaderRoute: typeof ApiMobileV1AttendanceRouteImport
+    '/api/mobile/v1/dashboard': {
+      id: '/api/mobile/v1/dashboard'
+      path: '/api/mobile/v1/dashboard'
+      fullPath: '/api/mobile/v1/dashboard'
+      preLoaderRoute: typeof ApiMobileV1DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/mobile/v1/support/tickets': {
-      id: '/api/mobile/v1/support/tickets'
-      path: '/api/mobile/v1/support/tickets'
-      fullPath: '/api/mobile/v1/support/tickets'
-      preLoaderRoute: typeof ApiMobileV1SupportTicketsRouteImport
+    '/api/mobile/v1/fees': {
+      id: '/api/mobile/v1/fees'
+      path: '/api/mobile/v1/fees'
+      fullPath: '/api/mobile/v1/fees'
+      preLoaderRoute: typeof ApiMobileV1FeesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/mobile/v1/profile-changes/$requestId': {
-      id: '/api/mobile/v1/profile-changes/$requestId'
-      path: '/$requestId'
-      fullPath: '/api/mobile/v1/profile-changes/$requestId'
-      preLoaderRoute: typeof ApiMobileV1ProfileChangesRequestIdRouteImport
-      parentRoute: typeof ApiMobileV1ProfileChangesRoute
-    }
-    '/api/mobile/v1/payments/onsite': {
-      id: '/api/mobile/v1/payments/onsite'
-      path: '/api/mobile/v1/payments/onsite'
-      fullPath: '/api/mobile/v1/payments/onsite'
-      preLoaderRoute: typeof ApiMobileV1PaymentsOnsiteRouteImport
+    '/api/mobile/v1/grades': {
+      id: '/api/mobile/v1/grades'
+      path: '/api/mobile/v1/grades'
+      fullPath: '/api/mobile/v1/grades'
+      preLoaderRoute: typeof ApiMobileV1GradesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/mobile/v1/documents/transcript': {
-      id: '/api/mobile/v1/documents/transcript'
-      path: '/api/mobile/v1/documents/transcript'
-      fullPath: '/api/mobile/v1/documents/transcript'
-      preLoaderRoute: typeof ApiMobileV1DocumentsTranscriptRouteImport
+    '/api/mobile/v1/id-card': {
+      id: '/api/mobile/v1/id-card'
+      path: '/api/mobile/v1/id-card'
+      fullPath: '/api/mobile/v1/id-card'
+      preLoaderRoute: typeof ApiMobileV1IdCardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mobile/v1/me': {
+      id: '/api/mobile/v1/me'
+      path: '/api/mobile/v1/me'
+      fullPath: '/api/mobile/v1/me'
+      preLoaderRoute: typeof ApiMobileV1MeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mobile/v1/notifications': {
+      id: '/api/mobile/v1/notifications'
+      path: '/api/mobile/v1/notifications'
+      fullPath: '/api/mobile/v1/notifications'
+      preLoaderRoute: typeof ApiMobileV1NotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mobile/v1/profile-changes': {
+      id: '/api/mobile/v1/profile-changes'
+      path: '/api/mobile/v1/profile-changes'
+      fullPath: '/api/mobile/v1/profile-changes'
+      preLoaderRoute: typeof ApiMobileV1ProfileChangesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mobile/v1/requests': {
+      id: '/api/mobile/v1/requests'
+      path: '/api/mobile/v1/requests'
+      fullPath: '/api/mobile/v1/requests'
+      preLoaderRoute: typeof ApiMobileV1RequestsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mobile/v1/timetable': {
+      id: '/api/mobile/v1/timetable'
+      path: '/api/mobile/v1/timetable'
+      fullPath: '/api/mobile/v1/timetable'
+      preLoaderRoute: typeof ApiMobileV1TimetableRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/ops/cron': {
+      id: '/api/public/ops/cron'
+      path: '/api/public/ops/cron'
+      fullPath: '/api/public/ops/cron'
+      preLoaderRoute: typeof ApiPublicOpsCronRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/payments/shamcash': {
+      id: '/api/public/payments/shamcash'
+      path: '/api/public/payments/shamcash'
+      fullPath: '/api/public/payments/shamcash'
+      preLoaderRoute: typeof ApiPublicPaymentsShamcashRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lovable/email/auth/preview': {
+      id: '/lovable/email/auth/preview'
+      path: '/lovable/email/auth/preview'
+      fullPath: '/lovable/email/auth/preview'
+      preLoaderRoute: typeof LovableEmailAuthPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lovable/email/auth/webhook': {
+      id: '/lovable/email/auth/webhook'
+      path: '/lovable/email/auth/webhook'
+      fullPath: '/lovable/email/auth/webhook'
+      preLoaderRoute: typeof LovableEmailAuthWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lovable/email/transactional/preview': {
+      id: '/lovable/email/transactional/preview'
+      path: '/lovable/email/transactional/preview'
+      fullPath: '/lovable/email/transactional/preview'
+      preLoaderRoute: typeof LovableEmailTransactionalPreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/mobile/v1/courses/$courseId': {
@@ -2428,32 +2400,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiMobileV1CoursesCourseIdRouteImport
       parentRoute: typeof ApiMobileV1CoursesRoute
     }
-    '/api/mobile/v1/support/tickets/$ticketId': {
-      id: '/api/mobile/v1/support/tickets/$ticketId'
-      path: '/$ticketId'
-      fullPath: '/api/mobile/v1/support/tickets/$ticketId'
-      preLoaderRoute: typeof ApiMobileV1SupportTicketsTicketIdRouteImport
-      parentRoute: typeof ApiMobileV1SupportTicketsRoute
-    }
-    '/api/mobile/v1/fees/invoices/$invoiceId': {
-      id: '/api/mobile/v1/fees/invoices/$invoiceId'
-      path: '/invoices/$invoiceId'
-      fullPath: '/api/mobile/v1/fees/invoices/$invoiceId'
-      preLoaderRoute: typeof ApiMobileV1FeesInvoicesInvoiceIdRouteImport
-      parentRoute: typeof ApiMobileV1FeesRoute
-    }
-    '/api/mobile/v1/documents/receipts/$receiptId': {
-      id: '/api/mobile/v1/documents/receipts/$receiptId'
-      path: '/api/mobile/v1/documents/receipts/$receiptId'
-      fullPath: '/api/mobile/v1/documents/receipts/$receiptId'
-      preLoaderRoute: typeof ApiMobileV1DocumentsReceiptsReceiptIdRouteImport
+    '/api/mobile/v1/documents/transcript': {
+      id: '/api/mobile/v1/documents/transcript'
+      path: '/api/mobile/v1/documents/transcript'
+      fullPath: '/api/mobile/v1/documents/transcript'
+      preLoaderRoute: typeof ApiMobileV1DocumentsTranscriptRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/mobile/v1/documents/invoices/$invoiceId': {
-      id: '/api/mobile/v1/documents/invoices/$invoiceId'
-      path: '/api/mobile/v1/documents/invoices/$invoiceId'
-      fullPath: '/api/mobile/v1/documents/invoices/$invoiceId'
-      preLoaderRoute: typeof ApiMobileV1DocumentsInvoicesInvoiceIdRouteImport
+    '/api/mobile/v1/payments/onsite': {
+      id: '/api/mobile/v1/payments/onsite'
+      path: '/api/mobile/v1/payments/onsite'
+      fullPath: '/api/mobile/v1/payments/onsite'
+      preLoaderRoute: typeof ApiMobileV1PaymentsOnsiteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mobile/v1/profile-changes/$requestId': {
+      id: '/api/mobile/v1/profile-changes/$requestId'
+      path: '/$requestId'
+      fullPath: '/api/mobile/v1/profile-changes/$requestId'
+      preLoaderRoute: typeof ApiMobileV1ProfileChangesRequestIdRouteImport
+      parentRoute: typeof ApiMobileV1ProfileChangesRoute
+    }
+    '/api/mobile/v1/support/tickets': {
+      id: '/api/mobile/v1/support/tickets'
+      path: '/api/mobile/v1/support/tickets'
+      fullPath: '/api/mobile/v1/support/tickets'
+      preLoaderRoute: typeof ApiMobileV1SupportTicketsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mobile/v1/assignments/$assignmentId/submissions': {
+      id: '/api/mobile/v1/assignments/$assignmentId/submissions'
+      path: '/api/mobile/v1/assignments/$assignmentId/submissions'
+      fullPath: '/api/mobile/v1/assignments/$assignmentId/submissions'
+      preLoaderRoute: typeof ApiMobileV1AssignmentsAssignmentIdSubmissionsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/mobile/v1/courses/$courseId/materials': {
@@ -2463,12 +2442,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiMobileV1CoursesCourseIdMaterialsRouteImport
       parentRoute: typeof ApiMobileV1CoursesCourseIdRoute
     }
-    '/api/mobile/v1/assignments/$assignmentId/submissions': {
-      id: '/api/mobile/v1/assignments/$assignmentId/submissions'
-      path: '/api/mobile/v1/assignments/$assignmentId/submissions'
-      fullPath: '/api/mobile/v1/assignments/$assignmentId/submissions'
-      preLoaderRoute: typeof ApiMobileV1AssignmentsAssignmentIdSubmissionsRouteImport
+    '/api/mobile/v1/documents/invoices/$invoiceId': {
+      id: '/api/mobile/v1/documents/invoices/$invoiceId'
+      path: '/api/mobile/v1/documents/invoices/$invoiceId'
+      fullPath: '/api/mobile/v1/documents/invoices/$invoiceId'
+      preLoaderRoute: typeof ApiMobileV1DocumentsInvoicesInvoiceIdRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/api/mobile/v1/documents/receipts/$receiptId': {
+      id: '/api/mobile/v1/documents/receipts/$receiptId'
+      path: '/api/mobile/v1/documents/receipts/$receiptId'
+      fullPath: '/api/mobile/v1/documents/receipts/$receiptId'
+      preLoaderRoute: typeof ApiMobileV1DocumentsReceiptsReceiptIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mobile/v1/fees/invoices/$invoiceId': {
+      id: '/api/mobile/v1/fees/invoices/$invoiceId'
+      path: '/invoices/$invoiceId'
+      fullPath: '/api/mobile/v1/fees/invoices/$invoiceId'
+      preLoaderRoute: typeof ApiMobileV1FeesInvoicesInvoiceIdRouteImport
+      parentRoute: typeof ApiMobileV1FeesRoute
+    }
+    '/api/mobile/v1/support/tickets/$ticketId': {
+      id: '/api/mobile/v1/support/tickets/$ticketId'
+      path: '/$ticketId'
+      fullPath: '/api/mobile/v1/support/tickets/$ticketId'
+      preLoaderRoute: typeof ApiMobileV1SupportTicketsTicketIdRouteImport
+      parentRoute: typeof ApiMobileV1SupportTicketsRoute
     }
     '/api/mobile/v1/courses/$courseId/materials/$contentId/download': {
       id: '/api/mobile/v1/courses/$courseId/materials/$contentId/download'
