@@ -46,7 +46,11 @@ import { FeeFilterPresets, type FeeFilterValue } from "@/components/fees/FeeFilt
 import { MyScholarships } from "@/components/fees/MyScholarships";
 import { downloadCsv, feesCsv, type FeesCsvRow } from "@/lib/fees-csv";
 import { Checkbox } from "@/components/ui/checkbox";
-import { PayInvoiceDialog, PaymentAttempts, PaymentReturnNotice } from "@/components/fees/OnlinePayment";
+import {
+  PayInvoiceDialog,
+  PaymentAttempts,
+  PaymentReturnNotice,
+} from "@/components/fees/OnlinePayment";
 import {
   DeclareOnsiteDialog,
   OnsiteConfirmationsQueue,

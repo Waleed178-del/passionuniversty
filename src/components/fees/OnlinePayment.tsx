@@ -195,14 +195,18 @@ export function PaymentAttempts({ invoiceId }: { invoiceId: string }) {
     mutationFn: (attemptId: string) => cancelCheckout({ data: { attemptId } }) as Promise<any>,
     onSuccess: (r) => {
       if (r?.ok) toast.success(t("pay.cancelled"));
-      else toast.info(t(`pay.errors.${r?.reason ?? "internal_error"}`, { defaultValue: t("common.error") }));
+      else
+        toast.info(
+          t(`pay.errors.${r?.reason ?? "internal_error"}`, { defaultValue: t("common.error") }),
+        );
       invalidateFees(queryClient, invoiceId);
     },
     onError: () => toast.error(t("common.error")),
   });
 
   const refresh = useMutation({
-    mutationFn: (attemptId: string) => refreshPaymentAttempt({ data: { attemptId } }) as Promise<any>,
+    mutationFn: (attemptId: string) =>
+      refreshPaymentAttempt({ data: { attemptId } }) as Promise<any>,
     onSuccess: (r) => {
       const status = r?.attempt?.status;
       toast.info(t(`pay.statuses.${status}`, { defaultValue: status ?? "" }));
@@ -242,10 +246,20 @@ export function PaymentAttempts({ invoiceId }: { invoiceId: string }) {
               ) : null}
               {a.status === "pending" ? (
                 <>
-                  <Button size="sm" variant="secondary" onClick={() => refresh.mutate(a.id)} disabled={refresh.isPending}>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => refresh.mutate(a.id)}
+                    disabled={refresh.isPending}
+                  >
                     {t("pay.checkStatus")}
                   </Button>
-                  <Button size="sm" variant="ghost" onClick={() => cancel.mutate(a.id)} disabled={cancel.isPending}>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => cancel.mutate(a.id)}
+                    disabled={cancel.isPending}
+                  >
                     {t("common.cancel")}
                   </Button>
                 </>

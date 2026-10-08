@@ -85,7 +85,12 @@ export async function decryptPayload(
   let plain: ArrayBuffer;
   try {
     plain = await crypto.subtle.decrypt(
-      { name: "AES-GCM", iv: iv as BufferSource, additionalData: enc.encode(header), tagLength: 128 },
+      {
+        name: "AES-GCM",
+        iv: iv as BufferSource,
+        additionalData: enc.encode(header),
+        tagLength: 128,
+      },
       key,
       sealed as BufferSource,
     );

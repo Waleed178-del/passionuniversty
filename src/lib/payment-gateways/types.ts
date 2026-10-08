@@ -45,5 +45,10 @@ export interface PaymentGateway {
   createCheckout(input: GatewayCheckoutInput): Promise<GatewayCheckout>;
   fetchStatus(reference: string): Promise<GatewayBillStatus>;
   /** Authenticates an inbound callback body; throws on anything unverifiable. */
-  parseWebhook(rawBody: string): Promise<{ reference: string; eventId: string; status: SettleStatus | null; raw: Record<string, unknown> }>;
+  parseWebhook(rawBody: string): Promise<{
+    reference: string;
+    eventId: string;
+    status: SettleStatus | null;
+    raw: Record<string, unknown>;
+  }>;
 }

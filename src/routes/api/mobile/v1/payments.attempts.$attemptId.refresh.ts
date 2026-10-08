@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- untyped gateway/DB payloads, validated at the boundary */
 import { createFileRoute } from "@tanstack/react-router";
 import { MobileError, withMobileRoute } from "@/lib/mobile-response.server";
 import { domainCtx } from "@/lib/mobile-domain.server";

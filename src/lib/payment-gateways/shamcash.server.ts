@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- untyped gateway/DB payloads, validated at the boundary */
 /**
  * ShamCash adapter (E-Payment spec v1.0.0). Credentials are server secrets:
  * SHAMCASH_AGENT_KEY, SHAMCASH_SECRET_KEY (base64, 32 bytes), SHAMCASH_BASE_URL.

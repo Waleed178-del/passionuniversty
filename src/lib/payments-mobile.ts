@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- untyped gateway/DB payloads, validated at the boundary */
 /** camelCase DTO for payment attempts, shared by the mobile endpoints. */
 export function mapAttempt(a: any) {
   return {

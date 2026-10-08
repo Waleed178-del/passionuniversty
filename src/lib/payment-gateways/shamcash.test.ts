@@ -4,7 +4,9 @@ import { isSafeCheckoutUrl, mapShamCashStatusId, shamCashCurrencyId } from "@/li
 
 // Random test key (32 bytes, base64) — not a real credential.
 const KEY = btoa(String.fromCharCode(...Array.from({ length: 32 }, (_, i) => (i * 7 + 3) % 256)));
-const OTHER = btoa(String.fromCharCode(...Array.from({ length: 32 }, (_, i) => (i * 11 + 1) % 256)));
+const OTHER = btoa(
+  String.fromCharCode(...Array.from({ length: 32 }, (_, i) => (i * 11 + 1) % 256)),
+);
 
 describe("ShamCash Direct JWE", () => {
   it("produces the five-part dir token with an empty key segment", async () => {
@@ -20,7 +22,10 @@ describe("ShamCash Direct JWE", () => {
   });
 
   it("round-trips and injects iat/exp five minutes apart", async () => {
-    const claims = await decryptPayload(KEY, await encryptPayload(KEY, { billNo: "BN-1", statusId: 4 }));
+    const claims = await decryptPayload(
+      KEY,
+      await encryptPayload(KEY, { billNo: "BN-1", statusId: 4 }),
+    );
     expect(claims.billNo).toBe("BN-1");
     expect(Number(claims.exp) - Number(claims.iat)).toBe(300);
   });

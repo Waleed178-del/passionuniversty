@@ -47,7 +47,11 @@ export const startCheckout = createServerFn({ method: "POST" })
     assertEnabled(context);
     const mod = await import("@/lib/payments.server");
     try {
-      return await mod.startCheckout({ supabase: context.supabase, userId: context.userId }, data, "web");
+      return await mod.startCheckout(
+        { supabase: context.supabase, userId: context.userId },
+        data,
+        "web",
+      );
     } catch (error) {
       fail(ErrorCode.INTERNAL, error);
     }
@@ -60,7 +64,10 @@ export const listInvoiceAttempts = createServerFn({ method: "POST" })
     assertEnabled(context);
     const mod = await import("@/lib/payments.server");
     try {
-      return await mod.listAttempts({ supabase: context.supabase, userId: context.userId }, data.invoiceId);
+      return await mod.listAttempts(
+        { supabase: context.supabase, userId: context.userId },
+        data.invoiceId,
+      );
     } catch (error) {
       fail(ErrorCode.INTERNAL, error);
     }
@@ -73,7 +80,10 @@ export const cancelCheckout = createServerFn({ method: "POST" })
     assertEnabled(context);
     const mod = await import("@/lib/payments.server");
     try {
-      return await mod.cancelAttempt({ supabase: context.supabase, userId: context.userId }, data.attemptId);
+      return await mod.cancelAttempt(
+        { supabase: context.supabase, userId: context.userId },
+        data.attemptId,
+      );
     } catch (error) {
       fail(ErrorCode.INTERNAL, error);
     }
@@ -87,7 +97,10 @@ export const refreshPaymentAttempt = createServerFn({ method: "POST" })
     assertEnabled(context);
     const mod = await import("@/lib/payments.server");
     try {
-      return await mod.refreshAttempt({ supabase: context.supabase, userId: context.userId }, data.attemptId);
+      return await mod.refreshAttempt(
+        { supabase: context.supabase, userId: context.userId },
+        data.attemptId,
+      );
     } catch (error) {
       fail(ErrorCode.INTERNAL, error);
     }
@@ -101,7 +114,10 @@ export const refreshPaymentByReference = createServerFn({ method: "POST" })
     assertEnabled(context);
     const mod = await import("@/lib/payments.server");
     try {
-      return await mod.refreshByReference({ supabase: context.supabase, userId: context.userId }, data.reference);
+      return await mod.refreshByReference(
+        { supabase: context.supabase, userId: context.userId },
+        data.reference,
+      );
     } catch (error) {
       fail(ErrorCode.INTERNAL, error);
     }

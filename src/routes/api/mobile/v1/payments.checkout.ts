@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- untyped gateway/DB payloads, validated at the boundary */
 import { createFileRoute } from "@tanstack/react-router";
 import { MobileError, readJson, withMobileRoute } from "@/lib/mobile-response.server";
 import { domainCtx } from "@/lib/mobile-domain.server";
@@ -19,7 +20,12 @@ export const Route = createFileRoute("/api/mobile/v1/payments/checkout")({
         const mod = await import("@/lib/payments.server");
         const result: any = await mod.startCheckout(domainCtx(ctx), body, "mobile");
         if (!result.ok) {
-          const code = result.reason === "not_found" ? "not_found" : result.reason === "forbidden" ? "forbidden" : "conflict";
+          const code =
+            result.reason === "not_found"
+              ? "not_found"
+              : result.reason === "forbidden"
+                ? "forbidden"
+                : "conflict";
           return Response.json(
             {
               ok: false,

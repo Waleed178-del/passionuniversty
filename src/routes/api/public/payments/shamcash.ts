@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- untyped gateway/DB payloads, validated at the boundary */
 /**
  * ShamCash webhook (callbackUrl). Public because the gateway calls it without a
  * session, so it authenticates the caller itself:
@@ -33,7 +34,10 @@ export const Route = createFileRoute("/api/public/payments/shamcash")({
         const { shamcashGateway } = await import("@/lib/payment-gateways/shamcash.server");
         const { GatewayError } = await import("@/lib/payment-gateways/types");
         if (!shamcashGateway.isConfigured()) {
-          logError({ event: "payments.shamcash_not_configured", route: "/api/public/payments/shamcash" });
+          logError({
+            event: "payments.shamcash_not_configured",
+            route: "/api/public/payments/shamcash",
+          });
           return json({ ok: false, error: "not_configured" }, 503);
         }
 
@@ -59,7 +63,11 @@ export const Route = createFileRoute("/api/public/payments/shamcash")({
           payload: event.raw,
         });
         if (dedupeError && dedupeError.code !== "23505") {
-          logError({ event: "payments.shamcash_event_store_failed", route: "/api/public/payments/shamcash", detail: dedupeError });
+          logError({
+            event: "payments.shamcash_event_store_failed",
+            route: "/api/public/payments/shamcash",
+            detail: dedupeError,
+          });
           return json({ ok: false, error: "temporarily_unavailable" }, 503);
         }
         if (dedupeError) {
@@ -75,7 +83,11 @@ export const Route = createFileRoute("/api/public/payments/shamcash")({
             ? await verifyAndSettle("shamcash", event.reference, "webhook")
             : { ok: true, reason: "non_terminal" };
         } catch (error) {
-          logError({ event: "payments.shamcash_settlement_failed", route: "/api/public/payments/shamcash", detail: error });
+          logError({
+            event: "payments.shamcash_settlement_failed",
+            route: "/api/public/payments/shamcash",
+            detail: error,
+          });
           await db
             .from("payment_webhook_events")
             .update({ result: "error", processed_at: new Date().toISOString() })
@@ -87,7 +99,10 @@ export const Route = createFileRoute("/api/public/payments/shamcash")({
 
         await db
           .from("payment_webhook_events")
-          .update({ result: JSON.stringify(result).slice(0, 500), processed_at: new Date().toISOString() })
+          .update({
+            result: JSON.stringify(result).slice(0, 500),
+            processed_at: new Date().toISOString(),
+          })
           .eq("provider_code", "shamcash")
           .eq("event_ref", event.eventId);
 

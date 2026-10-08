@@ -50,7 +50,11 @@ async function attemptByKey(ctx: Ctx, idempotencyKey: string) {
 
 async function providerActive(code: string): Promise<boolean> {
   const db = await admin();
-  const { data } = await db.from("payment_providers").select("is_active").eq("code", code).maybeSingle();
+  const { data } = await db
+    .from("payment_providers")
+    .select("is_active")
+    .eq("code", code)
+    .maybeSingle();
   return Boolean(data?.is_active);
 }
 
@@ -262,7 +266,13 @@ export async function cancelAttempt(ctx: Ctx, attemptId: string) {
     return { ok: false as const, reason: "still_payable" as const, expiresAt: attempt.expires_at };
   }
   if (result.gatewayStatus === null) {
-    await settle(attempt.provider_code, attempt.provider_ref, "cancelled", { source: "cancel" }, "cancelled_by_user");
+    await settle(
+      attempt.provider_code,
+      attempt.provider_ref,
+      "cancelled",
+      { source: "cancel" },
+      "cancelled_by_user",
+    );
   }
   return { ok: true as const };
 }
@@ -305,9 +315,19 @@ export async function verifyAndSettle(providerCode: string, reference: string, s
   const bill = await gateway.fetchStatus(reference);
   if (!bill.status) return { ok: true as const, reason: "pending", gatewayStatus: null };
 
-  if (bill.status === "succeeded" && bill.amount !== null && Math.abs(bill.amount - Number(attempt.amount)) > 0.005) {
-    logError({ event: "payments.amount_mismatch", detail: { reference, gateway: bill.amount, ours: attempt.amount } });
-    await db.from("payment_attempts").update({ needs_review: true, failure_reason: "amount_mismatch" }).eq("id", attempt.id);
+  if (
+    bill.status === "succeeded" &&
+    bill.amount !== null &&
+    Math.abs(bill.amount - Number(attempt.amount)) > 0.005
+  ) {
+    logError({
+      event: "payments.amount_mismatch",
+      detail: { reference, gateway: bill.amount, ours: attempt.amount },
+    });
+    await db
+      .from("payment_attempts")
+      .update({ needs_review: true, failure_reason: "amount_mismatch" })
+      .eq("id", attempt.id);
     return { ok: false as const, reason: "amount_mismatch", gatewayStatus: bill.status };
   }
 
@@ -343,12 +363,21 @@ export async function reconcilePendingSystem(limit = 100) {
       else if (r.reason === "attempt_not_found") continue;
       else {
         // Gateway still says pending well after expiry: treat as expired.
-        await settle(row.provider_code, row.provider_ref, "expired", { source: "reconciler" }, "timeout");
+        await settle(
+          row.provider_code,
+          row.provider_ref,
+          "expired",
+          { source: "reconciler" },
+          "timeout",
+        );
         settled += 1;
       }
     } catch (err) {
       errors += 1;
-      logError({ event: "payments.reconcile_failed", detail: { ref: row.provider_ref, err: String(err) } });
+      logError({
+        event: "payments.reconcile_failed",
+        detail: { ref: row.provider_ref, err: String(err) },
+      });
     }
   }
   return { ok: true as const, checked: stale?.length ?? 0, settled, errors };
