@@ -92,7 +92,8 @@ export const heroCarouselBlockSchema = z.object({
 
 // Item fields are optional so an editor can save a track cover image without
 // retyping every row; the homepage skips items with no name and falls back to
-// the translation matrix when a track has none.
+// the translation matrix when a track has none. Blank credits/duration fall
+// back per-field to the matrix so published figures never render empty.
 const studyTrackItemSchema = z.object({
   id: uuid,
   name_ar: shortText.optional().default(""),
