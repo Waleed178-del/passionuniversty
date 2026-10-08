@@ -133,7 +133,7 @@ Routes: `/fees`.
   invoice PDF.
 - **Online checkout (ShamCash) is frozen** behind `FEATURE_FLAGS.onlinePayments`.
   The UI affordances are hidden and the server functions refuse. See
-  [08 — ShamCash freeze](./08-payments-shamcash-frozen.md).
+  [08 — ShamCash online payments](./08-payments-shamcash.md).
 
 ## 4.9 Rooms and timetable
 

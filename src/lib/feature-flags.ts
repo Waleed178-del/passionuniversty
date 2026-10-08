@@ -12,12 +12,11 @@
  */
 export const FEATURE_FLAGS = {
   /**
-   * ShamCash online payments (checkout, attempts ledger, reconciliation,
-   * gateway webhook). Frozen: the gateway contract and merchant credentials are
-   * not settled yet, so no student-facing checkout may be reachable. Invoices,
-   * balances, manually recorded payments and receipts are unaffected.
+   * Online payments (ShamCash checkout, attempts ledger, reconciliation,
+   * gateway webhook). Live: implemented to the ShamCash E-Payment spec v1.0.0.
+   * Setting this to false closes every entry point again without deleting code.
    */
-  onlinePayments: false,
+  onlinePayments: true,
 } as const;
 
 export type FeatureFlag = keyof typeof FEATURE_FLAGS;

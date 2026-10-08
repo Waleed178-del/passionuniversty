@@ -131,7 +131,7 @@ are available through the email tooling.
 **Payment webhook returns 503.**
 Expected while frozen (`provider_disabled`). If the flag is on, `not_configured`
 means `SHAMCASH_WEBHOOK_SECRET` is absent. See
-[08 — ShamCash freeze](./08-payments-shamcash-frozen.md).
+[08 — ShamCash online payments](./08-payments-shamcash.md).
 
 **Bulk ID card export stalls.**
 Inspect `print_jobs` for rows stuck in `processing`. Each batch is bounded to 200

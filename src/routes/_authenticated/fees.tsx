@@ -46,7 +46,7 @@ import { FeeFilterPresets, type FeeFilterValue } from "@/components/fees/FeeFilt
 import { MyScholarships } from "@/components/fees/MyScholarships";
 import { downloadCsv, feesCsv, type FeesCsvRow } from "@/lib/fees-csv";
 import { Checkbox } from "@/components/ui/checkbox";
-import { PayInvoiceDialog, PaymentAttempts } from "@/components/fees/OnlinePayment";
+import { PayInvoiceDialog, PaymentAttempts, PaymentReturnNotice } from "@/components/fees/OnlinePayment";
 import {
   DeclareOnsiteDialog,
   OnsiteConfirmationsQueue,
@@ -1288,6 +1288,7 @@ export function MyFeesView({ studentId: forced }: { studentId?: string } = {}) {
             <CardTitle className="text-base">{t("pay.title")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
+            <PaymentReturnNotice />
             {invoices.map((i) => (
               <PaymentAttempts key={i.id} invoiceId={i.id} />
             ))}

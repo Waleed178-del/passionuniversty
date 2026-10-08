@@ -40,6 +40,10 @@ const ENTRIES: Entry[] = [
   { pattern: /^profile-changes$/, methods: ["GET", "POST"] },
   { pattern: new RegExp(`^profile-changes/${ID}$`), methods: ["DELETE"] },
   { pattern: /^payments\/onsite$/, methods: ["POST"] },
+  { pattern: /^payments\/providers$/, methods: ["GET"] },
+  { pattern: /^payments\/checkout$/, methods: ["POST"] },
+  { pattern: /^payments\/attempts$/, methods: ["GET"] },
+  { pattern: new RegExp(`^payments/attempts/${ID}/refresh$`), methods: ["POST"] },
   { pattern: new RegExp(`^assignments/${ID}/submissions$`), methods: ["GET", "POST"] },
 ];
 

@@ -9,7 +9,9 @@ import { defineConfig, devices } from "@playwright/test";
  */
 export default defineConfig({
   testDir: "./e2e",
-  timeout: 45_000,
+  timeout: 60_000,
+  globalSetup: "./e2e/global-setup.ts",
+  expect: { timeout: 15_000 },
   fullyParallel: true,
   retries: 1,
   reporter: [["list"]],

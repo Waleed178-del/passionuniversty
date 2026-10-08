@@ -22,7 +22,7 @@ not extend it without a separate mandate.
   recorded payments (`payment_records`), receipts, and fee schedules. These are
   ordinary academic-finance data.
 - Rationale and the exact resume checklist live in
-  `docs/08-payments-shamcash-frozen.md`.
+  `docs/08-payments-shamcash.md`.
 
 ## Dependency edges other pipelines must tolerate
 

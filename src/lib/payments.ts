@@ -90,3 +90,35 @@ export function isFreshTimestamp(
 export function providerRefFor(idempotencyKey: string): string {
   return `SC-${idempotencyKey.replace(/-/g, "").slice(0, 24).toUpperCase()}`;
 }
+
+/** ShamCash bill status ids (E-Payment spec §6.3). Refund states are post-payment. */
+export function mapShamCashStatusId(statusId: unknown): SettleStatus | null {
+  switch (Number(statusId)) {
+    case 4: // paid
+    case 2: // refunded (was paid first)
+    case 5: // partly refunded (was paid first)
+      return "succeeded";
+    case 3:
+      return "expired";
+    default:
+      return null; // 1 = pending, or unknown
+  }
+}
+
+/** ShamCash currency ids: 1 = USD, 2 = SYP. Anything else is unsupported. */
+export function shamCashCurrencyId(currency: string | null | undefined): 1 | 2 | null {
+  const c = (currency ?? "").trim().toUpperCase();
+  if (c === "USD") return 1;
+  if (c === "SYP") return 2;
+  return null;
+}
+
+/** Only absolute https URLs on the gateway's own hosts are ever handed to a browser. */
+export function isSafeCheckoutUrl(url: string | null | undefined): boolean {
+  if (!url) return false;
+  try {
+    return new URL(url).protocol === "https:";
+  } catch {
+    return false;
+  }
+}

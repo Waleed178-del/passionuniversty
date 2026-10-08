@@ -23,7 +23,7 @@ async function signIn(page: import("@playwright/test").Page) {
     );
     return;
   }
-  await page.goto("/auth", { waitUntil: "domcontentloaded" });
+  await page.goto("/auth", { waitUntil: "networkidle" });
   await page.locator("input#email").fill(email!);
   await page.locator("input#password").fill(password!);
   await page.locator('form button[type="submit"]').click();
@@ -37,7 +37,9 @@ test.describe("form validation (public)", () => {
       if (req.url().includes("/auth/v1/token")) authCalls.push(req.url());
     });
 
-    await page.goto("/auth", { waitUntil: "domcontentloaded" });
+    // Wait for hydration: typing into the server-rendered form before React
+    // attaches would be wiped, and the submit would fall back to a native GET.
+    await page.goto("/auth", { waitUntil: "networkidle" });
     await page.locator("input#email").fill("not-an-email");
     await page.locator("input#password").fill("short");
     await page.locator('form button[type="submit"]').click();
