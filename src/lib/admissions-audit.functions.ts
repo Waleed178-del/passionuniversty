@@ -7,6 +7,7 @@
  * then reads with the service client — that keeps registrar/dean oversight
  * possible without widening the table's policy.
  */
+import { pgrstSafeTerm } from "@/lib/pgrst-filter";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -113,7 +114,7 @@ export const listAdmissionsAudit = createServerFn({ method: "POST" })
       if (UUID_RE.test(data.actor)) {
         actorIds = [data.actor];
       } else {
-        const term = `%${data.actor}%`;
+        const term = `"%${pgrstSafeTerm(data.actor)}%"`;
         const { data: profiles } = await admin
           .from("profiles")
           .select("id")

@@ -7,6 +7,7 @@
  * explicitly here and the read goes through the service client — same pattern as
  * the admissions trail.
  */
+import { pgrstSafeTerm } from "@/lib/pgrst-filter";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -85,7 +86,7 @@ export const listSecurityAudit = createServerFn({ method: "POST" })
       if (UUID_RE.test(data.user)) {
         actorIds = [data.user];
       } else {
-        const term = `%${data.user}%`;
+        const term = `"%${pgrstSafeTerm(data.user)}%"`;
         const { data: profiles } = await admin
           .from("profiles")
           .select("id")

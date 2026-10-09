@@ -270,6 +270,7 @@ function conflictError(conflicts: Conflict[]): never {
 
 /** Conflicts a draft would hit, without writing anything. */
 export async function previewSchedule(ctx: Ctx, input: UpsertScheduleValue) {
+  await requireRegistrar(ctx);
   const { data: offering, error } = await ctx.supabase
     .from("course_offerings")
     .select("id, term_id, course_id, capacity")

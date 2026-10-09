@@ -702,6 +702,7 @@ export async function rosterPdf(
 ): Promise<{ filename: string; base64: string }> {
   const mod = await import("@/lib/attendance.server");
   const sheet = await mod.rollCallSheet(ctx, input.sessionId);
+  if (!sheet.canMark) throw new Error("forbidden");
   const session = sheet.session as any;
   const course = session.courses ?? {};
 
