@@ -117,9 +117,7 @@ export function PathwayNavigator({ blocks }: { blocks?: unknown }) {
                             credits:
                               pick(item.credits_ar, item.credits_en) || fallback?.credits || "",
                             duration:
-                              pick(item.duration_ar, item.duration_en) ||
-                              fallback?.duration ||
-                              "",
+                              pick(item.duration_ar, item.duration_en) || fallback?.duration || "",
                             note: pick(item.note_ar, item.note_en),
                           };
                         })
