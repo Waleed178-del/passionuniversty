@@ -89,7 +89,9 @@ export const listAdmissionsAudit = createServerFn({ method: "POST" })
         const { data: profiles } = await admin
           .from("profiles")
           .select("id")
-          .or(`full_name_en.ilike.${term},full_name_ar.ilike.${term},email.ilike.${term}`)
+          .or(
+            `full_name_en.ilike."%${pgrstSafeTerm(data.student)}%",full_name_ar.ilike."%${pgrstSafeTerm(data.student)}%",email.ilike."%${pgrstSafeTerm(data.student)}%"`,
+          )
           .limit(50);
         const userIds = (profiles ?? []).map((p: any) => p.id);
         let byUser: any[] = [];
