@@ -42,10 +42,7 @@ jobs:
 
       - name: Build
         run: bun run build
-        env:
-          # Public client config only — never place service keys in CI env.
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        # Public client config comes from the committed .env; never put service keys in CI.
 
   db-authz:
     name: Database access rules (RLS)
@@ -69,8 +66,6 @@ jobs:
         run: bunx vitest run src/lib/db-authz.live.test.ts
         env:
           RUN_DB_AUTHZ: "1"
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
           DB_AUTHZ_STUDENT_EMAIL: ${{ secrets.DB_AUTHZ_STUDENT_EMAIL }}
           DB_AUTHZ_STUDENT_PASSWORD: ${{ secrets.DB_AUTHZ_STUDENT_PASSWORD }}
 
@@ -93,9 +88,6 @@ jobs:
 
       - name: Start dev server
         run: bun run dev &
-        env:
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
 
       - name: Wait for the app
         run: |

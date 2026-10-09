@@ -20,8 +20,29 @@ import { describe, expect, it } from "vitest";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 const RUN = process.env.RUN_DB_AUTHZ === "1";
-const URL = process.env.VITE_SUPABASE_URL;
-const KEY = process.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? process.env.VITE_SUPABASE_ANON_KEY;
+import { readFileSync } from "node:fs";
+
+/** Public client config: env first (non-empty), then the committed .env file. */
+function publicEnv(name: string): string | undefined {
+  const fromEnv = process.env[name];
+  if (fromEnv) return fromEnv;
+  try {
+    const line = readFileSync(".env", "utf8")
+      .split("\n")
+      .find((l) => l.startsWith(`${name}=`));
+    return (
+      line
+        ?.slice(name.length + 1)
+        .trim()
+        .replace(/^"|"$/g, "") || undefined
+    );
+  } catch {
+    return undefined;
+  }
+}
+
+const URL = publicEnv("VITE_SUPABASE_URL");
+const KEY = publicEnv("VITE_SUPABASE_PUBLISHABLE_KEY") ?? publicEnv("VITE_SUPABASE_ANON_KEY");
 const STUDENT_EMAIL = process.env.DB_AUTHZ_STUDENT_EMAIL;
 const STUDENT_PASSWORD = process.env.DB_AUTHZ_STUDENT_PASSWORD;
 
