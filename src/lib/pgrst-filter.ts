@@ -4,5 +4,8 @@
  * (quotes, backslashes, commas, parentheses) and ilike wildcards.
  */
 export function pgrstSafeTerm(input: string): string {
-  return input.replace(/["\\,()%*_:]/g, " ").trim().slice(0, 100);
+  return input
+    .replace(/["\\,()%*_:]/g, " ")
+    .trim()
+    .slice(0, 100);
 }
