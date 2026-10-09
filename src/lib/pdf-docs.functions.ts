@@ -104,7 +104,8 @@ export const rosterPdfDocument = createServerFn({ method: "POST" })
     try {
       return await mod.rosterPdf(ctx, data);
     } catch (error) {
-      if (error instanceof Error && error.message === "forbidden") deny(ErrorCode.FORBIDDEN, context);
+      if (error instanceof Error && error.message === "forbidden")
+        deny(ErrorCode.FORBIDDEN, context);
       fail(ErrorCode.INTERNAL, error);
     }
   });
