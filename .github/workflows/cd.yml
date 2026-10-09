@@ -1,0 +1,67 @@
+name: CD
+
+# Runs only after the CI workflow finishes green on the default branch, so a
+# broken commit can never be packaged or deployed.
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+concurrency:
+  group: cd-main
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build release artifact
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Production build
+        run: bun run build
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_SUPABASE_PROJECT_ID: ${{ vars.VITE_SUPABASE_PROJECT_ID }}
+
+      - name: Upload build
+        uses: actions/upload-artifact@v5
+        with:
+          name: release-${{ github.event.workflow_run.head_sha || github.sha }}
+          path: |
+            dist/
+            .output/
+          if-no-files-found: error
+          retention-days: 30
+
+  smoke:
+    name: Post-release smoke check (production)
+    needs: release
+    runs-on: ubuntu-24.04
+    steps:
+      # The Lovable platform publishes the app; this confirms the live site and
+      # its key public pages answer after each release.
+      - name: Check live pages
+        run: |
+          BASE="${{ vars.PRODUCTION_URL || 'https://passionuniversty.lovable.app' }}"
+          for path in / /about /news /auth /sitemap.xml; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -L --max-time 30 "$BASE$path")
+            echo "$path -> $code"
+            [ "$code" = "200" ] || { echo "::error::$path returned $code"; exit 1; }
+          done
