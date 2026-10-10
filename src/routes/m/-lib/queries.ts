@@ -320,8 +320,7 @@ export function useMobileGrades() {
       const rows = (data ?? []).map((row: any) => ({
         id: row.id as string,
         termName: ((isAr ? row.academic_terms?.name_ar : row.academic_terms?.name_en) ?? null) as
-          | string
-          | null,
+          string | null,
         termStart: (row.academic_terms?.start_date ?? "") as string,
         courseCode: (row.courses?.code ?? "") as string,
         courseTitle: ((isAr ? row.courses?.title_ar : row.courses?.title_en) ||

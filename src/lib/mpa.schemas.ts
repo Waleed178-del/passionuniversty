@@ -66,12 +66,7 @@ export const CancelInput = z.object({
 });
 
 export type JsonValue =
-  | string
-  | number
-  | boolean
-  | null
-  | JsonValue[]
-  | { [key: string]: JsonValue };
+  string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
 
 export type ApprovalStatus = "pending" | "approved" | "rejected" | "cancelled" | "expired";
 

@@ -31,11 +31,7 @@ export const Route = createFileRoute("/_authenticated/students/")({
 });
 
 type AdmissionStatus =
-  | "submitted"
-  | "under_review"
-  | "conditional_accept"
-  | "final_accept"
-  | "rejected";
+  "submitted" | "under_review" | "conditional_accept" | "final_accept" | "rejected";
 type Row = {
   id: string;
   user_id: string;

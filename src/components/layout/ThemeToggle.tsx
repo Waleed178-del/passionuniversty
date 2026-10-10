@@ -14,9 +14,7 @@ export function ThemeToggle({ className }: { className?: string }) {
   const [theme, setTheme] = useState<"light" | "dark">("light");
   useEffect(() => {
     const saved = (typeof window !== "undefined" && localStorage.getItem(THEME_STORAGE_KEY)) as
-      | "light"
-      | "dark"
-      | null;
+      "light" | "dark" | null;
     const initial =
       saved ??
       (typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches

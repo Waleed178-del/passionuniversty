@@ -87,8 +87,7 @@ export interface SlotLike {
 }
 
 export type SlotClaimDecision =
-  | { ok: true }
-  | { ok: false; reason: "not_found" | "taken" | "no_application" };
+  { ok: true } | { ok: false; reason: "not_found" | "taken" | "no_application" };
 
 /**
  * Decides whether `studentId` may claim `slot`. Only a free, available slot is
@@ -112,8 +111,7 @@ export interface AdmissionLike {
 }
 
 export type OfferResponseDecision =
-  | { ok: true }
-  | { ok: false; reason: "not_owner" | "no_conditional_offer" | "already_responded" };
+  { ok: true } | { ok: false; reason: "not_owner" | "no_conditional_offer" | "already_responded" };
 
 /**
  * An applicant may answer an offer only on their own admission, only after the

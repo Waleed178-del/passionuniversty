@@ -12,7 +12,11 @@ const TIMEOUT_MS = 15_000;
 
 /** Tests and verification scripts use the SHAMCASH_TEST_* (staging) set; the app uses the live set. */
 function isTestRun() {
-  return process.env["SHAMCASH_MODE"] === "test" || process.env["NODE_ENV"] === "test" || !!process.env["VITEST"];
+  return (
+    process.env["SHAMCASH_MODE"] === "test" ||
+    process.env["NODE_ENV"] === "test" ||
+    !!process.env["VITEST"]
+  );
 }
 
 function config() {
