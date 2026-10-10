@@ -81,6 +81,8 @@ export function PayInvoiceDialog({
             defaultValue: t("common.error"),
           }),
         );
+        // Fresh key for the next click so a failed start can be retried.
+        setKeyVersion((v) => v + 1);
         return;
       }
       toast.success(result.reused ? t("pay.resumed") : t("pay.started"));
@@ -90,7 +92,10 @@ export function PayInvoiceDialog({
       if (isSafeCheckoutUrl(url)) window.location.assign(url as string);
       setOpen(false);
     },
-    onError: () => toast.error(t("common.error")),
+    onError: () => {
+      toast.error(t("common.error"));
+      setKeyVersion((v) => v + 1);
+    },
   });
 
   const value = Number(amount);
