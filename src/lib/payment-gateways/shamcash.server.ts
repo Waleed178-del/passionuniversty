@@ -10,10 +10,16 @@ import { GatewayError, type PaymentGateway } from "./types";
 const SUCCESS = 2500;
 const TIMEOUT_MS = 15_000;
 
+/** Tests and verification scripts use the SHAMCASH_TEST_* (staging) set; the app uses the live set. */
+function isTestRun() {
+  return process.env["SHAMCASH_MODE"] === "test" || process.env["NODE_ENV"] === "test" || !!process.env["VITEST"];
+}
+
 function config() {
-  const agentKey = process.env["SHAMCASH_AGENT_KEY"];
-  const secretKey = process.env["SHAMCASH_SECRET_KEY"];
-  const baseUrl = process.env["SHAMCASH_BASE_URL"]?.replace(/\/+$/, "");
+  const p = isTestRun() ? "SHAMCASH_TEST_" : "SHAMCASH_";
+  const agentKey = process.env[`${p}AGENT_KEY`];
+  const secretKey = process.env[`${p}SECRET_KEY`];
+  const baseUrl = process.env[`${p}BASE_URL`]?.replace(/\/+$/, "");
   if (!agentKey || !secretKey || !baseUrl) throw new GatewayError("not_configured");
   return { agentKey, secretKey, baseUrl };
 }

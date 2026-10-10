@@ -13,3 +13,4 @@
 - Homepage hero slides and study-track presentation live in versioned `cms_pages.blocks`; programme catalogue truth remains in `programs` and `faculties`.
 - Online payment providers implement `PaymentGateway` (src/lib/payment-gateways/) and are registered in `registry.server.ts`; checkout/settlement code stays provider-neutral — so new methods need no changes to settlement, UI or mobile endpoints.
 - Online payments are recorded only via `settle_payment_attempt` after the gateway itself confirms the bill; clients and staff can never mark an online attempt paid — prevents forged settlements.
+- ShamCash credentials: the app reads `SHAMCASH_*` (live); tests/scripts (VITEST, NODE_ENV=test or SHAMCASH_MODE=test) read `SHAMCASH_TEST_*` (staging) — so automated checks never create real bills.
