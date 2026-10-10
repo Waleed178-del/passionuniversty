@@ -64,7 +64,9 @@ export function PayInvoiceDialog({
   const [open, setOpen] = useState(false);
   const [amount, setAmount] = useState(String(outstanding));
   // One key per dialog session: retries resolve to the same checkout.
-  const idempotencyKey = useMemo(() => newIdempotencyKey(), [open]);
+  // A failed start mints a fresh key so the retry can open a new attempt.
+  const [keyVersion, setKeyVersion] = useState(0);
+  const idempotencyKey = useMemo(() => newIdempotencyKey(), [open, keyVersion]);
 
   const pay = useMutation({
     mutationFn: () =>
