@@ -15,8 +15,7 @@ const SENDER_DOMAIN = "notify.piu-syr.education";
 const FROM_DOMAIN = "piu-syr.education";
 
 export type SendTemplateEmailResult =
-  | { sent: true }
-  | { sent: false; reason: "recipient_suppressed" };
+  { sent: true } | { sent: false; reason: "recipient_suppressed" };
 
 export interface SendTemplateEmailOptions {
   templateData?: Record<string, any>;

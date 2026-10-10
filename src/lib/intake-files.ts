@@ -104,11 +104,7 @@ export function extensionOf(filename: string): string {
 }
 
 export type IntakeFileIssue =
-  | "type_not_allowed"
-  | "extension_not_allowed"
-  | "too_large"
-  | "too_many"
-  | "required";
+  "type_not_allowed" | "extension_not_allowed" | "too_large" | "too_many" | "required";
 
 export interface IntakeFileDescriptor {
   originalFilename: string;

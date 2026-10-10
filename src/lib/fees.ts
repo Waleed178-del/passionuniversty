@@ -7,13 +7,7 @@ export const PAYMENT_METHODS = ["cash", "bank_transfer", "cheque", "card", "othe
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
 export type InvoiceStatus =
-  | "draft"
-  | "issued"
-  | "sent"
-  | "partial"
-  | "paid"
-  | "overdue"
-  | "cancelled";
+  "draft" | "issued" | "sent" | "partial" | "paid" | "overdue" | "cancelled";
 
 /** Money formatter bound to the active UI language. */
 export function useMoney() {

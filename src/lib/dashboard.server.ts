@@ -13,12 +13,7 @@ import { gpa } from "@/lib/grading";
 import { isTeachingRole } from "@/lib/roles";
 
 export type DashboardRole =
-  | "student"
-  | "teacher"
-  | "registrar"
-  | "dean"
-  | "department_head"
-  | "staff";
+  "student" | "teacher" | "registrar" | "dean" | "department_head" | "staff";
 
 export type Widget = {
   type: string;

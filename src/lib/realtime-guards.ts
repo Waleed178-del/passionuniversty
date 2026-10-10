@@ -59,8 +59,7 @@ export type SubscriptionDenyReason =
   | "private_channel_not_allowed";
 
 export type SubscriptionDecision =
-  | { allowed: true }
-  | { allowed: false; reason: SubscriptionDenyReason };
+  { allowed: true } | { allowed: false; reason: SubscriptionDenyReason };
 
 export function evaluateSubscription(req: SubscriptionRequest): SubscriptionDecision {
   if ((req.schema ?? "public") !== "public")

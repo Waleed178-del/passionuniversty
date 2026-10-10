@@ -60,9 +60,7 @@ function relativePath(pathname: string): string | null {
 }
 
 export type MobileRouteVerdict =
-  | { kind: "known" }
-  | { kind: "method_not_allowed"; allow: string[] }
-  | { kind: "not_found" };
+  { kind: "known" } | { kind: "method_not_allowed"; allow: string[] } | { kind: "not_found" };
 
 export function classifyMobileRequest(pathname: string, method: string): MobileRouteVerdict {
   const rel = relativePath(pathname);
