@@ -4318,5 +4318,39 @@
     "prev": "Previous",
     "next": "Next",
     "slide": "Slide {{n}}"
+  },
+  "studentPassword": {
+    "title": "Reset student password",
+    "description": "Set a new password for this student. The change and your reason are recorded in the activity log, and the student is notified.",
+    "open": "Reset password",
+    "newPassword": "New password",
+    "confirm": "Confirm password",
+    "generate": "Generate strong password",
+    "reason": "Reason for the change",
+    "reasonPlaceholder": "e.g. Student visited the desk with ID and forgot their password",
+    "confirmTitle": "Confirm password change",
+    "confirmBody": "You are changing the password of {{name}} ({{email}}). This action is logged under your name.",
+    "back": "Back",
+    "submit": "Change password",
+    "continue": "Continue",
+    "success": "Password changed",
+    "successBody": "Give the new password to the student in person. It will not be shown again.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "close": "Close",
+    "mismatch": "Passwords do not match",
+    "needsLetter": "Must contain a letter",
+    "needsDigit": "Must contain a digit",
+    "reasonMin": "Give a reason of at least 5 characters",
+    "err": {
+      "forbidden_role": "You are not allowed to change student passwords.",
+      "reauth_required": "For security, sign out and sign in again, then retry.",
+      "not_found": "Student account not found.",
+      "self_target": "You cannot change your own password here.",
+      "not_student": "This account is not a student account.",
+      "privileged_target": "Staff and administrator passwords cannot be changed here.",
+      "rate_limited": "Too many password changes. Try again later.",
+      "generic": "The password could not be changed. Please try again."
+    }
   }
 }
