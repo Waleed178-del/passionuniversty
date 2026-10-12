@@ -58,6 +58,18 @@ export const FINANCE_ROLES: AppRole[] = ["super_admin", "staff", "finance_staff"
 export const PROFILE_REVIEWER_ROLES: AppRole[] = ["super_admin", "staff", "student_affairs"];
 
 /**
+ * Who may set a new password for a student account. Plain `staff` also
+ * qualifies when its department is `student_affairs` (checked server-side in
+ * `student-password.server.ts`, which is the real enforcement).
+ */
+export const STUDENT_PASSWORD_RESET_ROLES: AppRole[] = [
+  "super_admin",
+  "admin",
+  "student_affairs",
+  "registrar",
+];
+
+/**
  * Who may open the AI assistant. Any provisioned account (at least one
  * assigned role) — applicants without a role do not get access. Enforced
  * server-side by the RAG engine as well; this list is for the UI gate.
