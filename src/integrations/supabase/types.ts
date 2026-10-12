@@ -6426,6 +6426,7 @@ export type Database = {
         Returns: number
       }
       ops_release_job_lease: { Args: { _job: string }; Returns: undefined }
+      revoke_user_sessions: { Args: { _user_id: string }; Returns: number }
       settle_payment_attempt: {
         Args: {
           _failure_reason?: string

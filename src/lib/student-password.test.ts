@@ -15,6 +15,7 @@ function deps(over: Partial<ResetDeps> & { roles?: string[]; targetRoles?: strin
   const audits: Array<{ action: string; metadata: Record<string, unknown> }> = [];
   const setPassword = vi.fn(async () => undefined);
   const notify = vi.fn(async () => undefined);
+  const revokeSessions = vi.fn(async () => 2);
   const d: ResetDeps = {
     callerId: "caller",
     callerAuthTime: NOW / 1000 - 60,
@@ -26,22 +27,25 @@ function deps(over: Partial<ResetDeps> & { roles?: string[]; targetRoles?: strin
     isFounder: async () => false,
     rateLimit: async () => true,
     setPassword,
+    revokeSessions,
     audit: async (action, _id, metadata) => {
       audits.push({ action, metadata });
     },
     notify,
     ...over,
   };
-  return { d, audits, setPassword, notify };
+  return { d, audits, setPassword, notify, revokeSessions };
 }
 
 describe("resetStudentPassword authorisation", () => {
   it.each(["super_admin", "admin", "student_affairs", "registrar"])("allows %s", async (role) => {
-    const { d, audits, setPassword, notify } = deps({ roles: [role] });
+    const { d, audits, setPassword, notify, revokeSessions } = deps({ roles: [role] });
     const res = await resetStudentPassword(d, input);
     expect(res.ok).toBe(true);
     expect(setPassword).toHaveBeenCalledWith("target", "Secret123x");
     expect(notify).toHaveBeenCalledWith("target");
+    expect(revokeSessions).toHaveBeenCalledWith("target");
+    expect(audits[0].metadata).toMatchObject({ sessions_revoked: 2 });
     expect(audits).toHaveLength(1);
     expect(audits[0].action).toBe("student.password.reset");
     expect(audits[0].metadata).toMatchObject({
@@ -61,6 +65,12 @@ describe("resetStudentPassword authorisation", () => {
       expect(audits[0].action).toBe("student.password.reset_denied");
     },
   );
+
+  it("never signs anyone out when the reset is refused", async () => {
+    const { d, revokeSessions } = deps({ roles: ["teacher"] });
+    await resetStudentPassword(d, input);
+    expect(revokeSessions).not.toHaveBeenCalled();
+  });
 
   it("allows plain staff in the student-affairs department only", async () => {
     const ok = deps({ roles: ["staff"], callerDepartment: async () => "student_affairs" });
