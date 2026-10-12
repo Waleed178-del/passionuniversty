@@ -90,7 +90,11 @@ export function StudentPasswordReset({
   };
 
   const validate = () => {
-    const parsed = resetStudentPasswordSchema.safeParse({ studentId, newPassword: password, reason });
+    const parsed = resetStudentPasswordSchema.safeParse({
+      studentId,
+      newPassword: password,
+      reason,
+    });
     const next: Record<string, string> = {};
     if (!parsed.success) {
       for (const issue of parsed.error.issues) {
@@ -196,7 +200,11 @@ export function StudentPasswordReset({
                 </DialogDescription>
               </DialogHeader>
               <DialogFooter className="gap-2">
-                <Button variant="outline" onClick={() => setStep("form")} disabled={mutation.isPending}>
+                <Button
+                  variant="outline"
+                  onClick={() => setStep("form")}
+                  disabled={mutation.isPending}
+                >
                   {t("studentPassword.back")}
                 </Button>
                 <Button

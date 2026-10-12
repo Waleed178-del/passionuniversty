@@ -44,7 +44,10 @@ describe("resetStudentPassword authorisation", () => {
     expect(notify).toHaveBeenCalledWith("target");
     expect(audits).toHaveLength(1);
     expect(audits[0].action).toBe("student.password.reset");
-    expect(audits[0].metadata).toMatchObject({ target_user_id: "target", reason: "Forgot at desk" });
+    expect(audits[0].metadata).toMatchObject({
+      target_user_id: "target",
+      reason: "Forgot at desk",
+    });
     expect(JSON.stringify(audits)).not.toContain("Secret123x");
   });
 
@@ -63,12 +66,18 @@ describe("resetStudentPassword authorisation", () => {
     const ok = deps({ roles: ["staff"], callerDepartment: async () => "student_affairs" });
     expect((await resetStudentPassword(ok.d, input)).ok).toBe(true);
     const no = deps({ roles: ["staff"], callerDepartment: async () => "examinations" });
-    expect(await resetStudentPassword(no.d, input)).toEqual({ ok: false, reason: "forbidden_role" });
+    expect(await resetStudentPassword(no.d, input)).toEqual({
+      ok: false,
+      reason: "forbidden_role",
+    });
   });
 
   it("requires a recent sign-in", async () => {
     const stale = deps({ callerAuthTime: NOW / 1000 - REAUTH_MAX_AGE_SECONDS - 1 });
-    expect(await resetStudentPassword(stale.d, input)).toEqual({ ok: false, reason: "reauth_required" });
+    expect(await resetStudentPassword(stale.d, input)).toEqual({
+      ok: false,
+      reason: "reauth_required",
+    });
     const missing = deps({ callerAuthTime: null });
     expect((await resetStudentPassword(missing.d, input)).ok).toBe(false);
     expect(missing.setPassword).not.toHaveBeenCalled();
