@@ -13,9 +13,8 @@ export const resetStudentPasswordFn = createServerFn({ method: "POST" })
     return parsed.data;
   })
   .handler(async ({ data, context }) => {
-    const { resetStudentPassword, authTimeFromClaims } = await import(
-      "@/lib/student-password.server"
-    );
+    const { resetStudentPassword, authTimeFromClaims } =
+      await import("@/lib/student-password.server");
     const { enforceRateLimit, RATE_RULES } = await import("@/lib/rate-limit.server");
     const { supabase, userId } = context;
     const correlationId = correlationIdOf(context);
@@ -72,7 +71,9 @@ export const resetStudentPasswordFn = createServerFn({ method: "POST" })
         rateLimit: async (kind, subject) => {
           try {
             await enforceRateLimit(
-              kind === "actor" ? RATE_RULES.studentPasswordResetActor : RATE_RULES.studentPasswordResetTarget,
+              kind === "actor"
+                ? RATE_RULES.studentPasswordResetActor
+                : RATE_RULES.studentPasswordResetTarget,
               subject,
               { userId },
             );

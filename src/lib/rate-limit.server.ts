@@ -49,8 +49,16 @@ export const RATE_RULES = {
   publicApply: { bucket: "admissions.public_apply", limit: 5, windowSeconds: 3600 },
   /** Public contact form: a few messages per sender per hour is generous. */
   /** Staff-initiated student password resets: per staff member, then per student. */
-  studentPasswordResetActor: { bucket: "students.password_reset_actor", limit: 10, windowSeconds: 3600 },
-  studentPasswordResetTarget: { bucket: "students.password_reset_target", limit: 3, windowSeconds: 3600 },
+  studentPasswordResetActor: {
+    bucket: "students.password_reset_actor",
+    limit: 10,
+    windowSeconds: 3600,
+  },
+  studentPasswordResetTarget: {
+    bucket: "students.password_reset_target",
+    limit: 3,
+    windowSeconds: 3600,
+  },
   contactSubmit: { bucket: "contact.submit", limit: 5, windowSeconds: 3600 },
 } satisfies Record<string, RateRule>;
 

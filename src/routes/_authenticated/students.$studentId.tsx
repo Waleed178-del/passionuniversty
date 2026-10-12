@@ -25,6 +25,7 @@ import {
 import { useRealtimeRefresh } from "@/hooks/useRealtimeRefresh";
 import { getStudentRecord } from "@/lib/student-record.functions";
 import { useLocaleName } from "@/lib/sis";
+import { StudentPasswordReset } from "@/components/admin/StudentPasswordReset";
 
 export const Route = createFileRoute("/_authenticated/students/$studentId")({
   errorComponent: RouteError,
@@ -427,6 +428,12 @@ function StudentDetail() {
               />
             </CardContent>
           </Card>
+
+          <StudentPasswordReset
+            studentId={studentId}
+            name={name || data.student.student_number}
+            email={data.profile?.email ?? null}
+          />
 
           <Card>
             <CardHeader className="py-3">
