@@ -56,6 +56,8 @@ export interface ResetDeps {
   /** Returns false when the budget is exhausted. */
   rateLimit: (kind: "actor" | "target", subject: string) => Promise<boolean>;
   setPassword: (userId: string, password: string) => Promise<void>;
+  /** Signs the user out on every device; returns how many sessions ended. */
+  revokeSessions: (userId: string) => Promise<number>;
   audit: (action: string, studentId: string, metadata: Record<string, unknown>) => Promise<void>;
   notify: (userId: string) => Promise<void>;
 }
@@ -110,12 +112,14 @@ export async function resetStudentPassword(
   if (!(await deps.rateLimit("target", target.userId))) return deny("rate_limited", meta);
 
   await deps.setPassword(target.userId, input.newPassword);
+  const sessionsRevoked = await deps.revokeSessions(target.userId);
   const changedAt = new Date(deps.now()).toISOString();
   await deps.audit("student.password.reset", input.studentId, {
     ...meta,
     target_email: target.email,
     reason: input.reason,
     changed_at: changedAt,
+    sessions_revoked: sessionsRevoked,
   });
   await deps.notify(target.userId).catch(() => undefined);
   return { ok: true, changedAt };

@@ -87,6 +87,13 @@ export const resetStudentPasswordFn = createServerFn({ method: "POST" })
           const { error } = await supabaseAdmin.auth.admin.updateUserById(uid, { password });
           if (error) fail(ErrorCode.UPSTREAM_FAILED, error, correlationId);
         },
+        revokeSessions: async (uid) => {
+          const { data: n, error } = await supabaseAdmin.rpc("revoke_user_sessions", {
+            _user_id: uid,
+          });
+          if (error) fail(ErrorCode.INTERNAL, error, correlationId);
+          return Number(n ?? 0);
+        },
         audit: async (action, studentId, metadata) => {
           const { error } = await supabaseAdmin.from("audit_log").insert({
             actor_id: userId,
