@@ -63,14 +63,14 @@ describe("resetStudentPassword authorisation", () => {
       expect(res).toEqual({ ok: false, reason: "forbidden_role" });
       expect(setPassword).not.toHaveBeenCalled();
       expect(audits[0].action).toBe("student.password.reset_denied");
-    }
-  });
+    },
+  );
 
   it("never signs anyone out when the reset is refused", async () => {
     const { d, revokeSessions } = deps({ roles: ["teacher"] });
     await resetStudentPassword(d, input);
-    expect(revokeSessions).not.toHaveBeenCalled();,
-  );
+    expect(revokeSessions).not.toHaveBeenCalled();
+  });
 
   it("allows plain staff in the student-affairs department only", async () => {
     const ok = deps({ roles: ["staff"], callerDepartment: async () => "student_affairs" });
