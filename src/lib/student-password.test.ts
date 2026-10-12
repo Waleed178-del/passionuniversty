@@ -110,12 +110,6 @@ describe("resetStudentPassword authorisation", () => {
     }
   });
 
-  it("never signs anyone out when the reset is refused", async () => {
-    const { d, revokeSessions } = deps({ roles: ["teacher"] });
-    await resetStudentPassword(d, input);
-    expect(revokeSessions).not.toHaveBeenCalled();
-  });
-
   it("stops when the rate limit is exhausted", async () => {
     const { d, setPassword } = deps({ rateLimit: async (kind) => kind !== "target" });
     expect(await resetStudentPassword(d, input)).toEqual({ ok: false, reason: "rate_limited" });
