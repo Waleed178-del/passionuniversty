@@ -1,0 +1,1 @@
+CREATE POLICY "Signed-in users read active terms" ON public.academic_terms FOR SELECT TO authenticated USING (is_active = true);
