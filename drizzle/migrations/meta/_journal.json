@@ -15,6 +15,13 @@
       "when": 1791802029374,
       "tag": "0001_revoke_user_sessions",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1792438325831,
+      "tag": "0002_applicants_read_active_terms",
+      "breakpoints": true
     }
   ]
 }
