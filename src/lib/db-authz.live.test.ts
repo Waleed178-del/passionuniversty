@@ -53,6 +53,30 @@ function anonClient(): SupabaseClient {
 }
 
 describe.skipIf(!READY)("database authorization (live anon)", () => {
+  it("account-free applicants can read the active Fall 2026 intake", async () => {
+    const { data, error } = await anonClient()
+      .from("academic_terms")
+      .select("id,name_ar,name_en")
+      .eq("id", "11111111-1111-4111-8111-000000000002");
+    expect(error).toBeNull();
+    expect(data).toEqual([
+      {
+        id: "11111111-1111-4111-8111-000000000002",
+        name_ar: "خريف 2026",
+        name_en: "Fall 2026",
+      },
+    ]);
+  });
+
+  it("account-free applicants cannot read inactive intakes", async () => {
+    const { data, error } = await anonClient()
+      .from("academic_terms")
+      .select("id")
+      .eq("is_active", false);
+    expect(error).toBeNull();
+    expect(data).toEqual([]);
+  });
+
   it("anon cannot read student records", async () => {
     const { data, error } = await anonClient().from("students").select("id").limit(5);
     // RLS hides rows; a missing GRANT would surface as an error instead.
