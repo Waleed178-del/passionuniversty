@@ -213,6 +213,13 @@ export function AdmissionsCrm() {
   const pick = useLocaleName();
   const qc = useQueryClient();
   const [status, setStatus] = useState<TriageStatusValue | "all">("all");
+  const [view, setView] = useState<"inbox" | "awaiting_account" | "all">("inbox");
+  const [credentials, setCredentials] = useState<{
+    name: string;
+    email: string;
+    password: string | null;
+    studentNumber: string;
+  } | null>(null);
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebouncedValue(search, 300);
   const [sort, setSort] = useState<"application_no" | "created_at">("application_no");
@@ -272,7 +279,7 @@ export function AdmissionsCrm() {
       ).data ?? []) as Named[],
   });
 
-  const listKey = ["admissions-crm", status, debouncedSearch, sort, direction, page, limit];
+  const listKey = ["admissions-crm", view, status, debouncedSearch, sort, direction, page, limit];
   const {
     data,
     isLoading,
@@ -282,7 +289,7 @@ export function AdmissionsCrm() {
     queryKey: listKey,
     queryFn: () =>
       list({
-        data: { status, search: debouncedSearch, sort, direction, page, pageSize: limit },
+        data: { view, status, search: debouncedSearch, sort, direction, page, pageSize: limit },
       }) as Promise<{ rows: Row[]; total: number }>,
   });
   const { data: summary } = useQuery({
@@ -353,8 +360,15 @@ export function AdmissionsCrm() {
 
   const provision = useMutation({
     mutationFn: () => provisionFn({ data: { applicationId: provisionRow!.id } }),
-    onSuccess: (result: { studentNumber?: string }) => {
+    onSuccess: (result: { studentNumber?: string; email?: string; password?: string | null }) => {
       invalidate();
+      qc.invalidateQueries({ queryKey: ["students"] });
+      setCredentials({
+        name: provisionRow?.applicant_full_name ?? "",
+        email: result?.email ?? provisionRow?.applicant_email ?? "",
+        password: result?.password ?? null,
+        studentNumber: result?.studentNumber ?? "",
+      });
       setProvisionRow(null);
       toast.success(t("crm.provisioned", { number: result?.studentNumber ?? "" }));
     },
@@ -403,6 +417,24 @@ export function AdmissionsCrm() {
           </Button>
         }
       />
+
+      <div role="tablist" className="flex flex-wrap gap-2">
+        {(["inbox", "awaiting_account", "all"] as const).map((v) => (
+          <Button
+            key={v}
+            role="tab"
+            aria-selected={view === v}
+            variant={view === v ? "default" : "outline"}
+            size="sm"
+            onClick={() => {
+              setView(v);
+              reset();
+            }}
+          >
+            {t(`crm.view.${v}`)}
+          </Button>
+        ))}
+      </div>
 
       {summaryChips.length > 0 && (
         <div className="flex flex-wrap gap-2">
@@ -594,7 +626,7 @@ export function AdmissionsCrm() {
                       >
                         {t("crm.changeStatus")}
                       </Button>
-                      {!row.provisioned_at && (
+                      {!row.provisioned_at && row.status === "final_accept" && (
                         <Button size="sm" onClick={() => setProvisionRow(row)}>
                           {t("crm.provision")}
                         </Button>
@@ -781,6 +813,58 @@ export function AdmissionsCrm() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <Dialog open={!!credentials} onOpenChange={(open) => !open && setCredentials(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t("crm.credentials.title")}</DialogTitle>
+          </DialogHeader>
+          {credentials && (
+            <div className="space-y-3 text-sm">
+              <p>
+                {credentials.name} — {credentials.studentNumber}
+              </p>
+              <div>
+                <Label>{t("crm.credentials.email")}</Label>
+                <Input readOnly dir="ltr" value={credentials.email} />
+              </div>
+              {credentials.password ? (
+                <>
+                  <div>
+                    <Label>{t("crm.credentials.password")}</Label>
+                    <Input readOnly dir="ltr" className="font-mono" value={credentials.password} />
+                  </div>
+                  <p className="text-muted-foreground">{t("crm.credentials.once")}</p>
+                </>
+              ) : (
+                <p className="text-muted-foreground">{t("crm.credentials.existing")}</p>
+              )}
+            </div>
+          )}
+          <DialogFooter>
+            <Button
+              onClick={async () => {
+                if (!credentials) return;
+                const text = [
+                  credentials.name,
+                  `${t("crm.credentials.studentNumber")}: ${credentials.studentNumber}`,
+                  `${t("crm.credentials.email")}: ${credentials.email}`,
+                  credentials.password
+                    ? `${t("crm.credentials.password")}: ${credentials.password}`
+                    : "",
+                  `${window.location.origin}/auth`,
+                ]
+                  .filter(Boolean)
+                  .join("\n");
+                await navigator.clipboard.writeText(text);
+                toast.success(t("crm.credentials.copied"));
+              }}
+            >
+              {t("crm.credentials.copy")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <AlertDialog open={!!deleteRow} onOpenChange={(open) => !open && setDeleteRow(null)}>
         <AlertDialogContent>

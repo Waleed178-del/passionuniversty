@@ -16,6 +16,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { ErrorCode, fail } from "@/lib/server-errors";
 import { sealNationalId, revealNationalId } from "@/lib/national-id.server";
 import { maskNationalId } from "@/lib/national-id";
+import { generateStudentPassword, provisionBlockReason } from "@/lib/admissions-provision";
 import type {
   ApplicationDraftValue,
   ListApplicationsValue,
@@ -34,6 +35,7 @@ const OFFICER_ROLES = ["super_admin", "admin", "registrar", "student_affairs", "
 /** The lead columns this module reads; the select list is composed, not literal. */
 type LeadRow = {
   id: string;
+  status: string;
   application_no: number | null;
   applicant_full_name: string | null;
   applicant_email: string | null;
@@ -135,6 +137,9 @@ export async function listApplications(ctx: Ctx, input: ListApplicationsValue) {
     .range(from, from + input.pageSize - 1);
 
   if (input.status !== "all") query = query.eq("status", input.status);
+  if (input.view === "inbox") query = query.neq("status", "final_accept");
+  if (input.view === "awaiting_account")
+    query = query.eq("status", "final_accept").is("provisioned_user_id", null);
   if (input.search) {
     const term = input.search.replace(/[%,()]/g, " ").trim();
     if (term.length > 0) {
@@ -389,13 +394,6 @@ export async function revealApplicantNationalId(ctx: Ctx, applicationId: string,
   return { nationalId: plain, masked: maskNationalId(row.applicant_national_id_last4) };
 }
 
-function randomPassword(): string {
-  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";
-  const bytes = new Uint8Array(24);
-  crypto.getRandomValues(bytes);
-  return Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("");
-}
-
 /**
  * Approve & provision: the single crossing point from lead to student.
  *
@@ -418,21 +416,26 @@ export async function provisionAccount(ctx: Ctx, applicationId: string) {
   const app = appRow as unknown as LeadRow | null;
   if (error) fail(ErrorCode.INTERNAL, error);
   if (!app) fail(ErrorCode.NOT_FOUND, applicationId);
-  if (app.provisioned_user_id) fail(ErrorCode.FORBIDDEN, "already_provisioned");
+  const blocked = provisionBlockReason(app);
+  if (blocked) fail(ErrorCode.FORBIDDEN, blocked);
   const email = (app.applicant_email ?? "").trim().toLowerCase();
   const fullName = (app.applicant_full_name ?? "").trim();
   if (!email || !fullName) fail(ErrorCode.INVALID_INPUT, "missing_identity");
 
   // 1. Account. An existing address is adopted rather than duplicated.
   let userId: string | null = null;
+  // Generated once, shown once to the officer, never stored or logged.
+  const generated = generateStudentPassword();
+  let issuedPassword: string | null = null;
   const created = await supabaseAdmin.auth.admin.createUser({
     email,
-    password: randomPassword(),
+    password: generated,
     email_confirm: true,
     user_metadata: { full_name_en: fullName, full_name_ar: fullName, phone: app.applicant_phone },
   });
   if (created.data?.user) {
     userId = created.data.user.id;
+    issuedPassword = generated;
   } else {
     const { data: existing } = await supabaseAdmin
       .from("profiles")
@@ -501,18 +504,12 @@ export async function provisionAccount(ctx: Ctx, applicationId: string) {
   if (updateError) fail(ErrorCode.INTERNAL, updateError);
   if (!updated) fail(ErrorCode.FORBIDDEN, "already_provisioned");
 
-  // 5. Welcome mail with a password-setup link (best effort).
+  // 5. Welcome mail pointing at sign-in; the officer hands over the password.
   const site = (process.env["PUBLIC_SITE_URL"] || "https://passionuniversty.lovable.app").replace(
     /\/$/,
     "",
   );
-  let setupLink = `${site}/reset-password`;
-  const link = await supabaseAdmin.auth.admin.generateLink({
-    type: "recovery",
-    email,
-    options: { redirectTo: `${site}/reset-password` },
-  });
-  if (link.data?.properties?.action_link) setupLink = link.data.properties.action_link;
+  const setupLink = `${site}/auth`;
 
   await dispatchEmail(supabaseAdmin, {
     to: { userId, email },
@@ -532,9 +529,13 @@ export async function provisionAccount(ctx: Ctx, applicationId: string) {
     user_id: userId,
     student_id: student.id,
     student_number: student.student_number,
+    password_generated: issuedPassword !== null,
+    existing_account_adopted: issuedPassword === null,
   });
 
   return {
+    email,
+    password: issuedPassword,
     application: updated,
     studentNumber: student.student_number,
     userId,
