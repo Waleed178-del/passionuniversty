@@ -394,7 +394,6 @@ export async function revealApplicantNationalId(ctx: Ctx, applicationId: string,
   return { nationalId: plain, masked: maskNationalId(row.applicant_national_id_last4) };
 }
 
-
 /**
  * Approve & provision: the single crossing point from lead to student.
  *

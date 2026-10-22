@@ -821,7 +821,9 @@ export function AdmissionsCrm() {
           </DialogHeader>
           {credentials && (
             <div className="space-y-3 text-sm">
-              <p>{credentials.name} — {credentials.studentNumber}</p>
+              <p>
+                {credentials.name} — {credentials.studentNumber}
+              </p>
               <div>
                 <Label>{t("crm.credentials.email")}</Label>
                 <Input readOnly dir="ltr" value={credentials.email} />
