@@ -1896,7 +1896,8 @@
     "section_full": "All sections of this course are full for the selected term",
     "forbiddenTitle": "Access denied",
     "forbiddenBody": "You don't have permission to view this page.",
-    "generic": "Unexpected error"
+    "generic": "Unexpected error",
+    "not_final_accept": "Give final acceptance before creating the account"
   },
   "grading": {
     "released": "Grade visibility updated",
@@ -3378,9 +3379,9 @@
     "deleteTitle": "Delete this application?",
     "deleteConfirm": "Application #{{no}} will be permanently removed. This cannot be undone.",
     "deleted": "Application deleted",
-    "provision": "Approve & provision account",
+    "provision": "Create account",
     "provisionTitle": "Provision a student account?",
-    "provisionConfirm": "An account and student record will be created for {{name}} ({{email}}), and a password setup email will be sent.",
+    "provisionConfirm": "An account and student record will be created for {{name}} ({{email}}) with a system-generated password, shown to you once to copy and send to the student.",
     "provisioned": "Account provisioned — {{number}}",
     "provisionedTag": "Account provisioned",
     "source_public": "Public form",
@@ -3473,6 +3474,21 @@
       "download": "Download",
       "docError": "This file could not be opened.",
       "open": "View details"
+    },
+    "view": {
+      "inbox": "Applications inbox",
+      "awaiting_account": "Accepted, awaiting account",
+      "all": "All applications"
+    },
+    "credentials": {
+      "title": "Student account details",
+      "email": "Email",
+      "password": "Password",
+      "studentNumber": "Student number",
+      "once": "This password is shown only once and is not stored. Copy it now and send it to the student.",
+      "existing": "This email already had an account, so its password was not changed. You can set a new one from the student's page.",
+      "copy": "Copy account details",
+      "copied": "Copied"
     }
   },
   "ops": {
