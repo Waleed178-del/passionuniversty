@@ -16,6 +16,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { ErrorCode, fail } from "@/lib/server-errors";
 import { sealNationalId, revealNationalId } from "@/lib/national-id.server";
 import { maskNationalId } from "@/lib/national-id";
+import { generateStudentPassword, provisionBlockReason } from "@/lib/admissions-provision";
 import type {
   ApplicationDraftValue,
   ListApplicationsValue,
@@ -392,7 +393,6 @@ export async function revealApplicantNationalId(ctx: Ctx, applicationId: string,
   return { nationalId: plain, masked: maskNationalId(row.applicant_national_id_last4) };
 }
 
-import { generateStudentPassword, provisionBlockReason } from "@/lib/admissions-provision";
 
 /**
  * Approve & provision: the single crossing point from lead to student.
