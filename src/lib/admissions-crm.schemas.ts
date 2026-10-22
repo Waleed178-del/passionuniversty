@@ -215,6 +215,7 @@ export type ApplicationCreateValue = z.infer<typeof ApplicationCreateSchema>;
 
 export const ListApplicationsSchema = z.object({
   status: z.union([TriageStatus, z.literal("all")]).default("all"),
+  view: z.enum(["all", "inbox", "awaiting_account"]).default("all"),
   search: trimmed(120).optional().default(""),
   sort: z.enum(["created_at", "application_no"]).default("created_at"),
   direction: z.enum(["asc", "desc"]).default("desc"),
