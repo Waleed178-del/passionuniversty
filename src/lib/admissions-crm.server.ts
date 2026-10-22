@@ -35,6 +35,7 @@ const OFFICER_ROLES = ["super_admin", "admin", "registrar", "student_affairs", "
 /** The lead columns this module reads; the select list is composed, not literal. */
 type LeadRow = {
   id: string;
+  status: string;
   application_no: number | null;
   applicant_full_name: string | null;
   applicant_email: string | null;
