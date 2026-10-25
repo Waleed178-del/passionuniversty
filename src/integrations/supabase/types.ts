@@ -6471,6 +6471,7 @@ export type Database = {
         }
         Returns: string
       }
+      enrollment_passed: { Args: { _enrollment: string }; Returns: boolean }
       grade_points_for_letter: { Args: { _letter: string }; Returns: number }
       has_permission: {
         Args: { _action: string; _resource: string; _user_id: string }
