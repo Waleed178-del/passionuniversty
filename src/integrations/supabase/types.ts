@@ -1018,6 +1018,8 @@ export type Database = {
           grades_released: boolean
           id: string
           max_score: number
+          target_student_ids: string[] | null
+          term_id: string | null
           title_ar: string
           title_en: string | null
         }
@@ -1031,6 +1033,8 @@ export type Database = {
           grades_released?: boolean
           id?: string
           max_score?: number
+          target_student_ids?: string[] | null
+          term_id?: string | null
           title_ar: string
           title_en?: string | null
         }
@@ -1044,6 +1048,8 @@ export type Database = {
           grades_released?: boolean
           id?: string
           max_score?: number
+          target_student_ids?: string[] | null
+          term_id?: string | null
           title_ar?: string
           title_en?: string | null
         }
@@ -1060,6 +1066,13 @@ export type Database = {
             columns: ["course_id"]
             isOneToOne: false
             referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assignments_term_id_fkey"
+            columns: ["term_id"]
+            isOneToOne: false
+            referencedRelation: "academic_terms"
             referencedColumns: ["id"]
           },
         ]
@@ -1545,6 +1558,8 @@ export type Database = {
           file_url: string | null
           id: string
           order: number
+          target_student_ids: string[] | null
+          term_id: string | null
           title_ar: string
           title_en: string | null
           type: Database["public"]["Enums"]["content_type"]
@@ -1559,6 +1574,8 @@ export type Database = {
           file_url?: string | null
           id?: string
           order?: number
+          target_student_ids?: string[] | null
+          term_id?: string | null
           title_ar: string
           title_en?: string | null
           type: Database["public"]["Enums"]["content_type"]
@@ -1573,6 +1590,8 @@ export type Database = {
           file_url?: string | null
           id?: string
           order?: number
+          target_student_ids?: string[] | null
+          term_id?: string | null
           title_ar?: string
           title_en?: string | null
           type?: Database["public"]["Enums"]["content_type"]
@@ -1585,6 +1604,13 @@ export type Database = {
             columns: ["course_id"]
             isOneToOne: false
             referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "course_content_term_id_fkey"
+            columns: ["term_id"]
+            isOneToOne: false
+            referencedRelation: "academic_terms"
             referencedColumns: ["id"]
           },
         ]
@@ -1895,6 +1921,57 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      enrollment_marks: {
+        Row: {
+          enrollment_id: string
+          practical_max: number
+          practical_score: number | null
+          released: boolean
+          theoretical_max: number
+          theoretical_score: number | null
+          total: number | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          enrollment_id: string
+          practical_max: number
+          practical_score?: number | null
+          released?: boolean
+          theoretical_max: number
+          theoretical_score?: number | null
+          total?: number | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          enrollment_id?: string
+          practical_max?: number
+          practical_score?: number | null
+          released?: boolean
+          theoretical_max?: number
+          theoretical_score?: number | null
+          total?: number | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "enrollment_marks_enrollment_id_fkey"
+            columns: ["enrollment_id"]
+            isOneToOne: true
+            referencedRelation: "enrollments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "enrollment_marks_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       enrollments: {
         Row: {
@@ -6325,6 +6402,10 @@ export type Database = {
       allocate_preference_round: {
         Args: { _actor?: string; _round_id: string }
         Returns: Json
+      }
+      can_read_learning_scope: {
+        Args: { _course: string; _targets: string[]; _term: string }
+        Returns: boolean
       }
       claim_print_job: {
         Args: never

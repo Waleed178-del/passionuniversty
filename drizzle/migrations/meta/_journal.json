@@ -29,6 +29,13 @@
       "when": 1792576867439,
       "tag": "0003_anonymous_applicants_read_active_terms",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1792945220119,
+      "tag": "0004_academic_component_marks_and_content_scope",
+      "breakpoints": true
     }
   ]
 }
