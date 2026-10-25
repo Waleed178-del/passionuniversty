@@ -36,6 +36,13 @@
       "when": 1792945220119,
       "tag": "0004_academic_component_marks_and_content_scope",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1792945307360,
+      "tag": "0005_audit_and_protect_component_marks",
+      "breakpoints": true
     }
   ]
 }
