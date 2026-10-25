@@ -57,6 +57,13 @@
       "when": 1792947674317,
       "tag": "0007_component_result_consistency",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1792947989966,
+      "tag": "0008_protect_component_result_projection",
+      "breakpoints": true
     }
   ]
 }
