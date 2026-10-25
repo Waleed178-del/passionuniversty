@@ -58,8 +58,16 @@ import {
 import type { Database } from "@/integrations/supabase/types";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 import { OfflineReading } from "@/components/lms/OfflineReading";
+import { LearningScope, type LearningScopeValue } from "@/components/lms/LearningScope";
 
 export const Route = createFileRoute("/_authenticated/learning")({
+  head: () => ({ meta: [
+    { title: "Learning — Passion International University" },
+    { name: "description", content: "Course lessons and materials for enrolled students." },
+    { property: "og:title", content: "Learning — Passion International University" },
+    { property: "og:description", content: "Course lessons and materials for enrolled students." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
   component: LearningPage,
@@ -76,6 +84,8 @@ type Content = {
   file_url: string | null;
   video_url: string | null;
   order: number;
+  term_id: string | null;
+  target_student_ids: string[] | null;
 };
 
 function LearningPage() {
@@ -465,12 +475,14 @@ function ContentDialog({
   const [fileUrl, setFileUrl] = useState("");
   const [videoUrl, setVideoUrl] = useState("");
   const [order, setOrder] = useState(String(nextOrder));
+  const [scope, setScope] = useState<LearningScopeValue>({ term_id: null, target_student_ids: null });
   return (
     <DialogContent>
       <DialogHeader>
         <DialogTitle>{t("lms.addContent")}</DialogTitle>
       </DialogHeader>
       <div className="space-y-3">
+        <LearningScope courseId={courseId} value={scope} onChange={setScope} />
         <div className="grid grid-cols-2 gap-3">
           <div>
             <Label>{t("lms.contentType")}</Label>
@@ -532,10 +544,11 @@ function ContentDialog({
       </div>
       <DialogFooter>
         <Button
-          disabled={pending || !titleAr}
+          disabled={pending || !titleAr || scope.target_student_ids?.length === 0}
           onClick={() =>
             onSubmit({
               course_id: courseId,
+              ...scope,
               type,
               title_ar: titleAr,
               title_en: titleEn || null,

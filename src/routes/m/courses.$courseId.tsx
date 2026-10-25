@@ -10,8 +10,16 @@ import { FileText, PlayCircle } from "lucide-react";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 import { MCard, MRow, MScreen, MState } from "./-lib/shell";
 import { useMobileCourseDetail } from "./-lib/queries";
+import { FileLink } from "@/components/common/FileUpload";
 
 export const Route = createFileRoute("/m/courses/$courseId")({
+  head: () => ({ meta: [
+    { title: "My Course Materials — Passion International University" },
+    { name: "description", content: "Student course lectures and assignments." },
+    { property: "og:title", content: "My Course Materials — Passion International University" },
+    { property: "og:description", content: "Student course lectures and assignments." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
   component: MobileCourseDetail,
@@ -62,14 +70,9 @@ function MobileCourseDetail() {
                         ) : null}
                       </span>
                       {href ? (
-                        <a
-                          href={href}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="shrink-0 text-xs font-medium text-primary"
-                        >
+                        <FileLink value={href}>
                           {t("m.courses.open")}
-                        </a>
+                        </FileLink>
                       ) : null}
                     </div>
                   </li>
