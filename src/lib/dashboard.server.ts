@@ -141,7 +141,9 @@ async function studentWidgets(ctx: Ctx, termId: string | null): Promise<Widget[]
       .limit(4),
   ]);
 
-  const released = (enrolAll.data ?? []).map(enrollmentResult).filter((e: any) => e.final_released && e.grade != null);
+  const released = (enrolAll.data ?? [])
+    .map(enrollmentResult)
+    .filter((e: any) => e.final_released && e.grade != null);
   const gpaResult = gpa(
     released.map((e: any) => ({
       credits: e.courses?.credits ?? 3,
@@ -205,7 +207,9 @@ async function teacherWidgets(ctx: Ctx, termId: string | null): Promise<Widget[]
       .in("course_id", courseIds),
     ctx.supabase
       .from("enrollments")
-      .select("course_id,grade,grade_letter,computed_at,students(student_number),enrollment_marks(*)")
+      .select(
+        "course_id,grade,grade_letter,computed_at,students(student_number),enrollment_marks(*)",
+      )
       .in("course_id", courseIds)
       .not("computed_at", "is", null)
       .order("computed_at", { ascending: false })

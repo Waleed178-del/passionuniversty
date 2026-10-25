@@ -61,13 +61,19 @@ import { OfflineReading } from "@/components/lms/OfflineReading";
 import { LearningScope, type LearningScopeValue } from "@/components/lms/LearningScope";
 
 export const Route = createFileRoute("/_authenticated/learning")({
-  head: () => ({ meta: [
-    { title: "Learning — Passion International University" },
-    { name: "description", content: "Course lessons and materials for enrolled students." },
-    { property: "og:title", content: "Learning — Passion International University" },
-    { property: "og:description", content: "Course lessons and materials for enrolled students." },
-    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
-  ] }),
+  head: () => ({
+    meta: [
+      { title: "Learning — Passion International University" },
+      { name: "description", content: "Course lessons and materials for enrolled students." },
+      { property: "og:title", content: "Learning — Passion International University" },
+      {
+        property: "og:description",
+        content: "Course lessons and materials for enrolled students.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
   component: LearningPage,
@@ -475,7 +481,10 @@ function ContentDialog({
   const [fileUrl, setFileUrl] = useState("");
   const [videoUrl, setVideoUrl] = useState("");
   const [order, setOrder] = useState(String(nextOrder));
-  const [scope, setScope] = useState<LearningScopeValue>({ term_id: null, target_student_ids: null });
+  const [scope, setScope] = useState<LearningScopeValue>({
+    term_id: null,
+    target_student_ids: null,
+  });
   return (
     <DialogContent>
       <DialogHeader>

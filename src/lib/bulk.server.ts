@@ -1,4 +1,4 @@
-import { enrollmentResult, enrollmentGpaCode } from "@/lib/enrollment-result";
+import { enrollmentResult } from "@/lib/enrollment-result";
 /**
  * Bulk import/export server logic.
  *

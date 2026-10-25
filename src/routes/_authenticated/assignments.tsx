@@ -46,13 +46,16 @@ import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 import { LearningScope, type LearningScopeValue } from "@/components/lms/LearningScope";
 
 export const Route = createFileRoute("/_authenticated/assignments")({
-  head: () => ({ meta: [
-    { title: "Assignments — Passion International University" },
-    { name: "description", content: "Course assignments and student submissions." },
-    { property: "og:title", content: "Assignments — Passion International University" },
-    { property: "og:description", content: "Course assignments and student submissions." },
-    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
-  ] }),
+  head: () => ({
+    meta: [
+      { title: "Assignments — Passion International University" },
+      { name: "description", content: "Course assignments and student submissions." },
+      { property: "og:title", content: "Assignments — Passion International University" },
+      { property: "og:description", content: "Course assignments and student submissions." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
   component: AssignmentsPage,
@@ -484,7 +487,10 @@ function AssignmentDialog({
   const [description, setDescription] = useState("");
   const [dueDate, setDueDate] = useState("");
   const [maxScore, setMaxScore] = useState("100");
-  const [scope, setScope] = useState<LearningScopeValue>({ term_id: null, target_student_ids: null });
+  const [scope, setScope] = useState<LearningScopeValue>({
+    term_id: null,
+    target_student_ids: null,
+  });
   return (
     <DialogContent>
       <DialogHeader>

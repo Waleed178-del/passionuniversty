@@ -1,3 +1,4 @@
+import { enrollmentResult } from "@/lib/enrollment-result";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { correlationIdOf } from "@/lib/correlation";
@@ -156,32 +157,36 @@ export const generateTranscript = createServerFn({ method: "POST" })
     const { data: rows, error: eErr } = await supabaseAdmin
       .from("enrollments")
       .select(
-        "grade, grade_letter, courses(code,title_ar,title_en,credits), academic_terms:term_id(name_ar,name_en,start_date)",
+        "grade, grade_letter, final_released, enrollment_marks(*), courses(code,title_ar,title_en,credits), academic_terms:term_id(name_ar,name_en,start_date)",
       )
       .eq("student_id", data.studentId);
     if (eErr) fail(ErrorCode.INTERNAL, eErr);
 
     let credits = 0;
     let points = 0;
-    const courses = (rows ?? []).map((r: any) => {
-      const c = r.courses;
-      const letter = r.grade_letter || (r.grade != null ? letterForGrade(Number(r.grade)) : null);
-      if (letter && c?.credits) {
-        credits += c.credits;
-        points += pointsForLetter(letter) * c.credits;
-      }
-      return {
-        code: c?.code ?? "",
-        title_ar: c?.title_ar ?? "",
-        title_en: c?.title_en ?? "",
-        credits: c?.credits ?? 0,
-        grade: r.grade,
-        grade_letter: letter,
-        term_ar: r.academic_terms?.name_ar ?? "",
-        term_en: r.academic_terms?.name_en ?? "",
-        term_start: r.academic_terms?.start_date ?? "",
-      };
-    });
+    const courses = (rows ?? [])
+      .map(enrollmentResult)
+      .filter((r: any) => r.final_released)
+      .map((r: any) => {
+        const c = r.courses;
+        const letter = r.grade_letter || (r.grade != null ? letterForGrade(Number(r.grade)) : null);
+        if (letter && c?.credits && !r.enrollment_marks) {
+          credits += c.credits;
+          points += pointsForLetter(letter) * c.credits;
+        }
+        return {
+          code: c?.code ?? "",
+          title_ar: c?.title_ar ?? "",
+          title_en: c?.title_en ?? "",
+          credits: c?.credits ?? 0,
+          grade: r.grade,
+          grade_letter: letter,
+          component_marks: r.enrollment_marks ?? null,
+          term_ar: r.academic_terms?.name_ar ?? "",
+          term_en: r.academic_terms?.name_en ?? "",
+          term_start: r.academic_terms?.start_date ?? "",
+        };
+      });
 
     const gpa = credits > 0 ? Number((points / credits).toFixed(2)) : 0;
 

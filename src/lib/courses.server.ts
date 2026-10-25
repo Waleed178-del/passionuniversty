@@ -1,4 +1,4 @@
-import { enrollmentResult, enrollmentGpaCode } from "@/lib/enrollment-result";
+import { enrollmentResult } from "@/lib/enrollment-result";
 /**
  * Single-course overview assembly.
  *
@@ -146,10 +146,13 @@ export async function buildCourseOverview(
         : Promise.resolve({ data: [] }),
       ctx.supabase
         .from("enrollments")
-        .select("id,term_id,grade,grade_letter,grade_code,computed_total,final_released,enrollment_marks(*)")
+        .select(
+          "id,term_id,grade,grade_letter,grade_code,computed_total,final_released,enrollment_marks(*)",
+        )
         .eq("course_id", courseId)
         .eq("student_id", access.studentId)
-        .order("created_at", { ascending: false }).limit(1)
+        .order("created_at", { ascending: false })
+        .limit(1)
         .maybeSingle(),
     ]);
     submissions = subRes.data ?? [];

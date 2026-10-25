@@ -140,8 +140,11 @@ export async function createOffering(ctx: Ctx, input: CreateOfferingValue) {
     capacity: input.capacity,
     enrollment_status: input.enrollmentStatus,
   };
-  const { data, error } = await ctx.supabase.from("course_offerings")
-    .insert(payload).select("id").single();
+  const { data, error } = await ctx.supabase
+    .from("course_offerings")
+    .insert(payload)
+    .select("id")
+    .single();
   if (error?.code === "23505") throw new Error("duplicate_section");
   if (error) throw error;
   await writeAudit(ctx, "course_offerings.create", "course_offerings", data.id, payload);

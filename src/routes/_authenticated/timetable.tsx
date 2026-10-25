@@ -413,20 +413,32 @@ function ScheduleDialog({
   const [newCourse, setNewCourse] = useState("");
   const [section, setSection] = useState("01");
   const [capacity, setCapacity] = useState("30");
-  const [status, setStatus] = useState<"open" | "draft" | "closed" | "waitlist" | "cancelled">("open");
+  const [status, setStatus] = useState<"open" | "draft" | "closed" | "waitlist" | "cancelled">(
+    "open",
+  );
   const createSection = useMutation({
-    mutationFn: () => createTermOffering({ data: {
-      courseId: newCourse, termId, sectionNumber: section,
-      capacity: Number(capacity), enrollmentStatus: status,
-    } }),
+    mutationFn: () =>
+      createTermOffering({
+        data: {
+          courseId: newCourse,
+          termId,
+          sectionNumber: section,
+          capacity: Number(capacity),
+          enrollmentStatus: status,
+        },
+      }),
     onSuccess: async (result) => {
       await queryClient.invalidateQueries({ queryKey: ["timetable", "offerings", termId] });
       setOfferingId(result.id);
       setCreating(false);
       toast.success(t("academic.sectionCreated"));
     },
-    onError: (error: Error) => toast.error(error.message.includes("DUPLICATE_SECTION")
-      ? t("academic.duplicateSection") : t("common.error")),
+    onError: (error: Error) =>
+      toast.error(
+        error.message.includes("DUPLICATE_SECTION")
+          ? t("academic.duplicateSection")
+          : t("common.error"),
+      ),
   });
 
   const { data: offerings } = useQuery({
@@ -505,31 +517,70 @@ function ScheduleDialog({
               </SelectContent>
             </Select>
             <Button variant="outline" size="sm" onClick={() => setCreating(!creating)}>
-              <Plus className="me-2 h-4 w-4" />{t("academic.createSection")}
+              <Plus className="me-2 h-4 w-4" />
+              {t("academic.createSection")}
             </Button>
-            {creating && <div className="space-y-3 border-s-2 border-border ps-3">
-              <Label>{t("timetable.course")}</Label>
-              <Select value={newCourse} onValueChange={setNewCourse}>
-                <SelectTrigger><SelectValue placeholder={t("lms.selectCourse")} /></SelectTrigger>
-                <SelectContent>{courses.map((course) => <SelectItem key={course.id} value={course.id}>
-                  {course.code} · {pick(course)}
-                </SelectItem>)}</SelectContent>
-              </Select>
-              <div className="grid grid-cols-2 gap-3">
-                <div><Label htmlFor="new-section">{t("timetable.section")}</Label>
-                  <Input id="new-section" value={section} onChange={(e) => setSection(e.target.value)} /></div>
-                <div><Label htmlFor="new-capacity">{t("academic.capacity")}</Label>
-                  <Input id="new-capacity" type="number" min={1} max={5000} value={capacity} onChange={(e) => setCapacity(e.target.value)} /></div>
+            {creating && (
+              <div className="space-y-3 border-s-2 border-border ps-3">
+                <Label>{t("timetable.course")}</Label>
+                <Select value={newCourse} onValueChange={setNewCourse}>
+                  <SelectTrigger>
+                    <SelectValue placeholder={t("lms.selectCourse")} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {courses.map((course) => (
+                      <SelectItem key={course.id} value={course.id}>
+                        {course.code} · {pick(course)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <Label htmlFor="new-section">{t("timetable.section")}</Label>
+                    <Input
+                      id="new-section"
+                      value={section}
+                      onChange={(e) => setSection(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="new-capacity">{t("academic.capacity")}</Label>
+                    <Input
+                      id="new-capacity"
+                      type="number"
+                      min={1}
+                      max={5000}
+                      value={capacity}
+                      onChange={(e) => setCapacity(e.target.value)}
+                    />
+                  </div>
+                </div>
+                <Label>{t("academic.enrollmentStatus")}</Label>
+                <Select value={status} onValueChange={(value) => setStatus(value as typeof status)}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {(["open", "draft", "closed", "waitlist", "cancelled"] as const).map(
+                      (value) => (
+                        <SelectItem key={value} value={value}>
+                          {t(`academic.status.${value}`)}
+                        </SelectItem>
+                      ),
+                    )}
+                  </SelectContent>
+                </Select>
+                <Button
+                  disabled={
+                    !newCourse || !section.trim() || Number(capacity) < 1 || createSection.isPending
+                  }
+                  onClick={() => createSection.mutate()}
+                >
+                  {t("common.save")}
+                </Button>
               </div>
-              <Label>{t("academic.enrollmentStatus")}</Label>
-              <Select value={status} onValueChange={(value) => setStatus(value as typeof status)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>{(["open", "draft", "closed", "waitlist", "cancelled"] as const).map((value) =>
-                  <SelectItem key={value} value={value}>{t(`academic.status.${value}`)}</SelectItem>)}</SelectContent>
-              </Select>
-              <Button disabled={!newCourse || !section.trim() || Number(capacity) < 1 || createSection.isPending}
-                onClick={() => createSection.mutate()}>{t("common.save")}</Button>
-            </div>}
+            )}
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">

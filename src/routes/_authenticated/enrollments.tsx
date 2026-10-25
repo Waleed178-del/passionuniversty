@@ -53,14 +53,19 @@ import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/_authenticated/enrollments")({
-  head: () => ({ meta: [
-    { title: "Course Enrollment — Passion International University" },
-    { name: "description", content: "Student course registration and academic history by term." },
-    { property: "og:title", content: "Course Enrollment — Passion International University" },
-    { property: "og:description", content: "Student course registration and academic history by term." },
-    { property: "og:type", content: "website" },
-    { name: "twitter:card", content: "summary" },
-  ] }),
+  head: () => ({
+    meta: [
+      { title: "Course Enrollment — Passion International University" },
+      { name: "description", content: "Student course registration and academic history by term." },
+      { property: "og:title", content: "Course Enrollment — Passion International University" },
+      {
+        property: "og:description",
+        content: "Student course registration and academic history by term.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
   component: EnrollmentsPage,
@@ -570,7 +575,9 @@ function EnrollDialog({ courseId, termId }: { courseId: string; termId: string }
     enabled: open,
     queryFn: async () => {
       const matchedProfiles = searchTerm
-        ? await supabase.from("profiles").select("id")
+        ? await supabase
+            .from("profiles")
+            .select("id")
             .or(`full_name_ar.ilike.%${searchTerm}%,full_name_en.ilike.%${searchTerm}%`)
             .limit(100)
         : { data: [], error: null };
@@ -650,7 +657,11 @@ function EnrollDialog({ courseId, termId }: { courseId: string; termId: string }
         <div className="space-y-3">
           <div>
             <Label>{t("sis.search")}</Label>
-            <Input aria-label={t("sis.search")} value={search} onChange={(e) => setSearch(e.target.value)} />
+            <Input
+              aria-label={t("sis.search")}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
           </div>
           <div className="max-h-64 divide-y divide-border overflow-y-auto rounded-md border border-border">
             {students.map((s) => (

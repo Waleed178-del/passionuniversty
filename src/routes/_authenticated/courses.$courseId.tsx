@@ -28,13 +28,19 @@ import { useRealtimeRefresh } from "@/hooks/useRealtimeRefresh";
 import { FileLink } from "@/components/common/FileUpload";
 
 export const Route = createFileRoute("/_authenticated/courses/$courseId")({
-  head: () => ({ meta: [
-    { title: "Course Record — Passion International University" },
-    { name: "description", content: "Course materials, assignments and published results." },
-    { property: "og:title", content: "Course Record — Passion International University" },
-    { property: "og:description", content: "Course materials, assignments and published results." },
-    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
-  ] }),
+  head: () => ({
+    meta: [
+      { title: "Course Record — Passion International University" },
+      { name: "description", content: "Course materials, assignments and published results." },
+      { property: "og:title", content: "Course Record — Passion International University" },
+      {
+        property: "og:description",
+        content: "Course materials, assignments and published results.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
   component: CourseDetailPage,

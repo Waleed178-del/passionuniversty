@@ -1,3 +1,4 @@
+import { enrollmentResult } from "@/lib/enrollment-result";
 /**
  * Server-rendered PDF documents (transcript, invoice, class roster).
  *
@@ -203,6 +204,13 @@ type TranscriptCourse = {
   grade_letter: string | null;
   term_en: string;
   term_ar: string;
+  component_marks?: {
+    practical_max: number;
+    practical_score: number | null;
+    theoretical_max: number;
+    theoretical_score: number | null;
+    total: number | null;
+  } | null;
 };
 
 type TranscriptSnapshot = {
@@ -250,30 +258,34 @@ async function transcriptSnapshot(
   const { data: rows } = await admin
     .from("enrollments")
     .select(
-      "grade, grade_letter, courses(code,title_ar,title_en,credits), academic_terms:term_id(name_ar,name_en)",
+      "grade, grade_letter, final_released, enrollment_marks(*), courses(code,title_ar,title_en,credits), academic_terms:term_id(name_ar,name_en)",
     )
     .eq("student_id", studentId);
 
   let credits = 0;
   let points = 0;
-  const courses: TranscriptCourse[] = (rows ?? []).map((r: any) => {
-    const c = r.courses;
-    const letter = r.grade_letter || (r.grade != null ? letterForGrade(Number(r.grade)) : null);
-    if (letter && c?.credits) {
-      credits += c.credits;
-      points += pointsForLetter(letter) * c.credits;
-    }
-    return {
-      code: c?.code ?? "",
-      title_en: c?.title_en ?? "",
-      title_ar: c?.title_ar ?? "",
-      credits: c?.credits ?? 0,
-      grade: r.grade,
-      grade_letter: letter,
-      term_en: r.academic_terms?.name_en ?? "",
-      term_ar: r.academic_terms?.name_ar ?? "",
-    };
-  });
+  const courses: TranscriptCourse[] = (rows ?? [])
+    .map(enrollmentResult)
+    .filter((r: any) => r.final_released)
+    .map((r: any) => {
+      const c = r.courses;
+      const letter = r.grade_letter || (r.grade != null ? letterForGrade(Number(r.grade)) : null);
+      if (letter && c?.credits && !r.enrollment_marks) {
+        credits += c.credits;
+        points += pointsForLetter(letter) * c.credits;
+      }
+      return {
+        code: c?.code ?? "",
+        title_en: c?.title_en ?? "",
+        title_ar: c?.title_ar ?? "",
+        credits: c?.credits ?? 0,
+        grade: r.grade,
+        grade_letter: letter,
+        component_marks: r.enrollment_marks ?? null,
+        term_en: r.academic_terms?.name_en ?? "",
+        term_ar: r.academic_terms?.name_ar ?? "",
+      };
+    });
 
   return {
     student_number: student.student_number,
@@ -325,8 +337,22 @@ export async function transcriptPdf(
       { text: (latin(c.title_en || c.title_ar) || "-").slice(0, 34), x: 250 },
       { text: String(c.credits), x: 445 },
       { text: c.grade == null ? "-" : String(c.grade), x: 480 },
-      { text: c.grade_letter ?? "-", x: 515 },
+      {
+        text: c.component_marks
+          ? c.grade != null && c.grade >= 60
+            ? "Pass"
+            : "Fail"
+          : (c.grade_letter ?? "-"),
+        x: 515,
+      },
     ]);
+    if (c.component_marks)
+      doc.row([
+        {
+          text: `Practical: ${c.component_marks.practical_score ?? "-"}/${c.component_marks.practical_max}    Theoretical: ${c.component_marks.theoretical_score ?? "-"}/${c.component_marks.theoretical_max}`,
+          x: 190,
+        },
+      ]);
   }
   if (sorted.length === 0) doc.row([{ text: "No graded courses yet.", x: 50 }]);
 

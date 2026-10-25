@@ -257,7 +257,9 @@ export async function deletePrereqItem(ctx: Ctx, itemId: string) {
 export async function studentStanding(ctx: Ctx, studentId: string): Promise<StudentStanding> {
   const { data, error } = await ctx.supabase
     .from("enrollments")
-    .select("course_id, grade, grade_letter, grade_code, term_id, courses(credits),enrollment_marks(*)")
+    .select(
+      "course_id, grade, grade_letter, grade_code, term_id, courses(credits),enrollment_marks(*)",
+    )
     .eq("student_id", studentId)
     .limit(1000);
   if (error) throw error;
