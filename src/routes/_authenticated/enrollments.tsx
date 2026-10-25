@@ -209,9 +209,12 @@ function StaffView() {
     queryFn: async () => {
       const { data, error, count } = await supabase
         .from("enrollments")
-        .select("id, grade, grade_letter, enrollment_marks(*), student_id, students(student_number)", {
-          count: "exact",
-        })
+        .select(
+          "id, grade, grade_letter, enrollment_marks(*), student_id, students(student_number)",
+          {
+            count: "exact",
+          },
+        )
         .eq("course_id", courseId)
         .eq("term_id", termId)
         .order("created_at", { ascending: true })

@@ -16,3 +16,5 @@
 - ShamCash credentials: the app reads `SHAMCASH_*` (live); tests/scripts (VITEST, NODE_ENV=test or SHAMCASH_MODE=test) read `SHAMCASH_TEST_*` (staging) — so automated checks never create real bills.
 
 - Staff change a student's password only through `resetStudentPasswordFn` (`src/lib/student-password.*`): server-side role/target/freshness/rate checks and an audit row for every attempt — so no unaudited or privilege-escalating password path exists.
+- Component marks are stored separately from legacy grades; result readers use enrollmentResult and database credit/prerequisite checks use enrollment_passed so new outcomes do not reinterpret historical records.
+- Learning scopes are enforced on lesson, assignment, submission and storage reads; shared legacy content remains unscoped so historical access is preserved.

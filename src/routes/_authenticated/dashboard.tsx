@@ -18,6 +18,16 @@ import { useLocaleName } from "@/lib/sis";
 import type { DashboardPayload } from "@/lib/dashboard.server";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
+  head: () => ({
+    meta: [
+      { title: "PIU | Dashboard" },
+      { name: "description", content: "Your PIU academic dashboard and student services." },
+      { property: "og:title", content: "PIU | Dashboard" },
+      { property: "og:description", content: "Your PIU academic dashboard and student services." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   // Perf: warm the default-role payload while the page chunk is still loading,
   // so the widgets paint with data instead of skeletons on first render.
   loader: ({ context }) => {
@@ -88,7 +98,7 @@ function Dashboard() {
   const fetchDashboard = useServerFn(getDashboard);
   const [role, setRole] = useState<string | null>(null);
 
-  const { data, isLoading } = useQuery<DashboardPayload>({
+  const { data, isLoading, error, refetch, isFetching } = useQuery<DashboardPayload>({
     queryKey: ["dashboard", role],
     queryFn: () => fetchDashboard({ data: role ? { role } : {} }) as Promise<DashboardPayload>,
   });
@@ -141,6 +151,14 @@ function Dashboard() {
         </div>
       )}
 
+      {error && (
+        <div role="alert" className="my-4 flex items-center gap-3 text-destructive">
+          <span>{t("common.error")}</span>
+          <Button variant="outline" onClick={() => void refetch()} disabled={isFetching}>
+            {t("errors.retry")}
+          </Button>
+        </div>
+      )}
       {isLoading ? (
         <div className="space-y-4">
           <CardSkeleton count={4} />

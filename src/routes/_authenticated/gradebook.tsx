@@ -234,7 +234,9 @@ function TotalsCard({ courseId, isRegistrar }: { courseId: string; isRegistrar: 
     queryFn: async () => {
       const { data: rows, error } = await supabase
         .from("enrollments")
-        .select("id, student_id, computed_total, grade_letter, grade_code, final_released, enrollment_marks(*)")
+        .select(
+          "id, student_id, computed_total, grade_letter, grade_code, final_released, enrollment_marks(*)",
+        )
         .eq("course_id", courseId);
       if (error) throw error;
       const ids = [...new Set((rows ?? []).map((r) => r.student_id))];
@@ -242,7 +244,9 @@ function TotalsCard({ courseId, isRegistrar }: { courseId: string; isRegistrar: 
         ? await supabase.from("students").select("id, student_number").in("id", ids)
         : { data: [] as { id: string; student_number: string }[] };
       const byId = new Map((students ?? []).map((s) => [s.id, s.student_number]));
-      return (rows ?? []).map(enrollmentResult).map((r) => ({ ...r, studentNumber: byId.get(r.student_id) ?? "" }));
+      return (rows ?? [])
+        .map(enrollmentResult)
+        .map((r) => ({ ...r, studentNumber: byId.get(r.student_id) ?? "" }));
     },
   });
 
