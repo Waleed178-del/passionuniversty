@@ -1,3 +1,4 @@
+import { enrollmentResult, enrollmentGpaCode } from "@/lib/enrollment-result";
 /**
  * Adapter layer for the mobile REST facade.
  *
@@ -74,7 +75,8 @@ export function mapCourse(locale: "ar" | "en", row: any) {
   };
 }
 
-export function mapEnrollmentGrade(locale: "ar" | "en", row: any) {
+export function mapEnrollmentGrade(locale: "ar" | "en", input: any) {
+  const row = enrollmentResult(input);
   return {
     enrollmentId: row.id,
     course: mapCourse(locale, row.courses ?? null),
@@ -195,7 +197,7 @@ export async function myGrades(ctx: MobileCtx) {
   const { data, error } = await ctx.supabase
     .from("enrollments")
     .select(
-      "id,term_id,grade,grade_letter,grade_code,computed_total,final_released,courses(id,code,title_ar,title_en,credits)",
+      "id,term_id,grade,grade_letter,grade_code,computed_total,final_released,courses(id,code,title_ar,title_en,credits),enrollment_marks(*)",
     )
     .eq("student_id", studentId);
   if (error) throw error;

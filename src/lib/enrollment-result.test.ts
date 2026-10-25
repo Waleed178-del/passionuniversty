@@ -6,7 +6,7 @@ it("hides every official result until publication", () => {
   expect(row.grade).toBeNull(); expect(row.grade_letter).toBeNull();
 });
 it("shows the released component result without legacy letters", () => {
-  const row = enrollmentResult({ grade: 80, enrollment_marks: { ...marks, released: true } });
+  const row = enrollmentResult({ grade: 80, grade_letter: "A", enrollment_marks: { ...marks, released: true } });
   expect(row.grade).toBe(60); expect(row.grade_letter).toBe("ناجح / Pass");
   expect(enrollmentGpaCode(row)).toBe("P");
 });
