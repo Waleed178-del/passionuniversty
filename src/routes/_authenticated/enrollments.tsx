@@ -1,3 +1,4 @@
+import { enrollmentResult } from "@/lib/enrollment-result";
 import { TableSkeleton } from "@/components/common/DataState";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -123,12 +124,12 @@ function StudentView() {
       const { data, error } = await supabase
         .from("enrollments")
         .select(
-          "id, grade, grade_letter, courses(code,title_ar,title_en,credits), academic_terms:term_id(name_ar,name_en)",
+          "id, grade, grade_letter, enrollment_marks(*), courses(code,title_ar,title_en,credits), academic_terms:term_id(name_ar,name_en)",
         )
         .eq("student_id", studentId!)
         .limit(200);
       if (error) throw error;
-      return (data ?? []) as unknown as StudentEnrollmentRow[];
+      return (data ?? []).map(enrollmentResult) as unknown as StudentEnrollmentRow[];
     },
   });
 
@@ -208,7 +209,7 @@ function StaffView() {
     queryFn: async () => {
       const { data, error, count } = await supabase
         .from("enrollments")
-        .select("id, grade, grade_letter, student_id, students(student_number)", {
+        .select("id, grade, grade_letter, enrollment_marks(*), student_id, students(student_number)", {
           count: "exact",
         })
         .eq("course_id", courseId)
@@ -217,7 +218,7 @@ function StaffView() {
         .range(from, to);
       if (error) throw error;
       return {
-        rows: (data ?? []) as unknown as RosterRow[],
+        rows: (data ?? []).map(enrollmentResult) as unknown as RosterRow[],
         meta: paginationMeta(page, limit, count ?? 0),
       } satisfies RosterPage;
     },
@@ -464,13 +465,13 @@ function AllEnrollments() {
       const { data, error, count } = await supabase
         .from("enrollments")
         .select(
-          "id, grade, grade_letter, created_at, students(student_number, user_id), courses(code, title_en, title_ar), academic_terms(name_en, name_ar)",
+          "id, grade, grade_letter, enrollment_marks(*), created_at, students(student_number, user_id), courses(code, title_en, title_ar), academic_terms(name_en, name_ar)",
           { count: "exact" },
         )
         .order("created_at", { ascending: false })
         .range(from, to);
       if (error) throw error;
-      const rows = (data ?? []) as unknown as Row[];
+      const rows = (data ?? []).map(enrollmentResult) as unknown as Row[];
       const userIds = [
         ...new Set(rows.map((r) => r.students?.user_id).filter(Boolean)),
       ] as string[];

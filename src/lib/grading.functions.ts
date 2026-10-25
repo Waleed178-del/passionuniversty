@@ -272,7 +272,7 @@ export const recomputeCourseTotals = createServerFn({ method: "POST" })
 
     const { data: enrollments } = await supabaseAdmin
       .from("enrollments")
-      .select("id, student_id, grade_code")
+      .select("id, student_id, grade_code, enrollment_marks(enrollment_id)")
       .eq("course_id", data.courseId);
     if (!enrollments || enrollments.length === 0) return { updated: 0, reason: "no_enrollments" };
 
@@ -323,6 +323,7 @@ export const recomputeCourseTotals = createServerFn({ method: "POST" })
 
     let updated = 0;
     for (const en of enrollments) {
+      if (en.enrollment_marks) continue;
       const items: ItemRef[] = [];
 
       for (const a of attempts ?? []) {
