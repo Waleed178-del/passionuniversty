@@ -1,3 +1,4 @@
+import { LearningScopeEditor } from "@/components/lms/LearningScopeEditor";
 import { ListSkeleton } from "@/components/common/DataState";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
