@@ -6403,6 +6403,7 @@ export type Database = {
         Args: { _actor?: string; _round_id: string }
         Returns: Json
       }
+      can_read_course_file: { Args: { _path: string }; Returns: boolean }
       can_read_learning_scope: {
         Args: { _course: string; _targets: string[]; _term: string }
         Returns: boolean

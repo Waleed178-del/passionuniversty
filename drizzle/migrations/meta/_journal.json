@@ -43,6 +43,13 @@
       "when": 1792945307360,
       "tag": "0005_audit_and_protect_component_marks",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1792945419325,
+      "tag": "0006_scope_course_file_reads",
+      "breakpoints": true
     }
   ]
 }
