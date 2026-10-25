@@ -1,3 +1,4 @@
+import { enrollmentResult, enrollmentGpaCode } from "@/lib/enrollment-result";
 /**
  * Curriculum server logic: program requirements, prerequisite rules, degree
  * audit, and the enrolment guard.
@@ -149,7 +150,7 @@ export async function coursePrereqGroups(ctx: Ctx, courseId: string): Promise<Pr
     const { data, error: itemError } = await ctx.supabase
       .from("prerequisite_group_items")
       .select(
-        "id, group_id, prerequisite_course_id, min_grade_letter, is_corequisite, courses:prerequisite_course_id(code,title_ar,title_en)",
+        "id, group_id, prerequisite_course_id, min_grade_letter, is_corequisite, courses:prerequisite_course_id(code,title_ar,title_en),enrollment_marks(*)",
       )
       .in("group_id", ids)
       .limit(500);
@@ -256,12 +257,14 @@ export async function deletePrereqItem(ctx: Ctx, itemId: string) {
 export async function studentStanding(ctx: Ctx, studentId: string): Promise<StudentStanding> {
   const { data, error } = await ctx.supabase
     .from("enrollments")
-    .select("course_id, grade, grade_letter, grade_code, term_id, courses(credits)")
+    .select(
+      "course_id, grade, grade_letter, grade_code, term_id, courses(credits),enrollment_marks(*)",
+    )
     .eq("student_id", studentId)
     .limit(1000);
   if (error) throw error;
 
-  const rows = data ?? [];
+  const rows = (data ?? []).map(enrollmentResult);
   const completed: CompletedCourse[] = [];
   const inProgress: string[] = [];
 
@@ -271,7 +274,7 @@ export async function studentStanding(ctx: Ctx, studentId: string): Promise<Stud
       completed.push({
         courseId: r.course_id,
         gradeLetter: r.grade_letter ?? null,
-        gradeCode: r.grade_code ?? null,
+        gradeCode: enrollmentGpaCode(r) ?? null,
         grade: r.grade == null ? null : Number(r.grade),
         credits: r.courses?.credits ?? 0,
       });

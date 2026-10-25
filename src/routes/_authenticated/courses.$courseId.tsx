@@ -25,8 +25,22 @@ import { RichText } from "@/components/common/RichText";
 import { EmptyState } from "@/components/common/EmptyState";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 import { useRealtimeRefresh } from "@/hooks/useRealtimeRefresh";
+import { FileLink } from "@/components/common/FileUpload";
 
 export const Route = createFileRoute("/_authenticated/courses/$courseId")({
+  head: () => ({
+    meta: [
+      { title: "Course Record — Passion International University" },
+      { name: "description", content: "Course materials, assignments and published results." },
+      { property: "og:title", content: "Course Record — Passion International University" },
+      {
+        property: "og:description",
+        content: "Course materials, assignments and published results.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
   component: CourseDetailPage,
@@ -216,24 +230,14 @@ function CourseDetailPage() {
                         <RichText value={l.body} className="mt-2" />
                         <div className="mt-2 flex gap-3 text-xs">
                           {l.file_url ? (
-                            <a
-                              className="inline-flex items-center gap-1 text-primary underline"
-                              href={l.file_url}
-                              target="_blank"
-                              rel="noreferrer"
-                            >
+                            <FileLink value={l.file_url}>
                               <FileText className="h-3 w-3" /> {t("course.openFile")}
-                            </a>
+                            </FileLink>
                           ) : null}
                           {l.video_url ? (
-                            <a
-                              className="inline-flex items-center gap-1 text-primary underline"
-                              href={l.video_url}
-                              target="_blank"
-                              rel="noreferrer"
-                            >
+                            <FileLink value={l.video_url}>
                               <Video className="h-3 w-3" /> {t("course.openVideo")}
-                            </a>
+                            </FileLink>
                           ) : null}
                         </div>
                       </div>

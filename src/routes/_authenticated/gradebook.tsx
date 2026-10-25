@@ -1,3 +1,4 @@
+import { enrollmentResult } from "@/lib/enrollment-result";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -35,8 +36,25 @@ import {
   useAutoSelectSingleCourse,
 } from "@/components/common/CourseGate";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
+import { ComponentGradebook } from "@/components/lms/ComponentGradebook";
 
 export const Route = createFileRoute("/_authenticated/gradebook")({
+  head: () => ({
+    meta: [
+      { title: "Gradebook — Passion International University" },
+      {
+        name: "description",
+        content: "Practical and theoretical course marks and released student results.",
+      },
+      { property: "og:title", content: "Gradebook — Passion International University" },
+      {
+        property: "og:description",
+        content: "Practical and theoretical course marks and released student results.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
   component: GradebookPage,
@@ -90,6 +108,7 @@ function GradebookPage() {
         <CourseGateMessage courses={courses} courseId={courseId} />
       ) : (
         <div className="mt-4 space-y-6">
+          <ComponentGradebook key={courseId} courseId={courseId} />
           <CategoriesCard courseId={courseId} />
           <TotalsCard courseId={courseId} isRegistrar={isRegistrar} />
         </div>
@@ -215,7 +234,7 @@ function TotalsCard({ courseId, isRegistrar }: { courseId: string; isRegistrar: 
     queryFn: async () => {
       const { data: rows, error } = await supabase
         .from("enrollments")
-        .select("id, student_id, computed_total, grade_letter, grade_code, final_released")
+        .select("id, student_id, computed_total, grade_letter, grade_code, final_released, enrollment_marks(*)")
         .eq("course_id", courseId);
       if (error) throw error;
       const ids = [...new Set((rows ?? []).map((r) => r.student_id))];
@@ -223,7 +242,7 @@ function TotalsCard({ courseId, isRegistrar }: { courseId: string; isRegistrar: 
         ? await supabase.from("students").select("id, student_number").in("id", ids)
         : { data: [] as { id: string; student_number: string }[] };
       const byId = new Map((students ?? []).map((s) => [s.id, s.student_number]));
-      return (rows as Row[]).map((r) => ({ ...r, studentNumber: byId.get(r.student_id) ?? "" }));
+      return (rows ?? []).map(enrollmentResult).map((r) => ({ ...r, studentNumber: byId.get(r.student_id) ?? "" }));
     },
   });
 

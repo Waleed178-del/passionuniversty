@@ -4368,5 +4368,30 @@
       "rate_limited": "Too many password changes. Try again later.",
       "generic": "The password could not be changed. Please try again."
     }
+  },
+  "academic": {
+    "createSection": "Create section",
+    "sectionCreated": "Section created",
+    "duplicateSection": "This section already exists for this course and term",
+    "capacity": "Capacity",
+    "enrollmentStatus": "Enrollment status",
+    "status": {
+      "open": "Open",
+      "draft": "Draft",
+      "closed": "Closed",
+      "waitlist": "Waitlist",
+      "cancelled": "Cancelled"
+    },
+    "componentGrades": "Practical and theoretical marks",
+    "practicalMax": "Practical — maximum",
+    "practicalScore": "Practical — earned",
+    "theoreticalMax": "Theoretical — maximum",
+    "theoreticalScore": "Theoretical — earned",
+    "pass": "Pass",
+    "fail": "Fail",
+    "invalidMarks": "Maximum marks must total 100; earned marks cannot exceed their maximum. Complete marks before publishing.",
+    "shared": "Shared across terms",
+    "allEnrolled": "All enrolled students",
+    "selectedStudents": "Selected students"
   }
 }

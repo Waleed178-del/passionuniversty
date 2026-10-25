@@ -1,3 +1,4 @@
+import { enrollmentResult, enrollmentGpaCode } from "@/lib/enrollment-result";
 /**
  * Single-student record assembly.
  *
@@ -71,7 +72,7 @@ function gpaOf(rows: any[]) {
       .map((e) => ({
         credits: e.courses?.credits ?? 3,
         letter: e.grade_letter ?? null,
-        code: e.grade_code ?? null,
+        code: enrollmentGpaCode(e) ?? null,
         grade: e.grade ?? null,
       })) as never,
   );
@@ -104,7 +105,7 @@ export async function buildStudentRecord(
     ctx.supabase
       .from("enrollments")
       .select(
-        "id,term_id,course_id,grade,grade_letter,grade_code,computed_total,final_released,created_at,courses(id,code,title_ar,title_en,credits)",
+        "id,term_id,course_id,grade,grade_letter,grade_code,computed_total,final_released,created_at,courses(id,code,title_ar,title_en,credits),enrollment_marks(*)",
       )
       .eq("student_id", studentId),
     ctx.supabase
@@ -162,7 +163,7 @@ export async function buildStudentRecord(
     .eq("id", student.user_id)
     .maybeSingle();
 
-  const enrollments = enrolRes.data ?? [];
+  const enrollments = (enrolRes.data ?? []).map(enrollmentResult);
   const terms = (termsRes.data ?? [])
     .map((term: any) => {
       const rows = enrollments.filter((e: any) => e.term_id === term.id);

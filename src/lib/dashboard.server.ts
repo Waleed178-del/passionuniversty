@@ -1,3 +1,4 @@
+import { enrollmentResult, enrollmentGpaCode } from "@/lib/enrollment-result";
 /**
  * Dashboard aggregation.
  *
@@ -97,7 +98,7 @@ async function studentWidgets(ctx: Ctx, termId: string | null): Promise<Widget[]
       ? ctx.supabase
           .from("enrollments")
           .select(
-            "id,course_id,grade,grade_letter,grade_code,computed_total,final_released,courses(code,title_ar,title_en,credits)",
+            "id,course_id,grade,grade_letter,grade_code,computed_total,final_released,courses(code,title_ar,title_en,credits),enrollment_marks(*)",
           )
           .eq("student_id", student.id)
           .eq("term_id", termId)
@@ -105,7 +106,7 @@ async function studentWidgets(ctx: Ctx, termId: string | null): Promise<Widget[]
     ctx.supabase
       .from("enrollments")
       .select(
-        "grade,grade_letter,grade_code,final_released,term_id,courses(code,title_ar,title_en,credits)",
+        "grade,grade_letter,grade_code,final_released,term_id,courses(code,title_ar,title_en,credits),enrollment_marks(*)",
       )
       .eq("student_id", student.id),
     ctx.supabase
@@ -140,12 +141,14 @@ async function studentWidgets(ctx: Ctx, termId: string | null): Promise<Widget[]
       .limit(4),
   ]);
 
-  const released = (enrolAll.data ?? []).filter((e: any) => e.final_released && e.grade != null);
+  const released = (enrolAll.data ?? [])
+    .map(enrollmentResult)
+    .filter((e: any) => e.final_released && e.grade != null);
   const gpaResult = gpa(
     released.map((e: any) => ({
       credits: e.courses?.credits ?? 3,
       letter: e.grade_letter ?? null,
-      code: e.grade_code ?? null,
+      code: enrollmentGpaCode(e) ?? null,
       grade: e.grade ?? null,
     })) as never,
   );
@@ -162,7 +165,7 @@ async function studentWidgets(ctx: Ctx, termId: string | null): Promise<Widget[]
       earnedCredits: gpaResult.earnedCredits ?? null,
       studentId: student.id,
     }),
-    widget("student_courses", enrolCur.data ?? []),
+    widget("student_courses", (enrolCur.data ?? []).map(enrollmentResult)),
     widget("student_grades", released.slice(-5).reverse()),
     widget("student_attendance", { rows: attendance.data ?? [], breaches: risky.length }),
     widget("student_finance", { balance: balance.data ?? null, nextDue }),
@@ -204,7 +207,9 @@ async function teacherWidgets(ctx: Ctx, termId: string | null): Promise<Widget[]
       .in("course_id", courseIds),
     ctx.supabase
       .from("enrollments")
-      .select("course_id,grade,grade_letter,computed_at,students(student_number)")
+      .select(
+        "course_id,grade,grade_letter,computed_at,students(student_number),enrollment_marks(*)",
+      )
       .in("course_id", courseIds)
       .not("computed_at", "is", null)
       .order("computed_at", { ascending: false })

@@ -1,3 +1,4 @@
+import { enrollmentResult } from "@/lib/enrollment-result";
 /**
  * Reads for the student mobile surface.
  *
@@ -312,12 +313,12 @@ export function useMobileGrades() {
       const { data, error } = await supabase
         .from("enrollments")
         .select(
-          "id,grade,grade_letter,computed_total,final_released,term_id,courses(code,title_ar,title_en,credits),academic_terms(name_ar,name_en,start_date)",
+          "id,grade,grade_letter,computed_total,final_released,term_id,courses(code,title_ar,title_en,credits),academic_terms(name_ar,name_en,start_date),enrollment_marks(*)",
         )
         .eq("student_id", studentId!);
       if (error) throw error;
 
-      const rows = (data ?? []).map((row: any) => ({
+      const rows = (data ?? []).map(enrollmentResult).map((row: any) => ({
         id: row.id as string,
         termName: ((isAr ? row.academic_terms?.name_ar : row.academic_terms?.name_en) ?? null) as
           string | null,

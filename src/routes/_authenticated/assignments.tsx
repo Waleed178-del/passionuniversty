@@ -43,8 +43,19 @@ import {
 import { usePagination, paginationMeta } from "@/hooks/usePagination";
 import { Pagination } from "@/components/common/Pagination";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
+import { LearningScope, type LearningScopeValue } from "@/components/lms/LearningScope";
 
 export const Route = createFileRoute("/_authenticated/assignments")({
+  head: () => ({
+    meta: [
+      { title: "Assignments — Passion International University" },
+      { name: "description", content: "Course assignments and student submissions." },
+      { property: "og:title", content: "Assignments — Passion International University" },
+      { property: "og:description", content: "Course assignments and student submissions." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
   component: AssignmentsPage,
@@ -59,6 +70,8 @@ type Assignment = {
   due_date: string;
   max_score: number;
   created_by: string | null;
+  term_id: string | null;
+  target_student_ids: string[] | null;
 };
 type Submission = {
   id: string;
@@ -474,12 +487,17 @@ function AssignmentDialog({
   const [description, setDescription] = useState("");
   const [dueDate, setDueDate] = useState("");
   const [maxScore, setMaxScore] = useState("100");
+  const [scope, setScope] = useState<LearningScopeValue>({
+    term_id: null,
+    target_student_ids: null,
+  });
   return (
     <DialogContent>
       <DialogHeader>
         <DialogTitle>{t("lms.addAssignment")}</DialogTitle>
       </DialogHeader>
       <div className="space-y-3">
+        <LearningScope courseId={courseId} value={scope} onChange={setScope} />
         <div>
           <Label>{t("sis.titleAr")}</Label>
           <Input value={titleAr} onChange={(e) => setTitleAr(e.target.value)} />
@@ -514,10 +532,11 @@ function AssignmentDialog({
       </div>
       <DialogFooter>
         <Button
-          disabled={pending || !titleAr || !dueDate}
+          disabled={pending || !titleAr || !dueDate || scope.target_student_ids?.length === 0}
           onClick={() =>
             onSubmit({
               course_id: courseId,
+              ...scope,
               title_ar: titleAr,
               title_en: titleEn || null,
               description: description || null,
