@@ -35,8 +35,16 @@ import {
   useAutoSelectSingleCourse,
 } from "@/components/common/CourseGate";
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
+import { ComponentGradebook } from "@/components/lms/ComponentGradebook";
 
 export const Route = createFileRoute("/_authenticated/gradebook")({
+  head: () => ({ meta: [
+    { title: "Gradebook — Passion International University" },
+    { name: "description", content: "Practical and theoretical course marks and released student results." },
+    { property: "og:title", content: "Gradebook — Passion International University" },
+    { property: "og:description", content: "Practical and theoretical course marks and released student results." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
   component: GradebookPage,
@@ -90,6 +98,7 @@ function GradebookPage() {
         <CourseGateMessage courses={courses} courseId={courseId} />
       ) : (
         <div className="mt-4 space-y-6">
+          <ComponentGradebook key={courseId} courseId={courseId} />
           <CategoriesCard courseId={courseId} />
           <TotalsCard courseId={courseId} isRegistrar={isRegistrar} />
         </div>
