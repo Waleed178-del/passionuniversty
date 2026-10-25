@@ -193,17 +193,17 @@ const COPY: Record<EmailTemplateKey, Copy> = {
         "تمت الموافقة على طلب تقديمك وتم إنشاء حسابك الطلابي.",
         "رقمك الجامعي: {{studentNumber}}",
         "اسم المستخدم: {{email}}",
-        "لأسباب أمنية تم تعيين كلمة مرور مؤقتة عشوائية. الرجاء تعيين كلمة مرورك عبر الرابط أدناه (صالح لفترة محدودة).",
+        "ستتسلم كلمة المرور الخاصة بك من إدارة القبول. بعد استلامها يمكنك تسجيل الدخول من الرابط أدناه.",
       ],
       en: [
         "Dear {{name}},",
         "Your application has been accepted and your student account has been created.",
         "Student number: {{studentNumber}}",
         "Username: {{email}}",
-        "For security a random temporary password was set. Please set your own password using the link below (valid for a limited time).",
+        "You will receive your password from the admissions office. Once you have it, you can sign in using the link below.",
       ],
     },
-    cta: { ar: "تعيين كلمة المرور", en: "Set my password" },
+    cta: { ar: "تسجيل الدخول", en: "Sign in" },
   },
   ops_alert: {
     subject: {
