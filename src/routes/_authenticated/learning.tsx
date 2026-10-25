@@ -408,6 +408,7 @@ function ContentCard({
           </div>
         </div>
         <div className="flex items-center gap-1">
+          {canManage && <LearningScopeEditor table="course_content" id={item.id} courseId={item.course_id} initial={{ term_id: item.term_id, target_student_ids: item.target_student_ids }} />}
           {isStudent && (
             <Button
               size="sm"

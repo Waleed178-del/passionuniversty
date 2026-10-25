@@ -144,6 +144,9 @@ function MarksRow({
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["component-gradebook"] });
       void qc.invalidateQueries({ queryKey: ["student-record"] });
+      void qc.invalidateQueries({ queryKey: ["gradebook-enrollments"] });
+      void qc.invalidateQueries({ queryKey: ["dashboard"] });
+      void qc.invalidateQueries({ queryKey: ["enrollments"] });
       toast.success(t("enroll.gradeSaved"));
     },
     onError: () => toast.error(t("common.error")),

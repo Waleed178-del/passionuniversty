@@ -246,9 +246,12 @@ function AssignmentCard({
           </div>
         </div>
         {canManage && (
+          <div className="flex items-center gap-1">
+          <LearningScopeEditor table="assignments" id={assignment.id} courseId={assignment.course_id} initial={{ term_id: assignment.term_id, target_student_ids: assignment.target_student_ids }} />
           <Button size="icon" variant="ghost" onClick={onDelete}>
             <Trash2 className="h-4 w-4" />
           </Button>
+          </div>
         )}
       </div>
       {assignment.description && (
