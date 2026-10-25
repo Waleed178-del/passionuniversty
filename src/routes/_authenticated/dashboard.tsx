@@ -155,7 +155,7 @@ function Dashboard() {
         <div role="alert" className="my-4 flex items-center gap-3 text-destructive">
           <span>{t("common.error")}</span>
           <Button variant="outline" onClick={() => void refetch()} disabled={isFetching}>
-            {t("common.retry")}
+            {t("errors.retry")}
           </Button>
         </div>
       )}
