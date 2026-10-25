@@ -47,10 +47,20 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { AlertTriangle, Plus, Trash2 } from "lucide-react";
 import { enrollWithPrerequisiteCheck } from "@/lib/curriculum.functions";
+import { cleanStudentSearch } from "@/lib/enrollment-search";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 
 import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 
 export const Route = createFileRoute("/_authenticated/enrollments")({
+  head: () => ({ meta: [
+    { title: "Course Enrollment — Passion International University" },
+    { name: "description", content: "Student course registration and academic history by term." },
+    { property: "og:title", content: "Course Enrollment — Passion International University" },
+    { property: "og:description", content: "Student course registration and academic history by term." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
   component: EnrollmentsPage,
@@ -547,25 +557,44 @@ function AllEnrollments() {
  */
 function EnrollDialog({ courseId, termId }: { courseId: string; termId: string }) {
   const { t } = useTranslation();
+  const pick = useLocaleName();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [blocked, setBlocked] = useState<{ studentId: string; missing: string } | null>(null);
   const [reason, setReason] = useState("");
+  const searchTerm = useDebouncedValue(cleanStudentSearch(search), 250);
 
   const { data: students = [] } = useQuery({
-    queryKey: ["enroll-students", search],
+    queryKey: ["enroll-students", searchTerm],
     enabled: open,
     queryFn: async () => {
+      const matchedProfiles = searchTerm
+        ? await supabase.from("profiles").select("id")
+            .or(`full_name_ar.ilike.%${searchTerm}%,full_name_en.ilike.%${searchTerm}%`)
+            .limit(100)
+        : { data: [], error: null };
+      if (matchedProfiles.error) throw matchedProfiles.error;
       let q = supabase
         .from("students")
-        .select("id, student_number")
+        .select("id, user_id, student_number, programs(name_ar,name_en,faculties(name_ar,name_en))")
         .order("student_number")
         .limit(20);
-      if (search) q = q.ilike("student_number", `%${search}%`);
+      if (searchTerm) {
+        const ids = (matchedProfiles.data ?? []).map((p) => p.id);
+        q = ids.length
+          ? q.or(`student_number.ilike.%${searchTerm}%,user_id.in.(${ids.join(",")})`)
+          : q.ilike("student_number", `%${searchTerm}%`);
+      }
       const { data, error } = await q;
       if (error) throw error;
-      return data;
+      const userIds = (data ?? []).map((s) => s.user_id);
+      const profiles = userIds.length
+        ? await supabase.from("profiles").select("id,full_name_ar,full_name_en").in("id", userIds)
+        : { data: [], error: null };
+      if (profiles.error) throw profiles.error;
+      const names = new Map((profiles.data ?? []).map((p) => [p.id, p]));
+      return (data ?? []).map((s) => ({ ...s, profile: names.get(s.user_id) }));
     },
   });
 
@@ -621,12 +650,19 @@ function EnrollDialog({ courseId, termId }: { courseId: string; termId: string }
         <div className="space-y-3">
           <div>
             <Label>{t("sis.search")}</Label>
-            <Input value={search} onChange={(e) => setSearch(e.target.value)} />
+            <Input aria-label={t("sis.search")} value={search} onChange={(e) => setSearch(e.target.value)} />
           </div>
           <div className="max-h-64 divide-y divide-border overflow-y-auto rounded-md border border-border">
             {students.map((s) => (
               <div key={s.id} className="flex items-center justify-between p-2 text-sm">
-                <span>{s.student_number}</span>
+                <span className="min-w-0 space-y-1">
+                  <span className="block font-medium">{s.profile ? pick(s.profile) : "—"}</span>
+                  <span className="block font-mono text-xs">{s.student_number}</span>
+                  <span className="block text-xs text-muted-foreground">
+                    {s.programs?.faculties ? pick(s.programs.faculties) : ""}
+                    {s.programs ? ` · ${pick(s.programs)}` : ""}
+                  </span>
+                </span>
                 <Button
                   size="sm"
                   variant="outline"

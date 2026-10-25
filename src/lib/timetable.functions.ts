@@ -12,6 +12,7 @@ import {
   UpsertBuildingInput,
   UpsertRoomInput,
   UpsertScheduleInput,
+  CreateOfferingInput,
 } from "@/lib/timetable.schemas";
 
 function mapError(error: unknown, context?: unknown): never {
@@ -19,6 +20,7 @@ function mapError(error: unknown, context?: unknown): never {
   if (message === "forbidden") deny(ErrorCode.FORBIDDEN, context);
   if (message === "not_found") throw new Error(ErrorCode.NOT_FOUND);
   if (message === "room_in_use") throw new Error("ROOM_IN_USE");
+  if (message === "duplicate_section") throw new Error("DUPLICATE_SECTION");
   if (message === "invalid_time_range") throw new Error(ErrorCode.INVALID_INPUT);
   if (message === "schedule_conflict") {
     const conflicts = (error as Error & { conflicts?: unknown }).conflicts;
@@ -114,6 +116,18 @@ export const getTermOfferings = createServerFn({ method: "GET" })
         { supabase: context.supabase, userId: context.userId },
         data.termId,
       );
+    } catch (error) {
+      mapError(error, context);
+    }
+  });
+
+export const createTermOffering = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(validator(CreateOfferingInput))
+  .handler(async ({ data, context }) => {
+    const mod = await import("@/lib/timetable.server");
+    try {
+      return await mod.createOffering({ supabase: context.supabase, userId: context.userId }, data);
     } catch (error) {
       mapError(error, context);
     }

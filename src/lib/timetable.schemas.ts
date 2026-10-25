@@ -5,6 +5,15 @@ const time = z.string().regex(/^\d{1,2}:\d{2}(:\d{2})?$/, "invalid_time");
 
 export const TermIdInput = z.object({ termId: uuid });
 
+export const CreateOfferingInput = z.object({
+  courseId: uuid,
+  termId: uuid,
+  sectionNumber: z.string().trim().min(1).max(30),
+  capacity: z.number().int().min(1).max(5000),
+  enrollmentStatus: z.enum(["draft", "open", "closed", "waitlist", "cancelled"]),
+});
+export type CreateOfferingValue = z.infer<typeof CreateOfferingInput>;
+
 export const TimetableInput = z.object({
   termId: uuid,
   roomId: uuid.nullish(),
