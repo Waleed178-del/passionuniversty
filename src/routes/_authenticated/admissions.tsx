@@ -36,6 +36,7 @@ import { ApplicantInterviews } from "@/components/admissions/ApplicantInterviews
 import { AdmissionWizard } from "@/components/admissions/AdmissionWizard";
 import { InterviewAdmin } from "@/components/admissions/InterviewAdmin";
 import { AdmissionsCrm } from "@/components/admissions/AdmissionsCrm";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Dialog,
   DialogContent,
@@ -85,6 +86,7 @@ function statusVariant(s: AdmissionStatus): "default" | "secondary" | "destructi
 }
 
 function AdmissionsPage() {
+  const { t } = useTranslation();
   const { user, hasAnyRole } = useAuth();
   // The admissions desk sees the CRM triage board; other staff keep the
   // interview scheduling surface only.
@@ -95,10 +97,20 @@ function AdmissionsPage() {
   // applications that already have a student record.
   if (isOfficer) {
     return (
-      <>
-        <AdmissionsCrm />
-        <StaffReview />
-      </>
+      <Tabs defaultValue="crm" className="space-y-4">
+        <TabsList>
+          <TabsTrigger value="crm">{t("admissions.tabs.form", "طلبات الاستمارة")}</TabsTrigger>
+          <TabsTrigger value="accounts">
+            {t("admissions.tabs.accounts", "طلبات من حسابات")}
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent value="crm">
+          <AdmissionsCrm />
+        </TabsContent>
+        <TabsContent value="accounts">
+          <StaffReview />
+        </TabsContent>
+      </Tabs>
     );
   }
   return <StudentApply userId={user!.id} />;

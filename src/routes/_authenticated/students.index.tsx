@@ -92,6 +92,8 @@ function StudentsPage() {
           "id,user_id,student_number,program_id,admission_status,nationality,enrolled_at, programs(id,name_ar,name_en)",
           { count: "exact" },
         )
+        // Students page lists accepted students only; applicants stay in Admissions.
+        .eq("admission_status", "final_accept")
         .order("student_number");
 
       if (term.length >= 2) {
