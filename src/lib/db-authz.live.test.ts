@@ -103,6 +103,23 @@ describe.skipIf(!READY)("database authorization (live anon)", () => {
     const { error } = await anonClient().from("national_id_registry").select("*").limit(1);
     expect(error).not.toBeNull();
   });
+
+  it("the prerequisite-group-items select used by coursePrereqGroups is valid", async () => {
+    // Regression: the select once embedded enrollment_marks(*), a relation that
+    // does not exist on prerequisite_group_items, so PostgREST answered with a
+    // PGRST200 "could not find a relationship" error and enrolment into any
+    // course with prerequisites crashed. As anon the table is not granted, so
+    // a VALID select must fail with a permission error instead — anything
+    // mentioning a missing relationship means the embed is broken again.
+    const { error } = await anonClient()
+      .from("prerequisite_group_items")
+      .select(
+        "id, group_id, prerequisite_course_id, min_grade_letter, is_corequisite, courses:prerequisite_course_id(code,title_ar,title_en)",
+      )
+      .limit(1);
+    expect(error).not.toBeNull();
+    expect(error!.message).not.toMatch(/relationship|embed/i);
+  });
 });
 
 describe.skipIf(!READY || !STUDENT_EMAIL || !STUDENT_PASSWORD)(

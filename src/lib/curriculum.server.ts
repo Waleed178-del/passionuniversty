@@ -150,7 +150,7 @@ export async function coursePrereqGroups(ctx: Ctx, courseId: string): Promise<Pr
     const { data, error: itemError } = await ctx.supabase
       .from("prerequisite_group_items")
       .select(
-        "id, group_id, prerequisite_course_id, min_grade_letter, is_corequisite, courses:prerequisite_course_id(code,title_ar,title_en),enrollment_marks(*)",
+        "id, group_id, prerequisite_course_id, min_grade_letter, is_corequisite, courses:prerequisite_course_id(code,title_ar,title_en)",
       )
       .in("group_id", ids)
       .limit(500);
