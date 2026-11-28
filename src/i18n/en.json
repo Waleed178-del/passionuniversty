@@ -4393,5 +4393,27 @@
     "shared": "Shared across terms",
     "allEnrolled": "All enrolled students",
     "selectedStudents": "Selected students"
+  },
+  "adminAccounts": {
+    "tab": "Admin accounts",
+    "title": "Create an admin account",
+    "desc": "Creates a ready-to-use account with a generated password shown once. The action is recorded in the audit log, without the password.",
+    "email": "Email",
+    "name": "Full name",
+    "role": "Role",
+    "reason": "Reason",
+    "create": "Create account",
+    "done": "Account created",
+    "copy": "Copy sign-in details",
+    "copied": "Copied",
+    "once": "Copy the password now; it won't be shown again.",
+    "another": "Create another",
+    "password": "Password",
+    "signin": "Sign-in link",
+    "err_forbidden_role": "Only founders can use this tool.",
+    "err_reauth_required": "Sign out and sign in again before creating an admin account.",
+    "err_email_exists": "An account with this email already exists. Grant the role from the Users tab.",
+    "err_rate_limited": "Limit reached, try again in an hour.",
+    "err_failed": "Could not create the account."
   }
 }

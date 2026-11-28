@@ -18,3 +18,4 @@
 - Staff change a student's password only through `resetStudentPasswordFn` (`src/lib/student-password.*`): server-side role/target/freshness/rate checks and an audit row for every attempt — so no unaudited or privilege-escalating password path exists.
 - Component marks are stored separately from legacy grades; result readers use enrollmentResult and database credit/prerequisite checks use enrollment_passed so new outcomes do not reinterpret historical records.
 - Learning scopes are enforced on lesson, assignment, submission and storage reads; shared legacy content remains unscoped so historical access is preserved.
+- Admin accounts are created only through `createAdminAccountFn` (`src/lib/admin-accounts.*`): founder-only, fresh sign-in, rate-limited, audited without the password — so no unaudited privileged-account path exists.

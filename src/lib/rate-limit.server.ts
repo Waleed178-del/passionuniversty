@@ -60,6 +60,8 @@ export const RATE_RULES = {
     windowSeconds: 3600,
   },
   contactSubmit: { bucket: "contact.submit", limit: 5, windowSeconds: 3600 },
+  /** Founder-created admin accounts. */
+  adminAccountCreate: { bucket: "admin.account_create", limit: 5, windowSeconds: 3600 },
 } satisfies Record<string, RateRule>;
 
 export type RateRuleKey = keyof typeof RATE_RULES;

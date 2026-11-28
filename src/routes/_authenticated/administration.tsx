@@ -21,6 +21,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ACCOUNT_ADMIN_ROLES, PROFILE_REVIEWER_ROLES, isFounderEmail } from "@/lib/roles";
+import { AdminAccountCreator } from "@/components/admin/AdminAccountCreator";
 import { AccountApprovalQueue } from "@/components/admin/AccountApprovalQueue";
 import { ProfileChangeReview } from "@/components/admin/ProfileChangeReview";
 import { InstructorApplicationQueue } from "@/components/intake/InstructorApplicationQueue";
@@ -97,6 +98,9 @@ function AdministrationPage() {
       >
         <TabsList>
           {isFounder && <TabsTrigger value="users">{t("admin.users")}</TabsTrigger>}
+          {isFounder && (
+            <TabsTrigger value="admin-accounts">{t("adminAccounts.tab")}</TabsTrigger>
+          )}
           {isAccountAdmin && (
             <TabsTrigger value="accounts">
               {t("account.queue", { defaultValue: "Account approvals" })}
@@ -121,6 +125,11 @@ function AdministrationPage() {
         {isAccountAdmin && (
           <TabsContent value="mobile-app" className="mt-4">
             <MobileAppReleaseAdmin />
+          </TabsContent>
+        )}
+        {isFounder && (
+          <TabsContent value="admin-accounts" className="mt-4">
+            <AdminAccountCreator />
           </TabsContent>
         )}
         {isCurator && (
