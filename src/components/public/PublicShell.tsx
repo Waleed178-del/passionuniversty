@@ -331,7 +331,7 @@ export function PublicTopBar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-paper/95 shadow-[var(--shadow-brand-sm)] backdrop-blur">
-      <div className="mx-auto flex h-16 w-full max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 xl:h-[76px] xl:gap-4 xl:px-6 min-[1440px]:gap-6 min-[1440px]:px-8">
+      <div className="mx-auto flex h-16 w-full max-w-[1440px] ltr:max-w-[1640px] items-center justify-between gap-4 px-4 sm:px-6 xl:h-[76px] xl:gap-4 xl:px-6 min-[1440px]:gap-6 min-[1440px]:px-8">
         <Link to="/" className="flex shrink-0 items-center gap-3 me-1" aria-label={t("app.name")}>
           <Logo
             variant="full"
@@ -343,7 +343,7 @@ export function PublicTopBar() {
 
         <nav
           aria-label={t("siteHeader.primaryNav")}
-          className="hidden min-w-0 flex-1 items-center justify-center gap-x-3 text-[15px] font-medium text-ink xl:flex min-[1440px]:gap-x-6"
+          className="hidden min-w-0 flex-1 items-center justify-center gap-x-3 text-[15px] font-medium text-ink xl:rtl:flex min-[1440px]:gap-x-6 min-[1600px]:flex ltr:min-[1600px]:gap-x-5"
         >
           {PUBLIC_PRIMARY_NAV.map((entry) => {
             if (isPublicNavDropdown(entry)) {
@@ -365,13 +365,13 @@ export function PublicTopBar() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-          <div className="hidden xl:block">
+          <div className="hidden xl:rtl:block min-[1600px]:block">
             <SiteSearchButton compact />
           </div>
-          <div className="hidden xl:block">
+          <div className="hidden xl:rtl:block min-[1600px]:block">
             <LanguageToggle />
           </div>
-          <div className="hidden xl:block">
+          <div className="hidden xl:rtl:block min-[1600px]:block">
             <AccountMenu compact />
           </div>
           {!hasApplied && (
@@ -391,7 +391,7 @@ export function PublicTopBar() {
                 variant="ghost"
                 size="icon"
                 aria-label={t("common.menu")}
-                className="min-h-11 min-w-11 text-brand-ink hover:bg-brand/5 hover:text-brand-ink xl:hidden"
+                className="min-h-11 min-w-11 text-brand-ink hover:bg-brand/5 hover:text-brand-ink xl:rtl:hidden min-[1600px]:hidden"
               >
                 <Menu className="h-6 w-6" />
               </Button>
