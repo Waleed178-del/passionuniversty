@@ -257,7 +257,7 @@ export async function getInstructorApplication(ctx: Ctx, input: GetIntakeValue) 
       const sep = f.storage_ref.indexOf("::");
       const bucket = sep < 0 ? "private-docs" : f.storage_ref.slice(0, sep);
       const path = sep < 0 ? f.storage_ref : f.storage_ref.slice(sep + 2);
-      const { data: signed } = await supabaseAdmin.storage.from(bucket).createSignedUrl(path, 300);
+      const { data: signed } = await supabaseAdmin.storage.from(bucket).createSignedUrl(path, 60);
       return {
         id: f.id,
         category: f.category,
