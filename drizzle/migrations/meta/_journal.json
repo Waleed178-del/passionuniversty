@@ -64,6 +64,13 @@
       "when": 1792947989966,
       "tag": "0008_protect_component_result_projection",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795880418124,
+      "tag": "0009_restrict_apk_storage_reads",
+      "breakpoints": true
     }
   ]
 }

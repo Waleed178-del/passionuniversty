@@ -4,6 +4,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Download, Loader2, Smartphone, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { useServerFn } from "@tanstack/react-start";
+import { getLatestApkDownloadUrl } from "@/lib/app-releases.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -42,16 +44,14 @@ export function MobileAppDownloadCard() {
   const L = useL();
   const { data: rel, isLoading } = useLatestRelease();
   const [busy, setBusy] = useState(false);
+  const getApkUrl = useServerFn(getLatestApkDownloadUrl);
 
   async function download() {
     if (!rel) return;
     setBusy(true);
     try {
-      const { data, error } = await supabase.storage
-        .from(APP_RELEASES_BUCKET)
-        .createSignedUrl(rel.file_path, 600, { download: `PIU-${rel.version}.apk` });
-      if (error || !data) throw error;
-      window.location.href = data.signedUrl;
+      const { url } = await getApkUrl();
+      window.location.href = url;
     } catch {
       toast.error(L("تعذّر تنزيل التطبيق", "Could not download the app"));
     } finally {
