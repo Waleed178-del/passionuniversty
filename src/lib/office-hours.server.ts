@@ -346,6 +346,14 @@ export async function listSlots(ctx: Ctx, input: ListSlotsValue): Promise<Office
 }
 
 export async function saveSlot(ctx: Ctx, input: SaveSlotValue) {
+  const { data: roles } = await ctx.supabase
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", ctx.userId);
+  const hostRoles = ["teacher", "trainer", "staff", "registrar", "admin", "super_admin", "department_head", "dean"];
+  if (!(roles ?? []).some((r: { role: string }) => hostRoles.includes(r.role))) {
+    throw new Error("forbidden");
+  }
   const columns = {
     teacher_id: ctx.userId,
     course_id: input.courseId ?? null,

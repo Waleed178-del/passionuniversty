@@ -346,7 +346,7 @@ export async function courseMaterialDownload(
   ctx: MobileCtx,
   courseId: string,
   contentId: string,
-  expiresIn = 15 * 60,
+  expiresIn = 60,
 ) {
   await assertCourseAccess(ctx, courseId);
   const { data, error } = await ctx.supabase

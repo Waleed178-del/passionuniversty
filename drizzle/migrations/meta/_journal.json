@@ -71,6 +71,13 @@
       "when": 1795880418124,
       "tag": "0009_restrict_apk_storage_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795883404646,
+      "tag": "0010_harden_admissions_officehours_enrollment_passed",
+      "breakpoints": true
     }
   ]
 }
