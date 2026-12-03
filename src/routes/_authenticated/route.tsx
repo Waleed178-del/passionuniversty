@@ -9,6 +9,8 @@ import { RouteError, RouteNotFound } from "@/components/common/RouteError";
 import { authGateState, authRedirectSearch } from "@/lib/auth-redirect";
 
 export const Route = createFileRoute("/_authenticated")({
+  // Every signed-in page inherits this: the portal is never indexed (audit M06).
+  head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
   component: AuthenticatedLayout,
