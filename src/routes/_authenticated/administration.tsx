@@ -98,9 +98,7 @@ function AdministrationPage() {
       >
         <TabsList>
           {isFounder && <TabsTrigger value="users">{t("admin.users")}</TabsTrigger>}
-          {isFounder && (
-            <TabsTrigger value="admin-accounts">{t("adminAccounts.tab")}</TabsTrigger>
-          )}
+          {isFounder && <TabsTrigger value="admin-accounts">{t("adminAccounts.tab")}</TabsTrigger>}
           {isAccountAdmin && (
             <TabsTrigger value="accounts">
               {t("account.queue", { defaultValue: "Account approvals" })}

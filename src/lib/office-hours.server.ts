@@ -350,7 +350,16 @@ export async function saveSlot(ctx: Ctx, input: SaveSlotValue) {
     .from("user_roles")
     .select("role")
     .eq("user_id", ctx.userId);
-  const hostRoles = ["teacher", "trainer", "staff", "registrar", "admin", "super_admin", "department_head", "dean"];
+  const hostRoles = [
+    "teacher",
+    "trainer",
+    "staff",
+    "registrar",
+    "admin",
+    "super_admin",
+    "department_head",
+    "dean",
+  ];
   if (!(roles ?? []).some((r: { role: string }) => hostRoles.includes(r.role))) {
     throw new Error("forbidden");
   }
