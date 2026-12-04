@@ -49,7 +49,21 @@ export const Route = createFileRoute("/_authenticated/administration")({
   component: AdministrationPage,
 });
 
-const ROLES: AppRole[] = ["student", "teacher", "staff", "trainer", "company", "super_admin"];
+const ROLES: AppRole[] = [
+  "student",
+  "teacher",
+  "staff",
+  "trainer",
+  "company",
+  "admin",
+  "super_admin",
+  "registrar",
+  "department_head",
+  "dean",
+  "student_affairs",
+  "exam_board",
+  "finance_staff",
+];
 
 function AdministrationPage() {
   const { t } = useTranslation();

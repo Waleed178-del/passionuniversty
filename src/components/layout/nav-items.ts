@@ -241,7 +241,15 @@ export const NAV: { section: string; items: NavItem[] }[] = [
         to: "/administration",
         labelKey: "nav.administration",
         icon: Shield,
-        roles: ["super_admin", "admin"],
+        roles: [
+          "super_admin",
+          "admin",
+          "staff",
+          "student_affairs",
+          "registrar",
+          "department_head",
+          "dean",
+        ],
       },
       {
         to: "/security-audit",
